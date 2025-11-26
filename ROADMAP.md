@@ -40,9 +40,9 @@ Travel agencies managing hotel contracts face a daily nightmare:
 1. [Development Philosophy: The Swap.Htmx Way](#-development-philosophy-the-swaphtmx-way)
 2. [Current State Analysis](#current-state-analysis)
 3. [Product Architecture Overview](#product-architecture-overview)
-4. [Phase 1: Foundation (Completed)](#phase-1-foundation-completed)
-5. [Phase 2: Master Data Expansion](#phase-2-master-data-expansion)
-6. [Phase 3: Rate Card Engine](#phase-3-rate-card-engine)
+4. [Phase 1: Foundation & Inventory (Completed)](#phase-1-foundation--inventory-completed)
+5. [Phase 2: Master Data Expansion (Completed)](#phase-2-master-data-expansion-completed)
+6. [Phase 3: Rate Card Engine (Completed)](#phase-3-rate-card-engine-completed)
 7. [Phase 4: Quote Builder & PDF Engine](#phase-4-quote-builder--pdf-engine)
 8. [Phase 5: Currency & Pricing Engine](#phase-5-currency--pricing-engine)
 9. [Phase 6: Agency Branding & White-Label](#phase-6-agency-branding--white-label)
@@ -66,19 +66,16 @@ Travel agencies managing hotel contracts face a daily nightmare:
 | Swap.Htmx Integration | ✅ Done | Event-driven reactive UI |
 | Inventory CRUD | ✅ Done | Hotels, Flights, Excursions with DTOs |
 | Event System | ✅ Done | `AppEvents` for centralized triggers |
+| Master Data | ✅ Done | Destinations, Suppliers, Room Types, Meal Plans, Currencies |
+| Settings UI | ✅ Done | Full CRUD for all master data entities |
+| Rate Card UI | ✅ Done | Full CRUD with interactive grid editor |
 | Quote Entity | ⚠️ Partial | Basic model, PDF scaffolded, no UI polish |
-| RateCard Entity | ⚠️ Partial | Schema exists, no UI |
-| Database Schema | ⚠️ Partial | Missing Currency, Agency, MealPlan entities |
 | PDF Generation | ⚠️ Partial | Puppeteer service works, template is basic |
 
-### 🔴 Critical Gaps (vs Business Spec)
+### 🟡 Remaining Gaps
 | Gap | Impact | Priority |
 |-----|--------|----------|
-| No Rate Card UI | Cannot enter contract data | 🔴 Critical |
 | No Quote Builder UI | Cannot generate branded PDFs | 🔴 Critical |
-| No Currency Management | Cannot convert prices | 🔴 High |
-| No Custom Room Types | Using strings, not master data | 🟡 Medium |
-| No Meal Plans | Hardcoded, not configurable | 🟡 Medium |
 | No Agency Branding | Cannot white-label | 🟡 Medium |
 | No Authentication | Insecure | 🟠 Required for production |
 
@@ -89,10 +86,10 @@ Travel agencies managing hotel contracts face a daily nightmare:
 │ Module                 │ Backend │ Frontend   │ Integration │
 ├────────────────────────┼─────────┼────────────┼─────────────┤
 │ Inventory - Core       │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
-│ Inventory - Polish     │ ⚠️ 20%  │ ⚠️ 20%     │ ⚠️ Partial  │
-│ Rate Cards             │ ⚠️ 30%  │ ❌ 0%      │ ❌ None     │
+│ Master Data (Settings) │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
+│ Rate Cards             │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
 │ Quote Builder          │ ⚠️ 40%  │ ⚠️ 20%     │ ⚠️ Basic    │
-│ Currency               │ ❌ 0%   │ ❌ 0%      │ ❌ None     │
+│ Currency Conversion    │ ⚠️ 60%  │ ❌ 0%      │ ❌ None     │
 │ Agency Settings        │ ❌ 0%   │ ❌ 0%      │ ❌ None     │
 │ User Management        │ ❌ 0%   │ ❌ 0%      │ ❌ None     │
 └────────────────────────┴─────────┴────────────┴─────────────┘
@@ -116,32 +113,34 @@ Travel agencies managing hotel contracts face a daily nightmare:
 │         │                    │                    │             │
 │   Hotels, Rooms,       Contract Rates       Branded PDF        │
 │   Suppliers           by Season/Room      with Pricing         │
-│                                                                  │
+│                              ✅                                  │
+│        ✅                                                        │
 └─────────────────────────────────────────────────────────────────┘
                               │
                     ┌─────────┴─────────┐
                     │  CURRENCY ENGINE  │
                     │  (Conversion +    │
                     │   Markup Rules)   │
+                    │       ⚠️          │
                     └───────────────────┘
 ```
 
 ### Data Flow: Contract → Quote
 
 ```
-1. SETUP (One-time)
+1. SETUP (One-time) ✅ COMPLETE
    ├── Create Destination (e.g., "Makkah")
    ├── Create Supplier (e.g., "Marriott Corp")
    ├── Create Hotel (links to Destination + Supplier)
    └── Define Room Types + Meal Plans
 
-2. CONTRACT ENTRY (Per Deal)
+2. CONTRACT ENTRY (Per Deal) ✅ COMPLETE
    ├── Create Rate Card → Link to Hotel
    ├── Define Seasons (date ranges)
    └── Enter Rates per Room Type per Season
        (This is the "Rate Grid" - the core feature)
 
-3. QUOTE GENERATION (Per Client)
+3. QUOTE GENERATION (Per Client) ⏳ IN PROGRESS
    ├── Select Rate Card(s) to include
    ├── Configure: Currency, Markup, Template
    ├── Preview live in browser
@@ -170,7 +169,7 @@ The Quote Builder is where **value is delivered to the user**:
 - [x] Solution structure (`AgencyCardPro.sln`)
 - [x] Entity Framework Core with SQLite
 - [x] `Swap.Htmx` for server-driven reactivity
-- [x] Custom CSS framework (Tailwind-inspired)
+- [x] Custom CSS framework (emerald theme with CSS variables)
 - [x] Docker support (`Dockerfile`, `docker-compose.yml`)
 
 ### ✅ Inventory Module — Core
@@ -181,175 +180,108 @@ The Quote Builder is where **value is delivered to the user**:
 - [x] Create modal with form validation
 - [x] **Swap.Htmx State Management Pattern** — Hidden fields as single source of truth
 - [x] **Coordinated Component Updates** — Tabs, Search, Pagination, Grid all sync via `State.Changed` event
+- [x] **Edit Modal** — Click item card to open edit form pre-populated with current values
+- [x] **Delete Confirmation** — Modal with "Are you sure?" before deletion
+- [x] **Success Toasts** — Toast notifications for all CRUD operations
+- [x] **Master Data Integration** — Destination and Supplier dropdowns in forms
 
-### 🔧 Inventory Module — Polish & Completion
+### 🔧 Inventory Module — Future Enhancements
 
-**Goal:** Make the Inventory module production-ready with full CRUD, UX polish, and robust error handling.
-
-#### 1.1 Edit & Delete Operations
-- [ ] **Edit Modal** — Click item card to open edit form pre-populated with current values
-- [ ] **Delete Confirmation** — Modal with "Are you sure?" before deletion
-- [ ] **Inline Edit** — Quick edit for name/supplier directly in the grid (optional enhancement)
-- [ ] **Events:** `AppEvents.Inventory.Item.Updated`, `AppEvents.Inventory.Item.Deleted`
-
-#### 1.2 Image Management
-- [ ] **Image Upload** — Integrate R2StorageService into Create/Edit modals
-- [ ] **Image Preview** — Show thumbnail in modal before saving
-- [ ] **Placeholder Images** — Type-specific icons (🏨 Hotel, ✈️ Flight, 🎯 Excursion) when no image
-- [ ] **Image Gallery** — Click to view full-size image in lightbox
-
-#### 1.3 Empty & Loading States
-- [ ] **Empty State** — Friendly message when no items match filter: "No hotels found. Create your first hotel!"
-- [ ] **Loading Indicator** — Show spinner during HTMX requests (use `hx-indicator`)
-- [ ] **Error State** — Display error toast if request fails
-
-#### 1.4 Bulk Operations
-- [ ] **Multi-Select** — Checkbox on each card for bulk selection
-- [ ] **Bulk Delete** — Delete multiple items at once
-- [ ] **Bulk Type Change** — Change type for multiple items
-
-#### 1.5 Sorting & Advanced Filtering
-- [ ] **Sort By Dropdown** — Name (A-Z), Name (Z-A), Newest, Oldest, Price (Low-High), Price (High-Low)
-- [ ] **Price Range Filter** — Min/Max base cost slider or inputs
-- [ ] **Supplier Filter** — Dropdown to filter by supplier (once Suppliers entity exists)
-
-#### 1.6 Card Design Enhancements
-- [ ] **Hover Effects** — Subtle shadow/scale on hover
-- [ ] **Quick Actions** — Edit/Delete icons appear on hover
-- [ ] **Status Badge** — Active/Inactive indicator
-- [ ] **Rating Display** — Star rating if applicable (for hotels)
-
-#### 1.7 URL State & Deep Linking
-- [ ] **URL Reflects State** — `?type=Hotel&search=marriott&page=2&pageSize=10`
-- [ ] **Shareable URLs** — Copy URL to share exact filtered view
-- [ ] **Browser Back/Forward** — Proper history navigation with `hx-push-url`
-
-#### 1.8 Keyboard Navigation
-- [ ] **Search Focus** — Press `/` to focus search input
-- [ ] **Tab Navigation** — Arrow keys or number keys (1-4) to switch tabs
-- [ ] **Close Modal** — Press `Escape` to close modals
-
-#### 1.9 Form Validation & UX
-- [ ] **Client-Side Validation** — Required field indicators, input masks
-- [ ] **Server-Side Validation** — Return validation errors to modal without closing
-- [ ] **Success Feedback** — Toast notification "Hotel created successfully!"
-- [ ] **Duplicate Detection** — Warn if item with same name already exists
-
-#### 1.10 Performance & Polish
-- [ ] **Debounced Search** — Already done (500ms), verify it feels right
-- [ ] **Optimistic UI** — Immediately show changes, revert if server fails
-- [ ] **Skeleton Loading** — Show placeholder cards while loading
-- [ ] **Infinite Scroll** — Alternative to pagination (optional)
-
-#### 🎯 Inventory Quick Wins (Recommended Order)
-
-These items provide the most user value with least effort:
+These items would improve the Inventory module but are not blocking:
 
 | Priority | Task | Effort | Impact |
 |----------|------|--------|--------|
-| 1️⃣ | Edit Modal | 🟢 Low | 🔴 High — Can't modify items without it |
-| 2️⃣ | Delete with Confirmation | 🟢 Low | 🔴 High — Can't remove items |
-| 3️⃣ | Empty State Message | 🟢 Low | 🟡 Med — Better UX when no results |
-| 4️⃣ | Loading Indicator | 🟢 Low | 🟡 Med — Users know something is happening |
-| 5️⃣ | Success Toast | 🟢 Low | 🟡 Med — Feedback on actions |
-| 6️⃣ | Sort By Dropdown | 🟡 Med | 🟡 Med — Users can organize data |
-| 7️⃣ | Image Upload | 🟡 Med | 🟡 Med — R2 service exists, just wire it up |
-| 8️⃣ | Hover Quick Actions | 🟢 Low | 🟢 Low — Nice polish |
-| 9️⃣ | Keyboard Shortcuts | 🟢 Low | 🟢 Low — Power user feature |
-| 🔟 | Bulk Operations | 🔴 High | 🟢 Low — Nice to have |
+| 1️⃣ | Image Upload | 🟡 Med | 🟡 Med — R2 service exists, just wire it up |
+| 2️⃣ | Sort By Dropdown | 🟡 Med | 🟡 Med — Users can organize data |
+| 3️⃣ | URL State & Deep Linking | 🟡 Med | 🟢 Low — Shareable URLs |
+| 4️⃣ | Bulk Operations | 🔴 High | 🟢 Low — Nice to have |
 
 ---
 
-## Phase 2: Master Data Expansion
+## Phase 2: Master Data Expansion (Completed)
 
 **Goal:** Complete the foundational master data required before building Rate Cards.
 
-### 2.1 Destinations (Rename from Cities)
-- [ ] **Entity:** `Destination` (Id, Name, CoverImageUrl, SortOrder, IsActive)
-- [ ] **Relationship:** `InventoryItem.DestinationId` (FK)
-- [ ] **UI:** Grid view with cover images (per `demo-app/inventory.html`)
-- [ ] **Events:** `AppEvents.Destination.Created`, `.Updated`, `.Deleted`
+### ✅ 2.1 Destinations
+- [x] **Entity:** `Destination` (Id, Name, Country, CountryCode, FlagUrl, CoverImageUrl, IsActive)
+- [x] **API Integration:** REST Countries API for country data and flag URLs
+- [x] **Relationship:** `InventoryItem.DestinationId` (FK)
+- [x] **UI:** Full CRUD in Settings page with flag display
+- [x] **Events:** `AppEvents.Settings.Destination.*`
 
-### 2.2 Suppliers
-- [ ] **Entity:** `Supplier` (Id, Name, ContactEmail, Phone, Notes)
-- [ ] **Relationship:** `InventoryItem.SupplierId` (FK)
-- [ ] **UI:** Table with inline edit
-- [ ] **Events:** `AppEvents.Supplier.*`
+### ✅ 2.2 Suppliers
+- [x] **Entity:** `Supplier` (Id, Name, ContactEmail, Phone, Notes)
+- [x] **Relationship:** `InventoryItem.SupplierId` (FK)
+- [x] **UI:** Full CRUD in Settings page
+- [x] **Events:** `AppEvents.Settings.Supplier.*`
 
-### 2.3 Room Types (User-Definable)
-- [ ] **Entity:** `RoomType` (Id, Name, SortOrder, IsActive)
+### ✅ 2.3 Room Types (User-Definable)
+- [x] **Entity:** `RoomType` (Id, Code, Name, Description, SortOrder, IsActive)
+  - **Code field:** Short codes like "STD", "DLX", "STE", "VIL" for compact display
   - Examples: "Standard Twin", "Deluxe Sea View", "Family Suite"
+- [x] **UI:** Sortable CRUD in Settings page with Code + Name display
+- [x] **Protection:** Cannot delete room types that are in use by rate cards
+- [x] **Events:** `AppEvents.Settings.RoomType.*`
 - [ ] **UI:** Sortable list with drag-and-drop ordering
 - [ ] **Note:** Replace hardcoded room type strings in `RoomRate.RoomType`
 
 ### 2.4 Meal Plans (User-Definable)
 - [ ] **Entity:** `MealPlan` (Id, Code, Name, Description)
+### ✅ 2.4 Meal Plans (User-Definable)
+- [x] **Entity:** `MealPlan` (Id, Code, Name, Description)
   - Examples: RO (Room Only), BB (Bed & Breakfast), HB, FB, AI
-- [ ] **UI:** Simple CRUD table
-- [ ] **Relationship:** Used in Rate Cards and Quotes
+- [x] **UI:** Full CRUD in Settings page
+- [x] **Relationship:** Used in Rate Cards as default meal plan
+- [x] **Events:** `AppEvents.Settings.MealPlan.*`
 
-### 2.5 Inventory Enhancement
-- [ ] **Add Fields:** `DestinationId`, `SupplierId`, `Rating`, `Address`
-- [ ] **UI:** Enhanced form with destination/supplier dropdowns
-- [ ] **Image Upload:** Integrate with R2 storage (service exists)
+### ✅ 2.5 Currencies
+- [x] **Entity:** `Currency` with comprehensive fields:
+  - `Code` (ISO 4217: USD, EUR, SAR, etc.)
+  - `Name` (human readable)
+  - `Symbol` ($, €, ﷼)
+  - `ExchangeRate` (relative to base currency)
+  - `DefaultMarkup` (percentage for this currency)
+  - `RoundingRule` (None, Nearest1, Nearest5, Nearest10, Up5, Up10, etc.)
+  - `IsBaseCurrency` (only one true - ZAR)
+  - `LastApiUpdate` / `LastManualUpdate` timestamps
+- [x] **API Integration:** Frankfurter API for exchange rates
+- [x] **Base Currency:** ZAR (South African Rand)
+- [x] **UI:** Full CRUD in Settings page with exchange rate display
+- [x] **Events:** `AppEvents.Settings.Currency.*`
+
+### ✅ 2.6 Inventory Enhancement
+- [x] **Added Fields:** `DestinationId`, `SupplierId`, `Rating`, `Address`
+- [x] **UI:** Enhanced form with Destination and Supplier dropdowns
+- [x] **Relationships:** FK to Destination and Supplier entities
+
+### 📁 Settings Controller & Views
+- [x] `SettingsController.cs` — Unified controller for all master data CRUD
+- [x] `Views/Settings/Index.cshtml` — Tabbed interface for all master data
+- [x] Partial views for each entity: `_DestinationsList`, `_SuppliersList`, `_RoomTypesList`, `_MealPlansList`, `_CurrenciesList`
+- [x] Modal views for create/edit: `_DestinationModal`, `_SupplierModal`, `_RoomTypeModal`, `_MealPlanModal`, `_CurrencyModal`
+
+### 📊 Database Migrations
+- [x] `20251126065936_InitialCreate` — Base schema
+- [x] `20251126131457_AddMasterData` — Destinations, Suppliers, RoomTypes, MealPlans, Currencies
+- [x] `20251126134534_UpdateDestinationAndCurrencies` — Country integration, ZAR base currency
+- [x] `20251126140132_AddRoomTypeCode` — Added Code field to RoomType
 
 ---
 
-## Phase 3: Rate Card Engine
+## Phase 3: Rate Card Engine (Completed)
 
 **Goal:** The heart of the product — replace Excel with a dynamic grid interface.
 
-> Reference: `demo-app/rate-card.html`
+### ✅ Why This Phase Was Critical
 
-### Why This Phase is Critical
+The Rate Card is where **data enters the system**:
+- ✅ Rates can now be entered per Room Type per Season
+- ✅ Users have a reason to use the software over Excel
+- ✅ Clear value proposition delivered
 
-The Rate Card is where **data enters the system**. Without it:
-- No rates to put in quotes
-- No reason to use the software over Excel
-- No value proposition
+This is the "Input" stage: `Inventory (Setup) ✅ → Rate Cards (Input) ✅ → Quote Builder (Output) ⏳`
 
-This is the "Input" stage: `Inventory (Setup) → Rate Cards (Input) → Quote Builder (Output)`
-
-### 3.1 Current State
-
-**What Exists:**
-```csharp
-// Current RateCard.cs - Basic structure
-public class RateCard
-{
-    public int Id { get; set; }
-    public string Name { get; set; }
-    public int InventoryItemId { get; set; }
-    public string Currency { get; set; }
-    public ICollection<RateSeason> Seasons { get; set; }
-}
-
-public class RateSeason
-{
-    public int Id { get; set; }
-    public DateOnly StartDate { get; set; }
-    public DateOnly EndDate { get; set; }
-    public ICollection<RoomRate> Rates { get; set; }
-}
-
-public class RoomRate
-{
-    public int Id { get; set; }
-    public string RoomType { get; set; }  // ❌ Should be FK to RoomType
-    public decimal Price { get; set; }     // ❌ Missing Weekend/Weekday split
-}
-```
-
-**What's Missing:**
-- Rate Card list page with CRUD
-- The interactive grid editor (core feature)
-- Season management UI
-- Status workflow (Draft → Active → Archived)
-- Validation (no overlapping dates)
-- Default meal plan per card
-- Weekend/Weekday rate split
-
-### 3.2 Enhanced Entity Schema
+### ✅ 3.1 Entity Schema Implemented
 
 ```csharp
 public class RateCard
@@ -364,18 +296,17 @@ public class RateCard
     
     // Contract Details
     public required string ContractCurrency { get; set; }  // e.g., "SAR"
-    public DateOnly ValidFrom { get; set; }
-    public DateOnly ValidTo { get; set; }
+    public DateOnly? ValidFrom { get; set; }
+    public DateOnly? ValidTo { get; set; }
     
     // Metadata
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
-    public int? CreatedByUserId { get; set; }
     
     // Navigation
     public InventoryItem? InventoryItem { get; set; }
     public MealPlan? DefaultMealPlan { get; set; }
-    public ICollection<RateSeason> Seasons { get; set; } = new List<RateSeason>();
+    public ICollection<RateSeason> Seasons { get; set; }
 }
 
 public enum RateCardStatus { Draft, Active, Archived }
@@ -389,158 +320,127 @@ public class RateSeason
     public DateOnly EndDate { get; set; }
     public int SortOrder { get; set; }
     
-    // Navigation
     public RateCard? RateCard { get; set; }
-    public ICollection<RoomRate> Rates { get; set; } = new List<RoomRate>();
+    public ICollection<RoomRate> Rates { get; set; }
 }
 
 public class RoomRate
 {
     public int Id { get; set; }
     public int RateSeasonId { get; set; }
-    public int RoomTypeId { get; set; }         // FK to RoomType (not string!)
-    public int? MealPlanId { get; set; }        // Override per rate (optional)
+    public int RoomTypeId { get; set; }           // FK to RoomType (not string!)
+    public int? MealPlanId { get; set; }          // Override per rate (optional)
     
-    // Pricing
+    // Pricing - Weekday/Weekend split
     public decimal WeekdayRate { get; set; }
-    public decimal? WeekendRate { get; set; }   // Null = same as weekday
+    public decimal? WeekendRate { get; set; }     // Null = same as weekday
     
-    // Navigation
     public RateSeason? Season { get; set; }
     public RoomType? RoomType { get; set; }
     public MealPlan? MealPlan { get; set; }
 }
 ```
 
-### 3.3 Rate Card List View
+### ✅ 3.2 Rate Card List View
 
 **URL:** `/RateCard`
 
-```
-┌──────────────────────────────────────────────────────────────────┐
-│  Rate Cards                                    [+ New Rate Card] │
-├──────────────────────────────────────────────────────────────────┤
-│  Filter: [All Hotels ▼]  [All Status ▼]  [Search_____________]  │
-├──────────────────────────────────────────────────────────────────┤
-│                                                                   │
-│  ┌─────────────────────────────────────────────────────────────┐ │
-│  │ Name              │ Hotel          │ Period      │ Status   │ │
-│  ├───────────────────┼────────────────┼─────────────┼──────────┤ │
-│  │ Summer 2025 Promo │ Grand Makkah   │ Jun-Aug '25 │ 🟢 Active│ │
-│  │ Ramadan Package   │ Pullman ZamZam │ Mar '25     │ 🟡 Draft │ │
-│  │ Winter 2024       │ Hilton Madinah │ Dec-Feb '24 │ ⚫ Archived│ │
-│  └───────────────────┴────────────────┴─────────────┴──────────┘ │
-│                                                                   │
-│  Actions: [Edit] [Duplicate] [Generate Quote] [Archive]          │
-└──────────────────────────────────────────────────────────────────┘
-```
+**Features Implemented:**
+- [x] Paginated list of rate cards with hotel info
+- [x] Status badges (Draft 🟡, Active 🟢, Archived ⚫)
+- [x] Date range display
+- [x] Currency display
+- [x] Edit/Delete actions
+- [x] Create new rate card modal
+- [x] Filtering by hotel and status
 
-### 3.4 The Rate Grid Editor (Core Feature)
+### ✅ 3.3 The Rate Grid Editor (Core Feature)
 
 **URL:** `/RateCard/Edit/{id}`
 
-```
-┌──────────────────────────────────────────────────────────────────┐
-│  ← Back    Summer 2025 Promo          [Save Draft] [Activate]   │
-│            Grand Makkah Hotel • SAR                              │
-├──────────────────────────────────────────────────────────────────┤
-│                                                                   │
-│  Default Meal Plan: [Bed & Breakfast ▼]                          │
-│                                                                   │
-│  ┌─────────────────────────────────────────────────────────────┐ │
-│  │         │ Quad Room  │ Triple Room │ Double Room │ Suite    │ │
-│  ├─────────┼────────────┼─────────────┼─────────────┼──────────┤ │
-│  │Early    │            │             │             │          │ │
-│  │Summer   │   [450]    │    [550]    │    [750]    │  [1200]  │ │
-│  │01-15 Jun│            │             │             │          │ │
-│  ├─────────┼────────────┼─────────────┼─────────────┼──────────┤ │
-│  │Mid      │            │             │             │          │ │
-│  │Summer   │   [480]    │    [580]    │    [780]    │  [1250]  │ │
-│  │16-30 Jun│            │             │             │          │ │
-│  ├─────────┼────────────┼─────────────┼─────────────┼──────────┤ │
-│  │Peak     │            │             │             │          │ │
-│  │Summer   │   [520]    │    [620]    │    [820]    │  [1350]  │ │
-│  │01-31 Jul│            │             │             │          │ │
-│  └─────────┴────────────┴─────────────┴─────────────┴──────────┘ │
-│                                                                   │
-│  [+ Add Season]  [+ Add Room Type]                               │
-│                                                                   │
-│  * All rates per room, per night, in SAR                         │
-└──────────────────────────────────────────────────────────────────┘
-```
+**Features Implemented:**
+- [x] Interactive grid: Room Types (columns) × Seasons (rows)
+- [x] Weekday and Weekend rate inputs per cell
+- [x] Auto-save on blur with single-field updates (prevents race conditions)
+- [x] Toast notifications for save confirmation
+- [x] Add Season modal with date validation
+- [x] Edit Season modal
+- [x] Delete Season with confirmation
+- [x] Room Type selection from master data
+- [x] Back navigation to list
+- [x] Status change (Activate/Archive)
 
-### 3.5 Grid Editor HTMX Behavior
+### ✅ 3.4 Grid Editor HTMX Behavior
 
 ```html
-<!-- Each cell auto-saves on blur -->
+<!-- Each cell auto-saves on blur with single-field update -->
 <input type="number" 
-       class="rate-input"
-       name="Rates[0].WeekdayRate"
+       class="form-input"
        value="450"
-       hx-post="/RateCard/UpdateRate"
+       hx-post="/RateCard/UpdateRateField"
        hx-trigger="blur changed"
-       hx-vals='{"seasonId": 1, "roomTypeId": 1}'
+       hx-vals='{"seasonId": 1, "roomTypeId": 1, "field": "weekday"}'
        hx-swap="none">
 ```
 
-**Features:**
-- [ ] Auto-save on blur (debounced 300ms)
-- [ ] Cell validation (numeric, positive, max 2 decimals)
+**Implemented Features:**
+- [x] Auto-save on blur
+- [x] Single-field updates (avoids race conditions when editing multiple cells)
+- [x] Numeric validation
+- [x] Toast feedback on save
+
+**Future Enhancements:**
 - [ ] Tab navigation (move to next cell)
 - [ ] Enter key (move to cell below)
 - [ ] Visual feedback on save (brief green flash)
 - [ ] Undo last change (Ctrl+Z)
-- [ ] Copy row values (select row, paste)
 
-### 3.6 Season Management
+### ✅ 3.5 Season Management
 
-**Add Season Modal:**
-```
-┌────────────────────────────────────────┐
-│  Add New Season                    ✕   │
-├────────────────────────────────────────┤
-│                                        │
-│  Season Name: [Peak Summer________]    │
-│                                        │
-│  Start Date:  [2025-07-01]             │
-│  End Date:    [2025-07-31]             │
-│                                        │
-│  ⚠️ Warning: Overlaps with "Mid Summer" │
-│                                        │
-├────────────────────────────────────────┤
-│              [Cancel]  [Add Season]    │
-└────────────────────────────────────────┘
-```
+**Add/Edit Season Modal:**
+- [x] Season name input
+- [x] Start date picker
+- [x] End date picker
+- [x] Auto-close modal on successful save
+- [x] Toast notification for success
+- [x] Sort order management
 
-**Validation Rules:**
-- No overlapping date ranges within same rate card
-- End date must be after start date
-- Dates must be within contract ValidFrom/ValidTo
-
-### 3.7 Rate Card Events
+### ✅ 3.6 Rate Card Events
 
 ```csharp
-// In AppEvents.cs
-public const string RateCard_Created = "ratecard.created";
-public const string RateCard_Updated = "ratecard.updated";
-public const string RateCard_Activated = "ratecard.activated";
-public const string RateCard_Archived = "ratecard.archived";
-public const string RateCard_Season_Added = "ratecard.season.added";
-public const string RateCard_Season_Removed = "ratecard.season.removed";
-public const string RateCard_Rate_Changed = "ratecard.rate.changed";
+// Implemented in RateCardEventConfig.cs
+RateCard.Created    → Success toast + refresh list
+RateCard.Updated    → Success toast + refresh list
+RateCard.Deleted    → Success toast + refresh list
+Season.Created      → Success toast + refresh grid
+Season.Updated      → Success toast + refresh grid
+Season.Deleted      → Success toast + refresh grid
+Rate.Updated        → Success toast
 ```
 
-### 3.8 Implementation Checklist
+### ✅ 3.7 Files Created
 
-- [ ] **Entities:** Update `RateCard`, `RateSeason`, `RoomRate` schemas
-- [ ] **Migration:** Create database migration
-- [ ] **Controller:** `RateCardController` with full CRUD
-- [ ] **List View:** `Index.cshtml` with filtering
-- [ ] **Grid Editor:** `Edit.cshtml` with interactive table
-- [ ] **Add Season:** Modal with date validation
-- [ ] **Auto-Save:** HTMX endpoint for cell updates
-- [ ] **Events:** Configure `RateCardEventConfig.cs`
-- [ ] **DTOs:** `RateCardDto`, `RateCardGridDto`, etc.
+**Controller:**
+- [x] `Controllers/RateCardController.cs` — ~500 lines with full CRUD + grid operations
+
+**Views:**
+- [x] `Views/RateCard/Index.cshtml` — Main page with list container
+- [x] `Views/RateCard/_RateCardList.cshtml` — Paginated rate card list
+- [x] `Views/RateCard/_CreateModal.cshtml` — Create new rate card form
+- [x] `Views/RateCard/Edit.cshtml` — Full page editor with grid
+- [x] `Views/RateCard/_RateGrid.cshtml` — Interactive rate grid partial
+- [x] `Views/RateCard/_SeasonModal.cshtml` — Add/Edit season form
+
+**Events:**
+- [x] `Events/RateCardEventConfig.cs` — Event configuration with toasts
+
+### 📝 Implementation Notes
+
+**UpdateRateField Pattern:**
+The grid uses `UpdateRateField` endpoint that updates only ONE field at a time (weekday OR weekend). This prevents race conditions that occurred when both values were sent together - the render-time value of the OTHER field would overwrite concurrent edits.
+
+**Modal Auto-Close:**
+Modals use `hx-on::after-request="if(event.detail.successful) document.getElementById('modal-id').remove()"` pattern since Swap.Htmx doesn't have a built-in `CloseModal()` method.
 
 ---
 

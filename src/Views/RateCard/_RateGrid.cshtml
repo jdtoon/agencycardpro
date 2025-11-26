@@ -80,11 +80,11 @@ else
                                        value="@weekdayRate.ToString("0.##")"
                                        step="0.01"
                                        min="0"
-                                       hx-post="/RateCard/UpdateRate"
-                                       hx-trigger="change, blur"
+                                       hx-post="/RateCard/UpdateRateField"
+                                       hx-trigger="change"
                                        hx-swap="none"
-                                       hx-vals='{"seasonId": @season.Id, "roomTypeId": @roomType.Id, "weekendRate": "@(weekendRate?.ToString("0.##") ?? "")"}'
-                                       name="weekdayRate"
+                                       hx-vals='{"seasonId": @season.Id, "roomTypeId": @roomType.Id, "field": "weekday"}'
+                                       name="value"
                                        placeholder="0">
                             </td>
                             <td>
@@ -92,11 +92,11 @@ else
                                        value="@(weekendRate?.ToString("0.##") ?? "")"
                                        step="0.01"
                                        min="0"
-                                       hx-post="/RateCard/UpdateRate"
-                                       hx-trigger="change, blur"
+                                       hx-post="/RateCard/UpdateRateField"
+                                       hx-trigger="change"
                                        hx-swap="none"
-                                       hx-vals='{"seasonId": @season.Id, "roomTypeId": @roomType.Id, "weekdayRate": "@weekdayRate.ToString("0.##")"}'
-                                       name="weekendRate"
+                                       hx-vals='{"seasonId": @season.Id, "roomTypeId": @roomType.Id, "field": "weekend"}'
+                                       name="value"
                                        placeholder="—">
                             </td>
                         }

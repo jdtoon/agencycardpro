@@ -316,6 +316,52 @@ public class RateCardController : SwapController
     // ===== RATES (Cell Updates) =====
     
     [HttpPost]
+    public async Task<IActionResult> UpdateRateField(int seasonId, int roomTypeId, string field, decimal? value)
+    {
+        var rate = await _context.RoomRates
+            .FirstOrDefaultAsync(r => r.RateSeasonId == seasonId && r.RoomTypeId == roomTypeId);
+
+        if (rate == null)
+        {
+            // Create new rate
+            rate = new RoomRate
+            {
+                RateSeasonId = seasonId,
+                RoomTypeId = roomTypeId,
+                WeekdayRate = 0
+            };
+            _context.RoomRates.Add(rate);
+        }
+
+        // Update only the specific field
+        if (field == "weekday")
+        {
+            rate.WeekdayRate = value ?? 0;
+        }
+        else if (field == "weekend")
+        {
+            rate.WeekendRate = value;
+        }
+
+        await _context.SaveChangesAsync();
+
+        // Update parent rate card timestamp
+        var season = await _context.RateSeasons.FindAsync(seasonId);
+        if (season != null)
+        {
+            var rateCard = await _context.RateCards.FindAsync(season.RateCardId);
+            if (rateCard != null)
+            {
+                rateCard.UpdatedAt = DateTime.UtcNow;
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        return SwapEvent(AppEvents.Ratecard.Rate.Changed).Build();
+    }
+
+    [HttpPost]
+    [Obsolete("Use UpdateRateField instead")]
     public async Task<IActionResult> UpdateRate(int seasonId, int roomTypeId, decimal weekdayRate, decimal? weekendRate)
     {
         var rate = await _context.RoomRates

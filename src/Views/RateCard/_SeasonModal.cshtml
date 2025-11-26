@@ -12,7 +12,7 @@
             <button class="btn btn-outline" style="border:none;" onclick="document.getElementById('season-modal').remove()">✕</button>
         </div>
         <div class="modal-body">
-            <form hx-post="@action" hx-swap="none">
+            <form hx-post="@action" hx-swap="none" hx-on::after-request="if(event.detail.successful) document.getElementById('season-modal').remove()">
                 @if (isEdit)
                 {
                     <input type="hidden" name="Id" value="@Model.Id" />

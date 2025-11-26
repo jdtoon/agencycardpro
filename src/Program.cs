@@ -91,6 +91,14 @@ using (var scope = app.Services.CreateScope())
     {
         db.Database.Migrate();
     }
+    
+    // Seed demo data if enabled (for development/testing only)
+    if (app.Configuration.GetValue<bool>("SeedDemoData"))
+    {
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<DemoDataSeeder>>();
+        var seeder = new DemoDataSeeder(db, logger);
+        seeder.SeedAsync().GetAwaiter().GetResult();
+    }
 }
 
 // Configure the HTTP request pipeline.

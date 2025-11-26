@@ -145,7 +145,7 @@ public class AppDbContext : DbContext
             .Property(x => x.Price)
             .HasPrecision(18, 2);
             
-        // === SEED DATA ===
+        // === SEED DATA (Master Data Only - required for app to function) ===
         SeedMasterData(modelBuilder);
     }
     

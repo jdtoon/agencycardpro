@@ -43,13 +43,14 @@ Travel agencies managing hotel contracts face a daily nightmare:
 4. [Phase 1: Foundation & Inventory (Completed)](#phase-1-foundation--inventory-completed)
 5. [Phase 2: Master Data Expansion (Completed)](#phase-2-master-data-expansion-completed)
 6. [Phase 3: Rate Card Engine (Completed)](#phase-3-rate-card-engine-completed)
-7. [Phase 4: Quote Builder & PDF Engine](#phase-4-quote-builder--pdf-engine)
-8. [Phase 5: Currency & Pricing Engine](#phase-5-currency--pricing-engine)
-9. [Phase 6: Agency Branding & White-Label](#phase-6-agency-branding--white-label)
-10. [Phase 7: User Management & Security](#phase-7-user-management--security)
-11. [Phase 8: Production Readiness](#phase-8-production-readiness)
-12. [Technical Debt & Architecture Notes](#technical-debt--architecture-notes)
-13. [Entity Relationship Diagram](#entity-relationship-diagram)
+7. [Phase 3.5: Rate Category Master Data (Next Up)](#phase-35-rate-category-master-data-next-up)
+8. [Phase 4: Quote Builder & PDF Engine](#phase-4-quote-builder--pdf-engine)
+9. [Phase 5: Currency & Pricing Engine](#phase-5-currency--pricing-engine)
+10. [Phase 6: Agency Branding & White-Label](#phase-6-agency-branding--white-label)
+11. [Phase 7: User Management & Security](#phase-7-user-management--security)
+12. [Phase 8: Production Readiness](#phase-8-production-readiness)
+13. [Technical Debt & Architecture Notes](#technical-debt--architecture-notes)
+14. [Entity Relationship Diagram](#entity-relationship-diagram)
 
 > 📄 **Related Documents:**
 > - [Quote Builder Specification](docs/QUOTE_BUILDER.md) — Detailed design for the PDF generation system
@@ -68,13 +69,15 @@ Travel agencies managing hotel contracts face a daily nightmare:
 | Event System | ✅ Done | `AppEvents` for centralized triggers |
 | Master Data | ✅ Done | Destinations, Suppliers, Room Types, Meal Plans, Currencies |
 | Settings UI | ✅ Done | Full CRUD for all master data entities |
-| Rate Card UI | ✅ Done | Full CRUD with interactive grid editor |
+| Rate Card UI | ✅ Done | Full CRUD with interactive grid editor, multi-type support |
 | Quote Entity | ⚠️ Partial | Basic model, PDF scaffolded, no UI polish |
 | PDF Generation | ⚠️ Partial | Puppeteer service works, template is basic |
 
 ### 🟡 Remaining Gaps
 | Gap | Impact | Priority |
 |-----|--------|----------|
+| Missing Inventory Types (Transfers, Visas) | Cannot price complete packages | 🟠 High |
+| Rate Category Master Data (Flight Classes, etc.) | Cannot manage non-hotel rate rows | 🟠 High |
 | No Quote Builder UI | Cannot generate branded PDFs | 🔴 Critical |
 | No Agency Branding | Cannot white-label | 🟡 Medium |
 | No Authentication | Insecure | 🟠 Required for production |
@@ -87,7 +90,8 @@ Travel agencies managing hotel contracts face a daily nightmare:
 ├────────────────────────┼─────────┼────────────┼─────────────┤
 │ Inventory - Core       │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
 │ Master Data (Settings) │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
-│ Rate Cards             │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
+│ Rate Cards - Hotels    │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
+│ Rate Cards - Other     │ ✅ 90%  │ ✅ 90%     │ ⚠️ Needs Meta│
 │ Quote Builder          │ ⚠️ 40%  │ ⚠️ 20%     │ ⚠️ Basic    │
 │ Currency Conversion    │ ⚠️ 60%  │ ❌ 0%      │ ❌ None     │
 │ Agency Settings        │ ❌ 0%   │ ❌ 0%      │ ❌ None     │
@@ -291,13 +295,14 @@ public class RateCard
     public RateCardStatus Status { get; set; } = RateCardStatus.Draft;
     
     // Relationships
-    public int InventoryItemId { get; set; }      // FK to Hotel
-    public int? DefaultMealPlanId { get; set; }   // FK to MealPlan
+    public int InventoryItemId { get; set; }      // FK to any Inventory Type
+    public int? DefaultMealPlanId { get; set; }   // FK to MealPlan (Hotels only)
     
     // Contract Details
     public required string ContractCurrency { get; set; }  // e.g., "SAR"
     public DateOnly? ValidFrom { get; set; }
     public DateOnly? ValidTo { get; set; }
+    public string? Notes { get; set; }            // Contract remarks, terms
     
     // Metadata
     public DateTime CreatedAt { get; set; }
@@ -315,10 +320,12 @@ public class RateSeason
 {
     public int Id { get; set; }
     public int RateCardId { get; set; }
-    public required string Name { get; set; }  // e.g., "Early Summer"
+    public required string Name { get; set; }  // e.g., "Early Summer" or "Economy Class"
     public DateOnly StartDate { get; set; }
     public DateOnly EndDate { get; set; }
     public int SortOrder { get; set; }
+    public bool IsBlackout { get; set; }       // Sold out / unavailable
+    public string? Notes { get; set; }         // Season-specific remarks
     
     public RateCard? RateCard { get; set; }
     public ICollection<RoomRate> Rates { get; set; }
@@ -328,12 +335,13 @@ public class RoomRate
 {
     public int Id { get; set; }
     public int RateSeasonId { get; set; }
-    public int RoomTypeId { get; set; }           // FK to RoomType (not string!)
+    public int RoomTypeId { get; set; }           // FK to RoomType (Hotels) or placeholder (Others)
     public int? MealPlanId { get; set; }          // Override per rate (optional)
     
-    // Pricing - Weekday/Weekend split
+    // Pricing - Weekday/Weekend split (Hotels) or Single Rate (Others)
     public decimal WeekdayRate { get; set; }
     public decimal? WeekendRate { get; set; }     // Null = same as weekday
+    public bool IsIncluded { get; set; } = true;  // False = exclude from quotes
     
     public RateSeason? Season { get; set; }
     public RoomType? RoomType { get; set; }
@@ -341,39 +349,65 @@ public class RoomRate
 }
 ```
 
-### ✅ 3.2 Rate Card List View
+### ✅ 3.2 Multi-Inventory Type Support
+
+**Rate Cards now support ALL inventory types with context-aware UI:**
+
+| Inventory Type | Rate Grid UI | Season Label | Rate Label |
+|---------------|--------------|--------------|------------|
+| 🏨 Hotel | Full grid: Room Types × Seasons | "Season" | Weekday/Weekend per room |
+| ✈️ Flight | Simplified cards | "Fare Class" | Per Passenger |
+| 🎯 Excursion | Simplified cards | "Pricing Tier" | Per Person |
+| 🚐 Transfer | Simplified cards | "Vehicle Type" | Per Vehicle |
+| 📄 Visa | Simplified cards | "Visa Type" | Per Application |
+
+**Implementation:**
+- `_RateGrid.cshtml` — Full room type grid (Hotels only)
+- `_RateGridSimple.cshtml` — Card-based layout (all other types)
+- `_SeasonModal.cshtml` — Context-aware labels and placeholders
+- `Edit.cshtml` — Hides meal plan for non-hotels, context-aware section headers
+
+### ✅ 3.3 Rate Card List View
 
 **URL:** `/RateCard`
 
 **Features Implemented:**
-- [x] Paginated list of rate cards with hotel info
+- [x] Paginated list of rate cards with inventory info
 - [x] Status badges (Draft 🟡, Active 🟢, Archived ⚫)
+- [x] Type icons (🏨 ✈️ 🎯 🚐 📄)
 - [x] Date range display
 - [x] Currency display
 - [x] Edit/Delete actions
 - [x] Create new rate card modal
-- [x] Filtering by hotel and status
+- [x] **Cascading filters:** Type dropdown → Item dropdown
+- [x] **Hotels-first UX:** Hotel type selected by default
 
-### ✅ 3.3 The Rate Grid Editor (Core Feature)
+### ✅ 3.4 The Rate Grid Editor (Core Feature)
 
 **URL:** `/RateCard/Edit/{id}`
 
 **Features Implemented:**
-- [x] Interactive grid: Room Types (columns) × Seasons (rows)
-- [x] Weekday and Weekend rate inputs per cell
+- [x] Interactive grid: Room Types (rows) × Seasons (columns) — **Hotels**
+- [x] Simplified card layout with single rate input — **Other types**
+- [x] Weekday and Weekend rate inputs per cell (Hotels)
 - [x] Auto-save on blur with single-field updates (prevents race conditions)
 - [x] Toast notifications for save confirmation
-- [x] Add Season modal with date validation
+- [x] Add Season modal with context-aware labels
 - [x] Edit Season modal
 - [x] Delete Season with confirmation
-- [x] Room Type selection from master data
+- [x] Room Type selection from master data (Hotels)
 - [x] Back navigation to list
 - [x] Status change (Activate/Archive)
+- [x] Duplicate rate card action
+- [x] **IsIncluded checkbox** — Toggle room types to include/exclude from quotes
+- [x] **IsBlackout toggle** — Mark seasons as "Sold Out" with disabled inputs
+- [x] **Notes fields** — Rate card notes, season notes displayed in UI
+- [x] **Generate Quote button** — Link to Quote Builder (Active cards only)
 
-### ✅ 3.4 Grid Editor HTMX Behavior
+### ✅ 3.5 Grid Editor HTMX Behavior
 
 ```html
-<!-- Each cell auto-saves on blur with single-field update -->
+<!-- Hotels: Each cell auto-saves on blur with single-field update -->
 <input type="number" 
        class="form-input"
        value="450"
@@ -381,13 +415,23 @@ public class RoomRate
        hx-trigger="blur changed"
        hx-vals='{"seasonId": 1, "roomTypeId": 1, "field": "weekday"}'
        hx-swap="none">
+
+<!-- Non-Hotels: Simplified single rate input -->
+<input type="number" 
+       class="form-input"
+       value="150"
+       hx-post="/RateCard/UpdateSimpleRate"
+       hx-trigger="change"
+       hx-vals='{"seasonId": 1}'
+       hx-swap="none">
 ```
 
 **Implemented Features:**
-- [x] Auto-save on blur
+- [x] Auto-save on blur/change
 - [x] Single-field updates (avoids race conditions when editing multiple cells)
 - [x] Numeric validation
 - [x] Toast feedback on save
+- [x] IsIncluded checkbox with toggle action
 
 **Future Enhancements:**
 - [ ] Tab navigation (move to next cell)
@@ -395,52 +439,239 @@ public class RoomRate
 - [ ] Visual feedback on save (brief green flash)
 - [ ] Undo last change (Ctrl+Z)
 
-### ✅ 3.5 Season Management
+### ✅ 3.6 Season Management
 
 **Add/Edit Season Modal:**
-- [x] Season name input
+- [x] Season name input (context-aware placeholder)
 - [x] Start date picker
 - [x] End date picker
+- [x] Notes textarea
+- [x] IsBlackout toggle (Mark as Sold Out / Unavailable)
 - [x] Auto-close modal on successful save
 - [x] Toast notification for success
 - [x] Sort order management
+- [x] Context-aware labels per inventory type
 
-### ✅ 3.6 Rate Card Events
+### ✅ 3.7 Rate Card Events
 
 ```csharp
 // Implemented in RateCardEventConfig.cs
 RateCard.Created    → Success toast + refresh list
 RateCard.Updated    → Success toast + refresh list
 RateCard.Deleted    → Success toast + refresh list
-Season.Created      → Success toast + refresh grid
+Season.Added        → Success toast + refresh grid
 Season.Updated      → Success toast + refresh grid
 Season.Deleted      → Success toast + refresh grid
-Rate.Updated        → Success toast
+Rate.Changed        → Success toast (no refresh needed)
 ```
 
-### ✅ 3.7 Files Created
+### ✅ 3.8 Files Created/Updated
 
 **Controller:**
-- [x] `Controllers/RateCardController.cs` — ~500 lines with full CRUD + grid operations
+- [x] `Controllers/RateCardController.cs` — ~700 lines with full CRUD + grid operations + multi-type support
 
 **Views:**
-- [x] `Views/RateCard/Index.cshtml` — Main page with list container
-- [x] `Views/RateCard/_RateCardList.cshtml` — Paginated rate card list
-- [x] `Views/RateCard/_CreateModal.cshtml` — Create new rate card form
-- [x] `Views/RateCard/Edit.cshtml` — Full page editor with grid
-- [x] `Views/RateCard/_RateGrid.cshtml` — Interactive rate grid partial
-- [x] `Views/RateCard/_SeasonModal.cshtml` — Add/Edit season form
+- [x] `Views/RateCard/Index.cshtml` — Main page with cascading type/item filters
+- [x] `Views/RateCard/_RateCardList.cshtml` — Rate card list with type icons
+- [x] `Views/RateCard/_CreateModal.cshtml` — Create form with cascading dropdowns
+- [x] `Views/RateCard/Edit.cshtml` — Full page editor with context-aware UI
+- [x] `Views/RateCard/_RateGrid.cshtml` — Interactive rate grid (Hotels)
+- [x] `Views/RateCard/_RateGridSimple.cshtml` — Simplified card layout (Other types)
+- [x] `Views/RateCard/_SeasonModal.cshtml` — Context-aware season form
 
 **Events:**
 - [x] `Events/RateCardEventConfig.cs` — Event configuration with toasts
 
+**Migrations:**
+- [x] `20251126212951_FixRoomRatesIsIncludedDefault.cs` — Set IsIncluded default to true
+
 ### 📝 Implementation Notes
 
 **UpdateRateField Pattern:**
-The grid uses `UpdateRateField` endpoint that updates only ONE field at a time (weekday OR weekend). This prevents race conditions that occurred when both values were sent together - the render-time value of the OTHER field would overwrite concurrent edits.
+The grid uses `UpdateRateField` endpoint that updates only ONE field at a time (weekday OR weekend). This prevents race conditions that occurred when both values were sent together.
+
+**UpdateSimpleRate Pattern:**
+Non-hotel types use `UpdateSimpleRate` endpoint that updates a single rate per season (stored in WeekdayRate field).
 
 **Modal Auto-Close:**
-Modals use `hx-on::after-request="if(event.detail.successful) document.getElementById('modal-id').remove()"` pattern since Swap.Htmx doesn't have a built-in `CloseModal()` method.
+Modals use `hx-on::after-request="if(event.detail.successful) document.getElementById('modal-id').remove()"` pattern.
+
+**Context-Aware UI:**
+The `RateGrid` action checks `InventoryItem.Type` and returns either `_RateGrid.cshtml` (Hotels) or `_RateGridSimple.cshtml` (Others).
+
+---
+
+## Phase 3.5: Rate Category Master Data (Next Up)
+
+**Goal:** Add master data entities for non-hotel rate categories, similar to how Room Types work for Hotels.
+
+### Why This Is Needed
+
+Currently, non-hotel inventory types use a simplified single-rate-per-season model. But real-world pricing needs categories:
+
+| Inventory Type | Categories Needed | Example Values |
+|---------------|-------------------|----------------|
+| ✈️ Flight | Fare Classes | Economy, Premium Economy, Business, First |
+| 🎯 Excursion | Participant Types | Adult, Child, Infant, Private Tour, Group |
+| 🚐 Transfer | Vehicle Types | Sedan, Van, Minibus, Coach, Luxury SUV |
+| 📄 Visa | Visa/Processing Types | Tourist, Business, Transit, Express, Standard |
+
+### 3.5.1 New Master Data Entities
+
+```csharp
+public class FlightClass
+{
+    public int Id { get; set; }
+    public required string Code { get; set; }      // "ECO", "BUS", "FST"
+    public required string Name { get; set; }      // "Economy", "Business", "First"
+    public string? Description { get; set; }
+    public int SortOrder { get; set; }
+    public bool IsActive { get; set; } = true;
+}
+
+public class ExcursionCategory
+{
+    public int Id { get; set; }
+    public required string Code { get; set; }      // "ADT", "CHD", "INF", "PVT"
+    public required string Name { get; set; }      // "Adult", "Child", "Private"
+    public string? Description { get; set; }
+    public int SortOrder { get; set; }
+    public bool IsActive { get; set; } = true;
+}
+
+public class VehicleType
+{
+    public int Id { get; set; }
+    public required string Code { get; set; }      // "SDN", "VAN", "BUS"
+    public required string Name { get; set; }      // "Sedan", "Van", "Coach"
+    public int? Capacity { get; set; }             // Max passengers
+    public string? Description { get; set; }
+    public int SortOrder { get; set; }
+    public bool IsActive { get; set; } = true;
+}
+
+public class VisaType
+{
+    public int Id { get; set; }
+    public required string Code { get; set; }      // "TOU", "BUS", "EXP"
+    public required string Name { get; set; }      // "Tourist", "Business", "Express"
+    public string? Description { get; set; }
+    public int SortOrder { get; set; }
+    public bool IsActive { get; set; } = true;
+}
+```
+
+### 3.5.2 Tasks
+
+- [ ] **Entities:** Create FlightClass, ExcursionCategory, VehicleType, VisaType
+- [ ] **Migration:** Add tables with seed data
+- [ ] **Settings UI:** Add tabs in Settings page for each category type
+- [ ] **Rate Grid Update:** Use appropriate category type based on InventoryItem.Type
+- [ ] **RoomRate Enhancement:** Add nullable FKs for each category type (or use polymorphic approach)
+- [ ] **Validation:** Allow overlapping seasons for Flights (different classes) but not for Hotels
+
+### 3.5.3 Alternative: Generic "Rate Category" Entity
+
+Instead of separate entities, could use a single polymorphic entity:
+
+```csharp
+public class RateCategory
+{
+    public int Id { get; set; }
+    public InventoryType ForType { get; set; }    // Hotel, Flight, Excursion, etc.
+    public required string Code { get; set; }
+    public required string Name { get; set; }
+    public string? Description { get; set; }
+    public int? Capacity { get; set; }            // For vehicles
+    public int SortOrder { get; set; }
+    public bool IsActive { get; set; } = true;
+}
+```
+
+**Pros:** Single table, simpler queries
+**Cons:** Mixed data, capacity only relevant for transfers
+
+### 3.5.4 Inventory Type Seed Data Needed
+
+Add missing inventory types to test data:
+- [x] Transfer examples (Airport Transfer JED-Makkah, City Tour)
+- [x] Visa examples (Saudi Tourist Visa, UAE Business Visa)
+
+---
+
+## Phase 3.5: Rate Category Master Data (Next Up)
+
+**Goal:** Add structured category/classification systems for non-hotel inventory types, similar to how Room Types work for Hotels.
+
+### The Problem
+
+Hotels have `RoomType` entities (Standard Room, Suite, etc.) that appear in the rate grid and allow different pricing per room type. Other inventory types don't have this metadata yet, which limits rate flexibility:
+
+| Inventory Type | Needs Classification For |
+|---------------|-------------------------|
+| **Flight** | Fare Classes (Economy, Business, First Class) |
+| **Excursion** | Ticket Types (Adult, Child, Senior, Group) |
+| **Transfer** | Vehicle Types (Sedan, SUV, Van, Bus) |
+| **Visa** | Processing Types (Standard, Express, Emergency) |
+
+### 3.5.1 New Entities Required
+
+```
+FlightClass
+├─ Id, Code, Name, Description, SortOrder
+├─ Examples: "Y" Economy, "J" Business, "F" First
+
+TransferVehicleType  
+├─ Id, Code, Name, Capacity, Description, SortOrder
+├─ Examples: Sedan (3 pax), SUV (5 pax), Van (12 pax)
+
+VisaProcessingType
+├─ Id, Code, Name, ProcessingDays, Description, SortOrder
+├─ Examples: Standard (7 days), Express (3 days), Emergency (24hr)
+
+ExcursionTicketType
+├─ Id, Code, Name, AgeRange, Description, SortOrder  
+├─ Examples: Adult (12+), Child (2-11), Infant (0-2)
+```
+
+### 3.5.2 Implementation Tasks
+
+**Database & Entities:**
+- [ ] Create `FlightClass` entity
+- [ ] Create `TransferVehicleType` entity
+- [ ] Create `VisaProcessingType` entity
+- [ ] Create `ExcursionTicketType` entity
+- [ ] Add navigation properties to `RateSeason` or `RoomRate` as needed
+- [ ] Migration with seed data for common values
+
+**Controller Updates:**
+- [ ] Update `RateCardController.CreateSeason` to create category-based rates
+- [ ] Update `RateCardController.RateGrid` to pass categories to views
+- [ ] Add category management to Settings if needed
+
+**View Updates:**
+- [ ] Update `_RateGridSimple.cshtml` to show category rows (like room types)
+- [ ] Update `_SeasonModal.cshtml` to optionally select categories
+- [ ] Add category selection in Edit page (like Meal Plan for hotels)
+
+**Validation:**
+- [ ] Flights: Allow overlapping dates if different fare classes
+- [ ] Same-category dates should not overlap (like room types)
+
+### 3.5.3 Alternative: Unified RateCategory Entity
+
+Instead of 4 separate entities, could use a single polymorphic approach:
+
+```
+RateCategory
+├─ Id, InventoryType (enum), Code, Name, Description, SortOrder
+├─ Capacity? (for vehicles), ProcessingDays? (for visas), AgeRange? (for tickets)
+```
+
+**Pros:** Single table, simpler queries, easier to add new types
+**Cons:** Nullable fields, less type-specific validation
+
+**Recommendation:** Start with unified `RateCategory` entity for simplicity, refactor to separate entities only if domain logic diverges significantly.
 
 ---
 

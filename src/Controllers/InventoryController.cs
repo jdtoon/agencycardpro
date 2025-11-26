@@ -1,5 +1,6 @@
 using AgencyCardPro.Data;
 using AgencyCardPro.Data.Entities;
+using AgencyCardPro.Events;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Swap.Htmx;
@@ -16,9 +17,17 @@ public class InventoryController : SwapController
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(int page = 1)
     {
-        var items = await _context.InventoryItems.ToListAsync();
+        int pageSize = 10;
+        var items = await PaginatedList<InventoryItem>.CreateAsync(
+            _context.InventoryItems.OrderByDescending(x => x.Id), page, pageSize);
+
+        if (Request.Headers["HX-Target"] == "inventory-grid")
+        {
+            return PartialView("_InventoryGrid", items);
+        }
+            
         return SwapView(items);
     }
 
@@ -42,11 +51,8 @@ public class InventoryController : SwapController
         _context.InventoryItems.Add(item);
         await _context.SaveChangesAsync();
 
-        var items = await _context.InventoryItems.ToListAsync();
-
-        return SwapResponse()
-            .WithView("Index", items) // Refresh the whole list for now, or we could append
-            .WithSuccessToast("Item added successfully!")
-            .Build();
+        // Use the event system to trigger the update
+        // The configuration in InventoryEventConfig will handle the partial refresh
+        return SwapEvent(AppEvents.Inventory.Item.Created).Build();
     }
 }

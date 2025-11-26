@@ -1,4 +1,4 @@
-@model List<AgencyCardPro.Data.Entities.InventoryItem>
+@model AgencyCardPro.Data.PaginatedList<AgencyCardPro.Data.Entities.InventoryItem>
 
 @{
     ViewData["Title"] = "Inventory";
@@ -26,30 +26,7 @@
     </div>
 
     <!-- Inventory Grid -->
-    <div class="inventory-grid" id="inventory-grid">
-        @foreach (var item in Model)
-        {
-            <div class="destination-card">
-                <div class="destination-img">
-                    @if (!string.IsNullOrEmpty(item.ImageUrl))
-                    {
-                        <img src="@item.ImageUrl" alt="@item.Name" style="width: 100%; height: 100%; object-fit: cover;">
-                    }
-                    else
-                    {
-                        <span>🏨</span>
-                    }
-                </div>
-                <div class="destination-info">
-                    <div class="destination-title">@item.Name</div>
-                    <div class="destination-count">@item.Type</div>
-                    <div style="font-size: 0.75rem; color: #6B7280; margin-top: 0.5rem;">
-                        @item.Supplier • @item.BaseCost.ToString("C")
-                    </div>
-                </div>
-            </div>
-        }
-    </div>
+    <partial name="_InventoryGrid" model="Model" />
 </div>
 
 <div id="modal-container"></div>

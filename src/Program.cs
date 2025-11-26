@@ -70,7 +70,10 @@ builder.Services.AddControllersWithViews(options =>
     // Accept both 123.45 and 123,45 for decimal inputs
     options.ModelBinderProviders.Insert(0, new AgencyCardPro.Infrastructure.InvariantDecimalModelBinderProvider());
 });
-builder.Services.AddSwapHtmx();
+builder.Services.AddSwapHtmx(options =>
+{
+    options.AddConfig<AgencyCardPro.Events.InventoryEventConfig>();
+});
 
 var app = builder.Build();
 

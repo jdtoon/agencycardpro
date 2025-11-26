@@ -71,7 +71,8 @@ Travel agencies managing hotel contracts face a daily nightmare:
 ┌────────────────────────┬─────────┬────────────┬─────────────┐
 │ Module                 │ Backend │ Frontend   │ Integration │
 ├────────────────────────┼─────────┼────────────┼─────────────┤
-│ Inventory              │ ✅ 100% │ ✅ 90%     │ ✅ Working  │
+│ Inventory - Core       │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
+│ Inventory - Polish     │ ⚠️ 20%  │ ⚠️ 20%     │ ⚠️ Partial  │
 │ Rate Cards             │ ⚠️ 30%  │ ❌ 0%      │ ❌ None     │
 │ Quote Builder          │ ⚠️ 40%  │ ⚠️ 20%     │ ⚠️ Basic    │
 │ Currency               │ ❌ 0%   │ ❌ 0%      │ ❌ None     │
@@ -155,12 +156,90 @@ The Quote Builder is where **value is delivered to the user**:
 - [x] Custom CSS framework (Tailwind-inspired)
 - [x] Docker support (`Dockerfile`, `docker-compose.yml`)
 
-### ✅ Inventory Module
+### ✅ Inventory Module — Core
 - [x] `InventoryItem` entity (Hotels, Flights, Excursions, etc.)
 - [x] HTMX-driven Search, Tabs, Pagination
 - [x] Event-driven architecture (`AppEvents.Inventory.*`)
 - [x] DTO pattern (`InventoryItemDto`, `InventoryFilterDto`, `InventoryPaginationDto`)
 - [x] Create modal with form validation
+- [x] **Swap.Htmx State Management Pattern** — Hidden fields as single source of truth
+- [x] **Coordinated Component Updates** — Tabs, Search, Pagination, Grid all sync via `State.Changed` event
+
+### 🔧 Inventory Module — Polish & Completion
+
+**Goal:** Make the Inventory module production-ready with full CRUD, UX polish, and robust error handling.
+
+#### 1.1 Edit & Delete Operations
+- [ ] **Edit Modal** — Click item card to open edit form pre-populated with current values
+- [ ] **Delete Confirmation** — Modal with "Are you sure?" before deletion
+- [ ] **Inline Edit** — Quick edit for name/supplier directly in the grid (optional enhancement)
+- [ ] **Events:** `AppEvents.Inventory.Item.Updated`, `AppEvents.Inventory.Item.Deleted`
+
+#### 1.2 Image Management
+- [ ] **Image Upload** — Integrate R2StorageService into Create/Edit modals
+- [ ] **Image Preview** — Show thumbnail in modal before saving
+- [ ] **Placeholder Images** — Type-specific icons (🏨 Hotel, ✈️ Flight, 🎯 Excursion) when no image
+- [ ] **Image Gallery** — Click to view full-size image in lightbox
+
+#### 1.3 Empty & Loading States
+- [ ] **Empty State** — Friendly message when no items match filter: "No hotels found. Create your first hotel!"
+- [ ] **Loading Indicator** — Show spinner during HTMX requests (use `hx-indicator`)
+- [ ] **Error State** — Display error toast if request fails
+
+#### 1.4 Bulk Operations
+- [ ] **Multi-Select** — Checkbox on each card for bulk selection
+- [ ] **Bulk Delete** — Delete multiple items at once
+- [ ] **Bulk Type Change** — Change type for multiple items
+
+#### 1.5 Sorting & Advanced Filtering
+- [ ] **Sort By Dropdown** — Name (A-Z), Name (Z-A), Newest, Oldest, Price (Low-High), Price (High-Low)
+- [ ] **Price Range Filter** — Min/Max base cost slider or inputs
+- [ ] **Supplier Filter** — Dropdown to filter by supplier (once Suppliers entity exists)
+
+#### 1.6 Card Design Enhancements
+- [ ] **Hover Effects** — Subtle shadow/scale on hover
+- [ ] **Quick Actions** — Edit/Delete icons appear on hover
+- [ ] **Status Badge** — Active/Inactive indicator
+- [ ] **Rating Display** — Star rating if applicable (for hotels)
+
+#### 1.7 URL State & Deep Linking
+- [ ] **URL Reflects State** — `?type=Hotel&search=marriott&page=2&pageSize=10`
+- [ ] **Shareable URLs** — Copy URL to share exact filtered view
+- [ ] **Browser Back/Forward** — Proper history navigation with `hx-push-url`
+
+#### 1.8 Keyboard Navigation
+- [ ] **Search Focus** — Press `/` to focus search input
+- [ ] **Tab Navigation** — Arrow keys or number keys (1-4) to switch tabs
+- [ ] **Close Modal** — Press `Escape` to close modals
+
+#### 1.9 Form Validation & UX
+- [ ] **Client-Side Validation** — Required field indicators, input masks
+- [ ] **Server-Side Validation** — Return validation errors to modal without closing
+- [ ] **Success Feedback** — Toast notification "Hotel created successfully!"
+- [ ] **Duplicate Detection** — Warn if item with same name already exists
+
+#### 1.10 Performance & Polish
+- [ ] **Debounced Search** — Already done (500ms), verify it feels right
+- [ ] **Optimistic UI** — Immediately show changes, revert if server fails
+- [ ] **Skeleton Loading** — Show placeholder cards while loading
+- [ ] **Infinite Scroll** — Alternative to pagination (optional)
+
+#### 🎯 Inventory Quick Wins (Recommended Order)
+
+These items provide the most user value with least effort:
+
+| Priority | Task | Effort | Impact |
+|----------|------|--------|--------|
+| 1️⃣ | Edit Modal | 🟢 Low | 🔴 High — Can't modify items without it |
+| 2️⃣ | Delete with Confirmation | 🟢 Low | 🔴 High — Can't remove items |
+| 3️⃣ | Empty State Message | 🟢 Low | 🟡 Med — Better UX when no results |
+| 4️⃣ | Loading Indicator | 🟢 Low | 🟡 Med — Users know something is happening |
+| 5️⃣ | Success Toast | 🟢 Low | 🟡 Med — Feedback on actions |
+| 6️⃣ | Sort By Dropdown | 🟡 Med | 🟡 Med — Users can organize data |
+| 7️⃣ | Image Upload | 🟡 Med | 🟡 Med — R2 service exists, just wire it up |
+| 8️⃣ | Hover Quick Actions | 🟢 Low | 🟢 Low — Nice polish |
+| 9️⃣ | Keyboard Shortcuts | 🟢 Low | 🟢 Low — Power user feature |
+| 🔟 | Bulk Operations | 🔴 High | 🟢 Low — Nice to have |
 
 ---
 
@@ -860,6 +939,156 @@ The `demo-app/` folder contains static HTML prototypes that define the target UX
 │  [+ Add Season]  [+ Add Room Type]                               │
 └──────────────────────────────────────────────────────────────────┘
 ```
+
+---
+
+## Appendix: Swap.Htmx Patterns & Best Practices
+
+This section documents the patterns learned while building the Inventory module. Apply these consistently across all modules.
+
+### Pattern 1: Hidden Fields as Single Source of Truth
+
+When multiple components need to share state (filters, pagination, search), use hidden fields in the parent view:
+
+```html
+<!-- Index.cshtml - Shared state -->
+<input type="hidden" id="inventory-type" name="type" value="@filter.Type" />
+<input type="hidden" id="inventory-search-value" name="search" value="@filter.Search" />
+<input type="hidden" id="inventory-page-size" name="pageSize" value="@filter.PageSize" />
+<input type="hidden" id="inventory-page" name="page" value="@Model.PageIndex" />
+```
+
+**Why:** Components can read/write these fields, and they persist across partial updates.
+
+### Pattern 2: `hx-vals` for Explicit Values, `hx-include` for Shared State
+
+```html
+<!-- Tab click: Override type, include other state -->
+<a hx-get="@Url.Action("Index")"
+   hx-vals='{"type": "Hotel", "page": 1}'
+   hx-include="#inventory-search-value, #inventory-page-size">
+```
+
+- `hx-vals` — Values you're explicitly setting (wins over includes)
+- `hx-include` — Values from other components you want to preserve
+
+### Pattern 3: `hx-on::before-request` for State Sync
+
+**Critical:** Update hidden fields BEFORE the request, not after!
+
+```html
+<a hx-get="@Url.Action("Index")"
+   hx-vals='{"type": "Hotel", "page": 1}'
+   hx-on::before-request="document.getElementById('inventory-type').value='Hotel'; document.getElementById('inventory-page').value='1'">
+```
+
+**Why:** The server response triggers `State.Changed` event. Other components listening to this event will fire requests immediately. If you use `after-request`, the hidden fields won't be updated yet when those requests fire.
+
+**Timing:**
+1. User clicks → `before-request` fires → hidden fields updated
+2. Request sent to server
+3. Server returns response with `HX-Trigger: inventory.state.changed`
+4. Tabs/Pagination/Search detect event → fire refresh requests
+5. They read hidden fields (which now have correct values!)
+
+### Pattern 4: Event-Driven Component Coordination
+
+Define events in `AppEvents.cs`:
+```csharp
+public static class Inventory
+{
+    public static class Data
+    {
+        public const string Changed = "inventory.data.changed";  // Grid content changed
+    }
+    public static class State
+    {
+        public const string Changed = "inventory.state.changed"; // Filter/page state changed
+    }
+}
+```
+
+Components listen for events:
+```html
+<!-- Tabs refresh when state changes -->
+<div id="inventory-tabs"
+     hx-get="@Url.Action("Tabs")"
+     hx-trigger="@AppEvents.Inventory.State.Changed from:body"
+     hx-include="#inventory-type, #inventory-search-value, #inventory-page-size">
+```
+
+Server triggers events:
+```csharp
+return SwapResponse()
+    .WithView("_InventoryGrid", model)
+    .WithTrigger(AppEvents.Inventory.State.Changed)
+    .Build();
+```
+
+### Pattern 5: `hx-swap="outerHTML"` for Full Replacement
+
+When targeting another element, always specify `outerHTML` to replace the entire element:
+
+```html
+<input hx-get="@Url.Action("Index")"
+       hx-target="#inventory-grid"
+       hx-swap="outerHTML">
+```
+
+**Why:** The partial view returns `<div id="inventory-grid">...</div>`. With `innerHTML` (default), you'd nest divs. With `outerHTML`, you replace the whole thing.
+
+### Pattern 6: Self-Refreshing Components
+
+Components that need to refresh themselves include their own wrapper with event trigger:
+
+```html
+<div id="inventory-pagination"
+     hx-get="@Url.Action("Pagination")"
+     hx-trigger="@AppEvents.Inventory.State.Changed from:body"
+     hx-include="#inventory-type, #inventory-search-value, #inventory-page-size, #inventory-page"
+     hx-swap="outerHTML">
+    <!-- Pagination buttons here -->
+</div>
+```
+
+### Pattern 7: Controller Response Patterns
+
+**Full page load (navigation):**
+```csharp
+ViewData["FilterModel"] = filterDto;
+return SwapView(paginationDto);  // Returns full Index.cshtml
+```
+
+**Partial update (HTMX targeting grid):**
+```csharp
+if (Request.Headers["HX-Target"] == "inventory-grid")
+{
+    return SwapResponse()
+        .WithView("_InventoryGrid", paginationDto)
+        .WithTrigger(AppEvents.Inventory.State.Changed)
+        .Build();
+}
+```
+
+### Pattern 8: Naming Conventions
+
+| Element | Naming Pattern | Example |
+|---------|---------------|---------|
+| Hidden field IDs | `{module}-{field}` | `inventory-type`, `inventory-search-value` |
+| Component wrapper IDs | `{module}-{component}` | `inventory-grid`, `inventory-tabs` |
+| Events | `{module}.{category}.{action}` | `inventory.state.changed` |
+| Partial views | `_{ComponentName}.cshtml` | `_InventoryGrid.cshtml` |
+| DTOs | `{Entity}{Purpose}Dto` | `InventoryFilterDto`, `InventoryPaginationDto` |
+
+### Anti-Patterns to Avoid
+
+❌ **Don't use `hx-on::after-request` for state sync** — Other components will read stale values
+
+❌ **Don't include the triggering element's hidden field** — Use `hx-vals` for its value, it sends itself automatically if it has a `name`
+
+❌ **Don't forget `hx-swap="outerHTML"` when targeting other elements** — Leads to nested DOM elements
+
+❌ **Don't rely on form serialization for complex multi-component state** — Use hidden fields as explicit state store
 
 **Quote Builder (from `quote-builder.html`):**
 ```

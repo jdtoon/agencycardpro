@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory - AgencyCardPro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            AgencyCard<span>Pro</span>
+        </div>
+        <nav class="nav-menu">
+            <a href="index.html" class="nav-item">
+                <span class="nav-icon">📊</span> Dashboard
+            </a>
+            <a href="rate-card.html" class="nav-item">
+                <span class="nav-icon">📅</span> Rate Cards
+            </a>
+            <a href="inventory.html" class="nav-item active">
+                <span class="nav-icon">🏨</span> Inventory
+            </a>
+            <a href="currencies.html" class="nav-item">
+                <span class="nav-icon">💱</span> Currencies
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">⚙️</span> Settings
+            </a>
+        </nav>
+        <div class="user-profile">
+            <div class="avatar">JD</div>
+            <div class="user-info">
+                <div style="font-weight: 600; font-size: 0.875rem;">John Doe</div>
+                <div style="font-size: 0.75rem; color: #9CA3AF;">Admin</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header>
+            <h1 class="page-title">Inventory Management</h1>
+            <div class="header-actions">
+                <button class="btn btn-primary">+ Add New</button>
+            </div>
+        </header>
+
+        <div class="content-scroll">
+            
+            <div class="tabs">
+                <div class="tab active">Destinations</div>
+                <div class="tab">Hotels</div>
+                <div class="tab">Suppliers</div>
+                <div class="tab">Room Types</div>
+            </div>
+
+            <!-- Destinations Grid -->
+            <div class="inventory-grid">
+                <div class="destination-card">
+                    <div class="destination-img">🕋</div>
+                    <div class="destination-info">
+                        <div class="destination-title">Makkah</div>
+                        <div class="destination-count">12 Hotels</div>
+                    </div>
+                </div>
+                <div class="destination-card">
+                    <div class="destination-img">🕌</div>
+                    <div class="destination-info">
+                        <div class="destination-title">Madinah</div>
+                        <div class="destination-count">8 Hotels</div>
+                    </div>
+                </div>
+                <div class="destination-card">
+                    <div class="destination-img">🗼</div>
+                    <div class="destination-info">
+                        <div class="destination-title">Paris</div>
+                        <div class="destination-count">5 Hotels</div>
+                    </div>
+                </div>
+                <div class="destination-card">
+                    <div class="destination-img">🎡</div>
+                    <div class="destination-info">
+                        <div class="destination-title">London</div>
+                        <div class="destination-count">3 Hotels</div>
+                    </div>
+                </div>
+                <div class="destination-card">
+                    <div class="destination-img">🏝️</div>
+                    <div class="destination-info">
+                        <div class="destination-title">Maldives</div>
+                        <div class="destination-count">2 Resorts</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem;">
+                <h3 style="margin-bottom: 1rem; font-size: 1rem;">Recent Hotels</h3>
+                <div class="card">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Destination</th>
+                                <th>Rating</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Grand Makkah Hotel</td>
+                                <td>Makkah</td>
+                                <td>⭐⭐⭐⭐⭐</td>
+                                <td><span class="status-badge status-active">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td>Pullman ZamZam</td>
+                                <td>Madinah</td>
+                                <td>⭐⭐⭐⭐⭐</td>
+                                <td><span class="status-badge status-active">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td>Hilton Suites</td>
+                                <td>Makkah</td>
+                                <td>⭐⭐⭐⭐</td>
+                                <td><span class="status-badge status-draft">Inactive</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>

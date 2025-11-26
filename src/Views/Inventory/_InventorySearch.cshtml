@@ -7,6 +7,7 @@
         <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #9CA3AF;">🔍</span>
         <input type="text" 
                id="inventory-search-input"
+               name="search"
                class="form-input" 
                placeholder="Search by name or supplier..." 
                value="@Model?.Search"
@@ -14,8 +15,9 @@
                hx-trigger="keyup changed delay:500ms, search" 
                hx-target="#inventory-grid"
                hx-swap="outerHTML"
-               hx-include="#inventory-type, #inventory-page-size, #inventory-search-value"
-               hx-on::before-request="document.getElementById('inventory-search-value').value=this.value"
+               hx-include="#inventory-type, #inventory-page-size"
+               hx-vals='{"page": 1}'
+               hx-on::after-request="document.getElementById('inventory-search-value').value=this.value; document.getElementById('inventory-page').value='1'"
                hx-push-url="true"
                style="padding-left: 2.5rem; width: 100%;">
     </div>
@@ -23,13 +25,15 @@
     <div style="display: flex; align-items: center; gap: 0.5rem;">
         <span style="font-size: 0.875rem; color: #6B7280;">Show:</span>
         <select id="page-size-select"
+                name="pageSize"
                 class="form-input" 
                 style="width: auto; padding: 0.5rem;"
                 hx-get="@Url.Action("Index")"
                 hx-target="#inventory-grid"
                 hx-swap="outerHTML"
-                hx-include="#inventory-type, #inventory-search-value, #inventory-page-size"
-                hx-on::before-request="document.getElementById('inventory-page-size').value=this.value"
+                hx-include="#inventory-type, #inventory-search-value"
+                hx-vals='{"page": 1}'
+                hx-on::after-request="document.getElementById('inventory-page-size').value=this.value; document.getElementById('inventory-page').value='1'"
                 hx-push-url="true">
             @{
                 var ps = Model?.PageSize ?? 10;

@@ -25,6 +25,7 @@
     <input type="hidden" id="inventory-type" name="type" value="@filter.Type" />
     <input type="hidden" id="inventory-search-value" name="search" value="@filter.Search" />
     <input type="hidden" id="inventory-page-size" name="pageSize" value="@filter.PageSize" />
+    <input type="hidden" id="inventory-page" name="page" value="@Model.PageIndex" />
     
     <div id="inventory-search-bar">
         <partial name="_InventorySearch" model="filter" />

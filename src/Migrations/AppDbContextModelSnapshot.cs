@@ -17,11 +17,189 @@ namespace AgencyCardPro.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "9.0.11");
 
+            modelBuilder.Entity("AgencyCardPro.Data.Entities.Currency", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("DefaultMarkup")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("ExchangeRate")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsBaseCurrency")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("LastApiUpdate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("LastManualUpdate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("RoundingRule")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Symbol")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("Currencies");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "USD",
+                            DefaultMarkup = 0m,
+                            ExchangeRate = 1m,
+                            IsActive = true,
+                            IsBaseCurrency = true,
+                            Name = "US Dollar",
+                            RoundingRule = 0,
+                            Symbol = "$"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "EUR",
+                            DefaultMarkup = 0m,
+                            ExchangeRate = 0.92m,
+                            IsActive = true,
+                            IsBaseCurrency = false,
+                            Name = "Euro",
+                            RoundingRule = 0,
+                            Symbol = "€"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "GBP",
+                            DefaultMarkup = 0m,
+                            ExchangeRate = 0.79m,
+                            IsActive = true,
+                            IsBaseCurrency = false,
+                            Name = "British Pound",
+                            RoundingRule = 0,
+                            Symbol = "£"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Code = "SAR",
+                            DefaultMarkup = 0m,
+                            ExchangeRate = 3.75m,
+                            IsActive = true,
+                            IsBaseCurrency = false,
+                            Name = "Saudi Riyal",
+                            RoundingRule = 0,
+                            Symbol = "﷼"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Code = "AED",
+                            DefaultMarkup = 0m,
+                            ExchangeRate = 3.67m,
+                            IsActive = true,
+                            IsBaseCurrency = false,
+                            Name = "UAE Dirham",
+                            RoundingRule = 0,
+                            Symbol = "د.إ"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Code = "INR",
+                            DefaultMarkup = 0m,
+                            ExchangeRate = 83.5m,
+                            IsActive = true,
+                            IsBaseCurrency = false,
+                            Name = "Indian Rupee",
+                            RoundingRule = 0,
+                            Symbol = "₹"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Code = "PKR",
+                            DefaultMarkup = 0m,
+                            ExchangeRate = 278m,
+                            IsActive = true,
+                            IsBaseCurrency = false,
+                            Name = "Pakistani Rupee",
+                            RoundingRule = 0,
+                            Symbol = "₨"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Code = "EGP",
+                            DefaultMarkup = 0m,
+                            ExchangeRate = 30.9m,
+                            IsActive = true,
+                            IsBaseCurrency = false,
+                            Name = "Egyptian Pound",
+                            RoundingRule = 0,
+                            Symbol = "E£"
+                        });
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Data.Entities.Destination", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Country")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CoverImageUrl")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name");
+
+                    b.ToTable("Destinations");
+                });
+
             modelBuilder.Entity("AgencyCardPro.Data.Entities.InventoryItem", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("Address")
+                        .HasColumnType("TEXT");
 
                     b.Property<decimal>("BaseCost")
                         .HasPrecision(18, 2)
@@ -30,6 +208,9 @@ namespace AgencyCardPro.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("DestinationId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("ImageUrl")
                         .HasColumnType("TEXT");
 
@@ -37,15 +218,103 @@ namespace AgencyCardPro.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("Rating")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Supplier")
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("SupplierId")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int>("Type")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("DestinationId");
+
+                    b.HasIndex("SupplierId");
+
                     b.ToTable("InventoryItems");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Data.Entities.MealPlan", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("MealPlans");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "RO",
+                            Description = "No meals included",
+                            IsActive = true,
+                            Name = "Room Only",
+                            SortOrder = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "BB",
+                            Description = "Breakfast included",
+                            IsActive = true,
+                            Name = "Bed & Breakfast",
+                            SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "HB",
+                            Description = "Breakfast and dinner included",
+                            IsActive = true,
+                            Name = "Half Board",
+                            SortOrder = 3
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Code = "FB",
+                            Description = "All meals included",
+                            IsActive = true,
+                            Name = "Full Board",
+                            SortOrder = 4
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Code = "AI",
+                            Description = "All meals, snacks, and beverages included",
+                            IsActive = true,
+                            Name = "All Inclusive",
+                            SortOrder = 5
+                        });
                 });
 
             modelBuilder.Entity("AgencyCardPro.Data.Entities.Quote", b =>
@@ -138,9 +407,15 @@ namespace AgencyCardPro.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("Currency")
+                    b.Property<string>("ContractCurrency")
                         .IsRequired()
                         .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("DefaultMealPlanId")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int>("InventoryItemId")
                         .HasColumnType("INTEGER");
@@ -149,7 +424,21 @@ namespace AgencyCardPro.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("ValidFrom")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("ValidTo")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("DefaultMealPlanId");
 
                     b.HasIndex("InventoryItemId");
 
@@ -165,7 +454,14 @@ namespace AgencyCardPro.Migrations
                     b.Property<DateOnly>("EndDate")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("RateCardId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SortOrder")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateOnly>("StartDate")
@@ -184,22 +480,159 @@ namespace AgencyCardPro.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<decimal>("Price")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("TEXT");
+                    b.Property<int?>("MealPlanId")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int>("RateSeasonId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("RoomType")
-                        .IsRequired()
+                    b.Property<int>("RoomTypeId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("WeekdayRate")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal?>("WeekendRate")
+                        .HasPrecision(18, 2)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("MealPlanId");
+
                     b.HasIndex("RateSeasonId");
 
+                    b.HasIndex("RoomTypeId");
+
                     b.ToTable("RoomRates");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Data.Entities.RoomType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("RoomTypes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            IsActive = true,
+                            Name = "Single Room",
+                            SortOrder = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            IsActive = true,
+                            Name = "Double Room",
+                            SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = 3,
+                            IsActive = true,
+                            Name = "Twin Room",
+                            SortOrder = 3
+                        },
+                        new
+                        {
+                            Id = 4,
+                            IsActive = true,
+                            Name = "Triple Room",
+                            SortOrder = 4
+                        },
+                        new
+                        {
+                            Id = 5,
+                            IsActive = true,
+                            Name = "Quad Room",
+                            SortOrder = 5
+                        },
+                        new
+                        {
+                            Id = 6,
+                            IsActive = true,
+                            Name = "Suite",
+                            SortOrder = 6
+                        },
+                        new
+                        {
+                            Id = 7,
+                            IsActive = true,
+                            Name = "Family Room",
+                            SortOrder = 7
+                        });
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Data.Entities.Supplier", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ContactEmail")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ContactName")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ContactPhone")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name");
+
+                    b.ToTable("Suppliers");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Data.Entities.InventoryItem", b =>
+                {
+                    b.HasOne("AgencyCardPro.Data.Entities.Destination", "Destination")
+                        .WithMany("InventoryItems")
+                        .HasForeignKey("DestinationId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("AgencyCardPro.Data.Entities.Supplier", "SupplierEntity")
+                        .WithMany("InventoryItems")
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Destination");
+
+                    b.Navigation("SupplierEntity");
                 });
 
             modelBuilder.Entity("AgencyCardPro.Data.Entities.QuoteLineItem", b =>
@@ -221,11 +654,18 @@ namespace AgencyCardPro.Migrations
 
             modelBuilder.Entity("AgencyCardPro.Data.Entities.RateCard", b =>
                 {
+                    b.HasOne("AgencyCardPro.Data.Entities.MealPlan", "DefaultMealPlan")
+                        .WithMany("RateCards")
+                        .HasForeignKey("DefaultMealPlanId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("AgencyCardPro.Data.Entities.InventoryItem", "InventoryItem")
                         .WithMany("RateCards")
                         .HasForeignKey("InventoryItemId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("DefaultMealPlan");
 
                     b.Navigation("InventoryItem");
                 });
@@ -243,18 +683,45 @@ namespace AgencyCardPro.Migrations
 
             modelBuilder.Entity("AgencyCardPro.Data.Entities.RoomRate", b =>
                 {
+                    b.HasOne("AgencyCardPro.Data.Entities.MealPlan", "MealPlan")
+                        .WithMany("RoomRates")
+                        .HasForeignKey("MealPlanId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("AgencyCardPro.Data.Entities.RateSeason", "Season")
                         .WithMany("Rates")
                         .HasForeignKey("RateSeasonId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("AgencyCardPro.Data.Entities.RoomType", "RoomType")
+                        .WithMany("RoomRates")
+                        .HasForeignKey("RoomTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("MealPlan");
+
+                    b.Navigation("RoomType");
+
                     b.Navigation("Season");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Data.Entities.Destination", b =>
+                {
+                    b.Navigation("InventoryItems");
                 });
 
             modelBuilder.Entity("AgencyCardPro.Data.Entities.InventoryItem", b =>
                 {
                     b.Navigation("RateCards");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Data.Entities.MealPlan", b =>
+                {
+                    b.Navigation("RateCards");
+
+                    b.Navigation("RoomRates");
                 });
 
             modelBuilder.Entity("AgencyCardPro.Data.Entities.Quote", b =>
@@ -270,6 +737,16 @@ namespace AgencyCardPro.Migrations
             modelBuilder.Entity("AgencyCardPro.Data.Entities.RateSeason", b =>
                 {
                     b.Navigation("Rates");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Data.Entities.RoomType", b =>
+                {
+                    b.Navigation("RoomRates");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Data.Entities.Supplier", b =>
+                {
+                    b.Navigation("InventoryItems");
                 });
 #pragma warning restore 612, 618
         }

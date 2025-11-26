@@ -9,6 +9,14 @@ public class AppDbContext : DbContext
     {
     }
 
+    // Master Data
+    public DbSet<RoomType> RoomTypes { get; set; }
+    public DbSet<MealPlan> MealPlans { get; set; }
+    public DbSet<Currency> Currencies { get; set; }
+    public DbSet<Destination> Destinations { get; set; }
+    public DbSet<Supplier> Suppliers { get; set; }
+    
+    // Core Entities
     public DbSet<InventoryItem> InventoryItems { get; set; }
     public DbSet<RateCard> RateCards { get; set; }
     public DbSet<RateSeason> RateSeasons { get; set; }
@@ -20,26 +28,77 @@ public class AppDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        // InventoryItem
+        // === MASTER DATA ===
+        
+        // RoomType
+        modelBuilder.Entity<RoomType>()
+            .HasIndex(x => x.Name)
+            .IsUnique();
+
+        // MealPlan
+        modelBuilder.Entity<MealPlan>()
+            .HasIndex(x => x.Code)
+            .IsUnique();
+
+        // Currency
+        modelBuilder.Entity<Currency>()
+            .HasIndex(x => x.Code)
+            .IsUnique();
+            
+        modelBuilder.Entity<Currency>()
+            .Property(x => x.ExchangeRate)
+            .HasPrecision(18, 6);
+            
+        modelBuilder.Entity<Currency>()
+            .Property(x => x.DefaultMarkup)
+            .HasPrecision(5, 2);
+
+        // Destination
+        modelBuilder.Entity<Destination>()
+            .HasIndex(x => x.Name);
+
+        // Supplier
+        modelBuilder.Entity<Supplier>()
+            .HasIndex(x => x.Name);
+
+        // === INVENTORY ===
+        
         modelBuilder.Entity<InventoryItem>()
             .Property(x => x.BaseCost)
             .HasPrecision(18, 2);
+            
+        modelBuilder.Entity<InventoryItem>()
+            .HasOne(x => x.Destination)
+            .WithMany(x => x.InventoryItems)
+            .HasForeignKey(x => x.DestinationId)
+            .OnDelete(DeleteBehavior.SetNull);
+            
+        modelBuilder.Entity<InventoryItem>()
+            .HasOne(x => x.SupplierEntity)
+            .WithMany(x => x.InventoryItems)
+            .HasForeignKey(x => x.SupplierId)
+            .OnDelete(DeleteBehavior.SetNull);
 
-        // RateCard
+        // === RATE CARDS ===
+
         modelBuilder.Entity<RateCard>()
             .HasOne(x => x.InventoryItem)
             .WithMany(x => x.RateCards)
             .HasForeignKey(x => x.InventoryItemId)
             .OnDelete(DeleteBehavior.Cascade);
+            
+        modelBuilder.Entity<RateCard>()
+            .HasOne(x => x.DefaultMealPlan)
+            .WithMany(x => x.RateCards)
+            .HasForeignKey(x => x.DefaultMealPlanId)
+            .OnDelete(DeleteBehavior.SetNull);
 
-        // RateSeason
         modelBuilder.Entity<RateSeason>()
             .HasOne(x => x.RateCard)
             .WithMany(x => x.Seasons)
             .HasForeignKey(x => x.RateCardId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // RoomRate
         modelBuilder.Entity<RoomRate>()
             .HasOne(x => x.Season)
             .WithMany(x => x.Rates)
@@ -47,15 +106,31 @@ public class AppDbContext : DbContext
             .OnDelete(DeleteBehavior.Cascade);
             
         modelBuilder.Entity<RoomRate>()
-            .Property(x => x.Price)
+            .HasOne(x => x.RoomType)
+            .WithMany(x => x.RoomRates)
+            .HasForeignKey(x => x.RoomTypeId)
+            .OnDelete(DeleteBehavior.Restrict);
+            
+        modelBuilder.Entity<RoomRate>()
+            .HasOne(x => x.MealPlan)
+            .WithMany(x => x.RoomRates)
+            .HasForeignKey(x => x.MealPlanId)
+            .OnDelete(DeleteBehavior.SetNull);
+            
+        modelBuilder.Entity<RoomRate>()
+            .Property(x => x.WeekdayRate)
+            .HasPrecision(18, 2);
+            
+        modelBuilder.Entity<RoomRate>()
+            .Property(x => x.WeekendRate)
             .HasPrecision(18, 2);
 
-        // Quote
+        // === QUOTES ===
+
         modelBuilder.Entity<Quote>()
             .Property(x => x.MarkupPercentage)
             .HasPrecision(5, 2);
 
-        // QuoteLineItem
         modelBuilder.Entity<QuoteLineItem>()
             .HasOne(x => x.Quote)
             .WithMany(x => x.LineItems)
@@ -69,5 +144,43 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<QuoteLineItem>()
             .Property(x => x.Price)
             .HasPrecision(18, 2);
+            
+        // === SEED DATA ===
+        SeedMasterData(modelBuilder);
+    }
+    
+    private static void SeedMasterData(ModelBuilder modelBuilder)
+    {
+        // Seed common room types
+        modelBuilder.Entity<RoomType>().HasData(
+            new RoomType { Id = 1, Name = "Single Room", SortOrder = 1 },
+            new RoomType { Id = 2, Name = "Double Room", SortOrder = 2 },
+            new RoomType { Id = 3, Name = "Twin Room", SortOrder = 3 },
+            new RoomType { Id = 4, Name = "Triple Room", SortOrder = 4 },
+            new RoomType { Id = 5, Name = "Quad Room", SortOrder = 5 },
+            new RoomType { Id = 6, Name = "Suite", SortOrder = 6 },
+            new RoomType { Id = 7, Name = "Family Room", SortOrder = 7 }
+        );
+        
+        // Seed common meal plans
+        modelBuilder.Entity<MealPlan>().HasData(
+            new MealPlan { Id = 1, Code = "RO", Name = "Room Only", Description = "No meals included", SortOrder = 1 },
+            new MealPlan { Id = 2, Code = "BB", Name = "Bed & Breakfast", Description = "Breakfast included", SortOrder = 2 },
+            new MealPlan { Id = 3, Code = "HB", Name = "Half Board", Description = "Breakfast and dinner included", SortOrder = 3 },
+            new MealPlan { Id = 4, Code = "FB", Name = "Full Board", Description = "All meals included", SortOrder = 4 },
+            new MealPlan { Id = 5, Code = "AI", Name = "All Inclusive", Description = "All meals, snacks, and beverages included", SortOrder = 5 }
+        );
+        
+        // Seed common currencies
+        modelBuilder.Entity<Currency>().HasData(
+            new Currency { Id = 1, Code = "USD", Name = "US Dollar", Symbol = "$", ExchangeRate = 1m, IsBaseCurrency = true },
+            new Currency { Id = 2, Code = "EUR", Name = "Euro", Symbol = "€", ExchangeRate = 0.92m },
+            new Currency { Id = 3, Code = "GBP", Name = "British Pound", Symbol = "£", ExchangeRate = 0.79m },
+            new Currency { Id = 4, Code = "SAR", Name = "Saudi Riyal", Symbol = "﷼", ExchangeRate = 3.75m },
+            new Currency { Id = 5, Code = "AED", Name = "UAE Dirham", Symbol = "د.إ", ExchangeRate = 3.67m },
+            new Currency { Id = 6, Code = "INR", Name = "Indian Rupee", Symbol = "₹", ExchangeRate = 83.5m },
+            new Currency { Id = 7, Code = "PKR", Name = "Pakistani Rupee", Symbol = "₨", ExchangeRate = 278m },
+            new Currency { Id = 8, Code = "EGP", Name = "Egyptian Pound", Symbol = "E£", ExchangeRate = 30.9m }
+        );
     }
 }

@@ -46,7 +46,11 @@
                class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Quote" ? "active" : "")">
                 <span class="nav-icon">⚡</span> Quotes
             </a>
-            <a href="#" class="nav-item">
+            <a hx-get="@Url.Action("Index", "Settings")" 
+               hx-target=".main-content" 
+               hx-swap="innerHTML"
+               hx-push-url="true"
+               class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Settings" ? "active" : "")">
                 <span class="nav-icon">⚙️</span> Settings
             </a>
         </nav>

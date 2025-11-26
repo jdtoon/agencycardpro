@@ -1,0 +1,46 @@
+@model AgencyCardPro.Data.Entities.Destination
+
+@{
+    var isEdit = Model.Id > 0;
+    var title = isEdit ? "Edit Destination" : "Add Destination";
+    var action = isEdit ? "EditDestination" : "CreateDestination";
+}
+
+<div class="modal-overlay" style="display: flex;" id="destination-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="card-title">@title</h3>
+            <button class="btn btn-outline" style="border:none;" onclick="document.getElementById('destination-modal').remove()">✕</button>
+        </div>
+        <div class="modal-body">
+            <form hx-post="@Url.Action(action)" hx-target="#modal-container">
+                @if (isEdit)
+                {
+                    <input type="hidden" name="Id" value="@Model.Id" />
+                }
+
+                <div class="form-group">
+                    <label class="form-label">Name *</label>
+                    <input name="Name" class="form-input" value="@Model.Name" placeholder="e.g. Makkah" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Country</label>
+                    <input name="Country" class="form-input" value="@Model.Country" placeholder="e.g. Saudi Arabia">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <input type="checkbox" name="IsActive" value="true" @(Model.IsActive ? "checked" : "")>
+                        Active
+                    </label>
+                </div>
+
+                <div class="action-bar">
+                    <button type="button" class="btn btn-outline" onclick="document.getElementById('destination-modal').remove()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">@(isEdit ? "Save Changes" : "Add Destination")</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

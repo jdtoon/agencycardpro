@@ -1,14 +1,34 @@
 namespace AgencyCardPro.Data.Entities;
 
+public enum RateCardStatus
+{
+    Draft,
+    Active,
+    Archived
+}
+
 public class RateCard
 {
     public int Id { get; set; }
     public required string Name { get; set; }
+    public RateCardStatus Status { get; set; } = RateCardStatus.Draft;
+    
+    // Relationships
     public int InventoryItemId { get; set; }
-    public required string Currency { get; set; }
+    public int? DefaultMealPlanId { get; set; }
+    
+    // Contract Details
+    public required string ContractCurrency { get; set; }  // Currency code e.g., "SAR"
+    public DateOnly? ValidFrom { get; set; }
+    public DateOnly? ValidTo { get; set; }
+    
+    // Metadata
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
     
     // Navigation properties
     public InventoryItem? InventoryItem { get; set; }
+    public MealPlan? DefaultMealPlan { get; set; }
     public ICollection<RateSeason> Seasons { get; set; } = new List<RateSeason>();
 }
 
@@ -16,8 +36,10 @@ public class RateSeason
 {
     public int Id { get; set; }
     public int RateCardId { get; set; }
+    public required string Name { get; set; }  // e.g., "Early Summer", "Peak Season"
     public DateOnly StartDate { get; set; }
     public DateOnly EndDate { get; set; }
+    public int SortOrder { get; set; }
     
     // Navigation properties
     public RateCard? RateCard { get; set; }
@@ -28,9 +50,15 @@ public class RoomRate
 {
     public int Id { get; set; }
     public int RateSeasonId { get; set; }
-    public required string RoomType { get; set; }
-    public decimal Price { get; set; }
+    public int RoomTypeId { get; set; }           // FK to RoomType
+    public int? MealPlanId { get; set; }          // Override meal plan (optional)
+    
+    // Pricing
+    public decimal WeekdayRate { get; set; }
+    public decimal? WeekendRate { get; set; }     // Null = same as weekday
     
     // Navigation properties
     public RateSeason? Season { get; set; }
+    public RoomType? RoomType { get; set; }
+    public MealPlan? MealPlan { get; set; }
 }

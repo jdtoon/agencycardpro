@@ -6,11 +6,39 @@ namespace AgencyCardPro.Events;
 [SwapEventSource]
 public static partial class AppEvents
 {
+    // Inventory Events
     public const string Inventory_Item_Created = "inventory.item.created";
     public const string Inventory_Item_Updated = "inventory.item.updated";
     public const string Inventory_Item_Deleted = "inventory.item.deleted";
     public const string Inventory_Filters_Updated = "inventory.filters.updated";
     public const string Inventory_Data_Changed = "inventory.data.changed";
     public const string Inventory_State_Changed = "inventory.state.changed";
+    
+    // Settings - Room Types
+    public const string Settings_Roomtype_Created = "settings.roomtype.created";
+    public const string Settings_Roomtype_Updated = "settings.roomtype.updated";
+    public const string Settings_Roomtype_Deleted = "settings.roomtype.deleted";
+    
+    // Settings - Meal Plans
+    public const string Settings_Mealplan_Created = "settings.mealplan.created";
+    public const string Settings_Mealplan_Updated = "settings.mealplan.updated";
+    public const string Settings_Mealplan_Deleted = "settings.mealplan.deleted";
+    
+    // Settings - Currencies
+    public const string Settings_Currency_Created = "settings.currency.created";
+    public const string Settings_Currency_Updated = "settings.currency.updated";
+    public const string Settings_Currency_Deleted = "settings.currency.deleted";
+    
+    // Settings - Destinations
+    public const string Settings_Destination_Created = "settings.destination.created";
+    public const string Settings_Destination_Updated = "settings.destination.updated";
+    public const string Settings_Destination_Deleted = "settings.destination.deleted";
+    
+    // Settings - Suppliers
+    public const string Settings_Supplier_Created = "settings.supplier.created";
+    public const string Settings_Supplier_Updated = "settings.supplier.updated";
+    public const string Settings_Supplier_Deleted = "settings.supplier.deleted";
+    
+    // Legacy
     public const string User_Clicked = "user.clicked";
 }

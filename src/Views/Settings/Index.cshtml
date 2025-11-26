@@ -1,0 +1,161 @@
+@{
+    ViewData["Title"] = "Settings";
+    var activeTab = ViewData["ActiveTab"]?.ToString() ?? "room-types";
+}
+
+<header>
+    <h1 class="page-title">Settings</h1>
+</header>
+
+<div class="content-scroll">
+    <div class="settings-layout">
+        <!-- Settings Navigation -->
+        <nav class="settings-nav">
+            <a class="settings-nav-item @(activeTab == "room-types" ? "active" : "")"
+               hx-get="@Url.Action("Index", new { tab = "room-types" })"
+               hx-target=".main-content"
+               hx-push-url="true">
+                🛏️ Room Types
+            </a>
+            <a class="settings-nav-item @(activeTab == "meal-plans" ? "active" : "")"
+               hx-get="@Url.Action("Index", new { tab = "meal-plans" })"
+               hx-target=".main-content"
+               hx-push-url="true">
+                🍽️ Meal Plans
+            </a>
+            <a class="settings-nav-item @(activeTab == "currencies" ? "active" : "")"
+               hx-get="@Url.Action("Index", new { tab = "currencies" })"
+               hx-target=".main-content"
+               hx-push-url="true">
+                💱 Currencies
+            </a>
+            <a class="settings-nav-item @(activeTab == "destinations" ? "active" : "")"
+               hx-get="@Url.Action("Index", new { tab = "destinations" })"
+               hx-target=".main-content"
+               hx-push-url="true">
+                📍 Destinations
+            </a>
+            <a class="settings-nav-item @(activeTab == "suppliers" ? "active" : "")"
+               hx-get="@Url.Action("Index", new { tab = "suppliers" })"
+               hx-target=".main-content"
+               hx-push-url="true">
+                🏢 Suppliers
+            </a>
+        </nav>
+
+        <!-- Settings Content -->
+        <div class="settings-content">
+            @switch (activeTab)
+            {
+                case "room-types":
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Room Types</h3>
+                            <button class="btn btn-primary"
+                                    hx-get="@Url.Action("CreateRoomType")"
+                                    hx-target="#modal-container"
+                                    hx-swap="innerHTML">
+                                + Add Room Type
+                            </button>
+                        </div>
+                        <div id="room-types-list"
+                             hx-get="@Url.Action("RoomTypes")"
+                             hx-trigger="load, settings.roomtype.created from:body, settings.roomtype.updated from:body, settings.roomtype.deleted from:body"
+                             hx-swap="innerHTML">
+                            <div class="loading-placeholder">Loading...</div>
+                        </div>
+                    </div>
+                    break;
+
+                case "meal-plans":
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Meal Plans</h3>
+                            <button class="btn btn-primary"
+                                    hx-get="@Url.Action("CreateMealPlan")"
+                                    hx-target="#modal-container"
+                                    hx-swap="innerHTML">
+                                + Add Meal Plan
+                            </button>
+                        </div>
+                        <div id="meal-plans-list"
+                             hx-get="@Url.Action("MealPlans")"
+                             hx-trigger="load, settings.mealplan.created from:body, settings.mealplan.updated from:body, settings.mealplan.deleted from:body"
+                             hx-swap="innerHTML">
+                            <div class="loading-placeholder">Loading...</div>
+                        </div>
+                    </div>
+                    break;
+
+                case "currencies":
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Currencies</h3>
+                            <div class="header-actions">
+                                <button class="btn btn-outline"
+                                        hx-post="@Url.Action("FetchCurrencyRates")"
+                                        hx-swap="none">
+                                    🔄 Fetch Latest Rates
+                                </button>
+                                <button class="btn btn-primary"
+                                        hx-get="@Url.Action("CreateCurrency")"
+                                        hx-target="#modal-container"
+                                        hx-swap="innerHTML">
+                                    + Add Currency
+                                </button>
+                            </div>
+                        </div>
+                        <div id="currencies-list"
+                             hx-get="@Url.Action("Currencies")"
+                             hx-trigger="load, settings.currency.created from:body, settings.currency.updated from:body, settings.currency.deleted from:body"
+                             hx-swap="innerHTML">
+                            <div class="loading-placeholder">Loading...</div>
+                        </div>
+                    </div>
+                    break;
+
+                case "destinations":
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Destinations</h3>
+                            <button class="btn btn-primary"
+                                    hx-get="@Url.Action("CreateDestination")"
+                                    hx-target="#modal-container"
+                                    hx-swap="innerHTML">
+                                + Add Destination
+                            </button>
+                        </div>
+                        <div id="destinations-list"
+                             hx-get="@Url.Action("Destinations")"
+                             hx-trigger="load, settings.destination.created from:body, settings.destination.updated from:body, settings.destination.deleted from:body"
+                             hx-swap="innerHTML">
+                            <div class="loading-placeholder">Loading...</div>
+                        </div>
+                    </div>
+                    break;
+
+                case "suppliers":
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Suppliers</h3>
+                            <button class="btn btn-primary"
+                                    hx-get="@Url.Action("CreateSupplier")"
+                                    hx-target="#modal-container"
+                                    hx-swap="innerHTML">
+                                + Add Supplier
+                            </button>
+                        </div>
+                        <div id="suppliers-list"
+                             hx-get="@Url.Action("Suppliers")"
+                             hx-trigger="load, settings.supplier.created from:body, settings.supplier.updated from:body, settings.supplier.deleted from:body"
+                             hx-swap="innerHTML">
+                            <div class="loading-placeholder">Loading...</div>
+                        </div>
+                    </div>
+                    break;
+            }
+        </div>
+    </div>
+</div>
+
+<div id="modal-container"></div>

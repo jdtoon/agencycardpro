@@ -4,9 +4,9 @@
     var mealPlans = ViewData["MealPlans"] as List<AgencyCardPro.Data.Entities.MealPlan> ?? new();
     var currencies = ViewData["Currencies"] as List<AgencyCardPro.Data.Entities.Currency> ?? new();
     
-    // Separate hotels from other types
-    var hotels = inventoryItems.Where(x => x.Type == AgencyCardPro.Data.Entities.InventoryType.Hotel).OrderBy(x => x.Name).ToList();
-    var otherItems = inventoryItems.Where(x => x.Type != AgencyCardPro.Data.Entities.InventoryType.Hotel).GroupBy(x => x.Type).OrderBy(g => g.Key);
+    // Group items by type for cascading dropdown
+    var itemsByType = inventoryItems.GroupBy(x => x.Type).ToDictionary(g => g.Key.ToString(), g => g.OrderBy(x => x.Name).ToList());
+    var hotels = itemsByType.ContainsKey("Hotel") ? itemsByType["Hotel"] : new List<AgencyCardPro.Data.Entities.InventoryItem>();
     
     string GetTypeIcon(AgencyCardPro.Data.Entities.InventoryType type) => type switch
     {
@@ -34,33 +34,38 @@
                                placeholder="e.g., Summer 2025 Rates">
                     </div>
                     <div class="form-group">
+                        <label class="form-label">Inventory Type</label>
+                        <select class="form-input" id="create-type-select" onchange="updateCreateItems(this.value)">
+                            @foreach (AgencyCardPro.Data.Entities.InventoryType type in Enum.GetValues(typeof(AgencyCardPro.Data.Entities.InventoryType)))
+                            {
+                                <option value="@type" selected="@(type == AgencyCardPro.Data.Entities.InventoryType.Hotel)">
+                                    @GetTypeIcon(type) @type
+                                </option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
                         <label class="form-label">🏨 Hotel *</label>
-                        <select name="InventoryItemId" class="form-input" required id="inventory-select">
+                        <select name="InventoryItemId" class="form-input" required id="create-item-select">
                             <option value="">Select a hotel...</option>
                             @foreach (var hotel in hotels)
                             {
                                 <option value="@hotel.Id">@hotel.Name</option>
                             }
-                            @if (otherItems.Any())
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Default Meal Plan</label>
+                        <select name="DefaultMealPlanId" class="form-input" id="create-mealplan-select">
+                            <option value="">None</option>
+                            @foreach (var mp in mealPlans)
                             {
-                                <option disabled>───────────────────</option>
-                                @foreach (var group in otherItems)
-                                {
-                                    <optgroup label="@GetTypeIcon(group.Key) @group.Key">
-                                        @foreach (var item in group.OrderBy(x => x.Name))
-                                        {
-                                            <option value="@item.Id">@item.Name</option>
-                                        }
-                                    </optgroup>
-                                }
+                                <option value="@mp.Id">@mp.Code - @mp.Name</option>
                             }
                         </select>
-                        @if (otherItems.Any())
-                        {
-                            <small style="color: var(--text-light); font-size: 0.75rem;">
-                                Other inventory types (Flights, Excursions, etc.) available below the separator
-                            </small>
-                        }
                     </div>
                 </div>
                 
@@ -76,15 +81,10 @@
                             }
                         </select>
                     </div>
-                    <div class="form-group">
-                        <label class="form-label">Default Meal Plan</label>
-                        <select name="DefaultMealPlanId" class="form-input">
-                            <option value="">None (N/A for non-hotels)</option>
-                            @foreach (var mp in mealPlans)
-                            {
-                                <option value="@mp.Id">@mp.Code - @mp.Name</option>
-                            }
-                        </select>
+                    <div class="form-group" style="display: flex; align-items: flex-end;">
+                        <small style="color: var(--text-light);">
+                            Meal plans apply to Hotels only
+                        </small>
                     </div>
                 </div>
 
@@ -120,6 +120,49 @@
 </div>
 
 <script>
+    // Items data grouped by type for cascading dropdown
+    const createItemsByType = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(itemsByType.ToDictionary(
+        kvp => kvp.Key, 
+        kvp => kvp.Value.Select(i => new { i.Id, i.Name }).ToList()
+    )));
+    
+    const typeLabels = {
+        'Hotel': '🏨 Hotel',
+        'Flight': '✈️ Flight', 
+        'Excursion': '🎯 Excursion',
+        'Transfer': '🚐 Transfer',
+        'Visa': '📄 Visa',
+        'Other': '📦 Other'
+    };
+    
+    function updateCreateItems(type) {
+        const itemSelect = document.getElementById('create-item-select');
+        const itemLabel = itemSelect.previousElementSibling;
+        const mealPlanSelect = document.getElementById('create-mealplan-select');
+        const items = createItemsByType[type] || [];
+        
+        // Update the label to match selected type
+        itemLabel.textContent = (typeLabels[type] || type) + ' *';
+        
+        // Clear and rebuild options
+        const typeName = type.toLowerCase();
+        itemSelect.innerHTML = '<option value="">Select ' + (type === 'Other' ? 'an item' : 'a ' + typeName) + '...</option>';
+        items.forEach(item => {
+            const option = document.createElement('option');
+            option.value = item.Id;
+            option.textContent = item.Name;
+            itemSelect.appendChild(option);
+        });
+        
+        // Show/hide meal plan for hotels only
+        if (type === 'Hotel') {
+            mealPlanSelect.closest('.form-group').style.display = '';
+        } else {
+            mealPlanSelect.closest('.form-group').style.display = 'none';
+            mealPlanSelect.value = ''; // Clear selection
+        }
+    }
+    
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
             var modal = document.getElementById('create-rate-card-modal');

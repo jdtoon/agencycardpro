@@ -19,13 +19,14 @@ public class RateCardController : SwapController
     // ===== LIST VIEW =====
     
     [HttpGet]
-    public async Task<IActionResult> Index(int? itemId = null, RateCardStatus? status = null)
+    public async Task<IActionResult> Index(string? type = "Hotel", int? itemId = null, RateCardStatus? status = null)
     {
         ViewData["InventoryItems"] = await _context.InventoryItems
             .OrderBy(x => x.Type)
             .ThenBy(x => x.Name)
             .ToListAsync();
         
+        ViewData["SelectedType"] = type ?? "Hotel";
         ViewData["SelectedItemId"] = itemId;
         ViewData["SelectedStatus"] = status;
         
@@ -33,13 +34,19 @@ public class RateCardController : SwapController
     }
 
     [HttpGet]
-    public async Task<IActionResult> RateCardList(int? itemId = null, RateCardStatus? status = null)
+    public async Task<IActionResult> RateCardList(string? type = "Hotel", int? itemId = null, RateCardStatus? status = null)
     {
         var query = _context.RateCards
             .Include(r => r.InventoryItem)
             .Include(r => r.DefaultMealPlan)
             .Include(r => r.Seasons)
             .AsQueryable();
+
+        // Filter by type if no specific item selected
+        if (!itemId.HasValue && !string.IsNullOrEmpty(type) && Enum.TryParse<InventoryType>(type, out var inventoryType))
+        {
+            query = query.Where(r => r.InventoryItem != null && r.InventoryItem.Type == inventoryType);
+        }
 
         if (itemId.HasValue)
         {

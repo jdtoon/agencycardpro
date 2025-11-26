@@ -3,7 +3,7 @@
 <div id="inventory-grid"
      hx-get="@Url.Action("Index")"
      hx-trigger="@AppEvents.Inventory.Data.Changed from:body"
-     hx-include="[name='search'], [name='pageSize'], [name='type']"
+     hx-include="#inventory-type, #inventory-search-value, #inventory-page-size"
      hx-swap="outerHTML">
     <div class="inventory-grid">
         @foreach (var item in Model.Items)
@@ -29,7 +29,4 @@
             </div>
         }
     </div>
-    
-    <!-- Pagination is now handled separately via OOB swap -->
-    <partial name="_InventoryPagination" model="Model" />
 </div>

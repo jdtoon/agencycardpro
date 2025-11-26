@@ -1,40 +1,57 @@
 @using AgencyCardPro.Data.Entities
 @model InventoryFilterDto
 
-<div class="tabs"
+@{
+    bool isAllActive = string.IsNullOrEmpty(Model?.Type);
+    bool isHotelActive = Model?.Type == nameof(InventoryType.Hotel);
+    bool isFlightActive = Model?.Type == nameof(InventoryType.Flight);
+    bool isExcursionActive = Model?.Type == nameof(InventoryType.Excursion);
+}
+
+<div id="inventory-tabs"
+     class="tabs"
      hx-get="@Url.Action("Tabs")"
-     hx-trigger="@AppEvents.Inventory.Data.Changed from:body, @AppEvents.Inventory.State.Changed from:body"
-     hx-include="[name='search'], [name='pageSize'], [name='type']"
+     hx-trigger="@AppEvents.Inventory.State.Changed from:body"
+     hx-include="#inventory-type, #inventory-search-value, #inventory-page-size"
      hx-swap="outerHTML">
+    
     <a hx-get="@Url.Action("Index")"
        hx-target="#inventory-grid"
-       hx-include="[name='search'], [name='pageSize']"
+       hx-include="#inventory-search-value, #inventory-page-size"
+       hx-vals='{"type": ""}'
+       hx-on::before-request="document.getElementById('inventory-type').value=''"
        hx-push-url="true"
-       class="tab @(string.IsNullOrEmpty(Model.Type) ? "active" : "")">
+       class="tab @(isAllActive ? "active" : "")">
         All Items
     </a>
     
-    <a hx-get="@Url.Action("Index", new { type = InventoryType.Hotel })"
+    <a hx-get="@Url.Action("Index")"
        hx-target="#inventory-grid"
-       hx-include="[name='search'], [name='pageSize']"
+       hx-include="#inventory-search-value, #inventory-page-size"
+       hx-vals='{"type": "Hotel"}'
+       hx-on::before-request="document.getElementById('inventory-type').value='Hotel'"
        hx-push-url="true"
-       class="tab @(Model.Type == InventoryType.Hotel.ToString() ? "active" : "")">
+       class="tab @(isHotelActive ? "active" : "")">
         Hotels
     </a>
     
-    <a hx-get="@Url.Action("Index", new { type = InventoryType.Flight })"
+    <a hx-get="@Url.Action("Index")"
        hx-target="#inventory-grid"
-       hx-include="[name='search'], [name='pageSize']"
+       hx-include="#inventory-search-value, #inventory-page-size"
+       hx-vals='{"type": "Flight"}'
+       hx-on::before-request="document.getElementById('inventory-type').value='Flight'"
        hx-push-url="true"
-       class="tab @(Model.Type == InventoryType.Flight.ToString() ? "active" : "")">
+       class="tab @(isFlightActive ? "active" : "")">
         Flights
     </a>
     
-    <a hx-get="@Url.Action("Index", new { type = InventoryType.Excursion })"
+    <a hx-get="@Url.Action("Index")"
        hx-target="#inventory-grid"
-       hx-include="[name='search'], [name='pageSize']"
+       hx-include="#inventory-search-value, #inventory-page-size"
+       hx-vals='{"type": "Excursion"}'
+       hx-on::before-request="document.getElementById('inventory-type').value='Excursion'"
        hx-push-url="true"
-       class="tab @(Model.Type == InventoryType.Excursion.ToString() ? "active" : "")">
-            Excursions
+       class="tab @(isExcursionActive ? "active" : "")">
+        Excursions
     </a>
 </div>

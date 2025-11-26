@@ -19,13 +19,16 @@ public class InventoryController : SwapController
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index(int page = 1, int pageSize = 10, InventoryType? type = null, string? search = null)
+    public async Task<IActionResult> Index(int page = 1, int pageSize = 10, string? type = null, string? search = null)
     {
         var query = _context.InventoryItems.AsQueryable();
 
-        if (type.HasValue)
+        // Parse the type string to enum if provided
+        InventoryType? inventoryType = null;
+        if (!string.IsNullOrEmpty(type) && Enum.TryParse<InventoryType>(type, out var parsedType))
         {
-            query = query.Where(x => x.Type == type.Value);
+            inventoryType = parsedType;
+            query = query.Where(x => x.Type == parsedType);
         }
 
         if (!string.IsNullOrWhiteSpace(search))
@@ -61,14 +64,14 @@ public class InventoryController : SwapController
 
         var filterDto = new InventoryFilterDto 
         { 
-            Type = type?.ToString(), 
+            Type = type, 
             Search = search, 
             PageSize = pageSize 
         };
 
         // Only perform partial updates if specifically targeting the grid
         // Otherwise (e.g. sidebar navigation), return the full Index view
-        if (Request.Headers["HX-Target"] == "inventory-grid")
+        if (Request.Headers.ContainsKey("HX-Request") && Request.Headers["HX-Target"] == "inventory-grid")
         {
             return SwapResponse()
                 .WithView("_InventoryGrid", paginationDto)
@@ -81,11 +84,11 @@ public class InventoryController : SwapController
     }
 
     [HttpGet]
-    public IActionResult Search(InventoryType? type = null, string? search = null, int pageSize = 10)
+    public IActionResult Search(string? type = null, string? search = null, int pageSize = 10)
     {
         var model = new InventoryFilterDto 
         { 
-            Type = type?.ToString(), 
+            Type = type, 
             Search = search, 
             PageSize = pageSize 
         };
@@ -93,11 +96,11 @@ public class InventoryController : SwapController
     }
 
     [HttpGet]
-    public IActionResult Tabs(InventoryType? type = null, string? search = null, int pageSize = 10)
+    public IActionResult Tabs(string? type = null, string? search = null, int pageSize = 10)
     {
         var model = new InventoryFilterDto 
         { 
-            Type = type?.ToString(), 
+            Type = type, 
             Search = search, 
             PageSize = pageSize 
         };
@@ -105,13 +108,13 @@ public class InventoryController : SwapController
     }
 
     [HttpGet]
-    public async Task<IActionResult> Pagination(int page = 1, int pageSize = 10, InventoryType? type = null, string? search = null)
+    public async Task<IActionResult> Pagination(int page = 1, int pageSize = 10, string? type = null, string? search = null)
     {
         var query = _context.InventoryItems.AsQueryable();
 
-        if (type.HasValue)
+        if (!string.IsNullOrEmpty(type) && Enum.TryParse<InventoryType>(type, out var parsedType))
         {
-            query = query.Where(x => x.Type == type.Value);
+            query = query.Where(x => x.Type == parsedType);
         }
 
         if (!string.IsNullOrWhiteSpace(search))
@@ -139,13 +142,6 @@ public class InventoryController : SwapController
             Items = itemDtos,
             PageIndex = items.PageIndex,
             TotalPages = items.TotalPages
-        };
-
-        ViewData["FilterModel"] = new InventoryFilterDto 
-        { 
-            Type = type?.ToString(), 
-            Search = search, 
-            PageSize = pageSize 
         };
 
         return PartialView("_InventoryPagination", paginationDto);

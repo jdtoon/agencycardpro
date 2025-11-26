@@ -18,18 +18,26 @@
 
 <div class="content-scroll">
     
-    <div id="inventory-search">
-        <partial name="_InventorySearch" model='ViewData["FilterModel"]' />
+    <!-- Shared State: These hidden fields are the source of truth for all components -->
+    @{
+        var filter = ViewData["FilterModel"] as InventoryFilterDto ?? new InventoryFilterDto();
+    }
+    <input type="hidden" id="inventory-type" name="type" value="@filter.Type" />
+    <input type="hidden" id="inventory-search-value" name="search" value="@filter.Search" />
+    <input type="hidden" id="inventory-page-size" name="pageSize" value="@filter.PageSize" />
+    
+    <div id="inventory-search-bar">
+        <partial name="_InventorySearch" model="filter" />
     </div>
     
-    <div id="inventory-tabs">
-        <partial name="_InventoryTabs" model='ViewData["FilterModel"]' />
+    <div id="inventory-tabs-bar">
+        <partial name="_InventoryTabs" model="filter" />
     </div>
 
     <!-- Inventory Grid -->
     <partial name="_InventoryGrid" model="Model" />
     
-    <div id="inventory-pagination">
+    <div id="inventory-pagination-bar">
         <partial name="_InventoryPagination" model="Model" />
     </div>
 </div>

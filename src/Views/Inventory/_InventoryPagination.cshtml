@@ -1,47 +1,43 @@
 @model InventoryPaginationDto<InventoryItemDto>
 
-@{
-    var filterModel = ViewData["FilterModel"] as InventoryFilterDto ?? new InventoryFilterDto();
-}
+<div id="inventory-pagination"
+     hx-get="@Url.Action("Pagination", new { page = Model.PageIndex })"
+     hx-trigger="@AppEvents.Inventory.State.Changed from:body"
+     hx-include="#inventory-type, #inventory-search-value, #inventory-page-size"
+     hx-swap="outerHTML">
+    
+    @if (Model.TotalPages > 1)
+    {
+        <div class="pagination" style="margin-top: 2rem; display: flex; justify-content: center; gap: 0.5rem;">
+            @if (Model.HasPreviousPage)
+            {
+                <button class="btn btn-outline" 
+                        hx-get="@Url.Action("Index", new { page = Model.PageIndex - 1 })"
+                        hx-target="#inventory-grid"
+                        hx-include="#inventory-type, #inventory-search-value, #inventory-page-size">
+                    &larr;
+                </button>
+            }
 
-@if (Model.TotalPages > 1)
-{
-    <div class="pagination" style="margin-top: 2rem; display: flex; justify-content: center; gap: 0.5rem;"
-         hx-get="@Url.Action("Pagination", new { page = Model.PageIndex })"
-         hx-trigger="@AppEvents.Inventory.Data.Changed from:body, @AppEvents.Inventory.State.Changed from:body"
-         hx-include="[name='search'], [name='pageSize'], [name='type']"
-         hx-swap="outerHTML">
-        @if (Model.HasPreviousPage)
-        {
-            <button class="btn btn-outline" 
-                    hx-get="@Url.Action("Index", new { page = Model.PageIndex - 1 })"
-                    hx-target="#inventory-grid"
-                    hx-include="[name='search'], [name='pageSize'], [name='type']"
-                    hx-swap="outerHTML">
-                &larr;
-            </button>
-        }
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                <button class="btn @(i == Model.PageIndex ? "btn-primary" : "btn-outline")"
+                        hx-get="@Url.Action("Index", new { page = i })"
+                        hx-target="#inventory-grid"
+                        hx-include="#inventory-type, #inventory-search-value, #inventory-page-size">
+                    @i
+                </button>
+            }
 
-        @for (int i = 1; i <= Model.TotalPages; i++)
-        {
-            <button class="btn @(i == Model.PageIndex ? "btn-primary" : "btn-outline")"
-                    hx-get="@Url.Action("Index", new { page = i })"
-                    hx-target="#inventory-grid"
-                    hx-include="[name='search'], [name='pageSize'], [name='type']"
-                    hx-swap="outerHTML">
-                @i
-            </button>
-        }
-
-        @if (Model.HasNextPage)
-        {
-            <button class="btn btn-outline" 
-                    hx-get="@Url.Action("Index", new { page = Model.PageIndex + 1 })"
-                    hx-target="#inventory-grid"
-                    hx-include="[name='search'], [name='pageSize'], [name='type']"
-                    hx-swap="outerHTML">
-                &rarr;
-            </button>
-        }
-    </div>
-}
+            @if (Model.HasNextPage)
+            {
+                <button class="btn btn-outline" 
+                        hx-get="@Url.Action("Index", new { page = Model.PageIndex + 1 })"
+                        hx-target="#inventory-grid"
+                        hx-include="#inventory-type, #inventory-search-value, #inventory-page-size">
+                    &rarr;
+                </button>
+            }
+        </div>
+    }
+</div>

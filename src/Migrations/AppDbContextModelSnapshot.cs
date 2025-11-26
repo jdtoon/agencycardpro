@@ -532,6 +532,10 @@ namespace AgencyCardPro.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Description")
                         .HasColumnType("TEXT");
 
@@ -556,6 +560,7 @@ namespace AgencyCardPro.Migrations
                         new
                         {
                             Id = 1,
+                            Code = "SGL",
                             IsActive = true,
                             Name = "Single Room",
                             SortOrder = 1
@@ -563,6 +568,7 @@ namespace AgencyCardPro.Migrations
                         new
                         {
                             Id = 2,
+                            Code = "DBL",
                             IsActive = true,
                             Name = "Double Room",
                             SortOrder = 2
@@ -570,6 +576,7 @@ namespace AgencyCardPro.Migrations
                         new
                         {
                             Id = 3,
+                            Code = "TWN",
                             IsActive = true,
                             Name = "Twin Room",
                             SortOrder = 3
@@ -577,6 +584,7 @@ namespace AgencyCardPro.Migrations
                         new
                         {
                             Id = 4,
+                            Code = "TRP",
                             IsActive = true,
                             Name = "Triple Room",
                             SortOrder = 4
@@ -584,6 +592,7 @@ namespace AgencyCardPro.Migrations
                         new
                         {
                             Id = 5,
+                            Code = "QAD",
                             IsActive = true,
                             Name = "Quad Room",
                             SortOrder = 5
@@ -591,6 +600,7 @@ namespace AgencyCardPro.Migrations
                         new
                         {
                             Id = 6,
+                            Code = "STE",
                             IsActive = true,
                             Name = "Suite",
                             SortOrder = 6
@@ -598,6 +608,7 @@ namespace AgencyCardPro.Migrations
                         new
                         {
                             Id = 7,
+                            Code = "FAM",
                             IsActive = true,
                             Name = "Family Room",
                             SortOrder = 7

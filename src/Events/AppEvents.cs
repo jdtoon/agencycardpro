@@ -14,6 +14,18 @@ public static partial class AppEvents
     public const string Inventory_Data_Changed = "inventory.data.changed";
     public const string Inventory_State_Changed = "inventory.state.changed";
     
+    // Rate Card Events
+    public const string Ratecard_Created = "ratecard.created";
+    public const string Ratecard_Updated = "ratecard.updated";
+    public const string Ratecard_Deleted = "ratecard.deleted";
+    public const string Ratecard_Activated = "ratecard.activated";
+    public const string Ratecard_Archived = "ratecard.archived";
+    public const string Ratecard_Season_Added = "ratecard.season.added";
+    public const string Ratecard_Season_Updated = "ratecard.season.updated";
+    public const string Ratecard_Season_Deleted = "ratecard.season.deleted";
+    public const string Ratecard_Rate_Changed = "ratecard.rate.changed";
+    public const string Ratecard_Data_Changed = "ratecard.data.changed";
+    
     // Settings - Room Types
     public const string Settings_Roomtype_Created = "settings.roomtype.created";
     public const string Settings_Roomtype_Updated = "settings.roomtype.updated";

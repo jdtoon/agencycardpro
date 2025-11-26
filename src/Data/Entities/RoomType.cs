@@ -3,6 +3,7 @@ namespace AgencyCardPro.Data.Entities;
 public class RoomType
 {
     public int Id { get; set; }
+    public required string Code { get; set; }      // e.g., "STD", "DLX", "STE", "VIL"
     public required string Name { get; set; }
     public string? Description { get; set; }
     public int SortOrder { get; set; }

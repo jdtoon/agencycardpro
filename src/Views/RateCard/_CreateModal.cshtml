@@ -1,0 +1,111 @@
+@model AgencyCardPro.Data.Entities.RateCard
+@{
+    var hotels = ViewData["Hotels"] as List<AgencyCardPro.Data.Entities.InventoryItem> ?? new();
+    var mealPlans = ViewData["MealPlans"] as List<AgencyCardPro.Data.Entities.MealPlan> ?? new();
+    var currencies = ViewData["Currencies"] as List<AgencyCardPro.Data.Entities.Currency> ?? new();
+}
+
+<div class="modal modal-blur fade show" id="create-rate-card-modal" tabindex="-1" style="display: block;" aria-modal="true" role="dialog">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <form hx-post="/RateCard/Create" hx-swap="none">
+                <div class="modal-header">
+                    <h5 class="modal-title">Create Rate Card</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                            onclick="document.getElementById('modal-container').innerHTML = ''"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label required">Rate Card Name</label>
+                            <input type="text" name="Name" class="form-control" required
+                                   placeholder="e.g., Summer 2025 Rates">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required">Hotel</label>
+                            <select name="InventoryItemId" class="form-select" required>
+                                <option value="">Select a hotel...</option>
+                                @foreach (var hotel in hotels)
+                                {
+                                    <option value="@hotel.Id">@hotel.Name</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Contract Currency</label>
+                            <select name="ContractCurrency" class="form-select">
+                                @foreach (var currency in currencies)
+                                {
+                                    <option value="@currency.Code" selected="@(currency.Code == "ZAR")">
+                                        @currency.Code - @currency.Name
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Default Meal Plan</label>
+                            <select name="DefaultMealPlanId" class="form-select">
+                                <option value="">None</option>
+                                @foreach (var mp in mealPlans)
+                                {
+                                    <option value="@mp.Id">@mp.Code - @mp.Name</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Valid From</label>
+                            <input type="date" name="ValidFrom" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Valid To</label>
+                            <input type="date" name="ValidTo" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <div class="d-flex">
+                            <div>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                    <path d="M12 9h.01" />
+                                    <path d="M11 12h1v4h1" />
+                                    <path d="M12 3c7.2 0 9 1.8 9 9s-1.8 9 -9 9s-9 -1.8 -9 -9s1.8 -9 9 -9z" />
+                                </svg>
+                            </div>
+                            <div>
+                                After creating the rate card, you'll add seasons and enter rates in the grid editor.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn me-auto" 
+                            onclick="document.getElementById('modal-container').innerHTML = ''">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                            <path d="M12 5l0 14"/>
+                            <path d="M5 12l14 0"/>
+                        </svg>
+                        Create Rate Card
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<div class="modal-backdrop fade show"></div>
+
+<script>
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            document.getElementById('modal-container').innerHTML = '';
+        }
+    });
+</script>

@@ -76,6 +76,7 @@ builder.Services.AddSwapHtmx(options =>
 {
     options.AddConfig<AgencyCardPro.Events.InventoryEventConfig>();
     options.AddConfig<AgencyCardPro.Events.SettingsEventConfig>();
+    options.AddConfig<AgencyCardPro.Events.RateCardEventConfig>();
 });
 
 var app = builder.Build();

@@ -44,12 +44,19 @@ public class SettingsController : SwapController
     [HttpGet]
     public IActionResult CreateRoomType()
     {
-        return PartialView("_RoomTypeModal", new RoomType { Name = "" });
+        return PartialView("_RoomTypeModal", new RoomType { Code = "", Name = "" });
     }
 
     [HttpPost]
     public async Task<IActionResult> CreateRoomType(RoomType model)
     {
+        if (string.IsNullOrWhiteSpace(model.Code))
+        {
+            return SwapResponse()
+                .WithErrorToast("Code is required")
+                .Build();
+        }
+
         if (string.IsNullOrWhiteSpace(model.Name))
         {
             return SwapResponse()

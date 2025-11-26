@@ -153,13 +153,13 @@ public class AppDbContext : DbContext
     {
         // Seed common room types
         modelBuilder.Entity<RoomType>().HasData(
-            new RoomType { Id = 1, Name = "Single Room", SortOrder = 1 },
-            new RoomType { Id = 2, Name = "Double Room", SortOrder = 2 },
-            new RoomType { Id = 3, Name = "Twin Room", SortOrder = 3 },
-            new RoomType { Id = 4, Name = "Triple Room", SortOrder = 4 },
-            new RoomType { Id = 5, Name = "Quad Room", SortOrder = 5 },
-            new RoomType { Id = 6, Name = "Suite", SortOrder = 6 },
-            new RoomType { Id = 7, Name = "Family Room", SortOrder = 7 }
+            new RoomType { Id = 1, Code = "SGL", Name = "Single Room", SortOrder = 1 },
+            new RoomType { Id = 2, Code = "DBL", Name = "Double Room", SortOrder = 2 },
+            new RoomType { Id = 3, Code = "TWN", Name = "Twin Room", SortOrder = 3 },
+            new RoomType { Id = 4, Code = "TRP", Name = "Triple Room", SortOrder = 4 },
+            new RoomType { Id = 5, Code = "QAD", Name = "Quad Room", SortOrder = 5 },
+            new RoomType { Id = 6, Code = "STE", Name = "Suite", SortOrder = 6 },
+            new RoomType { Id = 7, Code = "FAM", Name = "Family Room", SortOrder = 7 }
         );
         
         // Seed common meal plans

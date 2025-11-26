@@ -1,0 +1,226 @@
+@model AgencyCardPro.Data.Entities.RateCard
+@{
+    ViewData["Title"] = $"Rate Card: {Model.Name}";
+    var roomTypes = ViewData["RoomTypes"] as List<AgencyCardPro.Data.Entities.RoomType> ?? new();
+    var mealPlans = ViewData["MealPlans"] as List<AgencyCardPro.Data.Entities.MealPlan> ?? new();
+    var currencies = ViewData["Currencies"] as List<AgencyCardPro.Data.Entities.Currency> ?? new();
+    
+    var statusClass = Model.Status switch
+    {
+        AgencyCardPro.Data.Entities.RateCardStatus.Active => "bg-success",
+        AgencyCardPro.Data.Entities.RateCardStatus.Draft => "bg-warning",
+        AgencyCardPro.Data.Entities.RateCardStatus.Archived => "bg-secondary",
+        _ => "bg-secondary"
+    };
+}
+
+<div class="container-xl">
+    <!-- Breadcrumb & Header -->
+    <div class="page-header d-print-none">
+        <div class="row align-items-center">
+            <div class="col-auto">
+                <a href="/RateCard" class="btn btn-ghost-secondary btn-sm mb-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                        <path d="M15 6l-6 6l6 6"/>
+                    </svg>
+                    Back to Rate Cards
+                </a>
+                <h2 class="page-title">
+                    @Model.Name
+                    <span class="badge @statusClass ms-2">@Model.Status</span>
+                </h2>
+                <div class="text-muted mt-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-building me-1" width="18" height="18" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                        <path d="M3 21l18 0" />
+                        <path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" />
+                    </svg>
+                    @Model.InventoryItem?.Name
+                    &nbsp;·&nbsp;
+                    <span class="badge bg-blue-lt">@Model.ContractCurrency</span>
+                    @if (Model.DefaultMealPlan != null)
+                    {
+                        <span class="badge bg-purple-lt ms-1">@Model.DefaultMealPlan.Code</span>
+                    }
+                </div>
+            </div>
+            <div class="col-auto ms-auto d-print-none">
+                <div class="btn-list">
+                    @if (Model.Status == AgencyCardPro.Data.Entities.RateCardStatus.Draft)
+                    {
+                        <button type="button" class="btn btn-success"
+                                hx-post="/RateCard/Activate/@Model.Id"
+                                hx-swap="none">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                <path d="M5 12l5 5l10 -10" />
+                            </svg>
+                            Activate
+                        </button>
+                    }
+                    @if (Model.Status == AgencyCardPro.Data.Entities.RateCardStatus.Active)
+                    {
+                        <button type="button" class="btn btn-secondary"
+                                hx-post="/RateCard/Archive/@Model.Id"
+                                hx-swap="none">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                <path d="M3 4m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z" />
+                                <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" />
+                            </svg>
+                            Archive
+                        </button>
+                    }
+                    <button type="button" class="btn btn-primary"
+                            hx-post="/RateCard/Duplicate/@Model.Id"
+                            hx-swap="none">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                            <path d="M8 8m0 2a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z" />
+                            <path d="M16 8v-2a2 2 0 0 0 -2 -2h-8a2 2 0 0 0 -2 2v8a2 2 0 0 0 2 2h2" />
+                        </svg>
+                        Duplicate
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rate Card Details (Collapsible) -->
+    <div class="card mb-3">
+        <div class="card-header" data-bs-toggle="collapse" data-bs-target="#details-collapse" style="cursor: pointer;">
+            <h3 class="card-title">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                    <path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z" />
+                    <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
+                </svg>
+                Rate Card Details
+            </h3>
+            <div class="card-actions">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                    <path d="M6 9l6 6l6 -6"/>
+                </svg>
+            </div>
+        </div>
+        <div class="collapse" id="details-collapse">
+            <div class="card-body">
+                <form hx-post="/RateCard/UpdateDetails/@Model.Id" hx-swap="none">
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Rate Card Name</label>
+                            <input type="text" name="name" class="form-control" value="@Model.Name" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Contract Currency</label>
+                            <select name="contractCurrency" class="form-select">
+                                @foreach (var currency in currencies)
+                                {
+                                    <option value="@currency.Code" selected="@(currency.Code == Model.ContractCurrency)">
+                                        @currency.Code - @currency.Name
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Default Meal Plan</label>
+                            <select name="defaultMealPlanId" class="form-select">
+                                <option value="">None</option>
+                                @foreach (var mp in mealPlans)
+                                {
+                                    <option value="@mp.Id" selected="@(mp.Id == Model.DefaultMealPlanId)">
+                                        @mp.Code - @mp.Name
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Valid From</label>
+                            <input type="date" name="validFrom" class="form-control" 
+                                   value="@(Model.ValidFrom?.ToString("yyyy-MM-dd"))">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Valid To</label>
+                            <input type="date" name="validTo" class="form-control" 
+                                   value="@(Model.ValidTo?.ToString("yyyy-MM-dd"))">
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary">
+                                Save Details
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seasons & Rate Grid -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                    <path d="M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14z" />
+                    <path d="M3 10h18" />
+                    <path d="M10 3v18" />
+                </svg>
+                Seasons &amp; Rates
+            </h3>
+            <div class="card-actions">
+                <button type="button" class="btn btn-primary btn-sm"
+                        hx-get="/RateCard/CreateSeason?rateCardId=@Model.Id"
+                        hx-target="#modal-container"
+                        hx-swap="innerHTML">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                        <path d="M12 5l0 14"/>
+                        <path d="M5 12l14 0"/>
+                    </svg>
+                    Add Season
+                </button>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div id="rate-grid-container"
+                 hx-get="/RateCard/RateGrid/@Model.Id"
+                 hx-trigger="load, @AppEvents.Ratecard.Season.Added from:body, @AppEvents.Ratecard.Season.Updated from:body, @AppEvents.Ratecard.Season.Deleted from:body">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Container -->
+<div id="modal-container"></div>
+
+<style>
+    .rate-input {
+        width: 85px;
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+        text-align: right;
+    }
+    .rate-input:focus {
+        background-color: #fff3cd;
+    }
+    .rate-cell {
+        white-space: nowrap;
+    }
+    .season-header {
+        background-color: #e9ecef;
+        font-weight: 600;
+    }
+    .room-type-col {
+        background-color: #f8f9fa;
+        font-weight: 500;
+        min-width: 150px;
+    }
+    .rate-table th, .rate-table td {
+        vertical-align: middle;
+        padding: 0.5rem;
+    }
+</style>

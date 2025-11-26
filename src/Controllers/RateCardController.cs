@@ -1,12 +1,527 @@
+using AgencyCardPro.Data;
+using AgencyCardPro.Data.Entities;
+using AgencyCardPro.Events;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Swap.Htmx;
 
 namespace AgencyCardPro.Controllers;
 
 public class RateCardController : SwapController
 {
-    public IActionResult Index()
+    private readonly AppDbContext _context;
+
+    public RateCardController(AppDbContext context)
     {
-        return Content("Rate Card Module Coming Soon");
+        _context = context;
+    }
+
+    // ===== LIST VIEW =====
+    
+    [HttpGet]
+    public async Task<IActionResult> Index(int? hotelId = null, RateCardStatus? status = null)
+    {
+        ViewData["Hotels"] = await _context.InventoryItems
+            .Where(x => x.Type == InventoryType.Hotel)
+            .OrderBy(x => x.Name)
+            .ToListAsync();
+        
+        ViewData["SelectedHotelId"] = hotelId;
+        ViewData["SelectedStatus"] = status;
+        
+        return SwapView();
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> RateCardList(int? hotelId = null, RateCardStatus? status = null)
+    {
+        var query = _context.RateCards
+            .Include(r => r.InventoryItem)
+            .Include(r => r.DefaultMealPlan)
+            .Include(r => r.Seasons)
+            .AsQueryable();
+
+        if (hotelId.HasValue)
+        {
+            query = query.Where(r => r.InventoryItemId == hotelId.Value);
+        }
+
+        if (status.HasValue)
+        {
+            query = query.Where(r => r.Status == status.Value);
+        }
+
+        var rateCards = await query
+            .OrderByDescending(r => r.Status == RateCardStatus.Active)
+            .ThenByDescending(r => r.UpdatedAt)
+            .ToListAsync();
+
+        return PartialView("_RateCardList", rateCards);
+    }
+
+    // ===== CREATE =====
+    
+    [HttpGet]
+    public async Task<IActionResult> Create()
+    {
+        await LoadFormDropdowns();
+        return PartialView("_CreateModal", new RateCard { Name = "", ContractCurrency = "ZAR" });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Create(RateCard model)
+    {
+        if (string.IsNullOrWhiteSpace(model.Name))
+        {
+            return SwapResponse().WithErrorToast("Name is required").Build();
+        }
+
+        if (model.InventoryItemId <= 0)
+        {
+            return SwapResponse().WithErrorToast("Please select a hotel").Build();
+        }
+
+        model.CreatedAt = DateTime.UtcNow;
+        model.UpdatedAt = DateTime.UtcNow;
+        model.Status = RateCardStatus.Draft;
+
+        _context.RateCards.Add(model);
+        await _context.SaveChangesAsync();
+
+        // Redirect to the editor
+        return SwapResponse()
+            .WithTrigger(AppEvents.Ratecard.Created)
+            .WithRedirect($"/RateCard/Edit/{model.Id}")
+            .Build();
+    }
+
+    // ===== EDIT (Grid Editor) =====
+    
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var rateCard = await _context.RateCards
+            .Include(r => r.InventoryItem)
+            .Include(r => r.DefaultMealPlan)
+            .Include(r => r.Seasons.OrderBy(s => s.SortOrder))
+                .ThenInclude(s => s.Rates)
+                    .ThenInclude(r => r.RoomType)
+            .Include(r => r.Seasons)
+                .ThenInclude(s => s.Rates)
+                    .ThenInclude(r => r.MealPlan)
+            .FirstOrDefaultAsync(r => r.Id == id);
+
+        if (rateCard == null)
+        {
+            return NotFound();
+        }
+
+        // Load room types and meal plans for the grid
+        ViewData["RoomTypes"] = await _context.RoomTypes
+            .Where(r => r.IsActive)
+            .OrderBy(r => r.SortOrder)
+            .ToListAsync();
+
+        ViewData["MealPlans"] = await _context.MealPlans
+            .Where(m => m.IsActive)
+            .OrderBy(m => m.SortOrder)
+            .ToListAsync();
+
+        ViewData["Currencies"] = await _context.Currencies
+            .Where(c => c.IsActive)
+            .OrderBy(c => c.Code)
+            .ToListAsync();
+
+        return SwapView(rateCard);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> UpdateDetails(int id, string name, string contractCurrency, int? defaultMealPlanId, DateOnly? validFrom, DateOnly? validTo)
+    {
+        var rateCard = await _context.RateCards.FindAsync(id);
+        if (rateCard == null) return NotFound();
+
+        rateCard.Name = name;
+        rateCard.ContractCurrency = contractCurrency;
+        rateCard.DefaultMealPlanId = defaultMealPlanId;
+        rateCard.ValidFrom = validFrom;
+        rateCard.ValidTo = validTo;
+        rateCard.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        return SwapEvent(AppEvents.Ratecard.Updated).Build();
+    }
+
+    // ===== SEASONS =====
+    
+    [HttpGet]
+    public async Task<IActionResult> RateGrid(int id)
+    {
+        var rateCard = await _context.RateCards
+            .Include(r => r.Seasons.OrderBy(s => s.SortOrder))
+                .ThenInclude(s => s.Rates)
+                    .ThenInclude(r => r.RoomType)
+            .FirstOrDefaultAsync(r => r.Id == id);
+
+        if (rateCard == null) return NotFound();
+
+        ViewData["RoomTypes"] = await _context.RoomTypes
+            .Where(r => r.IsActive)
+            .OrderBy(r => r.SortOrder)
+            .ToListAsync();
+
+        return PartialView("_RateGrid", rateCard);
+    }
+
+    [HttpGet]
+    public IActionResult CreateSeason(int rateCardId)
+    {
+        var season = new RateSeason
+        {
+            RateCardId = rateCardId,
+            Name = "",
+            StartDate = DateOnly.FromDateTime(DateTime.Today),
+            EndDate = DateOnly.FromDateTime(DateTime.Today.AddMonths(1))
+        };
+        return PartialView("_SeasonModal", season);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> CreateSeason(RateSeason model)
+    {
+        if (string.IsNullOrWhiteSpace(model.Name))
+        {
+            return SwapResponse().WithErrorToast("Season name is required").Build();
+        }
+
+        if (model.EndDate <= model.StartDate)
+        {
+            return SwapResponse().WithErrorToast("End date must be after start date").Build();
+        }
+
+        // Check for overlapping seasons
+        var overlapping = await _context.RateSeasons
+            .Where(s => s.RateCardId == model.RateCardId && s.Id != model.Id)
+            .Where(s => s.StartDate <= model.EndDate && s.EndDate >= model.StartDate)
+            .AnyAsync();
+
+        if (overlapping)
+        {
+            return SwapResponse().WithErrorToast("Season dates overlap with an existing season").Build();
+        }
+
+        var maxOrder = await _context.RateSeasons
+            .Where(s => s.RateCardId == model.RateCardId)
+            .MaxAsync(s => (int?)s.SortOrder) ?? 0;
+        model.SortOrder = maxOrder + 1;
+
+        _context.RateSeasons.Add(model);
+        await _context.SaveChangesAsync();
+
+        // Create empty rates for all active room types
+        var roomTypes = await _context.RoomTypes.Where(r => r.IsActive).ToListAsync();
+        foreach (var rt in roomTypes)
+        {
+            _context.RoomRates.Add(new RoomRate
+            {
+                RateSeasonId = model.Id,
+                RoomTypeId = rt.Id,
+                WeekdayRate = 0
+            });
+        }
+        await _context.SaveChangesAsync();
+
+        // Update parent rate card timestamp
+        var rateCard = await _context.RateCards.FindAsync(model.RateCardId);
+        if (rateCard != null)
+        {
+            rateCard.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+        }
+
+        return SwapEvent(AppEvents.Ratecard.Season.Added).Build();
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> EditSeason(int id)
+    {
+        var season = await _context.RateSeasons.FindAsync(id);
+        if (season == null) return NotFound();
+        return PartialView("_SeasonModal", season);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> EditSeason(RateSeason model)
+    {
+        var season = await _context.RateSeasons.FindAsync(model.Id);
+        if (season == null) return NotFound();
+
+        if (string.IsNullOrWhiteSpace(model.Name))
+        {
+            return SwapResponse().WithErrorToast("Season name is required").Build();
+        }
+
+        if (model.EndDate <= model.StartDate)
+        {
+            return SwapResponse().WithErrorToast("End date must be after start date").Build();
+        }
+
+        // Check for overlapping seasons (excluding self)
+        var overlapping = await _context.RateSeasons
+            .Where(s => s.RateCardId == season.RateCardId && s.Id != model.Id)
+            .Where(s => s.StartDate <= model.EndDate && s.EndDate >= model.StartDate)
+            .AnyAsync();
+
+        if (overlapping)
+        {
+            return SwapResponse().WithErrorToast("Season dates overlap with an existing season").Build();
+        }
+
+        season.Name = model.Name;
+        season.StartDate = model.StartDate;
+        season.EndDate = model.EndDate;
+
+        await _context.SaveChangesAsync();
+
+        return SwapEvent(AppEvents.Ratecard.Season.Updated).Build();
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> DeleteSeason(int id)
+    {
+        var season = await _context.RateSeasons
+            .Include(s => s.Rates)
+            .FirstOrDefaultAsync(s => s.Id == id);
+        
+        if (season == null) return NotFound();
+
+        var rateCardId = season.RateCardId;
+
+        _context.RoomRates.RemoveRange(season.Rates);
+        _context.RateSeasons.Remove(season);
+        await _context.SaveChangesAsync();
+
+        // Update parent timestamp
+        var rateCard = await _context.RateCards.FindAsync(rateCardId);
+        if (rateCard != null)
+        {
+            rateCard.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+        }
+
+        return SwapEvent(AppEvents.Ratecard.Season.Deleted).Build();
+    }
+
+    // ===== RATES (Cell Updates) =====
+    
+    [HttpPost]
+    public async Task<IActionResult> UpdateRate(int seasonId, int roomTypeId, decimal weekdayRate, decimal? weekendRate)
+    {
+        var rate = await _context.RoomRates
+            .FirstOrDefaultAsync(r => r.RateSeasonId == seasonId && r.RoomTypeId == roomTypeId);
+
+        if (rate == null)
+        {
+            // Create new rate
+            rate = new RoomRate
+            {
+                RateSeasonId = seasonId,
+                RoomTypeId = roomTypeId,
+                WeekdayRate = weekdayRate,
+                WeekendRate = weekendRate
+            };
+            _context.RoomRates.Add(rate);
+        }
+        else
+        {
+            rate.WeekdayRate = weekdayRate;
+            rate.WeekendRate = weekendRate;
+        }
+
+        await _context.SaveChangesAsync();
+
+        // Update parent rate card timestamp
+        var season = await _context.RateSeasons.FindAsync(seasonId);
+        if (season != null)
+        {
+            var rateCard = await _context.RateCards.FindAsync(season.RateCardId);
+            if (rateCard != null)
+            {
+                rateCard.UpdatedAt = DateTime.UtcNow;
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        return SwapEvent(AppEvents.Ratecard.Rate.Changed).Build();
+    }
+
+    // ===== STATUS CHANGES =====
+    
+    [HttpPost]
+    public async Task<IActionResult> Activate(int id)
+    {
+        var rateCard = await _context.RateCards
+            .Include(r => r.Seasons)
+            .FirstOrDefaultAsync(r => r.Id == id);
+        
+        if (rateCard == null) return NotFound();
+
+        if (!rateCard.Seasons.Any())
+        {
+            return SwapResponse().WithErrorToast("Cannot activate - add at least one season first").Build();
+        }
+
+        // Deactivate other rate cards for the same hotel
+        var otherActive = await _context.RateCards
+            .Where(r => r.InventoryItemId == rateCard.InventoryItemId && r.Id != id && r.Status == RateCardStatus.Active)
+            .ToListAsync();
+
+        foreach (var other in otherActive)
+        {
+            other.Status = RateCardStatus.Archived;
+        }
+
+        rateCard.Status = RateCardStatus.Active;
+        rateCard.UpdatedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+
+        return SwapEvent(AppEvents.Ratecard.Activated).Build();
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Archive(int id)
+    {
+        var rateCard = await _context.RateCards.FindAsync(id);
+        if (rateCard == null) return NotFound();
+
+        rateCard.Status = RateCardStatus.Archived;
+        rateCard.UpdatedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+
+        return SwapEvent(AppEvents.Ratecard.Archived).Build();
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> SetDraft(int id)
+    {
+        var rateCard = await _context.RateCards.FindAsync(id);
+        if (rateCard == null) return NotFound();
+
+        rateCard.Status = RateCardStatus.Draft;
+        rateCard.UpdatedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+
+        return SwapEvent(AppEvents.Ratecard.Updated).Build();
+    }
+
+    // ===== DELETE =====
+    
+    [HttpPost]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var rateCard = await _context.RateCards
+            .Include(r => r.Seasons)
+                .ThenInclude(s => s.Rates)
+            .FirstOrDefaultAsync(r => r.Id == id);
+
+        if (rateCard == null) return NotFound();
+
+        // Remove all rates first
+        foreach (var season in rateCard.Seasons)
+        {
+            _context.RoomRates.RemoveRange(season.Rates);
+        }
+
+        _context.RateSeasons.RemoveRange(rateCard.Seasons);
+        _context.RateCards.Remove(rateCard);
+        await _context.SaveChangesAsync();
+
+        return SwapResponse()
+            .WithTrigger(AppEvents.Ratecard.Deleted)
+            .WithRedirect("/RateCard")
+            .Build();
+    }
+
+    // ===== DUPLICATE =====
+    
+    [HttpPost]
+    public async Task<IActionResult> Duplicate(int id)
+    {
+        var source = await _context.RateCards
+            .Include(r => r.Seasons)
+                .ThenInclude(s => s.Rates)
+            .FirstOrDefaultAsync(r => r.Id == id);
+
+        if (source == null) return NotFound();
+
+        var newCard = new RateCard
+        {
+            Name = $"{source.Name} (Copy)",
+            InventoryItemId = source.InventoryItemId,
+            DefaultMealPlanId = source.DefaultMealPlanId,
+            ContractCurrency = source.ContractCurrency,
+            ValidFrom = source.ValidFrom,
+            ValidTo = source.ValidTo,
+            Status = RateCardStatus.Draft,
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
+        };
+
+        _context.RateCards.Add(newCard);
+        await _context.SaveChangesAsync();
+
+        // Copy seasons and rates
+        foreach (var sourceSeason in source.Seasons)
+        {
+            var newSeason = new RateSeason
+            {
+                RateCardId = newCard.Id,
+                Name = sourceSeason.Name,
+                StartDate = sourceSeason.StartDate,
+                EndDate = sourceSeason.EndDate,
+                SortOrder = sourceSeason.SortOrder
+            };
+            _context.RateSeasons.Add(newSeason);
+            await _context.SaveChangesAsync();
+
+            foreach (var sourceRate in sourceSeason.Rates)
+            {
+                _context.RoomRates.Add(new RoomRate
+                {
+                    RateSeasonId = newSeason.Id,
+                    RoomTypeId = sourceRate.RoomTypeId,
+                    MealPlanId = sourceRate.MealPlanId,
+                    WeekdayRate = sourceRate.WeekdayRate,
+                    WeekendRate = sourceRate.WeekendRate
+                });
+            }
+        }
+        await _context.SaveChangesAsync();
+
+        return SwapResponse()
+            .WithTrigger(AppEvents.Ratecard.Created)
+            .WithSuccessToast("Rate card duplicated!")
+            .Build();
+    }
+
+    // ===== HELPERS =====
+    
+    private async Task LoadFormDropdowns()
+    {
+        ViewData["Hotels"] = await _context.InventoryItems
+            .Where(x => x.Type == InventoryType.Hotel)
+            .OrderBy(x => x.Name)
+            .ToListAsync();
+
+        ViewData["MealPlans"] = await _context.MealPlans
+            .Where(m => m.IsActive)
+            .OrderBy(m => m.SortOrder)
+            .ToListAsync();
+
+        ViewData["Currencies"] = await _context.Currencies
+            .Where(c => c.IsActive)
+            .OrderBy(c => c.Code)
+            .ToListAsync();
     }
 }

@@ -12,6 +12,7 @@ else
         <thead>
             <tr>
                 <th style="width: 40px;">#</th>
+                <th style="width: 80px;">Code</th>
                 <th>Name</th>
                 <th>Description</th>
                 <th style="width: 80px;">Status</th>
@@ -23,6 +24,7 @@ else
             {
                 <tr>
                     <td>@item.SortOrder</td>
+                    <td><strong>@item.Code</strong></td>
                     <td>@item.Name</td>
                     <td class="text-muted">@(item.Description ?? "—")</td>
                     <td>

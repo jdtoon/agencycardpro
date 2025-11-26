@@ -1,12 +1,12 @@
 @using AgencyCardPro.Data.Entities
 @model AgencyCardPro.Models.InventoryFilterModel
 
-<div id="inventory-tabs" class="tabs">
+<div class="tabs">
     <a hx-get="@Url.Action("Index")"
        hx-target="#inventory-grid"
        hx-include="[name='search'], [name='pageSize']"
        hx-push-url="true"
-       class="tab @(Model.Type == null ? "active" : "")">
+       class="tab @(!Model.Type.HasValue ? "active" : "")">
         All Items
     </a>
     

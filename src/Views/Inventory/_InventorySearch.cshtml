@@ -1,0 +1,39 @@
+@using AgencyCardPro.Data.Entities
+@model AgencyCardPro.Models.InventoryFilterModel
+
+<div id="inventory-search" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+    <input type="hidden" name="type" value="@Model.Type" />
+    
+    <div class="search-container" style="position: relative; flex: 1; max-width: 400px;">
+        <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #9CA3AF;">🔍</span>
+        <input type="text" 
+               id="inventory-search-input"
+               name="search" 
+               value="@Model.Search"
+               class="form-input" 
+               placeholder="Search by name or supplier..." 
+               hx-get="@Url.Action("Index")" 
+               hx-trigger="keyup changed delay:500ms, search" 
+               hx-target="#inventory-grid" 
+               hx-include="[name='pageSize'], [name='type']"
+               hx-push-url="true"
+               hx-preserve
+               style="padding-left: 2.5rem; width: 100%;">
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <span style="font-size: 0.875rem; color: #6B7280;">Show:</span>
+        <select name="pageSize" 
+                class="form-input" 
+                style="width: auto; padding: 0.5rem;"
+                hx-get="@Url.Action("Index")"
+                hx-target="#inventory-grid"
+                hx-include="[name='search'], [name='type']"
+                hx-push-url="true">
+            <!option value="5" @(Model.PageSize == 5 ? "selected" : "")>5</!option>
+            <!option value="10" @(Model.PageSize == 10 ? "selected" : "")>10</!option>
+            <!option value="15" @(Model.PageSize == 15 ? "selected" : "")>15</!option>
+            <!option value="20" @(Model.PageSize == 20 ? "selected" : "")>20</!option>
+        </select>
+    </div>
+</div>

@@ -53,7 +53,9 @@ public class InventoryController : SwapController
         {
             return SwapResponse()
                 .WithView("_InventoryGrid", items)
-                .AlsoUpdate("inventory-filters", "_InventoryFilters", filterModel)
+                .AlsoUpdate("inventory-search", "_InventorySearch", filterModel)
+                .AlsoUpdate("inventory-tabs", "_InventoryTabs", filterModel)
+                .AlsoUpdate("inventory-pagination", "_InventoryPagination", items)
                 .Build();
         }
             

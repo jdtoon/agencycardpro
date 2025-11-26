@@ -1,12 +1,6 @@
 @using AgencyCardPro.Data.Entities
 @model AgencyCardPro.Data.PaginatedList<AgencyCardPro.Data.Entities.InventoryItem>
 
-@{
-    var currentType = ViewData["CurrentType"] as InventoryType?;
-    var currentSearch = ViewData["CurrentSearch"] as string;
-    var currentPageSize = ViewData["CurrentPageSize"] as int? ?? 10;
-}
-
 <div id="inventory-grid">
     <div class="inventory-grid">
         @foreach (var item in Model)
@@ -32,33 +26,7 @@
             </div>
         }
     </div>
-
-    @if (Model.TotalPages > 1)
-    {
-        <div class="pagination" style="margin-top: 2rem; display: flex; justify-content: center; gap: 0.5rem;">
-            @if (Model.HasPreviousPage)
-            {
-                <button class="btn btn-outline" 
-                        hx-get="@Url.Action("Index", new { page = Model.PageIndex - 1, type = currentType, search = currentSearch, pageSize = currentPageSize })"
-                        hx-target="#inventory-grid"
-                        hx-swap="outerHTML">
-                    &larr; Previous
-                </button>
-            }
-            
-            <span style="display: flex; align-items: center; color: #6B7280; font-size: 0.875rem;">
-                Page @Model.PageIndex of @Model.TotalPages
-            </span>
-
-            @if (Model.HasNextPage)
-            {
-                <button class="btn btn-outline" 
-                        hx-get="@Url.Action("Index", new { page = Model.PageIndex + 1, type = currentType, search = currentSearch, pageSize = currentPageSize })"
-                        hx-target="#inventory-grid"
-                        hx-swap="outerHTML">
-                    Next &rarr;
-                </button>
-            }
-        </div>
-    }
+    
+    <!-- Pagination is now handled separately via OOB swap -->
+    <partial name="_InventoryPagination" model="Model" />
 </div>

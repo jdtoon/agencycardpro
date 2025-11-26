@@ -18,10 +18,13 @@
 
 <div class="content-scroll">
     
-    <partial name="_InventoryFilters" model='ViewData["FilterModel"]' />
+    <partial name="_InventorySearch" model='ViewData["FilterModel"]' />
+    <partial name="_InventoryTabs" model='ViewData["FilterModel"]' />
 
     <!-- Inventory Grid -->
     <partial name="_InventoryGrid" model="Model" />
+    
+    <partial name="_InventoryPagination" model="Model" />
 </div>
 
 <div id="modal-container"></div>

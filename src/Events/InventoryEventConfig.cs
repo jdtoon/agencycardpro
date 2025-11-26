@@ -24,6 +24,19 @@ public class InventoryEventConfig : ISwapEventConfiguration
                       
                   return new PaginatedList<AgencyCardPro.Data.Entities.InventoryItem>(items, count, 1, 10);
               })
+              .RefreshPartial("inventory-pagination", "_InventoryPagination", ctx => 
+              {
+                  var db = ctx.RequestServices.GetRequiredService<AppDbContext>();
+                  
+                  // Re-fetch the first page
+                  var count = db.InventoryItems.Count();
+                  var items = db.InventoryItems
+                      .OrderByDescending(x => x.Id)
+                      .Take(10)
+                      .ToList();
+                      
+                  return new PaginatedList<AgencyCardPro.Data.Entities.InventoryItem>(items, count, 1, 10);
+              })
               .SuccessToast("Item added successfully!");
     }
 }

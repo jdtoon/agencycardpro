@@ -1,35 +1,36 @@
 @using AgencyCardPro.Data.Entities
-@{
-    var currentType = ViewData["CurrentType"] as InventoryType?;
-    var currentSearch = ViewData["CurrentSearch"] as string;
-}
+@model AgencyCardPro.Models.InventoryFilterModel
 
 <div id="inventory-tabs" class="tabs">
-    <a hx-get="@Url.Action("Index", new { search = currentSearch })"
+    <a hx-get="@Url.Action("Index")"
        hx-target="#inventory-grid"
+       hx-include="[name='search'], [name='pageSize']"
        hx-push-url="true"
-       class="tab @(currentType == null ? "active" : "")">
+       class="tab @(Model.Type == null ? "active" : "")">
         All Items
     </a>
     
-    <a hx-get="@Url.Action("Index", new { type = InventoryType.Hotel, search = currentSearch })"
+    <a hx-get="@Url.Action("Index", new { type = InventoryType.Hotel })"
        hx-target="#inventory-grid"
+       hx-include="[name='search'], [name='pageSize']"
        hx-push-url="true"
-       class="tab @(currentType == InventoryType.Hotel ? "active" : "")">
+       class="tab @(Model.Type == InventoryType.Hotel ? "active" : "")">
         Hotels
     </a>
     
-    <a hx-get="@Url.Action("Index", new { type = InventoryType.Flight, search = currentSearch })"
+    <a hx-get="@Url.Action("Index", new { type = InventoryType.Flight })"
        hx-target="#inventory-grid"
+       hx-include="[name='search'], [name='pageSize']"
        hx-push-url="true"
-       class="tab @(currentType == InventoryType.Flight ? "active" : "")">
+       class="tab @(Model.Type == InventoryType.Flight ? "active" : "")">
         Flights
     </a>
     
-    <a hx-get="@Url.Action("Index", new { type = InventoryType.Excursion, search = currentSearch })"
+    <a hx-get="@Url.Action("Index", new { type = InventoryType.Excursion })"
        hx-target="#inventory-grid"
+       hx-include="[name='search'], [name='pageSize']"
        hx-push-url="true"
-       class="tab @(currentType == InventoryType.Excursion ? "active" : "")">
-        Excursions
+       class="tab @(Model.Type == InventoryType.Excursion ? "active" : "")">
+            Excursions
     </a>
 </div>

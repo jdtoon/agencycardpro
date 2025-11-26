@@ -1,9 +1,10 @@
 @using AgencyCardPro.Data.Entities
+@using AgencyCardPro.Events
 @model AgencyCardPro.Models.InventoryFilterModel
 
 <div class="tabs"
      hx-get="@Url.Action("Tabs")"
-     hx-trigger="inventory.data.changed from:body, inventory.state.changed from:body"
+     hx-trigger="@AppEvents.Inventory.Data.Changed from:body, @AppEvents.Inventory.State.Changed from:body"
      hx-include="[name='search'], [name='pageSize'], [name='type']"
      hx-swap="outerHTML">
     <a hx-get="@Url.Action("Index")"

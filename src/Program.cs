@@ -83,7 +83,7 @@ var app = builder.Build();
 
 app.UseResponseCompression();
 
-// Ensure database is created
+// Ensure database is created and apply data fixes
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -91,6 +91,9 @@ using (var scope = app.Services.CreateScope())
     {
         db.Database.Migrate();
     }
+    
+    // Fix: Set IsIncluded = true for any existing RoomRates that defaulted to false
+    await db.Database.ExecuteSqlRawAsync("UPDATE RoomRates SET IsIncluded = 1 WHERE IsIncluded = 0");
 }
 
 // Configure the HTTP request pipeline.

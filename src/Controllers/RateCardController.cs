@@ -19,21 +19,22 @@ public class RateCardController : SwapController
     // ===== LIST VIEW =====
     
     [HttpGet]
-    public async Task<IActionResult> Index(int? hotelId = null, RateCardStatus? status = null)
+    public async Task<IActionResult> Index(int? itemId = null, string? type = null, RateCardStatus? status = null)
     {
-        ViewData["Hotels"] = await _context.InventoryItems
-            .Where(x => x.Type == InventoryType.Hotel)
-            .OrderBy(x => x.Name)
+        ViewData["InventoryItems"] = await _context.InventoryItems
+            .OrderBy(x => x.Type)
+            .ThenBy(x => x.Name)
             .ToListAsync();
         
-        ViewData["SelectedHotelId"] = hotelId;
+        ViewData["SelectedItemId"] = itemId;
+        ViewData["SelectedType"] = type;
         ViewData["SelectedStatus"] = status;
         
         return SwapView();
     }
 
     [HttpGet]
-    public async Task<IActionResult> RateCardList(int? hotelId = null, RateCardStatus? status = null)
+    public async Task<IActionResult> RateCardList(int? itemId = null, string? type = null, RateCardStatus? status = null)
     {
         var query = _context.RateCards
             .Include(r => r.InventoryItem)
@@ -41,9 +42,14 @@ public class RateCardController : SwapController
             .Include(r => r.Seasons)
             .AsQueryable();
 
-        if (hotelId.HasValue)
+        if (itemId.HasValue)
         {
-            query = query.Where(r => r.InventoryItemId == hotelId.Value);
+            query = query.Where(r => r.InventoryItemId == itemId.Value);
+        }
+
+        if (!string.IsNullOrEmpty(type) && Enum.TryParse<InventoryType>(type, out var inventoryType))
+        {
+            query = query.Where(r => r.InventoryItem != null && r.InventoryItem.Type == inventoryType);
         }
 
         if (status.HasValue)
@@ -136,7 +142,7 @@ public class RateCardController : SwapController
     }
 
     [HttpPost]
-    public async Task<IActionResult> UpdateDetails(int id, string name, string contractCurrency, int? defaultMealPlanId, DateOnly? validFrom, DateOnly? validTo)
+    public async Task<IActionResult> UpdateDetails(int id, string name, string contractCurrency, int? defaultMealPlanId, DateOnly? validFrom, DateOnly? validTo, string? notes)
     {
         var rateCard = await _context.RateCards.FindAsync(id);
         if (rateCard == null) return NotFound();
@@ -146,6 +152,7 @@ public class RateCardController : SwapController
         rateCard.DefaultMealPlanId = defaultMealPlanId;
         rateCard.ValidFrom = validFrom;
         rateCard.ValidTo = validTo;
+        rateCard.Notes = notes;
         rateCard.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
@@ -227,7 +234,8 @@ public class RateCardController : SwapController
             {
                 RateSeasonId = model.Id,
                 RoomTypeId = rt.Id,
-                WeekdayRate = 0
+                WeekdayRate = 0,
+                IsIncluded = true  // New rates default to included
             });
         }
         await _context.SaveChangesAsync();
@@ -281,6 +289,8 @@ public class RateCardController : SwapController
         season.Name = model.Name;
         season.StartDate = model.StartDate;
         season.EndDate = model.EndDate;
+        season.Notes = model.Notes;
+        season.IsBlackout = model.IsBlackout;
 
         await _context.SaveChangesAsync();
 
@@ -314,6 +324,56 @@ public class RateCardController : SwapController
     }
 
     // ===== RATES (Cell Updates) =====
+
+    [HttpPost]
+    public async Task<IActionResult> ToggleRoomIncluded(int id, int roomTypeId)
+    {
+        // Get all room rates for this rate card and room type
+        var rates = await _context.RoomRates
+            .Include(r => r.Season)
+            .Where(r => r.Season!.RateCardId == id && r.RoomTypeId == roomTypeId)
+            .ToListAsync();
+
+        // Determine current state (if any rate is included, toggle all to excluded, and vice versa)
+        var anyIncluded = rates.Any(r => r.IsIncluded);
+        var newValue = !anyIncluded;
+
+        foreach (var rate in rates)
+        {
+            rate.IsIncluded = newValue;
+        }
+
+        // If no rates exist yet for this room type, we need to create them
+        if (!rates.Any())
+        {
+            var seasons = await _context.RateSeasons
+                .Where(s => s.RateCardId == id)
+                .ToListAsync();
+
+            foreach (var season in seasons)
+            {
+                _context.RoomRates.Add(new RoomRate
+                {
+                    RateSeasonId = season.Id,
+                    RoomTypeId = roomTypeId,
+                    WeekdayRate = 0,
+                    IsIncluded = true  // First toggle creates as included
+                });
+            }
+        }
+
+        await _context.SaveChangesAsync();
+
+        // Update parent timestamp
+        var rateCard = await _context.RateCards.FindAsync(id);
+        if (rateCard != null)
+        {
+            rateCard.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+        }
+
+        return SwapEvent(AppEvents.Ratecard.Season.Updated).Build();  // Refresh grid
+    }
     
     [HttpPost]
     public async Task<IActionResult> UpdateRateField(int seasonId, int roomTypeId, string field, decimal? value)
@@ -555,9 +615,9 @@ public class RateCardController : SwapController
     
     private async Task LoadFormDropdowns()
     {
-        ViewData["Hotels"] = await _context.InventoryItems
-            .Where(x => x.Type == InventoryType.Hotel)
-            .OrderBy(x => x.Name)
+        ViewData["InventoryItems"] = await _context.InventoryItems
+            .OrderBy(x => x.Type)
+            .ThenBy(x => x.Name)
             .ToListAsync();
 
         ViewData["MealPlans"] = await _context.MealPlans

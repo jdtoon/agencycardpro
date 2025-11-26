@@ -25,6 +25,7 @@ public class RateCard
     // Metadata
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    public string? Notes { get; set; }  // Contract remarks, terms, etc.
     
     // Navigation properties
     public InventoryItem? InventoryItem { get; set; }
@@ -40,6 +41,8 @@ public class RateSeason
     public DateOnly StartDate { get; set; }
     public DateOnly EndDate { get; set; }
     public int SortOrder { get; set; }
+    public bool IsBlackout { get; set; }  // True = Stop Sell / Sold Out
+    public string? Notes { get; set; }  // Season-specific remarks
     
     // Navigation properties
     public RateCard? RateCard { get; set; }
@@ -56,6 +59,7 @@ public class RoomRate
     // Pricing
     public decimal WeekdayRate { get; set; }
     public decimal? WeekendRate { get; set; }     // Null = same as weekday
+    public bool IsIncluded { get; set; } = true;  // False = don't show in quotes
     
     // Navigation properties
     public RateSeason? Season { get; set; }

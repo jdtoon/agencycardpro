@@ -1,8 +1,22 @@
 @{
     ViewData["Title"] = "Rate Cards";
-    var hotels = ViewData["Hotels"] as List<AgencyCardPro.Data.Entities.InventoryItem> ?? new();
-    var selectedHotelId = ViewData["SelectedHotelId"] as int?;
+    var inventoryItems = ViewData["InventoryItems"] as List<AgencyCardPro.Data.Entities.InventoryItem> ?? new();
+    var selectedItemId = ViewData["SelectedItemId"] as int?;
+    var selectedType = ViewData["SelectedType"] as string;
     var selectedStatus = ViewData["SelectedStatus"] as AgencyCardPro.Data.Entities.RateCardStatus?;
+    
+    // Group items by type
+    var groupedItems = inventoryItems.GroupBy(x => x.Type).OrderBy(g => g.Key);
+    
+    string GetTypeIcon(AgencyCardPro.Data.Entities.InventoryType type) => type switch
+    {
+        AgencyCardPro.Data.Entities.InventoryType.Hotel => "🏨",
+        AgencyCardPro.Data.Entities.InventoryType.Flight => "✈️",
+        AgencyCardPro.Data.Entities.InventoryType.Excursion => "🎯",
+        AgencyCardPro.Data.Entities.InventoryType.Transfer => "🚐",
+        AgencyCardPro.Data.Entities.InventoryType.Visa => "📄",
+        _ => "📦"
+    };
 }
 
 <header>
@@ -25,17 +39,32 @@
                   hx-target="#rate-card-list" 
                   hx-trigger="change from:select, submit"
                   style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
-                <div class="form-group" style="margin-bottom: 0; min-width: 200px;">
-                    <label class="form-label">Hotel</label>
-                    <select name="hotelId" class="form-input">
-                        <option value="">All Hotels</option>
-                        @foreach (var hotel in hotels)
+                <div class="form-group" style="margin-bottom: 0; min-width: 120px;">
+                    <label class="form-label">Type</label>
+                    <select name="type" class="form-input">
+                        <option value="">All Types</option>
+                        @foreach (AgencyCardPro.Data.Entities.InventoryType type in Enum.GetValues(typeof(AgencyCardPro.Data.Entities.InventoryType)))
                         {
-                            <option value="@hotel.Id" selected="@(selectedHotelId == hotel.Id)">@hotel.Name</option>
+                            <option value="@type" selected="@(selectedType == type.ToString())">@GetTypeIcon(type) @type</option>
                         }
                     </select>
                 </div>
-                <div class="form-group" style="margin-bottom: 0; min-width: 150px;">
+                <div class="form-group" style="margin-bottom: 0; min-width: 200px;">
+                    <label class="form-label">Inventory Item</label>
+                    <select name="itemId" class="form-input">
+                        <option value="">All Items</option>
+                        @foreach (var group in groupedItems)
+                        {
+                            <optgroup label="@GetTypeIcon(group.Key) @group.Key">
+                                @foreach (var item in group.OrderBy(x => x.Name))
+                                {
+                                    <option value="@item.Id" selected="@(selectedItemId == item.Id)">@item.Name</option>
+                                }
+                            </optgroup>
+                        }
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0; min-width: 130px;">
                     <label class="form-label">Status</label>
                     <select name="status" class="form-input">
                         <option value="">All Statuses</option>
@@ -53,7 +82,7 @@
 
     <!-- Rate Card List -->
     <div id="rate-card-list"
-         hx-get="/RateCard/RateCardList?hotelId=@(selectedHotelId)&status=@(selectedStatus)"
+         hx-get="/RateCard/RateCardList?itemId=@(selectedItemId)&type=@(selectedType)&status=@(selectedStatus)"
          hx-trigger="load, @AppEvents.Ratecard.Data.Changed from:body">
     </div>
 </div>

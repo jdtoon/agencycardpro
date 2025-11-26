@@ -1,4 +1,15 @@
 @model List<AgencyCardPro.Data.Entities.RateCard>
+@{
+    string GetTypeIcon(AgencyCardPro.Data.Entities.InventoryType? type) => type switch
+    {
+        AgencyCardPro.Data.Entities.InventoryType.Hotel => "🏨",
+        AgencyCardPro.Data.Entities.InventoryType.Flight => "✈️",
+        AgencyCardPro.Data.Entities.InventoryType.Excursion => "🎯",
+        AgencyCardPro.Data.Entities.InventoryType.Transfer => "🚐",
+        AgencyCardPro.Data.Entities.InventoryType.Visa => "📄",
+        _ => "📦"
+    };
+}
 
 @if (!Model.Any())
 {
@@ -6,7 +17,7 @@
         <div style="text-align: center; padding: 3rem;">
             <div style="font-size: 3rem; margin-bottom: 1rem;">📋</div>
             <h3 style="color: var(--text-light); margin-bottom: 0.5rem;">No rate cards found</h3>
-            <p style="color: var(--text-light); margin-bottom: 1.5rem;">Create a rate card to start entering hotel contract rates.</p>
+            <p style="color: var(--text-light); margin-bottom: 1.5rem;">Create a rate card to start entering contract rates.</p>
             <button class="btn btn-primary"
                     hx-get="/RateCard/Create"
                     hx-target="#modal-container"
@@ -28,10 +39,11 @@ else
                 AgencyCardPro.Data.Entities.RateCardStatus.Archived => "status-archived",
                 _ => "status-draft"
             };
+            var typeIcon = GetTypeIcon(rateCard.InventoryItem?.Type);
 
             <div class="destination-card">
                 <div class="destination-img" style="height: 80px; background: linear-gradient(135deg, var(--secondary) 0%, var(--primary-dark) 100%);">
-                    <span style="color: white; font-size: 1.5rem;">📊</span>
+                    <span style="color: white; font-size: 1.5rem;">@typeIcon</span>
                 </div>
                 <div class="destination-info">
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
@@ -41,7 +53,7 @@ else
                         <span class="status-badge @statusClass">@rateCard.Status</span>
                     </div>
                     <div style="font-size: 0.875rem; color: var(--text-light); margin-bottom: 0.5rem;">
-                        🏨 @rateCard.InventoryItem?.Name
+                        @typeIcon @rateCard.InventoryItem?.Name
                     </div>
                     <div style="display: flex; gap: 0.75rem; font-size: 0.75rem; color: var(--text-light); margin-bottom: 0.75rem;">
                         <span>💰 @rateCard.ContractCurrency</span>
@@ -55,6 +67,12 @@ else
                     {
                         <div style="font-size: 0.75rem; color: var(--text-light); margin-bottom: 0.75rem;">
                             📆 @(rateCard.ValidFrom?.ToString("d MMM yy") ?? "—") → @(rateCard.ValidTo?.ToString("d MMM yy") ?? "—")
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(rateCard.Notes))
+                    {
+                        <div style="font-size: 0.75rem; color: var(--text-light); margin-bottom: 0.75rem; font-style: italic;">
+                            📝 @(rateCard.Notes.Length > 50 ? rateCard.Notes.Substring(0, 50) + "..." : rateCard.Notes)
                         </div>
                     }
                     <div style="display: flex; gap: 0.5rem; border-top: 1px solid var(--border); padding-top: 0.75rem; margin-top: 0.5rem;">

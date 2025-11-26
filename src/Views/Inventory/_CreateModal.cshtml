@@ -7,7 +7,7 @@
             <button class="btn btn-outline" style="border:none;" onclick="document.getElementById('create-modal').remove()">✕</button>
         </div>
         <div class="modal-body">
-            <form hx-post="@Url.Action("Create")" hx-target="body">
+            <form hx-post="@Url.Action("Create")" hx-target="#modal-container">
                 <div class="form-group">
                     <label asp-for="Name" class="form-label">Name</label>
                     <input asp-for="Name" class="form-input" placeholder="e.g. Grand Hotel">

@@ -2,12 +2,16 @@ using Swap.Htmx;
 using AgencyCardPro.Data;
 using Microsoft.EntityFrameworkCore;
 
+using AgencyCardPro.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+builder.Services.AddSingleton<BrowserService>();
+builder.Services.AddScoped<ViewRenderService>();
 builder.Services.AddControllersWithViews(options =>
 {
     // Accept both 123.45 and 123,45 for decimal inputs

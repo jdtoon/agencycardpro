@@ -38,6 +38,25 @@ namespace AgencyCardPro.Services
             }
         }
 
+        public async Task<byte[]> GeneratePdfAsync(string htmlContent)
+        {
+            var browser = await GetBrowserAsync();
+            using var page = await browser.NewPageAsync();
+            await page.SetContentAsync(htmlContent);
+            return await page.PdfDataAsync(new PdfOptions
+            {
+                Format = PaperFormat.A4,
+                PrintBackground = true,
+                MarginOptions = new MarginOptions
+                {
+                    Top = "20mm",
+                    Bottom = "20mm",
+                    Left = "20mm",
+                    Right = "20mm"
+                }
+            });
+        }
+
         public void Dispose()
         {
             Dispose(true);

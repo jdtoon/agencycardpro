@@ -1,0 +1,45 @@
+@model List<AgencyCardPro.Data.Entities.Quote>
+
+@{
+    ViewData["Title"] = "Quotes";
+}
+
+<header>
+    <h1 class="page-title">Quotes</h1>
+    <div class="header-actions">
+        <a asp-action="Create" class="btn btn-primary">+ New Quote</a>
+    </div>
+</header>
+
+<div class="content-scroll">
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Client</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var quote in Model)
+                {
+                    <tr>
+                        <td>
+                            <div style="font-weight: 500;">@quote.ClientName</div>
+                            <div style="font-size: 0.75rem; color: #6B7280;">@quote.ClientEmail</div>
+                        </td>
+                        <td>@quote.CreatedAt.ToShortDateString()</td>
+                        <td>@quote.TotalAmount.ToString("C")</td>
+                        <td><span class="status-badge status-draft">Draft</span></td>
+                        <td>
+                            <button class="btn btn-outline" style="padding: 0.25rem 0.5rem;">Edit</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

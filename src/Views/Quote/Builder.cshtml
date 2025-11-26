@@ -1,0 +1,96 @@
+@model AgencyCardPro.Data.Entities.Quote
+
+@{
+    ViewData["Title"] = "Quote Builder";
+}
+
+<form hx-post="@Url.Action("Save")" hx-swap="none">
+    <header>
+        <h1 class="page-title">Quote Builder</h1>
+        <div class="header-actions">
+            <button type="submit" class="btn btn-primary">Save Quote</button>
+        </div>
+    </header>
+
+    <div class="split-view">
+        <!-- Settings Panel -->
+        <div class="settings-panel">
+            <h3 style="margin-bottom: 1.5rem; font-size: 1rem;">Configuration</h3>
+            
+            <div class="form-group">
+                <label asp-for="ClientName" class="form-label">Client Name</label>
+                <input asp-for="ClientName" class="form-input" placeholder="Enter client name...">
+                <span asp-validation-for="ClientName" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ClientEmail" class="form-label">Client Email</label>
+                <input asp-for="ClientEmail" class="form-input" placeholder="client@example.com">
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Currency" class="form-label">Currency</label>
+                <select asp-for="Currency" class="form-input">
+                    <option value="USD">USD (United States Dollar)</option>
+                    <option value="EUR">EUR (Euro)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="MarkupPercentage" class="form-label">Markup (%)</label>
+                <input asp-for="MarkupPercentage" class="form-input" type="number">
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid var(--border); margin: 1.5rem 0;">
+
+            <h4 style="margin-bottom: 1rem; font-size: 0.875rem;">Line Items</h4>
+            
+            <div id="line-items-container">
+                @foreach(var item in Model.LineItems)
+                {
+                    <partial name="_QuoteLineItem" model="item" />
+                }
+            </div>
+
+            <button type="button" class="btn btn-outline" style="width: 100%;"
+                    hx-post="@Url.Action("AddLineItem")"
+                    hx-target="#line-items-container"
+                    hx-swap="beforeend">
+                + Add Line Item
+            </button>
+
+        </div>
+
+        <!-- Preview Pane -->
+        <div class="preview-pane">
+            <div class="paper">
+                <!-- Header -->
+                <div style="display: flex; justify-content: space-between; margin-bottom: 2rem; border-bottom: 2px solid var(--primary); padding-bottom: 1rem;">
+                    <div>
+                        <h1 style="color: var(--primary); font-size: 24px; margin-bottom: 5px;">AGENCY NAME</h1>
+                        <div style="color: #666;">123 Travel Street, London, UK</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <h2 style="font-size: 18px; margin-bottom: 5px;">QUOTE</h2>
+                        <div style="color: #666;">Date: @DateTime.Now.ToShortDateString()</div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; color: #999; margin-top: 50px;">
+                    Preview updates will appear here...
+                    <br>(Live preview implementation pending)
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        document.body.addEventListener('quote-saved', function() {
+            setTimeout(function() {
+                window.location.href = '@Url.Action("Index")';
+            }, 1000); // Wait for toast
+        });
+    </script>
+}

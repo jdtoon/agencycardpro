@@ -6,9 +6,45 @@
     <title>@ViewData["Title"] - AgencyCardPro</title>
     <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/_content/Swap.Htmx/css/swap.css" asp-append-version="true" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
-<body>
-    <main role="main">
+<body hx-boost="true">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            AgencyCard<span>Pro</span>
+        </div>
+        <nav class="nav-menu">
+            <a asp-controller="Home" asp-action="Index" class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" ? "active" : "")">
+                <span class="nav-icon">📊</span> Dashboard
+            </a>
+            <a asp-controller="RateCard" asp-action="Index" class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "RateCard" ? "active" : "")">
+                <span class="nav-icon">📅</span> Rate Cards
+            </a>
+            <a asp-controller="Inventory" asp-action="Index" class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Inventory" ? "active" : "")">
+                <span class="nav-icon">🏨</span> Inventory
+            </a>
+            <a asp-controller="Quote" asp-action="Index" class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Quote" ? "active" : "")">
+                <span class="nav-icon">⚡</span> Quotes
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">⚙️</span> Settings
+            </a>
+        </nav>
+        <div class="user-profile">
+            <div class="avatar">JD</div>
+            <div class="user-info">
+                <div style="font-weight: 600; font-size: 0.875rem;">John Doe</div>
+                <div style="font-size: 0.75rem; color: #9CA3AF;">Admin</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
         @RenderBody()
     </main>
 

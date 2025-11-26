@@ -1,0 +1,48 @@
+@model AgencyCardPro.Data.Entities.QuoteLineItem
+@{
+    var index = Guid.NewGuid().ToString();
+    var inventory = ViewBag.InventoryItems as List<AgencyCardPro.Data.Entities.InventoryItem>;
+}
+
+<div class="quote-line-item" style="border: 1px solid #E5E7EB; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem; background: #fff;">
+    <input type="hidden" name="LineItems.Index" value="@index" />
+    
+    <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 1rem; align-items: end;">
+        <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Item</label>
+            <select name="LineItems[@index].InventoryItemId" class="form-input">
+                <option value="">-- Select Item --</option>
+                @if (inventory != null)
+                {
+                    foreach (var item in inventory)
+                    {
+                        <option value="@item.Id">@item.Name (@item.BaseCost)</option>
+                    }
+                }
+            </select>
+        </div>
+        
+        <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Quantity</label>
+            <input type="number" name="LineItems[@index].Quantity" value="1" class="form-input">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Cost</label>
+            <input type="number" name="LineItems[@index].UnitCost" class="form-input" step="0.01">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Price</label>
+            <input type="number" name="LineItems[@index].Price" class="form-input" step="0.01">
+        </div>
+
+        <button type="button" class="btn btn-outline" style="color: red; border-color: red;" onclick="this.closest('.quote-line-item').remove()">
+            🗑️
+        </button>
+    </div>
+    
+    <div style="margin-top: 0.5rem;">
+        <input type="text" name="LineItems[@index].Description" class="form-input" placeholder="Custom description (optional)">
+    </div>
+</div>

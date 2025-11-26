@@ -4,8 +4,9 @@
     var mealPlans = ViewData["MealPlans"] as List<AgencyCardPro.Data.Entities.MealPlan> ?? new();
     var currencies = ViewData["Currencies"] as List<AgencyCardPro.Data.Entities.Currency> ?? new();
     
-    // Group inventory items by type for easier selection
-    var groupedItems = inventoryItems.GroupBy(x => x.Type).OrderBy(g => g.Key);
+    // Separate hotels from other types
+    var hotels = inventoryItems.Where(x => x.Type == AgencyCardPro.Data.Entities.InventoryType.Hotel).OrderBy(x => x.Name).ToList();
+    var otherItems = inventoryItems.Where(x => x.Type != AgencyCardPro.Data.Entities.InventoryType.Hotel).GroupBy(x => x.Type).OrderBy(g => g.Key);
     
     string GetTypeIcon(AgencyCardPro.Data.Entities.InventoryType type) => type switch
     {
@@ -33,19 +34,33 @@
                                placeholder="e.g., Summer 2025 Rates">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Inventory Item *</label>
-                        <select name="InventoryItemId" class="form-input" required>
-                            <option value="">Select an item...</option>
-                            @foreach (var group in groupedItems)
+                        <label class="form-label">🏨 Hotel *</label>
+                        <select name="InventoryItemId" class="form-input" required id="inventory-select">
+                            <option value="">Select a hotel...</option>
+                            @foreach (var hotel in hotels)
                             {
-                                <optgroup label="@GetTypeIcon(group.Key) @group.Key">
-                                    @foreach (var item in group.OrderBy(x => x.Name))
-                                    {
-                                        <option value="@item.Id">@item.Name</option>
-                                    }
-                                </optgroup>
+                                <option value="@hotel.Id">@hotel.Name</option>
+                            }
+                            @if (otherItems.Any())
+                            {
+                                <option disabled>───────────────────</option>
+                                @foreach (var group in otherItems)
+                                {
+                                    <optgroup label="@GetTypeIcon(group.Key) @group.Key">
+                                        @foreach (var item in group.OrderBy(x => x.Name))
+                                        {
+                                            <option value="@item.Id">@item.Name</option>
+                                        }
+                                    </optgroup>
+                                }
                             }
                         </select>
+                        @if (otherItems.Any())
+                        {
+                            <small style="color: var(--text-light); font-size: 0.75rem;">
+                                Other inventory types (Flights, Excursions, etc.) available below the separator
+                            </small>
+                        }
                     </div>
                 </div>
                 

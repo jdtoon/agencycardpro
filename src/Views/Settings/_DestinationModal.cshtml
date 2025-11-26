@@ -7,26 +7,43 @@
 }
 
 <div class="modal-overlay" style="display: flex;" id="destination-modal">
-    <div class="modal">
+    <div class="modal" style="max-width: 500px;">
         <div class="modal-header">
             <h3 class="card-title">@title</h3>
             <button class="btn btn-outline" style="border:none;" onclick="document.getElementById('destination-modal').remove()">✕</button>
         </div>
         <div class="modal-body">
-            <form hx-post="@Url.Action(action)" hx-target="#modal-container">
+            <form hx-post="@Url.Action(action)" hx-target="#modal-container" id="destination-form">
                 @if (isEdit)
                 {
                     <input type="hidden" name="Id" value="@Model.Id" />
                 }
 
                 <div class="form-group">
-                    <label class="form-label">Name *</label>
-                    <input name="Name" class="form-input" value="@Model.Name" placeholder="e.g. Makkah" required>
+                    <label class="form-label">Destination Name *</label>
+                    <input name="Name" class="form-input" value="@Model.Name" placeholder="e.g. Makkah, Cape Town, Dubai" required>
                 </div>
 
                 <div class="form-group">
                     <label class="form-label">Country</label>
-                    <input name="Country" class="form-input" value="@Model.Country" placeholder="e.g. Saudi Arabia">
+                    <div class="country-search-container" style="position: relative;">
+                        <input type="text" 
+                               id="country-search" 
+                               class="form-input" 
+                               value="@Model.CountryName"
+                               placeholder="Search for a country..."
+                               autocomplete="off">
+                        <input type="hidden" name="CountryCode" id="country-code" value="@Model.CountryCode">
+                        <input type="hidden" name="CountryName" id="country-name" value="@Model.CountryName">
+                        <input type="hidden" name="Region" id="country-region" value="@Model.Region">
+                        <div id="country-results" class="country-dropdown" style="display: none;"></div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.CountryCode))
+                    {
+                        <div class="text-muted" style="font-size: 0.85em; margin-top: 4px;">
+                            <span id="selected-country-info">@Model.Region • @Model.CountryCode</span>
+                        </div>
+                    }
                 </div>
 
                 <div class="form-group">
@@ -44,3 +61,139 @@
         </div>
     </div>
 </div>
+
+<style>
+    .country-dropdown {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        max-height: 280px;
+        overflow-y: auto;
+        z-index: 1000;
+    }
+    .country-item {
+        padding: 10px 14px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 1px solid #f3f4f6;
+    }
+    .country-item:last-child {
+        border-bottom: none;
+    }
+    .country-item:hover {
+        background: #f0f7ff;
+    }
+    .country-flag {
+        font-size: 1.4em;
+    }
+    .country-details {
+        flex: 1;
+    }
+    .country-name {
+        font-weight: 500;
+        color: #1f2937;
+    }
+    .country-region {
+        font-size: 0.8em;
+        color: #6b7280;
+    }
+    .country-code {
+        font-size: 0.75em;
+        background: #e5e7eb;
+        padding: 2px 6px;
+        border-radius: 4px;
+        color: #4b5563;
+    }
+</style>
+
+<script>
+(function() {
+    const searchInput = document.getElementById('country-search');
+    const resultsDiv = document.getElementById('country-results');
+    const codeInput = document.getElementById('country-code');
+    const nameInput = document.getElementById('country-name');
+    const regionInput = document.getElementById('country-region');
+    let debounceTimer;
+
+    searchInput.addEventListener('input', function() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => searchCountries(this.value), 200);
+    });
+
+    searchInput.addEventListener('focus', function() {
+        if (this.value.length === 0) {
+            searchCountries(''); // Show popular countries
+        }
+    });
+
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.country-search-container')) {
+            resultsDiv.style.display = 'none';
+        }
+    });
+
+    async function searchCountries(query) {
+        try {
+            const response = await fetch(`/Settings/SearchCountries?q=${encodeURIComponent(query)}`);
+            const countries = await response.json();
+            
+            if (countries.length === 0) {
+                resultsDiv.innerHTML = '<div class="country-item" style="color: #6b7280;">No countries found</div>';
+            } else {
+                resultsDiv.innerHTML = countries.map(c => `
+                    <div class="country-item" onclick="selectCountry('${c.code}', '${escapeHtml(c.name)}', '${escapeHtml(c.region)}', '${c.flagEmoji}')">
+                        <span class="country-flag">${c.flagEmoji}</span>
+                        <div class="country-details">
+                            <div class="country-name">${escapeHtml(c.name)}</div>
+                            <div class="country-region">${escapeHtml(c.region)} ${c.subregion ? '• ' + escapeHtml(c.subregion) : ''}</div>
+                        </div>
+                        <span class="country-code">${c.code}</span>
+                    </div>
+                `).join('');
+            }
+            resultsDiv.style.display = 'block';
+        } catch (err) {
+            console.error('Error searching countries:', err);
+        }
+    }
+
+    window.selectCountry = function(code, name, region, flag) {
+        searchInput.value = name;
+        codeInput.value = code;
+        nameInput.value = name;
+        regionInput.value = region;
+        resultsDiv.style.display = 'none';
+        
+        // Update the info display
+        const infoEl = document.getElementById('selected-country-info');
+        if (infoEl) {
+            infoEl.textContent = `${region} • ${code}`;
+        } else {
+            const parent = searchInput.closest('.form-group');
+            const existingMuted = parent.querySelector('.text-muted');
+            if (existingMuted) {
+                existingMuted.innerHTML = `<span id="selected-country-info">${region} • ${code}</span>`;
+            } else {
+                const muted = document.createElement('div');
+                muted.className = 'text-muted';
+                muted.style.cssText = 'font-size: 0.85em; margin-top: 4px;';
+                muted.innerHTML = `<span id="selected-country-info">${flag} ${region} • ${code}</span>`;
+                parent.appendChild(muted);
+            }
+        }
+    };
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text || '';
+        return div.innerHTML;
+    }
+})();
+</script>

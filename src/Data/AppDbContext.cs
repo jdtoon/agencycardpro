@@ -171,16 +171,17 @@ public class AppDbContext : DbContext
             new MealPlan { Id = 5, Code = "AI", Name = "All Inclusive", Description = "All meals, snacks, and beverages included", SortOrder = 5 }
         );
         
-        // Seed common currencies
+        // Seed common currencies (rates relative to ZAR as base)
         modelBuilder.Entity<Currency>().HasData(
-            new Currency { Id = 1, Code = "USD", Name = "US Dollar", Symbol = "$", ExchangeRate = 1m, IsBaseCurrency = true },
-            new Currency { Id = 2, Code = "EUR", Name = "Euro", Symbol = "€", ExchangeRate = 0.92m },
-            new Currency { Id = 3, Code = "GBP", Name = "British Pound", Symbol = "£", ExchangeRate = 0.79m },
-            new Currency { Id = 4, Code = "SAR", Name = "Saudi Riyal", Symbol = "﷼", ExchangeRate = 3.75m },
-            new Currency { Id = 5, Code = "AED", Name = "UAE Dirham", Symbol = "د.إ", ExchangeRate = 3.67m },
-            new Currency { Id = 6, Code = "INR", Name = "Indian Rupee", Symbol = "₹", ExchangeRate = 83.5m },
-            new Currency { Id = 7, Code = "PKR", Name = "Pakistani Rupee", Symbol = "₨", ExchangeRate = 278m },
-            new Currency { Id = 8, Code = "EGP", Name = "Egyptian Pound", Symbol = "E£", ExchangeRate = 30.9m }
+            new Currency { Id = 1, Code = "ZAR", Name = "South African Rand", Symbol = "R", ExchangeRate = 1m, IsBaseCurrency = true },
+            new Currency { Id = 2, Code = "USD", Name = "US Dollar", Symbol = "$", ExchangeRate = 0.055m },
+            new Currency { Id = 3, Code = "EUR", Name = "Euro", Symbol = "€", ExchangeRate = 0.051m },
+            new Currency { Id = 4, Code = "GBP", Name = "British Pound", Symbol = "£", ExchangeRate = 0.044m },
+            new Currency { Id = 5, Code = "SAR", Name = "Saudi Riyal", Symbol = "﷼", ExchangeRate = 0.21m },
+            new Currency { Id = 6, Code = "AED", Name = "UAE Dirham", Symbol = "د.إ", ExchangeRate = 0.20m },
+            new Currency { Id = 7, Code = "INR", Name = "Indian Rupee", Symbol = "₹", ExchangeRate = 4.6m },
+            new Currency { Id = 8, Code = "PKR", Name = "Pakistani Rupee", Symbol = "₨", ExchangeRate = 15.3m },
+            new Currency { Id = 9, Code = "EGP", Name = "Egyptian Pound", Symbol = "E£", ExchangeRate = 1.7m }
         );
     }
 }

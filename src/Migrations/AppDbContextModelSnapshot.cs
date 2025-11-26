@@ -68,21 +68,33 @@ namespace AgencyCardPro.Migrations
                         new
                         {
                             Id = 1,
-                            Code = "USD",
+                            Code = "ZAR",
                             DefaultMarkup = 0m,
                             ExchangeRate = 1m,
                             IsActive = true,
                             IsBaseCurrency = true,
+                            Name = "South African Rand",
+                            RoundingRule = 0,
+                            Symbol = "R"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "USD",
+                            DefaultMarkup = 0m,
+                            ExchangeRate = 0.055m,
+                            IsActive = true,
+                            IsBaseCurrency = false,
                             Name = "US Dollar",
                             RoundingRule = 0,
                             Symbol = "$"
                         },
                         new
                         {
-                            Id = 2,
+                            Id = 3,
                             Code = "EUR",
                             DefaultMarkup = 0m,
-                            ExchangeRate = 0.92m,
+                            ExchangeRate = 0.051m,
                             IsActive = true,
                             IsBaseCurrency = false,
                             Name = "Euro",
@@ -91,10 +103,10 @@ namespace AgencyCardPro.Migrations
                         },
                         new
                         {
-                            Id = 3,
+                            Id = 4,
                             Code = "GBP",
                             DefaultMarkup = 0m,
-                            ExchangeRate = 0.79m,
+                            ExchangeRate = 0.044m,
                             IsActive = true,
                             IsBaseCurrency = false,
                             Name = "British Pound",
@@ -103,10 +115,10 @@ namespace AgencyCardPro.Migrations
                         },
                         new
                         {
-                            Id = 4,
+                            Id = 5,
                             Code = "SAR",
                             DefaultMarkup = 0m,
-                            ExchangeRate = 3.75m,
+                            ExchangeRate = 0.21m,
                             IsActive = true,
                             IsBaseCurrency = false,
                             Name = "Saudi Riyal",
@@ -115,10 +127,10 @@ namespace AgencyCardPro.Migrations
                         },
                         new
                         {
-                            Id = 5,
+                            Id = 6,
                             Code = "AED",
                             DefaultMarkup = 0m,
-                            ExchangeRate = 3.67m,
+                            ExchangeRate = 0.20m,
                             IsActive = true,
                             IsBaseCurrency = false,
                             Name = "UAE Dirham",
@@ -127,10 +139,10 @@ namespace AgencyCardPro.Migrations
                         },
                         new
                         {
-                            Id = 6,
+                            Id = 7,
                             Code = "INR",
                             DefaultMarkup = 0m,
-                            ExchangeRate = 83.5m,
+                            ExchangeRate = 4.6m,
                             IsActive = true,
                             IsBaseCurrency = false,
                             Name = "Indian Rupee",
@@ -139,10 +151,10 @@ namespace AgencyCardPro.Migrations
                         },
                         new
                         {
-                            Id = 7,
+                            Id = 8,
                             Code = "PKR",
                             DefaultMarkup = 0m,
-                            ExchangeRate = 278m,
+                            ExchangeRate = 15.3m,
                             IsActive = true,
                             IsBaseCurrency = false,
                             Name = "Pakistani Rupee",
@@ -151,10 +163,10 @@ namespace AgencyCardPro.Migrations
                         },
                         new
                         {
-                            Id = 8,
+                            Id = 9,
                             Code = "EGP",
                             DefaultMarkup = 0m,
-                            ExchangeRate = 30.9m,
+                            ExchangeRate = 1.7m,
                             IsActive = true,
                             IsBaseCurrency = false,
                             Name = "Egyptian Pound",
@@ -169,7 +181,10 @@ namespace AgencyCardPro.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("Country")
+                    b.Property<string>("CountryCode")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CountryName")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("CoverImageUrl")
@@ -180,6 +195,9 @@ namespace AgencyCardPro.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Region")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("SortOrder")

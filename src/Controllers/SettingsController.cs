@@ -12,11 +12,13 @@ public class SettingsController : SwapController
 {
     private readonly AppDbContext _context;
     private readonly ICurrencyService _currencyService;
+    private readonly ICountryService _countryService;
 
-    public SettingsController(AppDbContext context, ICurrencyService currencyService)
+    public SettingsController(AppDbContext context, ICurrencyService currencyService, ICountryService countryService)
     {
         _context = context;
         _currencyService = currencyService;
+        _countryService = countryService;
     }
 
     // ===== MAIN SETTINGS PAGE =====
@@ -407,7 +409,9 @@ public class SettingsController : SwapController
         if (item == null) return NotFound();
 
         item.Name = model.Name;
-        item.Country = model.Country;
+        item.CountryCode = model.CountryCode;
+        item.CountryName = model.CountryName;
+        item.Region = model.Region;
         item.IsActive = model.IsActive;
         
         await _context.SaveChangesAsync();
@@ -434,6 +438,13 @@ public class SettingsController : SwapController
         await _context.SaveChangesAsync();
 
         return SwapEvent(AppEvents.Settings.Destination.Deleted).Build();
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> SearchCountries(string q = "")
+    {
+        var countries = await _countryService.SearchCountriesAsync(q);
+        return Json(countries);
     }
 
     // ===== SUPPLIERS =====

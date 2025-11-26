@@ -7,7 +7,13 @@
 <header>
     <h1 class="page-title">Quotes</h1>
     <div class="header-actions">
-        <a asp-action="Create" class="btn btn-primary">+ New Quote</a>
+        <a hx-get="@Url.Action("Create")" 
+           hx-target=".main-content" 
+           hx-swap="innerHTML" 
+           hx-push-url="true" 
+           class="btn btn-primary">
+            + New Quote
+        </a>
     </div>
 </header>
 
@@ -36,6 +42,7 @@
                         <td><span class="status-badge status-draft">Draft</span></td>
                         <td>
                             <button class="btn btn-outline" style="padding: 0.25rem 0.5rem;">Edit</button>
+                            <a href="@Url.Action("DownloadPdf", new { id = quote.Id })" target="_blank" class="btn btn-outline" style="padding: 0.25rem 0.5rem; text-decoration: none;">PDF</a>
                         </td>
                     </tr>
                 }

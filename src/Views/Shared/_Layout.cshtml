@@ -10,24 +10,40 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
-<body hx-boost="true">
+<body hx-boost="false">
 
     <!-- Sidebar -->
     <aside class="sidebar">
         <div class="brand">
             AgencyCard<span>Pro</span>
         </div>
-        <nav class="nav-menu">
-            <a asp-controller="Home" asp-action="Index" class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" ? "active" : "")">
+        <nav class="nav-menu" id="nav-menu">
+            <a hx-get="@Url.Action("Index", "Home")" 
+               hx-target=".main-content" 
+               hx-swap="innerHTML"
+               hx-push-url="true"
+               class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" ? "active" : "")">
                 <span class="nav-icon">📊</span> Dashboard
             </a>
-            <a asp-controller="RateCard" asp-action="Index" class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "RateCard" ? "active" : "")">
+            <a hx-get="@Url.Action("Index", "RateCard")" 
+               hx-target=".main-content" 
+               hx-swap="innerHTML"
+               hx-push-url="true"
+               class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "RateCard" ? "active" : "")">
                 <span class="nav-icon">📅</span> Rate Cards
             </a>
-            <a asp-controller="Inventory" asp-action="Index" class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Inventory" ? "active" : "")">
+            <a hx-get="@Url.Action("Index", "Inventory")" 
+               hx-target=".main-content" 
+               hx-swap="innerHTML"
+               hx-push-url="true"
+               class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Inventory" ? "active" : "")">
                 <span class="nav-icon">🏨</span> Inventory
             </a>
-            <a asp-controller="Quote" asp-action="Index" class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Quote" ? "active" : "")">
+            <a hx-get="@Url.Action("Index", "Quote")" 
+               hx-target=".main-content" 
+               hx-swap="innerHTML"
+               hx-push-url="true"
+               class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Quote" ? "active" : "")">
                 <span class="nav-icon">⚡</span> Quotes
             </a>
             <a href="#" class="nav-item">
@@ -53,6 +69,18 @@
     <script src="~/lib/htmx/dist/htmx.min.js"></script>
     <script src="~/lib/htmx/ext/sse.js"></script>
     <script src="~/_content/Swap.Htmx/js/swap.client.js"></script>
+    
+    <script>
+        // Simple client-side active state handling for HTMX nav
+        document.getElementById('nav-menu').addEventListener('click', function(e) {
+            const link = e.target.closest('a');
+            if (link && link.classList.contains('nav-item')) {
+                document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+                link.classList.add('active');
+            }
+        });
+    </script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

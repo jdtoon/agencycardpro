@@ -1,10 +1,63 @@
 using Swap.Htmx;
 using AgencyCardPro.Data;
 using Microsoft.EntityFrameworkCore;
-
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.ResponseCompression;
+using System.IO.Compression;
+using AgencyCardPro.Settings;
 using AgencyCardPro.Services;
+using AgencyCardPro.Services.Storage;
+using AgencyCardPro.Services.Backup;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Configure Data Protection
+var keysPath = Path.Combine(builder.Environment.ContentRootPath, "keys");
+var isDocker = Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER") == "true";
+
+if (isDocker)
+{
+    keysPath = "/app/keys";
+}
+
+if (!Directory.Exists(keysPath))
+{
+    Directory.CreateDirectory(keysPath);
+}
+
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(keysPath))
+    .SetApplicationName("agencycardpro");
+
+// Compression
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.Providers.Add<BrotliCompressionProvider>();
+    options.Providers.Add<GzipCompressionProvider>();
+});
+
+builder.Services.Configure<BrotliCompressionProviderOptions>(options =>
+{
+    options.Level = CompressionLevel.Fastest;
+});
+
+builder.Services.Configure<GzipCompressionProviderOptions>(options =>
+{
+    options.Level = CompressionLevel.SmallestSize;
+});
+
+// Only register R2 services if configuration is present to prevent startup crashes
+var r2Settings = builder.Configuration.GetSection("CloudflareR2Settings").Get<CloudflareR2Settings>();
+if (r2Settings != null && !string.IsNullOrEmpty(r2Settings.AccessKey) && !string.IsNullOrEmpty(r2Settings.Endpoint))
+{
+    builder.Services.AddSingleton<IR2StorageService, R2StorageService>();
+
+    if (!builder.Environment.IsDevelopment())
+    {
+        builder.Services.AddHostedService<DatabaseBackupService>();
+    }
+}
 
 // Add services to the container.
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -21,11 +74,16 @@ builder.Services.AddSwapHtmx();
 
 var app = builder.Build();
 
+app.UseResponseCompression();
+
 // Ensure database is created
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.Migrate();
+    if (db.Database.GetPendingMigrations().Any())
+    {
+        db.Database.Migrate();
+    }
 }
 
 // Configure the HTTP request pipeline.

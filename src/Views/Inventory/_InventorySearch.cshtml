@@ -12,7 +12,8 @@
                value="@Model?.Search"
                hx-get="@Url.Action("Index")" 
                hx-trigger="keyup changed delay:500ms, search" 
-               hx-target="#inventory-grid" 
+               hx-target="#inventory-grid"
+               hx-swap="outerHTML"
                hx-include="#inventory-type, #inventory-page-size, #inventory-search-value"
                hx-on::before-request="document.getElementById('inventory-search-value').value=this.value"
                hx-push-url="true"
@@ -26,6 +27,7 @@
                 style="width: auto; padding: 0.5rem;"
                 hx-get="@Url.Action("Index")"
                 hx-target="#inventory-grid"
+                hx-swap="outerHTML"
                 hx-include="#inventory-type, #inventory-search-value, #inventory-page-size"
                 hx-on::before-request="document.getElementById('inventory-page-size').value=this.value"
                 hx-push-url="true">

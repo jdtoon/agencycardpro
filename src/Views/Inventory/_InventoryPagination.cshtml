@@ -14,6 +14,7 @@
                 <button class="btn btn-outline" 
                         hx-get="@Url.Action("Index", new { page = Model.PageIndex - 1 })"
                         hx-target="#inventory-grid"
+                        hx-swap="outerHTML"
                         hx-include="#inventory-type, #inventory-search-value, #inventory-page-size">
                     &larr;
                 </button>
@@ -24,6 +25,7 @@
                 <button class="btn @(i == Model.PageIndex ? "btn-primary" : "btn-outline")"
                         hx-get="@Url.Action("Index", new { page = i })"
                         hx-target="#inventory-grid"
+                        hx-swap="outerHTML"
                         hx-include="#inventory-type, #inventory-search-value, #inventory-page-size">
                     @i
                 </button>
@@ -34,6 +36,7 @@
                 <button class="btn btn-outline" 
                         hx-get="@Url.Action("Index", new { page = Model.PageIndex + 1 })"
                         hx-target="#inventory-grid"
+                        hx-swap="outerHTML"
                         hx-include="#inventory-type, #inventory-search-value, #inventory-page-size">
                     &rarr;
                 </button>

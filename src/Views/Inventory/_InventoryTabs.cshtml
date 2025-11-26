@@ -17,6 +17,7 @@
     
     <a hx-get="@Url.Action("Index")"
        hx-target="#inventory-grid"
+       hx-swap="outerHTML"
        hx-include="#inventory-search-value, #inventory-page-size"
        hx-vals='{"type": ""}'
        hx-on::before-request="document.getElementById('inventory-type').value=''"
@@ -27,6 +28,7 @@
     
     <a hx-get="@Url.Action("Index")"
        hx-target="#inventory-grid"
+       hx-swap="outerHTML"
        hx-include="#inventory-search-value, #inventory-page-size"
        hx-vals='{"type": "Hotel"}'
        hx-on::before-request="document.getElementById('inventory-type').value='Hotel'"
@@ -37,6 +39,7 @@
     
     <a hx-get="@Url.Action("Index")"
        hx-target="#inventory-grid"
+       hx-swap="outerHTML"
        hx-include="#inventory-search-value, #inventory-page-size"
        hx-vals='{"type": "Flight"}'
        hx-on::before-request="document.getElementById('inventory-type').value='Flight'"
@@ -47,6 +50,7 @@
     
     <a hx-get="@Url.Action("Index")"
        hx-target="#inventory-grid"
+       hx-swap="outerHTML"
        hx-include="#inventory-search-value, #inventory-page-size"
        hx-vals='{"type": "Excursion"}'
        hx-on::before-request="document.getElementById('inventory-type').value='Excursion'"

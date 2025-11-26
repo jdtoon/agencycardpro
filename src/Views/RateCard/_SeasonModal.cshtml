@@ -1,7 +1,51 @@
 @model AgencyCardPro.Data.Entities.RateSeason
 @{
     var isEdit = Model.Id > 0;
-    var title = isEdit ? "Edit Season" : "Add Season";
+    var inventoryType = ViewData["InventoryType"] as AgencyCardPro.Data.Entities.InventoryType? ?? AgencyCardPro.Data.Entities.InventoryType.Other;
+    var isHotel = inventoryType == AgencyCardPro.Data.Entities.InventoryType.Hotel;
+    
+    // Context-aware labels based on inventory type
+    string GetEntityLabel() => inventoryType switch
+    {
+        AgencyCardPro.Data.Entities.InventoryType.Hotel => "Season",
+        AgencyCardPro.Data.Entities.InventoryType.Flight => "Fare Class",
+        AgencyCardPro.Data.Entities.InventoryType.Excursion => "Pricing Tier",
+        AgencyCardPro.Data.Entities.InventoryType.Transfer => "Vehicle Type",
+        AgencyCardPro.Data.Entities.InventoryType.Visa => "Visa Type",
+        _ => "Pricing Tier"
+    };
+    
+    string GetNamePlaceholder() => inventoryType switch
+    {
+        AgencyCardPro.Data.Entities.InventoryType.Hotel => "e.g., Peak Season, Low Season, Shoulder",
+        AgencyCardPro.Data.Entities.InventoryType.Flight => "e.g., Economy, Business, First Class",
+        AgencyCardPro.Data.Entities.InventoryType.Excursion => "e.g., Adult, Child, Private Tour, Group",
+        AgencyCardPro.Data.Entities.InventoryType.Transfer => "e.g., Sedan, Van, Minibus, Luxury",
+        AgencyCardPro.Data.Entities.InventoryType.Visa => "e.g., Tourist, Business, Express Processing",
+        _ => "e.g., Standard, Premium"
+    };
+    
+    string GetDateHint() => inventoryType switch
+    {
+        AgencyCardPro.Data.Entities.InventoryType.Hotel => "Season dates should not overlap with other seasons in this rate card.",
+        AgencyCardPro.Data.Entities.InventoryType.Flight => "Set the validity period for this fare class pricing.",
+        AgencyCardPro.Data.Entities.InventoryType.Excursion => "Set when this pricing tier is valid (or use broad dates for year-round pricing).",
+        AgencyCardPro.Data.Entities.InventoryType.Transfer => "Set when this vehicle type pricing is valid.",
+        AgencyCardPro.Data.Entities.InventoryType.Visa => "Set the validity period for this visa fee.",
+        _ => "Set the validity period for this pricing."
+    };
+    
+    string GetUnavailableLabel() => inventoryType switch
+    {
+        AgencyCardPro.Data.Entities.InventoryType.Hotel => "🚫 Mark as Sold Out / Blackout",
+        AgencyCardPro.Data.Entities.InventoryType.Flight => "🚫 Mark as Unavailable",
+        AgencyCardPro.Data.Entities.InventoryType.Excursion => "🚫 Mark as Unavailable",
+        AgencyCardPro.Data.Entities.InventoryType.Transfer => "🚫 Mark as Unavailable",
+        AgencyCardPro.Data.Entities.InventoryType.Visa => "🚫 Mark as Unavailable",
+        _ => "🚫 Mark as Unavailable"
+    };
+    
+    var title = isEdit ? $"Edit {GetEntityLabel()}" : $"Add {GetEntityLabel()}";
     var action = isEdit ? $"/RateCard/EditSeason" : "/RateCard/CreateSeason";
 }
 
@@ -20,10 +64,10 @@
                 <input type="hidden" name="RateCardId" value="@Model.RateCardId" />
                 
                 <div class="form-group">
-                    <label class="form-label">Season Name *</label>
+                    <label class="form-label">@GetEntityLabel() Name *</label>
                     <input type="text" name="Name" class="form-input" value="@Model.Name" required
-                           placeholder="e.g., Peak Season, Low Season, Shoulder">
-                    <small style="color: var(--text-light); font-size: 0.75rem;">Give this season a descriptive name</small>
+                           placeholder="@GetNamePlaceholder()">
+                    <small style="color: var(--text-light); font-size: 0.75rem;">Give this @GetEntityLabel().ToLower() a descriptive name</small>
                 </div>
                 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
@@ -42,7 +86,7 @@
                 <div class="form-group">
                     <label class="form-label">Notes</label>
                     <textarea name="Notes" class="form-input" rows="2" 
-                              placeholder="Season-specific remarks, e.g., 'Minimum 3 nights'">@Model.Notes</textarea>
+                              placeholder="@(isHotel ? "Season-specific remarks, e.g., 'Minimum 3 nights'" : "Additional remarks or conditions")">@Model.Notes</textarea>
                 </div>
 
                 <div class="form-group" style="margin-top: 0.5rem;">
@@ -50,22 +94,22 @@
                         <input type="checkbox" name="IsBlackout" value="true" @(Model.IsBlackout ? "checked" : "")
                                style="width: 1.25rem; height: 1.25rem;">
                         <span>
-                            <strong style="color: #EF4444;">🚫 Mark as Sold Out / Blackout</strong>
+                            <strong style="color: #EF4444;">@GetUnavailableLabel()</strong>
                             <br>
-                            <small style="color: var(--text-light);">This season will be disabled in the grid and excluded from quotes</small>
+                            <small style="color: var(--text-light);">This @GetEntityLabel().ToLower() will be disabled and excluded from quotes</small>
                         </span>
                     </label>
                 </div>
                 
                 <div style="background: #DBEAFE; border-radius: 0.375rem; padding: 1rem; margin: 1rem 0; font-size: 0.875rem; color: #1E40AF;">
-                    ℹ️ Season dates should not overlap with other seasons in this rate card.
+                    ℹ️ @GetDateHint()
                 </div>
 
                 <div class="action-bar">
                     <button type="button" class="btn btn-outline" 
                             onclick="document.getElementById('season-modal').remove()">Cancel</button>
                     <button type="submit" class="btn btn-primary">
-                        @(isEdit ? "💾 Save Changes" : "+ Add Season")
+                        @(isEdit ? "💾 Save Changes" : $"+ Add {GetEntityLabel()}")
                     </button>
                 </div>
             </form>

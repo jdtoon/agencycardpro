@@ -1,4 +1,5 @@
 ﻿using PuppeteerSharp;
+using PuppeteerSharp.Media;
 
 namespace AgencyCardPro.Services
 {

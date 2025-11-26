@@ -31,7 +31,7 @@ public class QuoteController : SwapController
     [HttpGet]
     public async Task<IActionResult> Create()
     {
-        var quote = new Quote();
+        var quote = new Quote { ClientName = "" };
         quote.LineItems.Add(new QuoteLineItem { Description = "" });
         
         ViewBag.InventoryItems = await _context.InventoryItems.ToListAsync();
@@ -48,7 +48,7 @@ public class QuoteController : SwapController
         // The client-side might need to handle the index or we use a GUID/Index helper
         // For simplicity, we'll use a helper in the view or just append
         
-        return SwapView("_QuoteLineItem", new QuoteLineItem());
+        return SwapView("_QuoteLineItem", new QuoteLineItem { Description = "" });
     }
     
     [HttpPost]

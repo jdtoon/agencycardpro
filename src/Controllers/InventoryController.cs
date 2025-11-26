@@ -73,6 +73,7 @@ public class InventoryController : SwapController
         // Otherwise (e.g. sidebar navigation), return the full Index view
         if (Request.Headers.ContainsKey("HX-Request") && Request.Headers["HX-Target"] == "inventory-grid")
         {
+            ViewData["FilterModel"] = filterDto;
             return SwapResponse()
                 .WithView("_InventoryGrid", paginationDto)
                 .WithTrigger(AppEvents.Inventory.State.Changed)
@@ -170,5 +171,95 @@ public class InventoryController : SwapController
         // Use the event system to trigger the update
         // The configuration in InventoryEventConfig will handle the partial refresh
         return SwapEvent(AppEvents.Inventory.Item.Created).Build();
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var item = await _context.InventoryItems.FindAsync(id);
+        if (item == null)
+        {
+            return SwapResponse()
+                .WithErrorToast("Item not found.")
+                .Build();
+        }
+
+        var dto = new InventoryItemDto
+        {
+            Id = item.Id,
+            Name = item.Name,
+            Description = item.Description,
+            Supplier = item.Supplier,
+            BaseCost = item.BaseCost,
+            ImageUrl = item.ImageUrl,
+            Type = item.Type.ToString()
+        };
+
+        return SwapView("_EditModal", dto);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Edit(InventoryItemDto dto)
+    {
+        var item = await _context.InventoryItems.FindAsync(dto.Id);
+        if (item == null)
+        {
+            return SwapResponse()
+                .WithErrorToast("Item not found.")
+                .Build();
+        }
+
+        // Update fields
+        item.Name = dto.Name;
+        item.Description = dto.Description;
+        item.Supplier = dto.Supplier;
+        item.BaseCost = dto.BaseCost;
+        
+        if (Enum.TryParse<InventoryType>(dto.Type, out var parsedType))
+        {
+            item.Type = parsedType;
+        }
+
+        await _context.SaveChangesAsync();
+
+        return SwapEvent(AppEvents.Inventory.Item.Updated).Build();
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> DeleteConfirm(int id)
+    {
+        var item = await _context.InventoryItems.FindAsync(id);
+        if (item == null)
+        {
+            return SwapResponse()
+                .WithErrorToast("Item not found.")
+                .Build();
+        }
+
+        var dto = new InventoryItemDto
+        {
+            Id = item.Id,
+            Name = item.Name,
+            Type = item.Type.ToString()
+        };
+
+        return SwapView("_DeleteConfirmModal", dto);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var item = await _context.InventoryItems.FindAsync(id);
+        if (item == null)
+        {
+            return SwapResponse()
+                .WithErrorToast("Item not found.")
+                .Build();
+        }
+
+        _context.InventoryItems.Remove(item);
+        await _context.SaveChangesAsync();
+
+        return SwapEvent(AppEvents.Inventory.Item.Deleted).Build();
     }
 }

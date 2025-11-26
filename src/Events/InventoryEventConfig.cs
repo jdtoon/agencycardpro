@@ -13,5 +13,13 @@ public class InventoryEventConfig : ISwapEventConfiguration
         events.When(AppEvents.Inventory.Item.Created)
               .AlsoTrigger(AppEvents.Inventory.Data.Changed)
               .SuccessToast("Item added successfully!");
+
+        events.When(AppEvents.Inventory.Item.Updated)
+              .AlsoTrigger(AppEvents.Inventory.Data.Changed)
+              .SuccessToast("Item updated successfully!");
+
+        events.When(AppEvents.Inventory.Item.Deleted)
+              .AlsoTrigger(AppEvents.Inventory.Data.Changed)
+              .SuccessToast("Item deleted successfully!");
     }
 }

@@ -36,7 +36,10 @@
     </div>
 
     <!-- Inventory Grid -->
-    <partial name="_InventoryGrid" model="Model" />
+    @{
+        ViewData["FilterModel"] = filter;
+    }
+    <partial name="_InventoryGrid" model="Model" view-data="ViewData" />
     
     <div id="inventory-pagination-bar">
         <partial name="_InventoryPagination" model="Model" />

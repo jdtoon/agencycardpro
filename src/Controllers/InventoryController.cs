@@ -1,6 +1,7 @@
 using AgencyCardPro.Data;
 using AgencyCardPro.Data.Entities;
 using AgencyCardPro.Events;
+using AgencyCardPro.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Swap.Htmx;
@@ -39,9 +40,12 @@ public class InventoryController : SwapController
         var items = await PaginatedList<InventoryItem>.CreateAsync(
             query.OrderByDescending(x => x.Id), page, pageSize);
 
-        ViewData["CurrentType"] = type;
-        ViewData["CurrentSearch"] = search;
-        ViewData["CurrentPageSize"] = pageSize;
+        var filterModel = new InventoryFilterModel 
+        { 
+            Type = type, 
+            Search = search, 
+            PageSize = pageSize 
+        };
 
         // Only perform partial updates if specifically targeting the grid
         // Otherwise (e.g. sidebar navigation), return the full Index view
@@ -49,11 +53,24 @@ public class InventoryController : SwapController
         {
             return SwapResponse()
                 .WithView("_InventoryGrid", items)
-                .AlsoUpdate("inventory-filters", "_InventoryFilters")
+                .AlsoUpdate("inventory-filters", "_InventoryFilters", filterModel)
                 .Build();
         }
             
+        ViewData["FilterModel"] = filterModel;
         return SwapView(items);
+    }
+
+    [HttpGet]
+    public IActionResult Filters(InventoryType? type = null, string? search = null, int pageSize = 10)
+    {
+        var model = new InventoryFilterModel 
+        { 
+            Type = type, 
+            Search = search, 
+            PageSize = pageSize 
+        };
+        return PartialView("_InventoryFilters", model);
     }
 
     [HttpGet]

@@ -7,5 +7,6 @@ namespace AgencyCardPro.Events;
 public static partial class AppEvents
 {
     public const string Inventory_Item_Created = "inventory.item.created";
+    public const string Inventory_Filters_Updated = "inventory.filters.updated";
     public const string User_Clicked = "user.clicked";
 }

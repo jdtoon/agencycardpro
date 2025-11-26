@@ -7,7 +7,11 @@
 
 @if (Model.TotalPages > 1)
 {
-    <div class="pagination" style="margin-top: 2rem; display: flex; justify-content: center; gap: 0.5rem;">
+    <div class="pagination" style="margin-top: 2rem; display: flex; justify-content: center; gap: 0.5rem;"
+         hx-get="@Url.Action("Pagination", new { page = Model.PageIndex })"
+         hx-trigger="inventory.data.changed from:body, inventory.state.changed from:body"
+         hx-include="[name='search'], [name='pageSize'], [name='type']"
+         hx-swap="outerHTML">
         @if (Model.HasPreviousPage)
         {
             <button class="btn btn-outline" 

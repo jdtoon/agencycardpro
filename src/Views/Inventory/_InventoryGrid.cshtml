@@ -1,7 +1,11 @@
 @using AgencyCardPro.Data.Entities
 @model AgencyCardPro.Data.PaginatedList<AgencyCardPro.Data.Entities.InventoryItem>
 
-<div id="inventory-grid">
+<div id="inventory-grid"
+     hx-get="@Url.Action("Index")"
+     hx-trigger="inventory.data.changed from:body"
+     hx-include="[name='search'], [name='pageSize'], [name='type']"
+     hx-swap="outerHTML">
     <div class="inventory-grid">
         @foreach (var item in Model)
         {

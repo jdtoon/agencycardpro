@@ -53,9 +53,7 @@ public class InventoryController : SwapController
         {
             return SwapResponse()
                 .WithView("_InventoryGrid", items)
-                .AlsoUpdate("inventory-search", "_InventorySearch", filterModel)
-                .AlsoUpdate("inventory-tabs", "_InventoryTabs", filterModel)
-                .AlsoUpdate("inventory-pagination", "_InventoryPagination", items)
+                .WithTrigger(AppEvents.Inventory.State.Changed)
                 .Build();
         }
             
@@ -64,7 +62,7 @@ public class InventoryController : SwapController
     }
 
     [HttpGet]
-    public IActionResult Filters(InventoryType? type = null, string? search = null, int pageSize = 10)
+    public IActionResult Search(InventoryType? type = null, string? search = null, int pageSize = 10)
     {
         var model = new InventoryFilterModel 
         { 
@@ -72,7 +70,48 @@ public class InventoryController : SwapController
             Search = search, 
             PageSize = pageSize 
         };
-        return PartialView("_InventoryFilters", model);
+        return PartialView("_InventorySearch", model);
+    }
+
+    [HttpGet]
+    public IActionResult Tabs(InventoryType? type = null, string? search = null, int pageSize = 10)
+    {
+        var model = new InventoryFilterModel 
+        { 
+            Type = type, 
+            Search = search, 
+            PageSize = pageSize 
+        };
+        return PartialView("_InventoryTabs", model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Pagination(int page = 1, int pageSize = 10, InventoryType? type = null, string? search = null)
+    {
+        var query = _context.InventoryItems.AsQueryable();
+
+        if (type.HasValue)
+        {
+            query = query.Where(x => x.Type == type.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.ToLower();
+            query = query.Where(x => x.Name.ToLower().Contains(term) || (x.Supplier != null && x.Supplier.ToLower().Contains(term)));
+        }
+
+        var items = await PaginatedList<InventoryItem>.CreateAsync(
+            query.OrderByDescending(x => x.Id), page, pageSize);
+            
+        ViewData["FilterModel"] = new InventoryFilterModel 
+        { 
+            Type = type, 
+            Search = search, 
+            PageSize = pageSize 
+        };
+
+        return PartialView("_InventoryPagination", items);
     }
 
     [HttpGet]

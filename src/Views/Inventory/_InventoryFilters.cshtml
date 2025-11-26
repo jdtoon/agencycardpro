@@ -1,0 +1,51 @@
+@using AgencyCardPro.Data.Entities
+@{
+    var currentType = ViewData["CurrentType"] as InventoryType?;
+    var currentSearch = ViewData["CurrentSearch"] as string;
+}
+
+<div id="inventory-filters">
+    <div class="search-container" style="margin-bottom: 1.5rem; position: relative;">
+        <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #9CA3AF;">🔍</span>
+        <input type="text" 
+               name="search" 
+               value="@currentSearch"
+               class="form-input" 
+               placeholder="Search by name or supplier..." 
+               hx-get="@Url.Action("Index", new { type = currentType })" 
+               hx-trigger="keyup changed delay:500ms, search" 
+               hx-target="#inventory-grid" 
+               hx-push-url="true"
+               style="padding-left: 2.5rem; width: 100%; max-width: 400px;">
+    </div>
+
+    <div class="tabs">
+        <a hx-get="@Url.Action("Index", new { search = currentSearch })"
+           hx-target="#inventory-grid"
+           hx-push-url="true"
+           class="tab @(currentType == null ? "active" : "")">
+            All Items
+        </a>
+        
+        <a hx-get="@Url.Action("Index", new { type = InventoryType.Hotel, search = currentSearch })"
+           hx-target="#inventory-grid"
+           hx-push-url="true"
+           class="tab @(currentType == InventoryType.Hotel ? "active" : "")">
+            Hotels
+        </a>
+        
+        <a hx-get="@Url.Action("Index", new { type = InventoryType.Flight, search = currentSearch })"
+           hx-target="#inventory-grid"
+           hx-push-url="true"
+           class="tab @(currentType == InventoryType.Flight ? "active" : "")">
+            Flights
+        </a>
+        
+        <a hx-get="@Url.Action("Index", new { type = InventoryType.Excursion, search = currentSearch })"
+           hx-target="#inventory-grid"
+           hx-push-url="true"
+           class="tab @(currentType == InventoryType.Excursion ? "active" : "")">
+            Excursions
+        </a>
+    </div>
+</div>

@@ -17,15 +17,35 @@ public class InventoryController : SwapController
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index(int page = 1)
+    public async Task<IActionResult> Index(int page = 1, InventoryType? type = null, string? search = null)
     {
+        var query = _context.InventoryItems.AsQueryable();
+
+        if (type.HasValue)
+        {
+            query = query.Where(x => x.Type == type.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            query = query.Where(x => x.Name.Contains(search) || (x.Supplier != null && x.Supplier.Contains(search)));
+        }
+
         int pageSize = 10;
         var items = await PaginatedList<InventoryItem>.CreateAsync(
-            _context.InventoryItems.OrderByDescending(x => x.Id), page, pageSize);
+            query.OrderByDescending(x => x.Id), page, pageSize);
 
+        ViewData["CurrentType"] = type;
+        ViewData["CurrentSearch"] = search;
+
+        // Only perform partial updates if specifically targeting the grid
+        // Otherwise (e.g. sidebar navigation), return the full Index view
         if (Request.Headers["HX-Target"] == "inventory-grid")
         {
-            return PartialView("_InventoryGrid", items);
+            return SwapResponse()
+                .WithView("_InventoryGrid", items)
+                .AlsoUpdate("inventory-filters", "_InventoryFilters")
+                .Build();
         }
             
         return SwapView(items);

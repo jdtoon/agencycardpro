@@ -1,0 +1,35 @@
+@using AgencyCardPro.Data.Entities
+@{
+    var currentType = ViewData["CurrentType"] as InventoryType?;
+    var currentSearch = ViewData["CurrentSearch"] as string;
+}
+
+<div id="inventory-tabs" class="tabs">
+    <a hx-get="@Url.Action("Index", new { search = currentSearch })"
+       hx-target="#inventory-grid"
+       hx-push-url="true"
+       class="tab @(currentType == null ? "active" : "")">
+        All Items
+    </a>
+    
+    <a hx-get="@Url.Action("Index", new { type = InventoryType.Hotel, search = currentSearch })"
+       hx-target="#inventory-grid"
+       hx-push-url="true"
+       class="tab @(currentType == InventoryType.Hotel ? "active" : "")">
+        Hotels
+    </a>
+    
+    <a hx-get="@Url.Action("Index", new { type = InventoryType.Flight, search = currentSearch })"
+       hx-target="#inventory-grid"
+       hx-push-url="true"
+       class="tab @(currentType == InventoryType.Flight ? "active" : "")">
+        Flights
+    </a>
+    
+    <a hx-get="@Url.Action("Index", new { type = InventoryType.Excursion, search = currentSearch })"
+       hx-target="#inventory-grid"
+       hx-push-url="true"
+       class="tab @(currentType == InventoryType.Excursion ? "active" : "")">
+        Excursions
+    </a>
+</div>

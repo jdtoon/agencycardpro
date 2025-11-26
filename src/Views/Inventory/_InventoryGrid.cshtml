@@ -1,4 +1,10 @@
+@using AgencyCardPro.Data.Entities
 @model AgencyCardPro.Data.PaginatedList<AgencyCardPro.Data.Entities.InventoryItem>
+
+@{
+    var currentType = ViewData["CurrentType"] as InventoryType?;
+    var currentSearch = ViewData["CurrentSearch"] as string;
+}
 
 <div id="inventory-grid">
     <div class="inventory-grid">
@@ -32,7 +38,7 @@
             @if (Model.HasPreviousPage)
             {
                 <button class="btn btn-outline" 
-                        hx-get="@Url.Action("Index", new { page = Model.PageIndex - 1 })"
+                        hx-get="@Url.Action("Index", new { page = Model.PageIndex - 1, type = currentType, search = currentSearch })"
                         hx-target="#inventory-grid"
                         hx-swap="outerHTML">
                     &larr; Previous
@@ -46,7 +52,7 @@
             @if (Model.HasNextPage)
             {
                 <button class="btn btn-outline" 
-                        hx-get="@Url.Action("Index", new { page = Model.PageIndex + 1 })"
+                        hx-get="@Url.Action("Index", new { page = Model.PageIndex + 1, type = currentType, search = currentSearch })"
                         hx-target="#inventory-grid"
                         hx-swap="outerHTML">
                     Next &rarr;

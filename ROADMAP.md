@@ -6,6 +6,20 @@
 
 ---
 
+## ⚡ Development Philosophy: The Swap.Htmx Way
+
+**All development in AgencyCardPro MUST follow these principles:**
+
+1. **Partials Only** — Never return full page renders for user interactions. Use `SwapView()` and `SwapResponse()`.
+2. **Events for Coordination** — Components communicate via `HX-Trigger` events, not direct coupling.
+3. **State in HTML** — Page state lives in hidden fields + `hx-include`, not JavaScript variables.
+4. **Optimistic UI** — Show immediate feedback; let the server confirm.
+5. **No Full Page Reloads** — Unless absolutely necessary (e.g., logout, major navigation).
+
+> 📄 **See Also:** [Swap.Htmx Feedback Document](docs/SWAP_HTMX_FEEDBACK.md) — Patterns discovered, improvements suggested, and anti-patterns to avoid.
+
+---
+
 ## 🎯 The Core Problem
 
 Travel agencies managing hotel contracts face a daily nightmare:
@@ -23,20 +37,23 @@ Travel agencies managing hotel contracts face a daily nightmare:
 ---
 
 ## Table of Contents
-1. [Current State Analysis](#current-state-analysis)
-2. [Product Architecture Overview](#product-architecture-overview)
-3. [Phase 1: Foundation (Completed)](#phase-1-foundation-completed)
-4. [Phase 2: Master Data Expansion](#phase-2-master-data-expansion)
-5. [Phase 3: Rate Card Engine](#phase-3-rate-card-engine)
-6. [Phase 4: Quote Builder & PDF Engine](#phase-4-quote-builder--pdf-engine)
-7. [Phase 5: Currency & Pricing Engine](#phase-5-currency--pricing-engine)
-8. [Phase 6: Agency Branding & White-Label](#phase-6-agency-branding--white-label)
-9. [Phase 7: User Management & Security](#phase-7-user-management--security)
-10. [Phase 8: Production Readiness](#phase-8-production-readiness)
-11. [Technical Debt & Architecture Notes](#technical-debt--architecture-notes)
-12. [Entity Relationship Diagram](#entity-relationship-diagram)
+1. [Development Philosophy: The Swap.Htmx Way](#-development-philosophy-the-swaphtmx-way)
+2. [Current State Analysis](#current-state-analysis)
+3. [Product Architecture Overview](#product-architecture-overview)
+4. [Phase 1: Foundation (Completed)](#phase-1-foundation-completed)
+5. [Phase 2: Master Data Expansion](#phase-2-master-data-expansion)
+6. [Phase 3: Rate Card Engine](#phase-3-rate-card-engine)
+7. [Phase 4: Quote Builder & PDF Engine](#phase-4-quote-builder--pdf-engine)
+8. [Phase 5: Currency & Pricing Engine](#phase-5-currency--pricing-engine)
+9. [Phase 6: Agency Branding & White-Label](#phase-6-agency-branding--white-label)
+10. [Phase 7: User Management & Security](#phase-7-user-management--security)
+11. [Phase 8: Production Readiness](#phase-8-production-readiness)
+12. [Technical Debt & Architecture Notes](#technical-debt--architecture-notes)
+13. [Entity Relationship Diagram](#entity-relationship-diagram)
 
-> 📄 **See Also:** [Quote Builder Specification](docs/QUOTE_BUILDER.md) — Detailed design for the PDF generation system
+> 📄 **Related Documents:**
+> - [Quote Builder Specification](docs/QUOTE_BUILDER.md) — Detailed design for the PDF generation system
+> - [Swap.Htmx Feedback](docs/SWAP_HTMX_FEEDBACK.md) — Library improvements based on AgencyCardPro learnings
 
 ---
 

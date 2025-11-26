@@ -6,17 +6,37 @@
 
 ---
 
+## 🎯 The Core Problem
+
+Travel agencies managing hotel contracts face a daily nightmare:
+1. **Data Chaos:** Rates spread across dozens of Excel files, each with different formats
+2. **Error-Prone:** Manual copy-paste leads to pricing mistakes that cost money or reputation  
+3. **Time Waste:** Hours spent reformatting the same data for different clients
+4. **Unprofessional Output:** Inconsistent, ugly PDF quotes that don't reflect brand quality
+5. **Currency Math:** Manual conversion with calculators, rounding errors
+
+**AgencyCardPro solves this with three core features:**
+- **Rate Card Engine** — Structured grid for entering contract rates (replaces Excel)
+- **Quote Builder** — Visual PDF generator with live preview (replaces manual formatting)
+- **Currency Engine** — Automatic conversion with markup rules (replaces calculators)
+
+---
+
 ## Table of Contents
 1. [Current State Analysis](#current-state-analysis)
-2. [Phase 1: Foundation (Completed)](#phase-1-foundation-completed)
-3. [Phase 2: Master Data Expansion](#phase-2-master-data-expansion)
-4. [Phase 3: Rate Card Engine](#phase-3-rate-card-engine)
-5. [Phase 4: Quote Builder & PDF Engine](#phase-4-quote-builder--pdf-engine)
-6. [Phase 5: Currency & Pricing Engine](#phase-5-currency--pricing-engine)
-7. [Phase 6: Agency Branding & White-Label](#phase-6-agency-branding--white-label)
-8. [Phase 7: User Management & Security](#phase-7-user-management--security)
-9. [Phase 8: Production Readiness](#phase-8-production-readiness)
-10. [Technical Debt & Architecture Notes](#technical-debt--architecture-notes)
+2. [Product Architecture Overview](#product-architecture-overview)
+3. [Phase 1: Foundation (Completed)](#phase-1-foundation-completed)
+4. [Phase 2: Master Data Expansion](#phase-2-master-data-expansion)
+5. [Phase 3: Rate Card Engine](#phase-3-rate-card-engine)
+6. [Phase 4: Quote Builder & PDF Engine](#phase-4-quote-builder--pdf-engine)
+7. [Phase 5: Currency & Pricing Engine](#phase-5-currency--pricing-engine)
+8. [Phase 6: Agency Branding & White-Label](#phase-6-agency-branding--white-label)
+9. [Phase 7: User Management & Security](#phase-7-user-management--security)
+10. [Phase 8: Production Readiness](#phase-8-production-readiness)
+11. [Technical Debt & Architecture Notes](#technical-debt--architecture-notes)
+12. [Entity Relationship Diagram](#entity-relationship-diagram)
+
+> 📄 **See Also:** [Quote Builder Specification](docs/QUOTE_BUILDER.md) — Detailed design for the PDF generation system
 
 ---
 
@@ -29,17 +49,100 @@
 | Swap.Htmx Integration | ✅ Done | Event-driven reactive UI |
 | Inventory CRUD | ✅ Done | Hotels, Flights, Excursions with DTOs |
 | Event System | ✅ Done | `AppEvents` for centralized triggers |
-| Quote Controller | ⚠️ Partial | PDF generation scaffolded, needs UI |
-| RateCard Controller | ❌ Stub | Returns placeholder text |
+| Quote Entity | ⚠️ Partial | Basic model, PDF scaffolded, no UI polish |
+| RateCard Entity | ⚠️ Partial | Schema exists, no UI |
 | Database Schema | ⚠️ Partial | Missing Currency, Agency, MealPlan entities |
+| PDF Generation | ⚠️ Partial | Puppeteer service works, template is basic |
 
 ### 🔴 Critical Gaps (vs Business Spec)
-1. **No Currency Management** — Exchange rates, markups, rounding rules
-2. **No Rate Card UI** — The "Grid" interface is the core product feature
-3. **No Custom Room Types** — Currently using raw strings, not master data
-4. **No Meal Plans** — Hardcoded, not user-manageable
-5. **No Agency Branding** — No settings for logo, colors, disclaimers
-6. **No Authentication** — No login, no roles
+| Gap | Impact | Priority |
+|-----|--------|----------|
+| No Rate Card UI | Cannot enter contract data | 🔴 Critical |
+| No Quote Builder UI | Cannot generate branded PDFs | 🔴 Critical |
+| No Currency Management | Cannot convert prices | 🔴 High |
+| No Custom Room Types | Using strings, not master data | 🟡 Medium |
+| No Meal Plans | Hardcoded, not configurable | 🟡 Medium |
+| No Agency Branding | Cannot white-label | 🟡 Medium |
+| No Authentication | Insecure | 🟠 Required for production |
+
+### 📊 Feature Completion Matrix
+
+```
+┌────────────────────────┬─────────┬────────────┬─────────────┐
+│ Module                 │ Backend │ Frontend   │ Integration │
+├────────────────────────┼─────────┼────────────┼─────────────┤
+│ Inventory              │ ✅ 100% │ ✅ 90%     │ ✅ Working  │
+│ Rate Cards             │ ⚠️ 30%  │ ❌ 0%      │ ❌ None     │
+│ Quote Builder          │ ⚠️ 40%  │ ⚠️ 20%     │ ⚠️ Basic    │
+│ Currency               │ ❌ 0%   │ ❌ 0%      │ ❌ None     │
+│ Agency Settings        │ ❌ 0%   │ ❌ 0%      │ ❌ None     │
+│ User Management        │ ❌ 0%   │ ❌ 0%      │ ❌ None     │
+└────────────────────────┴─────────┴────────────┴─────────────┘
+```
+
+---
+
+## Product Architecture Overview
+
+### The Three Pillars
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                     USER WORKFLOW                                │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│   ┌──────────────┐    ┌──────────────┐    ┌──────────────┐     │
+│   │  INVENTORY   │───▶│  RATE CARDS  │───▶│QUOTE BUILDER │     │
+│   │  (Setup)     │    │   (Input)    │    │  (Output)    │     │
+│   └──────────────┘    └──────────────┘    └──────────────┘     │
+│         │                    │                    │             │
+│   Hotels, Rooms,       Contract Rates       Branded PDF        │
+│   Suppliers           by Season/Room      with Pricing         │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                    ┌─────────┴─────────┐
+                    │  CURRENCY ENGINE  │
+                    │  (Conversion +    │
+                    │   Markup Rules)   │
+                    └───────────────────┘
+```
+
+### Data Flow: Contract → Quote
+
+```
+1. SETUP (One-time)
+   ├── Create Destination (e.g., "Makkah")
+   ├── Create Supplier (e.g., "Marriott Corp")
+   ├── Create Hotel (links to Destination + Supplier)
+   └── Define Room Types + Meal Plans
+
+2. CONTRACT ENTRY (Per Deal)
+   ├── Create Rate Card → Link to Hotel
+   ├── Define Seasons (date ranges)
+   └── Enter Rates per Room Type per Season
+       (This is the "Rate Grid" - the core feature)
+
+3. QUOTE GENERATION (Per Client)
+   ├── Select Rate Card(s) to include
+   ├── Configure: Currency, Markup, Template
+   ├── Preview live in browser
+   └── Download branded PDF
+```
+
+### Why Quote Builder is Critical
+
+The Quote Builder is where **value is delivered to the user**:
+
+| Feature | Without Quote Builder | With Quote Builder |
+|---------|----------------------|-------------------|
+| Output Format | Raw data in database | Professional PDF |
+| Branding | None | Agency logo, colors, footer |
+| Pricing | Net cost only | Converted + marked up selling price |
+| Client Experience | Copy-paste to Word | One-click download |
+| Time | 30+ minutes | 30 seconds |
+
+> 📄 **Full specification:** [docs/QUOTE_BUILDER.md](docs/QUOTE_BUILDER.md)
 
 ---
 
@@ -102,54 +205,246 @@
 
 > Reference: `demo-app/rate-card.html`
 
-### 3.1 Rate Card CRUD
-- [ ] **Entity Updates:**
-  ```
-  RateCard
-  ├── Id, Name, Status (Draft/Active/Archived)
-  ├── InventoryItemId (FK to Hotel)
-  ├── ContractCurrency (e.g., "SAR")
-  ├── DefaultMealPlanId (FK)
-  ├── ValidFrom, ValidTo (contract period)
-  └── Seasons[]
-        ├── Id, Name (e.g., "High Season")
-        ├── StartDate, EndDate
-        └── Rates[]
-              ├── RoomTypeId (FK)
-              ├── WeekdayRate, WeekendRate (or FlatRate)
-              └── MealPlanId (override)
-  ```
-- [ ] **UI — List View:**
-  - Table with columns: Name, Hotel, Season Range, Status, Actions
-  - Filter by Hotel, Status
-  - Quick "Duplicate" action
+### Why This Phase is Critical
 
-### 3.2 The Grid Interface (Core Feature)
-- [ ] **Interactive Table:**
-  - Columns: Room Types (dynamic from master data)
-  - Rows: Seasons/Date Ranges
-  - Cells: Editable price inputs
-- [ ] **HTMX Behavior:**
-  - Auto-save on blur (debounced)
-  - Cell validation (numeric, positive)
-  - Row/Column add/remove
-- [ ] **Features:**
-  - [ ] "Add Season" button → modal with date picker
-  - [ ] "Add Room Type" button → dropdown from master data
-  - [ ] Weekend/Weekday toggle per row
-  - [ ] Copy row values (fill series)
-  - [ ] Keyboard navigation (Tab, Enter)
+The Rate Card is where **data enters the system**. Without it:
+- No rates to put in quotes
+- No reason to use the software over Excel
+- No value proposition
 
-### 3.3 Season Management
-- [ ] **Validation:** Prevent overlapping date ranges
-- [ ] **UI:** Visual calendar showing coverage
-- [ ] **Presets:** "Copy from last year" helper
+This is the "Input" stage: `Inventory (Setup) → Rate Cards (Input) → Quote Builder (Output)`
 
-### 3.4 Rate Card Events
-- [ ] `AppEvents.RateCard.Created`
-- [ ] `AppEvents.RateCard.Updated`
-- [ ] `AppEvents.RateCard.SeasonAdded`
-- [ ] `AppEvents.RateCard.RateChanged`
+### 3.1 Current State
+
+**What Exists:**
+```csharp
+// Current RateCard.cs - Basic structure
+public class RateCard
+{
+    public int Id { get; set; }
+    public string Name { get; set; }
+    public int InventoryItemId { get; set; }
+    public string Currency { get; set; }
+    public ICollection<RateSeason> Seasons { get; set; }
+}
+
+public class RateSeason
+{
+    public int Id { get; set; }
+    public DateOnly StartDate { get; set; }
+    public DateOnly EndDate { get; set; }
+    public ICollection<RoomRate> Rates { get; set; }
+}
+
+public class RoomRate
+{
+    public int Id { get; set; }
+    public string RoomType { get; set; }  // ❌ Should be FK to RoomType
+    public decimal Price { get; set; }     // ❌ Missing Weekend/Weekday split
+}
+```
+
+**What's Missing:**
+- Rate Card list page with CRUD
+- The interactive grid editor (core feature)
+- Season management UI
+- Status workflow (Draft → Active → Archived)
+- Validation (no overlapping dates)
+- Default meal plan per card
+- Weekend/Weekday rate split
+
+### 3.2 Enhanced Entity Schema
+
+```csharp
+public class RateCard
+{
+    public int Id { get; set; }
+    public required string Name { get; set; }
+    public RateCardStatus Status { get; set; } = RateCardStatus.Draft;
+    
+    // Relationships
+    public int InventoryItemId { get; set; }      // FK to Hotel
+    public int? DefaultMealPlanId { get; set; }   // FK to MealPlan
+    
+    // Contract Details
+    public required string ContractCurrency { get; set; }  // e.g., "SAR"
+    public DateOnly ValidFrom { get; set; }
+    public DateOnly ValidTo { get; set; }
+    
+    // Metadata
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+    public int? CreatedByUserId { get; set; }
+    
+    // Navigation
+    public InventoryItem? InventoryItem { get; set; }
+    public MealPlan? DefaultMealPlan { get; set; }
+    public ICollection<RateSeason> Seasons { get; set; } = new List<RateSeason>();
+}
+
+public enum RateCardStatus { Draft, Active, Archived }
+
+public class RateSeason
+{
+    public int Id { get; set; }
+    public int RateCardId { get; set; }
+    public required string Name { get; set; }  // e.g., "Early Summer"
+    public DateOnly StartDate { get; set; }
+    public DateOnly EndDate { get; set; }
+    public int SortOrder { get; set; }
+    
+    // Navigation
+    public RateCard? RateCard { get; set; }
+    public ICollection<RoomRate> Rates { get; set; } = new List<RoomRate>();
+}
+
+public class RoomRate
+{
+    public int Id { get; set; }
+    public int RateSeasonId { get; set; }
+    public int RoomTypeId { get; set; }         // FK to RoomType (not string!)
+    public int? MealPlanId { get; set; }        // Override per rate (optional)
+    
+    // Pricing
+    public decimal WeekdayRate { get; set; }
+    public decimal? WeekendRate { get; set; }   // Null = same as weekday
+    
+    // Navigation
+    public RateSeason? Season { get; set; }
+    public RoomType? RoomType { get; set; }
+    public MealPlan? MealPlan { get; set; }
+}
+```
+
+### 3.3 Rate Card List View
+
+**URL:** `/RateCard`
+
+```
+┌──────────────────────────────────────────────────────────────────┐
+│  Rate Cards                                    [+ New Rate Card] │
+├──────────────────────────────────────────────────────────────────┤
+│  Filter: [All Hotels ▼]  [All Status ▼]  [Search_____________]  │
+├──────────────────────────────────────────────────────────────────┤
+│                                                                   │
+│  ┌─────────────────────────────────────────────────────────────┐ │
+│  │ Name              │ Hotel          │ Period      │ Status   │ │
+│  ├───────────────────┼────────────────┼─────────────┼──────────┤ │
+│  │ Summer 2025 Promo │ Grand Makkah   │ Jun-Aug '25 │ 🟢 Active│ │
+│  │ Ramadan Package   │ Pullman ZamZam │ Mar '25     │ 🟡 Draft │ │
+│  │ Winter 2024       │ Hilton Madinah │ Dec-Feb '24 │ ⚫ Archived│ │
+│  └───────────────────┴────────────────┴─────────────┴──────────┘ │
+│                                                                   │
+│  Actions: [Edit] [Duplicate] [Generate Quote] [Archive]          │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+### 3.4 The Rate Grid Editor (Core Feature)
+
+**URL:** `/RateCard/Edit/{id}`
+
+```
+┌──────────────────────────────────────────────────────────────────┐
+│  ← Back    Summer 2025 Promo          [Save Draft] [Activate]   │
+│            Grand Makkah Hotel • SAR                              │
+├──────────────────────────────────────────────────────────────────┤
+│                                                                   │
+│  Default Meal Plan: [Bed & Breakfast ▼]                          │
+│                                                                   │
+│  ┌─────────────────────────────────────────────────────────────┐ │
+│  │         │ Quad Room  │ Triple Room │ Double Room │ Suite    │ │
+│  ├─────────┼────────────┼─────────────┼─────────────┼──────────┤ │
+│  │Early    │            │             │             │          │ │
+│  │Summer   │   [450]    │    [550]    │    [750]    │  [1200]  │ │
+│  │01-15 Jun│            │             │             │          │ │
+│  ├─────────┼────────────┼─────────────┼─────────────┼──────────┤ │
+│  │Mid      │            │             │             │          │ │
+│  │Summer   │   [480]    │    [580]    │    [780]    │  [1250]  │ │
+│  │16-30 Jun│            │             │             │          │ │
+│  ├─────────┼────────────┼─────────────┼─────────────┼──────────┤ │
+│  │Peak     │            │             │             │          │ │
+│  │Summer   │   [520]    │    [620]    │    [820]    │  [1350]  │ │
+│  │01-31 Jul│            │             │             │          │ │
+│  └─────────┴────────────┴─────────────┴─────────────┴──────────┘ │
+│                                                                   │
+│  [+ Add Season]  [+ Add Room Type]                               │
+│                                                                   │
+│  * All rates per room, per night, in SAR                         │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+### 3.5 Grid Editor HTMX Behavior
+
+```html
+<!-- Each cell auto-saves on blur -->
+<input type="number" 
+       class="rate-input"
+       name="Rates[0].WeekdayRate"
+       value="450"
+       hx-post="/RateCard/UpdateRate"
+       hx-trigger="blur changed"
+       hx-vals='{"seasonId": 1, "roomTypeId": 1}'
+       hx-swap="none">
+```
+
+**Features:**
+- [ ] Auto-save on blur (debounced 300ms)
+- [ ] Cell validation (numeric, positive, max 2 decimals)
+- [ ] Tab navigation (move to next cell)
+- [ ] Enter key (move to cell below)
+- [ ] Visual feedback on save (brief green flash)
+- [ ] Undo last change (Ctrl+Z)
+- [ ] Copy row values (select row, paste)
+
+### 3.6 Season Management
+
+**Add Season Modal:**
+```
+┌────────────────────────────────────────┐
+│  Add New Season                    ✕   │
+├────────────────────────────────────────┤
+│                                        │
+│  Season Name: [Peak Summer________]    │
+│                                        │
+│  Start Date:  [2025-07-01]             │
+│  End Date:    [2025-07-31]             │
+│                                        │
+│  ⚠️ Warning: Overlaps with "Mid Summer" │
+│                                        │
+├────────────────────────────────────────┤
+│              [Cancel]  [Add Season]    │
+└────────────────────────────────────────┘
+```
+
+**Validation Rules:**
+- No overlapping date ranges within same rate card
+- End date must be after start date
+- Dates must be within contract ValidFrom/ValidTo
+
+### 3.7 Rate Card Events
+
+```csharp
+// In AppEvents.cs
+public const string RateCard_Created = "ratecard.created";
+public const string RateCard_Updated = "ratecard.updated";
+public const string RateCard_Activated = "ratecard.activated";
+public const string RateCard_Archived = "ratecard.archived";
+public const string RateCard_Season_Added = "ratecard.season.added";
+public const string RateCard_Season_Removed = "ratecard.season.removed";
+public const string RateCard_Rate_Changed = "ratecard.rate.changed";
+```
+
+### 3.8 Implementation Checklist
+
+- [ ] **Entities:** Update `RateCard`, `RateSeason`, `RoomRate` schemas
+- [ ] **Migration:** Create database migration
+- [ ] **Controller:** `RateCardController` with full CRUD
+- [ ] **List View:** `Index.cshtml` with filtering
+- [ ] **Grid Editor:** `Edit.cshtml` with interactive table
+- [ ] **Add Season:** Modal with date validation
+- [ ] **Auto-Save:** HTMX endpoint for cell updates
+- [ ] **Events:** Configure `RateCardEventConfig.cs`
+- [ ] **DTOs:** `RateCardDto`, `RateCardGridDto`, etc.
 
 ---
 
@@ -157,51 +452,50 @@
 
 **Goal:** Transform rate data into professional, branded PDF documents.
 
+> 📄 **Full Specification:** [docs/QUOTE_BUILDER.md](docs/QUOTE_BUILDER.md) — Complete UX design, component breakdown, and implementation guide.
+
 > Reference: `demo-app/quote-builder.html`
 
-### 4.1 Quote Builder UI
-- [ ] **Split-View Layout:**
-  - Left Panel: Configuration controls
-  - Right Panel: Live PDF preview (iframe or rendered HTML)
-- [ ] **Configuration Options:**
-  - [ ] Template selection (Grid / List / Compact)
-  - [ ] Output Currency (with live conversion preview)
-  - [ ] Markup % slider (0-50%)
-  - [ ] Toggle: Show Images, Meal Plans, Footer
-  - [ ] Client Name, Reference Number inputs
-- [ ] **Rate Card Selection:**
-  - [ ] Multi-select rate cards to include
-  - [ ] Date range filter
+### Why This Phase is Critical
 
-### 4.2 Quote Data Model
-- [ ] **Enhance `Quote` entity:**
-  ```
-  Quote
-  ├── Id, ClientName, ClientEmail, ReferenceNumber
-  ├── OutputCurrency, MarkupPercentage
-  ├── TemplateType (Grid/List/Compact)
-  ├── ShowImages, ShowMealPlan, ShowFooter
-  ├── CreatedAt, CreatedByUserId
-  └── SelectedRateCardIds[] (junction table)
-  ```
+The Quote Builder is the **primary value delivery mechanism** of AgencyCardPro:
+- It's what users show to their clients
+- It's the reason they'll pay for the software
+- It directly replaces hours of manual work
 
-### 4.3 PDF Templates (Razor Views)
-- [ ] **Grid Template:** `_QuotePdfGrid.cshtml`
-  - Seasons as rows, Room Types as columns
-  - Best for long contracts
-- [ ] **List Template:** `_QuotePdfList.cshtml`
-  - Room types as sections, dates listed
-  - Best for short quotes
-- [ ] **Compact Template:** `_QuotePdfCompact.cshtml`
-  - Minimal, single-page summary
+### 4.1 Current State
 
-### 4.4 PDF Generation
-- [ ] **Service:** Enhance `BrowserService.GeneratePdfAsync`
-- [ ] **Branding:** Inject Agency logo/colors into templates
-- [ ] **Watermark:** "TRIAL VERSION" if unlicensed (future)
+**What Exists:**
+- `Quote` entity with basic fields (ClientName, Currency, Markup)
+- `QuoteLineItem` entity (generic line items, not rate-card aware)
+- `QuoteController.cs` with Create, Save, DownloadPdf actions
+- `Builder.cshtml` — Split-view layout scaffolded
+- `PdfTemplate.cshtml` — Basic HTML template
+- `BrowserService.cs` — Puppeteer PDF generation works
 
-### 4.5 Quote Events
+**What's Missing:**
+- Rate Card integration (currently uses generic line items)
+- Live preview updates
+- Template selection (Grid/List/Compact)
+- Display toggles (images, meal plans, footer)
+- Currency conversion in output
+- Agency branding injection
+
+### 4.2 Implementation Plan
+
+See [QUOTE_BUILDER.md](docs/QUOTE_BUILDER.md) for detailed breakdown. Summary:
+
+| Task | Complexity | Dependency |
+|------|------------|------------|
+| Rate Card selector component | Medium | Phase 3 |
+| Live preview with HTMX | Medium | None |
+| Template engine (3 layouts) | High | None |
+| Currency conversion display | Medium | Phase 5 |
+| Agency branding injection | Low | Phase 6 |
+
+### 4.3 Quote Events
 - [ ] `AppEvents.Quote.Created`
+- [ ] `AppEvents.Quote.PreviewUpdated`
 - [ ] `AppEvents.Quote.Downloaded`
 
 ---
@@ -353,40 +647,182 @@
 ## Technical Debt & Architecture Notes
 
 ### Current Issues to Address
-1. **Inventory Tabs Bug:** Active state not highlighting correctly
-2. **Duplicate Pagination:** OOB swap nesting issue
-3. **InventoryType Enum in Views:** Should reference via DTO, not entity
+| Issue | Severity | Phase to Fix |
+|-------|----------|--------------|
+| Inventory Tabs Bug | 🟡 Medium | Immediate |
+| Duplicate Pagination OOB | 🟡 Medium | Immediate |
+| InventoryType Enum in Views | 🟢 Low | Phase 2 |
+| Quote uses LineItems not RateCards | 🔴 High | Phase 4 |
+| No input validation on rates | 🟡 Medium | Phase 3 |
+| Hardcoded room types as strings | 🟡 Medium | Phase 2 |
 
 ### Architecture Decisions
 | Decision | Rationale |
 |----------|-----------|
-| **DTOs for Views** | Decouple views from EF entities, enable projection |
-| **Event-Driven UI** | `AppEvents` + `hx-trigger` for loose coupling |
-| **SQLite** | Single-tenant, easy backup, no server dependency |
-| **Swap.Htmx** | Server-side rendering with SPA-like reactivity |
+| **DTOs for Views** | Decouple views from EF entities, enable projection, prevent over-posting |
+| **Event-Driven UI** | `AppEvents` + `hx-trigger` for loose coupling between components |
+| **SQLite** | Single-tenant, easy backup, no server dependency, perfect for self-hosted |
+| **Swap.Htmx** | Server-side rendering with SPA-like reactivity, minimal JavaScript |
+| **Puppeteer for PDF** | High-fidelity HTML-to-PDF, supports CSS, no external service |
 
 ### Naming Conventions
-- **Events:** `AppEvents.{Domain}.{Entity}.{Action}` (e.g., `Inventory.Item.Created`)
-- **DTOs:** `{Entity}Dto`, `{Entity}FilterDto`, `{Entity}PaginationDto`
-- **Partials:** `_{ComponentName}.cshtml`
+| Type | Convention | Example |
+|------|------------|---------|
+| Events | `AppEvents.{Domain}.{Entity}.{Action}` | `AppEvents.Inventory.Item.Created` |
+| DTOs | `{Entity}Dto`, `{Entity}FilterDto` | `InventoryItemDto`, `QuotePdfViewModel` |
+| Partials | `_{ComponentName}.cshtml` | `_InventoryGrid.cshtml` |
+| PDF Templates | `PdfTemplate{Type}.cshtml` | `PdfTemplateGrid.cshtml` |
 
 ### File Organization
 ```
 src/
-├── Controllers/          # MVC Controllers (thin, delegate to services)
+├── Controllers/
+│   ├── HomeController.cs
+│   ├── InventoryController.cs
+│   ├── RateCardController.cs      # TODO: Implement
+│   ├── QuoteController.cs         # Expand for Quote Builder
+│   ├── CurrencyController.cs      # TODO: Create
+│   └── SettingsController.cs      # TODO: Create
 ├── Data/
-│   ├── Entities/         # EF Core entities
-│   └── AppDbContext.cs
-├── Events/               # AppEvents + ISwapEventConfiguration
-├── Models/               # Form/Binding models
-├── Services/             # Business logic
-├── Settings/             # Configuration POCOs
-├── ViewDtos/             # DTOs for Razor views
+│   ├── AppDbContext.cs
+│   ├── PaginatedList.cs
+│   └── Entities/
+│       ├── InventoryItem.cs
+│       ├── RateCard.cs            # Expand schema
+│       ├── Quote.cs               # Expand for rate card selection
+│       ├── Currency.cs            # TODO: Create
+│       ├── Destination.cs         # TODO: Create
+│       ├── Supplier.cs            # TODO: Create
+│       ├── RoomType.cs            # TODO: Create
+│       ├── MealPlan.cs            # TODO: Create
+│       └── AgencySettings.cs      # TODO: Create
+├── Events/
+│   ├── AppEvents.cs               # Add Quote, RateCard events
+│   └── InventoryEventConfig.cs
+├── Services/
+│   ├── BrowserService.cs
+│   ├── ViewRenderService.cs
+│   ├── PricingService.cs          # TODO: Create (currency conversion)
+│   └── QuotePdfService.cs         # TODO: Create
+├── ViewDtos/
+│   ├── InventoryDtos.cs
+│   ├── RateCardDtos.cs            # TODO: Create
+│   ├── QuoteDtos.cs               # TODO: Create
+│   └── CurrencyDtos.cs            # TODO: Create
 └── Views/
-    ├── {Controller}/
+    ├── Quote/
     │   ├── Index.cshtml
-    │   └── _{Partial}.cshtml
+    │   ├── Builder.cshtml         # The main Quote Builder UI
+    │   ├── _QuotePreview.cshtml   # TODO: Create (live preview)
+    │   ├── _RateCardSelector.cshtml # TODO: Create
+    │   ├── PdfTemplateGrid.cshtml # TODO: Create
+    │   ├── PdfTemplateList.cshtml # TODO: Create
+    │   └── PdfTemplateCompact.cshtml # TODO: Create
+    ├── RateCard/
+    │   ├── Index.cshtml           # TODO: Create
+    │   ├── Edit.cshtml            # TODO: Create (the grid editor)
+    │   └── _RateGrid.cshtml       # TODO: Create
     └── Shared/
+        └── _Layout.cshtml
+```
+
+---
+
+## Entity Relationship Diagram
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           MASTER DATA                                        │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  ┌──────────────┐     ┌──────────────┐     ┌──────────────┐                │
+│  │ Destination  │     │   Supplier   │     │   Currency   │                │
+│  ├──────────────┤     ├──────────────┤     ├──────────────┤                │
+│  │ Id           │     │ Id           │     │ Code (PK)    │                │
+│  │ Name         │     │ Name         │     │ Name         │                │
+│  │ CoverImage   │     │ Email        │     │ ExchangeRate │                │
+│  │ SortOrder    │     │ Phone        │     │ Markup       │                │
+│  └──────────────┘     └──────────────┘     │ Rounding     │                │
+│         │                    │             │ IsBase       │                │
+│         │                    │             └──────────────┘                │
+│         ▼                    ▼                    │                         │
+│  ┌──────────────────────────────────────┐        │                         │
+│  │           InventoryItem (Hotel)       │        │                         │
+│  ├──────────────────────────────────────┤        │                         │
+│  │ Id, Name, Description                 │        │                         │
+│  │ Type (Hotel/Flight/etc)               │        │                         │
+│  │ DestinationId (FK) ◀──────────────────┼────────┘                         │
+│  │ SupplierId (FK) ◀─────────────────────┘                                  │
+│  │ Rating, Address, ImageUrl             │                                  │
+│  └──────────────────────────────────────┘                                  │
+│                     │                                                        │
+│  ┌──────────────┐   │   ┌──────────────┐                                   │
+│  │   RoomType   │   │   │   MealPlan   │                                   │
+│  ├──────────────┤   │   ├──────────────┤                                   │
+│  │ Id           │   │   │ Id           │                                   │
+│  │ Name         │   │   │ Code (BB,HB) │                                   │
+│  │ SortOrder    │   │   │ Name         │                                   │
+│  └──────────────┘   │   └──────────────┘                                   │
+│         │           │          │                                            │
+└─────────┼───────────┼──────────┼────────────────────────────────────────────┘
+          │           │          │
+          │           ▼          │
+┌─────────┼───────────────────────┼───────────────────────────────────────────┐
+│         │    RATE CARDS         │                                            │
+├─────────┼───────────────────────┼───────────────────────────────────────────┤
+│         │                       │                                            │
+│         │  ┌──────────────────────────────┐                                 │
+│         │  │          RateCard            │                                 │
+│         │  ├──────────────────────────────┤                                 │
+│         │  │ Id, Name, Status             │                                 │
+│         │  │ InventoryItemId (FK) ◀───────┤                                 │
+│         │  │ ContractCurrency             │                                 │
+│         │  │ DefaultMealPlanId (FK) ◀─────┼─────────────────────────────────┤
+│         │  │ ValidFrom, ValidTo           │                                 │
+│         │  └──────────────────────────────┘                                 │
+│         │              │                                                     │
+│         │              ▼                                                     │
+│         │  ┌──────────────────────────────┐                                 │
+│         │  │         RateSeason           │                                 │
+│         │  ├──────────────────────────────┤                                 │
+│         │  │ Id, Name                     │                                 │
+│         │  │ RateCardId (FK)              │                                 │
+│         │  │ StartDate, EndDate           │                                 │
+│         │  └──────────────────────────────┘                                 │
+│         │              │                                                     │
+│         │              ▼                                                     │
+│         │  ┌──────────────────────────────┐                                 │
+│         └─▶│          RoomRate            │                                 │
+│            ├──────────────────────────────┤                                 │
+│            │ Id                           │                                 │
+│            │ RateSeasonId (FK)            │                                 │
+│            │ RoomTypeId (FK)              │                                 │
+│            │ WeekdayRate, WeekendRate     │                                 │
+│            │ MealPlanId (FK) [override]   │◀────────────────────────────────┤
+│            └──────────────────────────────┘                                 │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                            QUOTES                                             │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                               │
+│  ┌────────────────────────────────┐     ┌────────────────────────────────┐  │
+│  │            Quote               │     │      QuoteRateCard (Join)      │  │
+│  ├────────────────────────────────┤     ├────────────────────────────────┤  │
+│  │ Id                             │◀───▶│ QuoteId (FK)                   │  │
+│  │ ClientName, ClientEmail        │     │ RateCardId (FK)                │  │
+│  │ ReferenceNumber                │     │ SortOrder                      │  │
+│  │ OutputCurrency                 │     └────────────────────────────────┘  │
+│  │ MarkupPercentage               │                                         │
+│  │ TemplateType (Grid/List)       │                                         │
+│  │ ShowImages, ShowMealPlan       │                                         │
+│  │ ShowFooter                     │                                         │
+│  │ CreatedAt, CreatedByUserId     │                                         │
+│  └────────────────────────────────┘                                         │
+│                                                                               │
+└───────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
@@ -395,21 +831,91 @@ src/
 
 The `demo-app/` folder contains static HTML prototypes that define the target UX:
 
-| File | Purpose | Implementation Status |
-|------|---------|----------------------|
-| `index.html` | Dashboard with stats & recent rate cards | ❌ Not started |
-| `inventory.html` | Destinations, Hotels, Suppliers tabs | ⚠️ Partial (no Destinations/Suppliers) |
-| `rate-card.html` | Interactive rate grid | ❌ Not started |
-| `quote-builder.html` | Split-view PDF configurator | ❌ Not started |
-| `currencies.html` | Exchange rate management | ❌ Not started |
+| File | Purpose | Implementation Status | Priority |
+|------|---------|----------------------|----------|
+| `index.html` | Dashboard with stats & recent rate cards | ❌ Not started | 🟡 Low |
+| `inventory.html` | Destinations, Hotels, Suppliers tabs | ⚠️ Partial (Hotels only) | 🟡 Medium |
+| `rate-card.html` | Interactive rate grid editor | ❌ Not started | 🔴 Critical |
+| `quote-builder.html` | Split-view PDF configurator | ⚠️ Scaffolded | 🔴 Critical |
+| `currencies.html` | Exchange rate management | ❌ Not started | 🔴 High |
+
+### Demo App Screenshots
+
+**Rate Card Grid (from `rate-card.html`):**
+```
+┌──────────────────────────────────────────────────────────────────┐
+│  Summer 2025 Promo                    [Save Draft] [Generate PDF]│
+│  Grand Makkah Hotel • USD                                        │
+├──────────────────────────────────────────────────────────────────┤
+│  ┌────────────────────────────────────────────────────────────┐  │
+│  │                     RATE GRID                              │  │
+│  ├─────────────────┬────────┬────────┬────────┬───────────────┤  │
+│  │ Date Range      │ Quad   │ Triple │ Double │ Suite         │  │
+│  ├─────────────────┼────────┼────────┼────────┼───────────────┤  │
+│  │ 01 Jun - 15 Jun │ [120]  │ [150]  │ [200]  │ [350]         │  │
+│  │ 16 Jun - 30 Jun │ [130]  │ [160]  │ [210]  │ [360]         │  │
+│  │ 01 Jul - 31 Jul │ [140]  │ [170]  │ [220]  │ [380]         │  │
+│  └─────────────────┴────────┴────────┴────────┴───────────────┘  │
+│                                                                   │
+│  [+ Add Season]  [+ Add Room Type]                               │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+**Quote Builder (from `quote-builder.html`):**
+```
+┌─────────────────────┬────────────────────────────────────────────┐
+│  Configuration      │           LIVE PREVIEW                     │
+│  ─────────────────  │  ┌──────────────────────────────────────┐ │
+│  Template: [Grid ▼] │  │  AGENCY NAME            QUOTE        │ │
+│  Currency: [USD ▼]  │  │  ─────────────────────────────────── │ │
+│  Markup:   [10%]    │  │                                      │ │
+│                     │  │  Grand Makkah Hotel                  │ │
+│  ☑ Show Images      │  │  ┌────────┬───────┬───────┐         │ │
+│  ☑ Meal Plan Column │  │  │ Season │ Quad  │Triple │         │ │
+│  ☑ Agency Footer    │  │  ├────────┼───────┼───────┤         │ │
+│                     │  │  │ 01-15  │ $132  │ $165  │         │ │
+│  Client: [_______]  │  │  │ Jun    │       │       │         │ │
+│                     │  │  └────────┴───────┴───────┘         │ │
+│                     │  └──────────────────────────────────────┘ │
+│  [Download PDF]     │                                            │
+└─────────────────────┴────────────────────────────────────────────┘
+```
 
 ---
 
 ## Success Metrics (from Business Spec)
 
-1. **Onboarding Time:** New agency sets up branding and generates first PDF within **15 minutes**.
-2. **Template Flexibility:** PDF engine satisfies **90%** of standard agency layouts without code changes.
-3. **Rate Entry Speed:** Enter a 12-month, 4-room-type contract in **under 5 minutes**.
+| Metric | Target | How to Measure |
+|--------|--------|----------------|
+| **Onboarding Time** | < 15 minutes | Time from first login to first PDF download |
+| **Quote Generation** | < 30 seconds | Time from clicking "Generate" to PDF ready |
+| **Rate Entry Speed** | < 5 minutes | Time to enter 12-month, 4-room contract |
+| **Template Flexibility** | 90% satisfaction | User survey on template options |
+| **Error Reduction** | 0 pricing errors | No miscalculations in PDF vs rate card |
+
+---
+
+## Glossary
+
+| Term | Definition |
+|------|------------|
+| **Rate Card** | A pricing document for a single hotel covering a contract period |
+| **Season** | A date range with specific pricing (e.g., "High Season", "Ramadan") |
+| **Room Type** | A category of accommodation (e.g., "Quad", "Triple", "Suite") |
+| **Meal Plan** | Board basis (RO=Room Only, BB=Bed & Breakfast, HB=Half Board) |
+| **Markup** | Percentage added to cost price to get selling price |
+| **Base Currency** | The agency's primary currency (rates stored relative to this) |
+| **Contract Currency** | The currency the supplier quotes in (input) |
+| **Output Currency** | The currency shown to the client (output) |
+
+---
+
+## Document History
+
+| Version | Date | Author | Changes |
+|---------|------|--------|---------|
+| 1.0 | Nov 26, 2025 | Initial | First draft |
+| 2.0 | Nov 26, 2025 | Enhanced | Added architecture overview, ERD, expanded Quote Builder section, created QUOTE_BUILDER.md |
 
 ---
 

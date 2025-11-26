@@ -17,7 +17,7 @@ public class InventoryController : SwapController
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index(int page = 1, InventoryType? type = null, string? search = null)
+    public async Task<IActionResult> Index(int page = 1, int pageSize = 10, InventoryType? type = null, string? search = null)
     {
         var query = _context.InventoryItems.AsQueryable();
 
@@ -28,15 +28,20 @@ public class InventoryController : SwapController
 
         if (!string.IsNullOrWhiteSpace(search))
         {
-            query = query.Where(x => x.Name.Contains(search) || (x.Supplier != null && x.Supplier.Contains(search)));
+            var term = search.ToLower();
+            query = query.Where(x => x.Name.ToLower().Contains(term) || (x.Supplier != null && x.Supplier.ToLower().Contains(term)));
         }
 
-        int pageSize = 10;
+        // Ensure valid page size
+        if (pageSize < 5) pageSize = 5;
+        if (pageSize > 50) pageSize = 50;
+
         var items = await PaginatedList<InventoryItem>.CreateAsync(
             query.OrderByDescending(x => x.Id), page, pageSize);
 
         ViewData["CurrentType"] = type;
         ViewData["CurrentSearch"] = search;
+        ViewData["CurrentPageSize"] = pageSize;
 
         // Only perform partial updates if specifically targeting the grid
         // Otherwise (e.g. sidebar navigation), return the full Index view

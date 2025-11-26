@@ -4,6 +4,7 @@
 @{
     var currentType = ViewData["CurrentType"] as InventoryType?;
     var currentSearch = ViewData["CurrentSearch"] as string;
+    var currentPageSize = ViewData["CurrentPageSize"] as int? ?? 10;
 }
 
 <div id="inventory-grid">
@@ -38,7 +39,7 @@
             @if (Model.HasPreviousPage)
             {
                 <button class="btn btn-outline" 
-                        hx-get="@Url.Action("Index", new { page = Model.PageIndex - 1, type = currentType, search = currentSearch })"
+                        hx-get="@Url.Action("Index", new { page = Model.PageIndex - 1, type = currentType, search = currentSearch, pageSize = currentPageSize })"
                         hx-target="#inventory-grid"
                         hx-swap="outerHTML">
                     &larr; Previous
@@ -52,7 +53,7 @@
             @if (Model.HasNextPage)
             {
                 <button class="btn btn-outline" 
-                        hx-get="@Url.Action("Index", new { page = Model.PageIndex + 1, type = currentType, search = currentSearch })"
+                        hx-get="@Url.Action("Index", new { page = Model.PageIndex + 1, type = currentType, search = currentSearch, pageSize = currentPageSize })"
                         hx-target="#inventory-grid"
                         hx-swap="outerHTML">
                     Next &rarr;

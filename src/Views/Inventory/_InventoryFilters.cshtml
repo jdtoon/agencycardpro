@@ -2,46 +2,65 @@
 @{
     var currentType = ViewData["CurrentType"] as InventoryType?;
     var currentSearch = ViewData["CurrentSearch"] as string;
+    var currentPageSize = ViewData["CurrentPageSize"] as int? ?? 10;
 }
 
 <div id="inventory-filters">
-    <div class="search-container" style="margin-bottom: 1.5rem; position: relative;">
-        <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #9CA3AF;">🔍</span>
-        <input type="text" 
-               name="search" 
-               value="@currentSearch"
-               class="form-input" 
-               placeholder="Search by name or supplier..." 
-               hx-get="@Url.Action("Index", new { type = currentType })" 
-               hx-trigger="keyup changed delay:500ms, search" 
-               hx-target="#inventory-grid" 
-               hx-push-url="true"
-               style="padding-left: 2.5rem; width: 100%; max-width: 400px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div class="search-container" style="position: relative; flex: 1; max-width: 400px;">
+            <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #9CA3AF;">🔍</span>
+            <input type="text" 
+                   name="search" 
+                   value="@currentSearch"
+                   class="form-input" 
+                   placeholder="Search by name or supplier..." 
+                   hx-get="@Url.Action("Index", new { pageSize = currentPageSize })" 
+                   hx-trigger="keyup changed delay:500ms, search" 
+                   hx-target="#inventory-grid" 
+                   hx-push-url="true"
+                   style="padding-left: 2.5rem; width: 100%;">
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <span style="font-size: 0.875rem; color: #6B7280;">Show:</span>
+            <select name="pageSize" 
+                    class="form-input" 
+                    style="width: auto; padding: 0.5rem;"
+                    hx-get="@Url.Action("Index", new { type = currentType, search = currentSearch })"
+                    hx-target="#inventory-grid"
+                    hx-push-url="true">
+                <!option value="5" @(currentPageSize == 5 ? "selected" : "")>5</!option>
+                <!option value="10" @(currentPageSize == 10 ? "selected" : "")>10</!option>
+                <!option value="15" @(currentPageSize == 15 ? "selected" : "")>15</!option>
+                <!option value="20" @(currentPageSize == 20 ? "selected" : "")>20</!option>
+                <!option value="30" @(currentPageSize == 30 ? "selected" : "")>30</!option>
+            </select>
+        </div>
     </div>
 
     <div class="tabs">
-        <a hx-get="@Url.Action("Index", new { search = currentSearch })"
+        <a hx-get="@Url.Action("Index", new { search = currentSearch, pageSize = currentPageSize })"
            hx-target="#inventory-grid"
            hx-push-url="true"
            class="tab @(currentType == null ? "active" : "")">
             All Items
         </a>
         
-        <a hx-get="@Url.Action("Index", new { type = InventoryType.Hotel, search = currentSearch })"
+        <a hx-get="@Url.Action("Index", new { type = InventoryType.Hotel, search = currentSearch, pageSize = currentPageSize })"
            hx-target="#inventory-grid"
            hx-push-url="true"
            class="tab @(currentType == InventoryType.Hotel ? "active" : "")">
             Hotels
         </a>
         
-        <a hx-get="@Url.Action("Index", new { type = InventoryType.Flight, search = currentSearch })"
+        <a hx-get="@Url.Action("Index", new { type = InventoryType.Flight, search = currentSearch, pageSize = currentPageSize })"
            hx-target="#inventory-grid"
            hx-push-url="true"
            class="tab @(currentType == InventoryType.Flight ? "active" : "")">
             Flights
         </a>
         
-        <a hx-get="@Url.Action("Index", new { type = InventoryType.Excursion, search = currentSearch })"
+        <a hx-get="@Url.Action("Index", new { type = InventoryType.Excursion, search = currentSearch, pageSize = currentPageSize })"
            hx-target="#inventory-grid"
            hx-push-url="true"
            class="tab @(currentType == InventoryType.Excursion ? "active" : "")">

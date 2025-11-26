@@ -17,7 +17,7 @@
                         hx-target="#inventory-grid"
                         hx-swap="outerHTML"
                         hx-include="#inventory-type, #inventory-search-value, #inventory-page-size"
-                        hx-on::after-request="document.getElementById('inventory-page').value='@(Model.PageIndex - 1)'">
+                        hx-on::before-request="document.getElementById('inventory-page').value='@(Model.PageIndex - 1)'">
                     &larr;
                 </button>
             }
@@ -31,7 +31,7 @@
                         hx-target="#inventory-grid"
                         hx-swap="outerHTML"
                         hx-include="#inventory-type, #inventory-search-value, #inventory-page-size"
-                        hx-on::after-request="document.getElementById('inventory-page').value='@pageNum'">
+                        hx-on::before-request="document.getElementById('inventory-page').value='@pageNum'">
                     @pageNum
                 </button>
             }
@@ -44,7 +44,7 @@
                         hx-target="#inventory-grid"
                         hx-swap="outerHTML"
                         hx-include="#inventory-type, #inventory-search-value, #inventory-page-size"
-                        hx-on::after-request="document.getElementById('inventory-page').value='@(Model.PageIndex + 1)'">
+                        hx-on::before-request="document.getElementById('inventory-page').value='@(Model.PageIndex + 1)'">
                     &rarr;
                 </button>
             }

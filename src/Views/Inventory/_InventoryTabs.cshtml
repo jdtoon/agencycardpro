@@ -20,7 +20,7 @@
        hx-swap="outerHTML"
        hx-include="#inventory-search-value, #inventory-page-size"
        hx-vals='{"type": "", "page": 1}'
-       hx-on::after-request="document.getElementById('inventory-type').value=''; document.getElementById('inventory-page').value='1'"
+       hx-on::before-request="document.getElementById('inventory-type').value=''; document.getElementById('inventory-page').value='1'"
        hx-push-url="true"
        class="tab @(isAllActive ? "active" : "")">
         All Items
@@ -31,7 +31,7 @@
        hx-swap="outerHTML"
        hx-include="#inventory-search-value, #inventory-page-size"
        hx-vals='{"type": "Hotel", "page": 1}'
-       hx-on::after-request="document.getElementById('inventory-type').value='Hotel'; document.getElementById('inventory-page').value='1'"
+       hx-on::before-request="document.getElementById('inventory-type').value='Hotel'; document.getElementById('inventory-page').value='1'"
        hx-push-url="true"
        class="tab @(isHotelActive ? "active" : "")">
         Hotels
@@ -42,7 +42,7 @@
        hx-swap="outerHTML"
        hx-include="#inventory-search-value, #inventory-page-size"
        hx-vals='{"type": "Flight", "page": 1}'
-       hx-on::after-request="document.getElementById('inventory-type').value='Flight'; document.getElementById('inventory-page').value='1'"
+       hx-on::before-request="document.getElementById('inventory-type').value='Flight'; document.getElementById('inventory-page').value='1'"
        hx-push-url="true"
        class="tab @(isFlightActive ? "active" : "")">
         Flights
@@ -53,7 +53,7 @@
        hx-swap="outerHTML"
        hx-include="#inventory-search-value, #inventory-page-size"
        hx-vals='{"type": "Excursion", "page": 1}'
-       hx-on::after-request="document.getElementById('inventory-type').value='Excursion'; document.getElementById('inventory-page').value='1'"
+       hx-on::before-request="document.getElementById('inventory-type').value='Excursion'; document.getElementById('inventory-page').value='1'"
        hx-push-url="true"
        class="tab @(isExcursionActive ? "active" : "")">
         Excursions

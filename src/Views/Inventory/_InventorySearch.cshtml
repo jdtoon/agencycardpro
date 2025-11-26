@@ -1,6 +1,10 @@
 @model InventoryFilterDto
 
 <div id="inventory-search"
+     hx-get="@Url.Action("Search")"
+     hx-trigger="@AppEvents.Inventory.State.Changed from:body"
+     hx-include="#inventory-type, #inventory-search-value, #inventory-page-size"
+     hx-swap="outerHTML"
      style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
     
     <div class="search-container" style="position: relative; flex: 1; max-width: 400px;">
@@ -17,7 +21,7 @@
                hx-swap="outerHTML"
                hx-include="#inventory-type, #inventory-page-size"
                hx-vals='{"page": 1}'
-               hx-on::after-request="document.getElementById('inventory-search-value').value=this.value; document.getElementById('inventory-page').value='1'"
+               hx-on::before-request="document.getElementById('inventory-search-value').value=this.value; document.getElementById('inventory-page').value='1'"
                hx-push-url="true"
                style="padding-left: 2.5rem; width: 100%;">
     </div>
@@ -33,7 +37,7 @@
                 hx-swap="outerHTML"
                 hx-include="#inventory-type, #inventory-search-value"
                 hx-vals='{"page": 1}'
-                hx-on::after-request="document.getElementById('inventory-page-size').value=this.value; document.getElementById('inventory-page').value='1'"
+                hx-on::before-request="document.getElementById('inventory-page-size').value=this.value; document.getElementById('inventory-page').value='1'"
                 hx-push-url="true">
             @{
                 var ps = Model?.PageSize ?? 10;

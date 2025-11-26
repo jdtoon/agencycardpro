@@ -1,8 +1,7 @@
-@using AgencyCardPro.Data.Entities
-@model AgencyCardPro.Data.PaginatedList<AgencyCardPro.Data.Entities.InventoryItem>
+@model InventoryPaginationDto<InventoryItemDto>
 
 @{
-    var filterModel = ViewData["FilterModel"] as AgencyCardPro.Models.InventoryFilterModel ?? new AgencyCardPro.Models.InventoryFilterModel();
+    var filterModel = ViewData["FilterModel"] as InventoryFilterDto ?? new InventoryFilterDto();
 }
 
 @if (Model.TotalPages > 1)

@@ -2,6 +2,7 @@ using AgencyCardPro.Data;
 using AgencyCardPro.Data.Entities;
 using AgencyCardPro.Events;
 using AgencyCardPro.Models;
+using AgencyCardPro.ViewDtos;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Swap.Htmx;
@@ -40,9 +41,27 @@ public class InventoryController : SwapController
         var items = await PaginatedList<InventoryItem>.CreateAsync(
             query.OrderByDescending(x => x.Id), page, pageSize);
 
-        var filterModel = new InventoryFilterModel 
+        var itemDtos = items.Select(x => new InventoryItemDto
+        {
+            Id = x.Id,
+            Name = x.Name,
+            Description = x.Description,
+            Supplier = x.Supplier,
+            BaseCost = x.BaseCost,
+            ImageUrl = x.ImageUrl,
+            Type = x.Type.ToString()
+        }).ToList();
+
+        var paginationDto = new InventoryPaginationDto<InventoryItemDto>
+        {
+            Items = itemDtos,
+            PageIndex = items.PageIndex,
+            TotalPages = items.TotalPages
+        };
+
+        var filterDto = new InventoryFilterDto 
         { 
-            Type = type, 
+            Type = type?.ToString(), 
             Search = search, 
             PageSize = pageSize 
         };
@@ -52,21 +71,21 @@ public class InventoryController : SwapController
         if (Request.Headers["HX-Target"] == "inventory-grid")
         {
             return SwapResponse()
-                .WithView("_InventoryGrid", items)
+                .WithView("_InventoryGrid", paginationDto)
                 .WithTrigger(AppEvents.Inventory.State.Changed)
                 .Build();
         }
             
-        ViewData["FilterModel"] = filterModel;
-        return SwapView(items);
+        ViewData["FilterModel"] = filterDto;
+        return SwapView(paginationDto);
     }
 
     [HttpGet]
     public IActionResult Search(InventoryType? type = null, string? search = null, int pageSize = 10)
     {
-        var model = new InventoryFilterModel 
+        var model = new InventoryFilterDto 
         { 
-            Type = type, 
+            Type = type?.ToString(), 
             Search = search, 
             PageSize = pageSize 
         };
@@ -76,9 +95,9 @@ public class InventoryController : SwapController
     [HttpGet]
     public IActionResult Tabs(InventoryType? type = null, string? search = null, int pageSize = 10)
     {
-        var model = new InventoryFilterModel 
+        var model = new InventoryFilterDto 
         { 
-            Type = type, 
+            Type = type?.ToString(), 
             Search = search, 
             PageSize = pageSize 
         };
@@ -104,14 +123,32 @@ public class InventoryController : SwapController
         var items = await PaginatedList<InventoryItem>.CreateAsync(
             query.OrderByDescending(x => x.Id), page, pageSize);
             
-        ViewData["FilterModel"] = new InventoryFilterModel 
+        var itemDtos = items.Select(x => new InventoryItemDto
+        {
+            Id = x.Id,
+            Name = x.Name,
+            Description = x.Description,
+            Supplier = x.Supplier,
+            BaseCost = x.BaseCost,
+            ImageUrl = x.ImageUrl,
+            Type = x.Type.ToString()
+        }).ToList();
+
+        var paginationDto = new InventoryPaginationDto<InventoryItemDto>
+        {
+            Items = itemDtos,
+            PageIndex = items.PageIndex,
+            TotalPages = items.TotalPages
+        };
+
+        ViewData["FilterModel"] = new InventoryFilterDto 
         { 
-            Type = type, 
+            Type = type?.ToString(), 
             Search = search, 
             PageSize = pageSize 
         };
 
-        return PartialView("_InventoryPagination", items);
+        return PartialView("_InventoryPagination", paginationDto);
     }
 
     [HttpGet]

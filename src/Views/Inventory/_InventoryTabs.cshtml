@@ -1,5 +1,5 @@
 @using AgencyCardPro.Data.Entities
-@model AgencyCardPro.Models.InventoryFilterModel
+@model InventoryFilterDto
 
 <div class="tabs"
      hx-get="@Url.Action("Tabs")"
@@ -10,7 +10,7 @@
        hx-target="#inventory-grid"
        hx-include="[name='search'], [name='pageSize']"
        hx-push-url="true"
-       class="tab @(!Model.Type.HasValue ? "active" : "")">
+       class="tab @(string.IsNullOrEmpty(Model.Type) ? "active" : "")">
         All Items
     </a>
     
@@ -18,7 +18,7 @@
        hx-target="#inventory-grid"
        hx-include="[name='search'], [name='pageSize']"
        hx-push-url="true"
-       class="tab @(Model.Type == InventoryType.Hotel ? "active" : "")">
+       class="tab @(Model.Type == InventoryType.Hotel.ToString() ? "active" : "")">
         Hotels
     </a>
     
@@ -26,7 +26,7 @@
        hx-target="#inventory-grid"
        hx-include="[name='search'], [name='pageSize']"
        hx-push-url="true"
-       class="tab @(Model.Type == InventoryType.Flight ? "active" : "")">
+       class="tab @(Model.Type == InventoryType.Flight.ToString() ? "active" : "")">
         Flights
     </a>
     
@@ -34,7 +34,7 @@
        hx-target="#inventory-grid"
        hx-include="[name='search'], [name='pageSize']"
        hx-push-url="true"
-       class="tab @(Model.Type == InventoryType.Excursion ? "active" : "")">
+       class="tab @(Model.Type == InventoryType.Excursion.ToString() ? "active" : "")">
             Excursions
     </a>
 </div>

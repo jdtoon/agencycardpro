@@ -70,13 +70,14 @@ Travel agencies managing hotel contracts face a daily nightmare:
 | Master Data | ✅ Done | Destinations, Suppliers, Room Types, Meal Plans, Currencies, Rate Categories |
 | Settings UI | ✅ Done | Full CRUD for all master data entities |
 | Rate Card UI | ✅ Done | Full CRUD with interactive grid editor, multi-type support |
-| Quote Entity | ⚠️ Partial | Basic model, PDF scaffolded, no UI polish |
-| PDF Generation | ⚠️ Partial | Puppeteer service works, template is basic |
+| Quote Builder UI | ⚠️ Needs Testing | Split-view builder, rate card selector, live preview |
+| Quote Entities | ✅ Done | Quote, QuoteRateCard with status, display toggles |
+| PDF Generation | ⚠️ Needs Testing | Three templates (Grid, List, Compact), Puppeteer service |
 
 ### 🟡 Remaining Gaps
 | Gap | Impact | Priority |
 |-----|--------|----------|
-| No Quote Builder UI | Cannot generate branded PDFs | 🔴 Critical |
+| Quote Builder Testing | Cannot confirm PDF quality | 🔴 Critical |
 | No Agency Branding | Cannot white-label | 🟡 Medium |
 | No Authentication | Insecure | 🟠 Required for production |
 
@@ -90,7 +91,7 @@ Travel agencies managing hotel contracts face a daily nightmare:
 │ Master Data (Settings) │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
 │ Rate Cards - Hotels    │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
 │ Rate Cards - Other     │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
-│ Quote Builder          │ ⚠️ 40%  │ ⚠️ 20%     │ ⚠️ Basic    │
+│ Quote Builder          │ ✅ 90%  │ ✅ 85%     │ ⚠️ Needs Testing │
 │ Currency Conversion    │ ⚠️ 60%  │ ❌ 0%      │ ❌ None     │
 │ Agency Settings        │ ❌ 0%   │ ❌ 0%      │ ❌ None     │
 │ User Management        │ ❌ 0%   │ ❌ 0%      │ ❌ None     │
@@ -142,11 +143,11 @@ Travel agencies managing hotel contracts face a daily nightmare:
    └── Enter Rates per Room Type per Season
        (This is the "Rate Grid" - the core feature)
 
-3. QUOTE GENERATION (Per Client) ⏳ IN PROGRESS
-   ├── Select Rate Card(s) to include
-   ├── Configure: Currency, Markup, Template
-   ├── Preview live in browser
-   └── Download branded PDF
+3. QUOTE GENERATION (Per Client) ⚠️ NEEDS TESTING
+   ├── Select Rate Card(s) to include ✅
+   ├── Configure: Currency, Markup, Template ✅
+   ├── Preview live in browser ✅
+   └── Download branded PDF ⚠️
 ```
 
 ### Why Quote Builder is Critical
@@ -744,7 +745,7 @@ RateCategory
 
 ---
 
-## Phase 4: Quote Builder & PDF Engine
+## Phase 4: Quote Builder & PDF Engine (In Progress)
 
 **Goal:** Transform rate data into professional, branded PDF documents.
 
@@ -759,40 +760,197 @@ The Quote Builder is the **primary value delivery mechanism** of AgencyCardPro:
 - It's the reason they'll pay for the software
 - It directly replaces hours of manual work
 
-### 4.1 Current State
+### ⚠️ Testing Status
 
-**What Exists:**
-- `Quote` entity with basic fields (ClientName, Currency, Markup)
-- `QuoteLineItem` entity (generic line items, not rate-card aware)
-- `QuoteController.cs` with Create, Save, DownloadPdf actions
-- `Builder.cshtml` — Split-view layout scaffolded
-- `PdfTemplate.cshtml` — Basic HTML template
-- `BrowserService.cs` — Puppeteer PDF generation works
+**IMPORTANT:** This phase requires full manual testing before being marked complete. The following should be verified:
+- [ ] Rate card selection persists correctly across preview updates
+- [ ] Currency conversion displays correct values
+- [ ] Markup calculations are accurate
+- [ ] PDF generation works (Chrome will download on first run via Puppeteer)
+- [ ] All three templates (Grid, List, Compact) render correctly
+- [ ] Display toggles (images, meal plans, footer) work as expected
+- [ ] Inactive rate cards cannot be selected
+- [ ] Multiple rate cards can be combined in a single quote
 
-**What's Missing:**
-- Rate Card integration (currently uses generic line items)
-- Live preview updates
-- Template selection (Grid/List/Compact)
-- Display toggles (images, meal plans, footer)
-- Currency conversion in output
-- Agency branding injection
+### ✅ 4.1 Entities Implemented
 
-### 4.2 Implementation Plan
+```csharp
+public class Quote
+{
+    public int Id { get; set; }
+    public required string ReferenceNumber { get; set; }  // "Q-20251127-001"
+    public QuoteStatus Status { get; set; } = QuoteStatus.Draft;
+    
+    // Client Info
+    public string? ClientName { get; set; }
+    public string? ClientEmail { get; set; }
+    public string? ClientPhone { get; set; }
+    
+    // Configuration
+    public required string OutputCurrency { get; set; }
+    public decimal MarkupPercent { get; set; }
+    public string Template { get; set; } = "Grid";
+    public bool ShowImages { get; set; } = true;
+    public bool ShowMealPlans { get; set; } = true;
+    public bool ShowFooter { get; set; } = true;
+    
+    // Timestamps
+    public DateTime CreatedAt { get; set; }
+    public DateTime? LastDownloadedAt { get; set; }
+    
+    // Relationships
+    public ICollection<QuoteRateCard> QuoteRateCards { get; set; }
+}
 
-See [QUOTE_BUILDER.md](docs/QUOTE_BUILDER.md) for detailed breakdown. Summary:
+public enum QuoteStatus { Draft, Sent, Accepted, Expired }
 
-| Task | Complexity | Dependency |
-|------|------------|------------|
-| Rate Card selector component | Medium | Phase 3 |
-| Live preview with HTMX | Medium | None |
-| Template engine (3 layouts) | High | None |
-| Currency conversion display | Medium | Phase 5 |
-| Agency branding injection | Low | Phase 6 |
+// Junction table for many-to-many Quote ↔ RateCard
+public class QuoteRateCard
+{
+    public int QuoteId { get; set; }
+    public int RateCardId { get; set; }
+    public int SortOrder { get; set; }
+    
+    public Quote? Quote { get; set; }
+    public RateCard? RateCard { get; set; }
+}
+```
 
-### 4.3 Quote Events
-- [ ] `AppEvents.Quote.Created`
-- [ ] `AppEvents.Quote.PreviewUpdated`
-- [ ] `AppEvents.Quote.Downloaded`
+### ✅ 4.2 Quote Builder UI (Builder.cshtml)
+
+**URL:** `/Quote/Builder` or `/Quote/Builder/{id}`
+
+**Split-View Layout Implemented:**
+- Left panel (40%): Configuration controls
+- Right panel (60%): Live preview
+
+**Configuration Panel Features:**
+- [x] Rate card multi-select with search (shows all cards, inactive disabled)
+- [x] Status badges for Draft/Active/Archived rate cards
+- [x] Output currency dropdown (from Currency master data)
+- [x] Markup percentage input (0-100%)
+- [x] Template selector (Grid, List, Compact)
+- [x] Display toggles (Show Images, Show Meal Plans, Show Footer)
+- [x] Client details section (Name, Email, Phone)
+- [x] Action buttons: Save Draft, Generate PDF
+
+### ✅ 4.3 HTMX State Pattern
+
+**Key Architecture Decision:** Uses hidden state fields pattern for multi-component coordination.
+
+```html
+<!-- Hidden state fields (source of truth, survive partial swaps) -->
+<input type="hidden" id="state-currency" name="outputCurrency" value="ZAR" />
+<input type="hidden" id="state-markup" name="markupPercent" value="15" />
+<input type="hidden" id="state-template" name="template" value="Grid" />
+<input type="hidden" id="state-rate-cards" name="rateCardIds" value="" />
+<!-- ... more state fields ... -->
+
+<!-- Inputs update state then trigger events -->
+<select hx-on:change="document.getElementById('state-currency').value = this.value; 
+                       htmx.trigger('#quote-preview', 'configChanged')">
+
+<!-- Preview listens to events and includes all state -->
+<div id="quote-preview"
+     hx-get="/Quote/Preview"
+     hx-trigger="load, configChanged, rateCardsChanged from:body"
+     hx-include="#state-currency, #state-markup, #state-template, ...">
+```
+
+**Why This Pattern:**
+- State survives when partial views are swapped
+- Multiple components can trigger preview refresh
+- No JavaScript state management needed
+- Form validation still works
+
+### ✅ 4.4 Rate Card Selector
+
+**Features:**
+- [x] Multi-select checkboxes for rate cards
+- [x] Active rate cards: fully selectable
+- [x] Inactive rate cards (Draft/Archived): disabled with dimmed styling and status badge
+- [x] Real-time update of hidden state field with selected IDs
+- [x] Triggers `rateCardsChanged` event for preview refresh
+
+### ✅ 4.5 PDF Templates Created
+
+Three template partials implemented:
+- [x] `Views/Quote/_PdfTemplateGrid.cshtml` — Tabular grid layout (Hotels)
+- [x] `Views/Quote/_PdfTemplateList.cshtml` — Vertical card list
+- [x] `Views/Quote/_PdfTemplateCompact.cshtml` — Minimal text-focused
+
+**Template Features:**
+- Currency symbol and formatting
+- Markup-applied selling prices
+- Conditional sections based on display toggles
+- Print-ready CSS styling
+
+### ✅ 4.6 Quote Events Implemented
+
+```csharp
+// Events/AppEvents.cs
+public static class Quote
+{
+    public const string Created = "quote.created";
+    public const string Updated = "quote.updated";
+    public const string Downloaded = "quote.downloaded";
+    public const string Deleted = "quote.deleted";
+    public const string StatusChanged = "quote.statusChanged";
+}
+```
+
+### ✅ 4.7 Files Created/Updated
+
+**Controller:**
+- [x] `Controllers/QuoteController.cs` — Builder, Preview, Save, Download, RateCardSelector actions
+
+**Entities:**
+- [x] `Data/Entities/Quote.cs` — Enhanced with ReferenceNumber, Status, display toggles
+- [x] `Data/Entities/QuoteRateCard.cs` — Junction table for multi-rate-card support
+
+**Views:**
+- [x] `Views/Quote/Builder.cshtml` — Full split-view builder with HTMX state pattern
+- [x] `Views/Quote/_RateCardSelector.cshtml` — Multi-select with disabled inactive cards
+- [x] `Views/Quote/_Preview.cshtml` — Live preview partial
+- [x] `Views/Quote/_PdfTemplateGrid.cshtml` — Grid layout template
+- [x] `Views/Quote/_PdfTemplateList.cshtml` — List layout template
+- [x] `Views/Quote/_PdfTemplateCompact.cshtml` — Compact layout template
+- [x] `Views/Quote/Index.cshtml` — Updated quote list
+
+**DTOs:**
+- [x] `ViewDtos/QuoteDtos.cs` — QuoteConfigDto, QuotePdfViewModel, RateCardSelectorDto
+
+**Events:**
+- [x] `Events/QuoteEventConfig.cs` — Toast notifications for quote actions
+
+**Migration:**
+- [x] `Migrations/[timestamp]_QuoteBuilderEnhancements.cs` — Database schema updates
+
+### 📝 4.8 Implementation Notes
+
+**BrowserService (PDF Generation):**
+- Uses PuppeteerSharp for HTML→PDF conversion
+- Downloads Chrome automatically on first run (~30-60 seconds)
+- Renders the template partial to HTML, then generates PDF
+
+**Inactive Rate Card Handling:**
+- Controller returns ALL rate cards (not filtered by status)
+- View disables checkbox and dims row for non-Active cards
+- Prevents selection of outdated/draft contracts in quotes
+
+**State Coordination:**
+- No `@section Scripts` — doesn't work with partials loaded via HTMX
+- All interactivity via `hx-on:` attributes
+- Minimal JS only for multi-select checkbox sync (unavoidable)
+
+### 🔲 4.9 Remaining Tasks
+
+- [ ] **Manual Testing** — Full end-to-end workflow verification
+- [ ] Save quote functionality verification
+- [ ] PDF download with all templates
+- [ ] Error handling and validation messages
+- [ ] Loading states during preview generation
+- [ ] Quote list improvements (search, filter, pagination)
 
 ---
 

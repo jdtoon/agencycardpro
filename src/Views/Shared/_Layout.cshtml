@@ -12,8 +12,11 @@
 </head>
 <body hx-boost="false">
 
+    <!-- Mobile sidebar overlay -->
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
     <!-- Sidebar -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
         <div class="brand">
             AgencyCard<span>Pro</span>
         </div>
@@ -65,6 +68,8 @@
 
     <!-- Main Content -->
     <main class="main-content">
+        <!-- Mobile menu toggle (injected into page headers via CSS) -->
+        <div id="mobile-menu-btn" class="mobile-menu-toggle" onclick="toggleSidebar()">☰</div>
         @RenderBody()
     </main>
 
@@ -81,6 +86,40 @@
             if (link && link.classList.contains('nav-item')) {
                 document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
                 link.classList.add('active');
+                // Close sidebar on mobile after navigation
+                if (window.innerWidth <= 768) {
+                    toggleSidebar();
+                }
+            }
+        });
+        
+        // Mobile sidebar toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('open');
+            document.body.style.overflow = sidebar.classList.contains('open') ? 'hidden' : '';
+        }
+        
+        // Close sidebar on escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const sidebar = document.getElementById('sidebar');
+                if (sidebar.classList.contains('open')) {
+                    toggleSidebar();
+                }
+            }
+        });
+        
+        // Close sidebar on window resize to desktop
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768) {
+                const sidebar = document.getElementById('sidebar');
+                const overlay = document.getElementById('sidebar-overlay');
+                sidebar.classList.remove('open');
+                overlay.classList.remove('open');
+                document.body.style.overflow = '';
             }
         });
     </script>

@@ -39,11 +39,12 @@ else
         {
             var isSelected = selectedIds.Contains(item.Id);
             var isInactive = item.Status != RateCardStatus.Active;
-            <label class="rate-card-selector-item @(isSelected ? "selected" : "") @(isInactive ? "inactive" : "")">
+            <label class="rate-card-selector-item @(isSelected ? "selected" : "") @(isInactive ? "inactive" : "")" @(isInactive ? "title=This rate card is not active" : "")>
                 <input type="checkbox" 
                        name="rateCard" 
                        value="@item.Id" 
-                       @(isSelected ? "checked" : "") />
+                       @(isSelected && !isInactive ? "checked" : "")
+                       @(isInactive ? "disabled" : "") />
                 <div class="rate-card-selector-content">
                     <div class="rate-card-selector-header">
                         <span class="type-icon">@item.TypeIcon</span>
@@ -153,11 +154,18 @@ else
     }
     
     .rate-card-selector-item.inactive {
-        opacity: 0.6;
+        opacity: 0.5;
+        cursor: not-allowed;
+        background: var(--bg-light);
     }
     
     .rate-card-selector-item.inactive:hover {
-        opacity: 0.8;
+        border-color: var(--border);
+        background: var(--bg-light);
+    }
+    
+    .rate-card-selector-item.inactive input[type="checkbox"] {
+        cursor: not-allowed;
     }
     
     .rate-card-selector-item input[type="checkbox"] {

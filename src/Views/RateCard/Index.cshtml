@@ -2,8 +2,9 @@
     ViewData["Title"] = "Rate Cards";
     var inventoryItems = ViewData["InventoryItems"] as List<AgencyCardPro.Data.Entities.InventoryItem> ?? new();
     var selectedItemId = ViewData["SelectedItemId"] as int?;
-    var selectedType = ViewData["SelectedType"] as string ?? "Hotel"; // Default to Hotel
+    var selectedType = ViewData["SelectedType"] as string ?? ""; // Empty = All Types
     var selectedStatus = ViewData["SelectedStatus"] as AgencyCardPro.Data.Entities.RateCardStatus?;
+    var searchTerm = ViewData["SearchTerm"] as string ?? "";
     
     // Group items by type
     var itemsByType = inventoryItems.GroupBy(x => x.Type).ToDictionary(g => g.Key.ToString(), g => g.OrderBy(x => x.Name).ToList());
@@ -18,8 +19,10 @@
         _ => "📦"
     };
     
-    // Get items for currently selected type
-    var currentTypeItems = itemsByType.ContainsKey(selectedType) ? itemsByType[selectedType] : new List<AgencyCardPro.Data.Entities.InventoryItem>();
+    // Get items for currently selected type (empty for All Types)
+    var currentTypeItems = !string.IsNullOrEmpty(selectedType) && itemsByType.ContainsKey(selectedType) 
+        ? itemsByType[selectedType] 
+        : new List<AgencyCardPro.Data.Entities.InventoryItem>();
 }
 
 <header>
@@ -38,14 +41,19 @@
     <!-- Filters -->
     <div class="card" style="margin-bottom: 1.5rem;">
         <div style="padding: 1rem 1.5rem;">
-            <form hx-get="/RateCard/RateCardList" 
+            <form id="rate-card-filter-form"
+                  hx-get="/RateCard/RateCardList" 
                   hx-target="#rate-card-list" 
-                  hx-trigger="change from:select[name='itemId'], change from:select[name='status'], submit"
+                  hx-trigger="change from:select, submit"
                   style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+                <!-- Hidden fields for pagination -->
+                <input type="hidden" name="page" id="rate-card-page" value="1" />
+                
                 <div class="form-group" style="margin-bottom: 0; min-width: 150px;">
                     <label class="form-label">Type</label>
                     <select name="type" class="form-input" id="filter-type-select" 
-                            onchange="updateFilterItems(this.value)">
+                            onchange="updateFilterItems(this.value); resetPage();">
+                        <option value="" selected="@(string.IsNullOrEmpty(selectedType))">📦 All Types</option>
                         @foreach (AgencyCardPro.Data.Entities.InventoryType type in Enum.GetValues(typeof(AgencyCardPro.Data.Entities.InventoryType)))
                         {
                             <option value="@type" selected="@(selectedType == type.ToString())">
@@ -56,24 +64,42 @@
                 </div>
                 <div class="form-group" style="margin-bottom: 0; min-width: 200px;">
                     <label class="form-label">Item</label>
-                    <select name="itemId" class="form-input" id="filter-item-select">
-                        <option value="">All @selectedType</option>
-                        @foreach (var item in currentTypeItems)
+                    <select name="itemId" class="form-input" id="filter-item-select" 
+                            onchange="resetPage();" @(string.IsNullOrEmpty(selectedType) ? "disabled" : "")>
+                        @if (string.IsNullOrEmpty(selectedType))
                         {
-                            <option value="@item.Id" selected="@(selectedItemId == item.Id)">@item.Name</option>
+                            <option value="">Select a type first</option>
+                        }
+                        else
+                        {
+                            <option value="">All @selectedType</option>
+                            @foreach (var item in currentTypeItems)
+                            {
+                                <option value="@item.Id" selected="@(selectedItemId == item.Id)">@item.Name</option>
+                            }
                         }
                     </select>
                 </div>
                 <div class="form-group" style="margin-bottom: 0; min-width: 130px;">
                     <label class="form-label">Status</label>
-                    <select name="status" class="form-input">
+                    <select name="status" class="form-input" onchange="resetPage();">
                         <option value="">All Statuses</option>
                         <option value="Draft" selected="@(selectedStatus == AgencyCardPro.Data.Entities.RateCardStatus.Draft)">Draft</option>
                         <option value="Active" selected="@(selectedStatus == AgencyCardPro.Data.Entities.RateCardStatus.Active)">Active</option>
                         <option value="Archived" selected="@(selectedStatus == AgencyCardPro.Data.Entities.RateCardStatus.Archived)">Archived</option>
                     </select>
                 </div>
-                <button type="submit" class="btn btn-outline">
+                <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 200px;">
+                    <label class="form-label">Search</label>
+                    <input type="text" name="search" id="rate-card-search" class="form-input" 
+                           placeholder="Search rate cards..." value="@searchTerm"
+                           hx-get="/RateCard/RateCardList"
+                           hx-target="#rate-card-list"
+                           hx-trigger="keyup changed delay:300ms"
+                           hx-include="#rate-card-filter-form"
+                           oninput="resetPage();" />
+                </div>
+                <button type="submit" class="btn btn-outline" onclick="resetPage();">
                     🔍 Filter
                 </button>
             </form>
@@ -82,7 +108,7 @@
 
     <!-- Rate Card List -->
     <div id="rate-card-list"
-         hx-get="/RateCard/RateCardList?type=@(selectedType)&itemId=@(selectedItemId)&status=@(selectedStatus)"
+         hx-get="/RateCard/RateCardList?type=@(selectedType)&itemId=@(selectedItemId)&status=@(selectedStatus)&search=@(searchTerm)"
          hx-trigger="load, @AppEvents.Ratecard.Data.Changed from:body">
     </div>
 </div>
@@ -100,16 +126,32 @@
         const itemSelect = document.getElementById('filter-item-select');
         const items = itemsByType[type] || [];
         
-        // Clear and rebuild options
-        itemSelect.innerHTML = '<option value="">All ' + type + '</option>';
-        items.forEach(item => {
-            const option = document.createElement('option');
-            option.value = item.Id;
-            option.textContent = item.Name;
-            itemSelect.appendChild(option);
-        });
+        // If "All Types" selected, disable the item dropdown
+        if (!type) {
+            itemSelect.disabled = true;
+            itemSelect.innerHTML = '<option value="">Select a type first</option>';
+        } else {
+            itemSelect.disabled = false;
+            // Clear and rebuild options
+            itemSelect.innerHTML = '<option value="">All ' + type + '</option>';
+            items.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item.Id;
+                option.textContent = item.Name;
+                itemSelect.appendChild(option);
+            });
+        }
         
         // Trigger the form to filter by new type
         htmx.trigger(itemSelect.closest('form'), 'submit');
+    }
+    
+    function resetPage() {
+        document.getElementById('rate-card-page').value = '1';
+    }
+    
+    function setPage(pageNum) {
+        document.getElementById('rate-card-page').value = pageNum;
+        htmx.trigger(document.getElementById('rate-card-filter-form'), 'submit');
     }
 </script>

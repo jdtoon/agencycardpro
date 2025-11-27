@@ -19,22 +19,23 @@ public class RateCardController : SwapController
     // ===== LIST VIEW =====
     
     [HttpGet]
-    public async Task<IActionResult> Index(string? type = "Hotel", int? itemId = null, RateCardStatus? status = null)
+    public async Task<IActionResult> Index(string? type = null, int? itemId = null, RateCardStatus? status = null, string? search = null)
     {
         ViewData["InventoryItems"] = await _context.InventoryItems
             .OrderBy(x => x.Type)
             .ThenBy(x => x.Name)
             .ToListAsync();
         
-        ViewData["SelectedType"] = type ?? "Hotel";
+        ViewData["SelectedType"] = type ?? "";  // Empty string means "All Types"
         ViewData["SelectedItemId"] = itemId;
         ViewData["SelectedStatus"] = status;
+        ViewData["SearchTerm"] = search;
         
         return SwapView();
     }
 
     [HttpGet]
-    public async Task<IActionResult> RateCardList(string? type = "Hotel", int? itemId = null, RateCardStatus? status = null)
+    public async Task<IActionResult> RateCardList(string? type = null, int? itemId = null, RateCardStatus? status = null, string? search = null, int page = 1, int pageSize = 12)
     {
         var query = _context.RateCards
             .Include(r => r.InventoryItem)
@@ -42,8 +43,8 @@ public class RateCardController : SwapController
             .Include(r => r.Seasons)
             .AsQueryable();
 
-        // Filter by type if no specific item selected
-        if (!itemId.HasValue && !string.IsNullOrEmpty(type) && Enum.TryParse<InventoryType>(type, out var inventoryType))
+        // Filter by type if specified (empty/null = All Types)
+        if (!string.IsNullOrEmpty(type) && Enum.TryParse<InventoryType>(type, out var inventoryType))
         {
             query = query.Where(r => r.InventoryItem != null && r.InventoryItem.Type == inventoryType);
         }
@@ -58,12 +59,31 @@ public class RateCardController : SwapController
             query = query.Where(r => r.Status == status.Value);
         }
 
-        var rateCards = await query
-            .OrderByDescending(r => r.Status == RateCardStatus.Active)
-            .ThenByDescending(r => r.UpdatedAt)
-            .ToListAsync();
+        // Search filter - search in Name, Notes, and InventoryItem Name
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.ToLower();
+            query = query.Where(r => 
+                r.Name.ToLower().Contains(term) || 
+                (r.Notes != null && r.Notes.ToLower().Contains(term)) ||
+                (r.InventoryItem != null && r.InventoryItem.Name.ToLower().Contains(term)));
+        }
 
-        return PartialView("_RateCardList", rateCards);
+        var orderedQuery = query
+            .OrderByDescending(r => r.Status == RateCardStatus.Active)
+            .ThenByDescending(r => r.UpdatedAt);
+
+        var paginatedList = await PaginatedList<RateCard>.CreateAsync(orderedQuery, page, pageSize);
+
+        ViewData["CurrentPage"] = paginatedList.PageIndex;
+        ViewData["TotalPages"] = paginatedList.TotalPages;
+        ViewData["TotalCount"] = paginatedList.TotalCount;
+        ViewData["SearchTerm"] = search;
+        ViewData["SelectedType"] = type;
+        ViewData["SelectedItemId"] = itemId;
+        ViewData["SelectedStatus"] = status;
+
+        return PartialView("_RateCardList", paginatedList.ToList());
     }
 
     // ===== CREATE =====

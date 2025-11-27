@@ -12,6 +12,7 @@ using AgencyCardPro.Domain.Inventory;
 using AgencyCardPro.Domain.RateCards;
 using AgencyCardPro.Domain.Quotes;
 using AgencyCardPro.Domain.Settings;
+using WebOptimizer;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -78,6 +79,20 @@ builder.Services.AddScoped<IRateCardService, RateCardService>();
 builder.Services.AddScoped<IQuoteService, QuoteService>();
 builder.Services.AddScoped<ISettingsService, SettingsService>();
 
+// WebOptimizer - CSS bundling and minification
+builder.Services.AddWebOptimizer(pipeline =>
+{
+    // Bundle all CSS files into a single minified file
+    pipeline.AddCssBundle("/css/bundle.css",
+        "css/base.css",
+        "css/layout.css",
+        "css/components.css",
+        "css/forms.css",
+        "css/quote-builder.css",
+        "css/responsive.css"
+    ).MinifyCss();
+});
+
 builder.Services.AddControllersWithViews(options =>
 {
     // Accept both 123.45 and 123,45 for decimal inputs
@@ -121,6 +136,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseWebOptimizer();
 app.UseStaticFiles();
 app.UseRouting();
 

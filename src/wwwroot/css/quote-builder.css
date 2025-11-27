@@ -1,0 +1,462 @@
+/* ===== QUOTE BUILDER STYLES ===== */
+/* Rate card selector, quote preview, config sections */
+
+/* Config Sections */
+.config-section {
+    margin-bottom: 1rem;
+}
+
+.config-section-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    color: var(--text-dark);
+}
+
+.config-divider {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 1.25rem 0;
+}
+
+/* Template Options */
+.template-options {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.template-option {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.75rem;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    background: var(--white);
+}
+
+.template-option:hover {
+    border-color: var(--primary);
+}
+
+.template-option.selected {
+    border-color: var(--primary);
+    background: var(--primary-light);
+}
+
+.template-option input[type="radio"] {
+    display: none;
+}
+
+.template-preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.template-preview span:last-child {
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+/* Rate Card Selector */
+.rate-card-selector-section {
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--white);
+    margin-bottom: 1rem;
+}
+
+.rate-card-selector-header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    font-size: 0.75rem;
+    color: var(--text-light);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0.5rem;
+}
+
+.rate-card-selector-header-bar .active-hint {
+    color: var(--success);
+}
+
+.rate-card-selector-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-height: 320px;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+}
+
+/* Custom scrollbar for rate card selector */
+.rate-card-selector-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.rate-card-selector-list::-webkit-scrollbar-track {
+    background: var(--bg-light);
+    border-radius: 3px;
+}
+
+.rate-card-selector-list::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 3px;
+}
+
+.rate-card-selector-list::-webkit-scrollbar-thumb:hover {
+    background: var(--text-light);
+}
+
+.rate-card-selector-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    background: var(--white);
+}
+
+.rate-card-selector-item:hover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+}
+
+.rate-card-selector-item.selected {
+    border-color: var(--primary);
+    background: var(--primary-light);
+}
+
+.rate-card-selector-item.inactive {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: var(--bg-light);
+}
+
+.rate-card-selector-item.inactive:hover {
+    border-color: var(--border);
+    background: var(--bg-light);
+}
+
+.rate-card-selector-item.inactive input[type="checkbox"] {
+    cursor: not-allowed;
+}
+
+.rate-card-selector-item input[type="checkbox"] {
+    margin-top: 0.25rem;
+    accent-color: var(--primary);
+    width: 16px;
+    height: 16px;
+}
+
+.rate-card-selector-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.rate-card-selector-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+    flex-wrap: wrap;
+}
+
+.rate-card-selector-header .type-icon {
+    font-size: 1rem;
+}
+
+.rate-card-selector-header .inventory-name {
+    font-weight: 600;
+    font-size: 0.875rem;
+    color: var(--text-dark);
+}
+
+.rate-card-selector-header .rating {
+    font-size: 0.75rem;
+    color: #F59E0B;
+}
+
+.rate-card-selector-details {
+    font-size: 0.8125rem;
+    color: var(--text-light);
+    margin-bottom: 0.25rem;
+}
+
+.rate-card-selector-details .rate-card-name {
+    color: var(--text);
+}
+
+.rate-card-selector-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--text-light);
+    flex-wrap: wrap;
+}
+
+.rate-card-selector-meta .badge-outline {
+    font-size: 0.625rem;
+    padding: 0.125rem 0.375rem;
+}
+
+.rate-card-selector-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.875rem;
+}
+
+.rate-card-selector-footer .selected-count {
+    color: var(--text);
+}
+
+.rate-card-selector-footer .scroll-hint {
+    font-size: 0.75rem;
+    color: var(--text-light);
+}
+
+/* Quote Preview (Paper) Styles */
+.paper .pdf-header {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.paper .agency-info {
+    max-width: 50%;
+}
+
+.paper .agency-name {
+    font-size: 24px;
+    margin: 0 0 0.25rem 0;
+}
+
+.paper .agency-logo {
+    max-height: 50px;
+    max-width: 150px;
+}
+
+.paper .agency-address {
+    font-size: 12px;
+    color: #666;
+}
+
+.paper .quote-info {
+    text-align: right;
+}
+
+.paper .quote-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+    color: var(--text-dark);
+}
+
+.paper .quote-ref {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 0.25rem;
+}
+
+.paper .quote-date,
+.paper .quote-client {
+    font-size: 12px;
+    color: #666;
+}
+
+.paper .inventory-section {
+    margin-bottom: 2rem;
+    page-break-inside: avoid;
+}
+
+.paper .item-header {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.paper .item-image {
+    width: 120px;
+    height: 80px;
+    border-radius: 4px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.paper .item-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.paper .item-info {
+    flex: 1;
+}
+
+.paper .item-name {
+    font-size: 16px;
+    margin: 0 0 0.25rem 0;
+    color: var(--text-dark);
+}
+
+.paper .item-rating {
+    color: #F59E0B;
+    font-size: 12px;
+    margin-left: 0.5rem;
+}
+
+.paper .item-destination {
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 0.5rem;
+}
+
+.paper .meal-badge {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-size: 11px;
+    border-radius: 4px;
+}
+
+.paper .rate-grid {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 0.5rem;
+    font-size: 11px;
+}
+
+.paper .rate-grid th {
+    background: var(--secondary);
+    color: white;
+    padding: 8px;
+    text-align: center;
+    font-weight: 600;
+}
+
+.paper .rate-grid th.season-col,
+.paper .rate-grid th.category-col {
+    text-align: left;
+    width: 40%;
+}
+
+.paper .rate-grid td {
+    padding: 8px;
+    border-bottom: 1px solid #eee;
+}
+
+.paper .rate-grid .season-cell,
+.paper .rate-grid .category-cell {
+    text-align: left;
+}
+
+.paper .rate-grid .season-cell small,
+.paper .rate-grid .category-cell small {
+    color: #666;
+}
+
+.paper .rate-grid .rate-cell {
+    text-align: center;
+    font-weight: 500;
+}
+
+.paper .rate-grid .no-rate {
+    color: #ccc;
+}
+
+.paper .rate-card-block {
+    border: 1px solid #eee;
+    border-radius: 4px;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.paper .block-title {
+    margin: 0 0 0.5rem 0;
+    font-size: 14px;
+    color: var(--secondary);
+}
+
+.paper .block-description {
+    font-size: 11px;
+    color: #666;
+    margin: 0 0 0.5rem 0;
+}
+
+.paper .rate-list-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.25rem 0;
+    border-bottom: 1px dotted #eee;
+    font-size: 11px;
+}
+
+.paper .rate-list-item:last-child {
+    border-bottom: none;
+}
+
+.paper .rate-value {
+    font-weight: 600;
+}
+
+.paper .compact-rates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 12px;
+}
+
+.paper .compact-rate {
+    background: #f9f9f9;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+}
+
+.paper .item-notes {
+    margin-top: 0.5rem;
+    padding: 0.5rem;
+    background: #f9f9f9;
+    border-radius: 4px;
+    font-size: 11px;
+    color: #666;
+}
+
+.paper .quote-notes {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: var(--primary-light);
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.paper .rate-info {
+    margin-top: 1rem;
+    font-size: 10px;
+    color: #999;
+}
+
+.paper .pdf-footer {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #eee;
+    text-align: center;
+    font-size: 10px;
+    color: #999;
+}

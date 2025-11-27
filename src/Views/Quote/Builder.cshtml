@@ -14,14 +14,19 @@
     <h1 class="page-title">Quote Builder</h1>
     <div class="header-actions">
         <span class="badge badge-secondary" style="margin-right: 1rem;">@referenceNumber</span>
-        <button type="button" class="btn btn-outline" 
-                hx-get="@Url.Action("PreviewPdf")" 
-                hx-include="#quote-config-form"
-                hx-vals='{"referenceNumber": "@referenceNumber"}'
-                hx-swap="none"
-                onclick="this.setAttribute('hx-get', '@Url.Action("PreviewPdf")?' + new URLSearchParams(new FormData(document.getElementById('quote-config-form'))).toString() + '&referenceNumber=@referenceNumber'); htmx.ajax('GET', this.getAttribute('hx-get'), {swap:'none'}).then(() => window.open(this.getAttribute('hx-get'), '_blank'));">
+        <a href="@Url.Action("PreviewPdf", new { 
+               rateCardIds = selectedIds,
+               outputCurrency = Model.OutputCurrency,
+               markupPercentage = Model.MarkupPercentage,
+               templateLayout = Model.TemplateLayout,
+               clientName = Model.ClientName,
+               referenceNumber = referenceNumber
+           })" 
+           target="_blank"
+           class="btn btn-outline"
+           id="preview-pdf-link">
             📄 Preview PDF
-        </button>
+        </a>
         <button type="submit" form="quote-config-form" class="btn btn-primary">
             💾 Save Quote
         </button>
@@ -83,7 +88,11 @@
                 
                 <div class="form-group">
                     <label class="form-label">Output Currency</label>
-                    <select name="outputCurrency" class="form-input" onchange="updatePreview()">
+                    <select name="outputCurrency" class="form-input"
+                            hx-get="@Url.Action("Preview")"
+                            hx-target="#quote-preview"
+                            hx-trigger="change"
+                            hx-include="#quote-config-form">
                         @foreach (var currency in currencies)
                         {
                             <option value="@currency.Code" selected="@(Model.OutputCurrency == currency.Code)">
@@ -98,7 +107,12 @@
                     <div style="display: flex; align-items: center; gap: 0.75rem;">
                         <input type="range" name="markupPercentage" id="markup-slider"
                                min="0" max="50" step="1" value="@Model.MarkupPercentage"
-                               style="flex: 1;" onchange="updateMarkupDisplay(); updatePreview();" oninput="updateMarkupDisplay();" />
+                               style="flex: 1;"
+                               hx-get="@Url.Action("Preview")"
+                               hx-target="#quote-preview"
+                               hx-trigger="change"
+                               hx-include="#quote-config-form"
+                               oninput="this.nextElementSibling.textContent = this.value + '%'" />
                         <span id="markup-display" style="min-width: 50px; font-weight: 600;">@Model.MarkupPercentage%</span>
                     </div>
                 </div>
@@ -113,7 +127,11 @@
                 <div class="template-options">
                     <label class="template-option @(Model.TemplateLayout == "grid" ? "selected" : "")">
                         <input type="radio" name="templateLayout" value="grid" 
-                               @(Model.TemplateLayout == "grid" ? "checked" : "") onchange="updatePreview();" />
+                               @(Model.TemplateLayout == "grid" ? "checked" : "")
+                               hx-get="@Url.Action("Preview")"
+                               hx-target="#quote-preview"
+                               hx-trigger="change"
+                               hx-include="#quote-config-form" />
                         <div class="template-preview">
                             <span style="font-size: 1.5rem;">📊</span>
                             <span>Grid</span>
@@ -121,7 +139,11 @@
                     </label>
                     <label class="template-option @(Model.TemplateLayout == "list" ? "selected" : "")">
                         <input type="radio" name="templateLayout" value="list" 
-                               @(Model.TemplateLayout == "list" ? "checked" : "") onchange="updatePreview();" />
+                               @(Model.TemplateLayout == "list" ? "checked" : "")
+                               hx-get="@Url.Action("Preview")"
+                               hx-target="#quote-preview"
+                               hx-trigger="change"
+                               hx-include="#quote-config-form" />
                         <div class="template-preview">
                             <span style="font-size: 1.5rem;">📋</span>
                             <span>List</span>
@@ -129,7 +151,11 @@
                     </label>
                     <label class="template-option @(Model.TemplateLayout == "compact" ? "selected" : "")">
                         <input type="radio" name="templateLayout" value="compact" 
-                               @(Model.TemplateLayout == "compact" ? "checked" : "") onchange="updatePreview();" />
+                               @(Model.TemplateLayout == "compact" ? "checked" : "")
+                               hx-get="@Url.Action("Preview")"
+                               hx-target="#quote-preview"
+                               hx-trigger="change"
+                               hx-include="#quote-config-form" />
                         <div class="template-preview">
                             <span style="font-size: 1.5rem;">📝</span>
                             <span>Compact</span>
@@ -148,7 +174,11 @@
                     <span>Show Images</span>
                     <label class="toggle-switch">
                         <input type="checkbox" name="showImages" value="true" 
-                               @(Model.ShowImages ? "checked" : "") onchange="updatePreview();" />
+                               @(Model.ShowImages ? "checked" : "")
+                               hx-get="@Url.Action("Preview")"
+                               hx-target="#quote-preview"
+                               hx-trigger="change"
+                               hx-include="#quote-config-form" />
                         <span class="slider"></span>
                     </label>
                 </div>
@@ -157,7 +187,11 @@
                     <span>Show Meal Plan</span>
                     <label class="toggle-switch">
                         <input type="checkbox" name="showMealPlan" value="true" 
-                               @(Model.ShowMealPlan ? "checked" : "") onchange="updatePreview();" />
+                               @(Model.ShowMealPlan ? "checked" : "")
+                               hx-get="@Url.Action("Preview")"
+                               hx-target="#quote-preview"
+                               hx-trigger="change"
+                               hx-include="#quote-config-form" />
                         <span class="slider"></span>
                     </label>
                 </div>
@@ -166,7 +200,11 @@
                     <span>Show Footer</span>
                     <label class="toggle-switch">
                         <input type="checkbox" name="showFooter" value="true" 
-                               @(Model.ShowFooter ? "checked" : "") onchange="updatePreview();" />
+                               @(Model.ShowFooter ? "checked" : "")
+                               hx-get="@Url.Action("Preview")"
+                               hx-target="#quote-preview"
+                               hx-trigger="change"
+                               hx-include="#quote-config-form" />
                         <span class="slider"></span>
                     </label>
                 </div>
@@ -175,7 +213,11 @@
                     <span>Show Room Descriptions</span>
                     <label class="toggle-switch">
                         <input type="checkbox" name="showRoomDescriptions" value="true" 
-                               @(Model.ShowRoomDescriptions ? "checked" : "") onchange="updatePreview();" />
+                               @(Model.ShowRoomDescriptions ? "checked" : "")
+                               hx-get="@Url.Action("Preview")"
+                               hx-target="#quote-preview"
+                               hx-trigger="change"
+                               hx-include="#quote-config-form" />
                         <span class="slider"></span>
                     </label>
                 </div>
@@ -192,7 +234,10 @@
                     <input type="text" name="clientName" class="form-input" 
                            placeholder="Enter client name..."
                            value="@Model.ClientName"
-                           onchange="updatePreview();" onkeyup="updatePreviewDebounced();" />
+                           hx-get="@Url.Action("Preview")"
+                           hx-target="#quote-preview"
+                           hx-trigger="change, keyup changed delay:500ms"
+                           hx-include="#quote-config-form" />
                 </div>
                 
                 <div class="form-group">
@@ -206,7 +251,10 @@
                     <label class="form-label">Notes (appears on PDF)</label>
                     <textarea name="notes" class="form-input" rows="3"
                               placeholder="Special terms, validity period, etc."
-                              onchange="updatePreview();">@Model.Notes</textarea>
+                              hx-get="@Url.Action("Preview")"
+                              hx-target="#quote-preview"
+                              hx-trigger="change, keyup changed delay:500ms"
+                              hx-include="#quote-config-form">@Model.Notes</textarea>
                 </div>
             </div>
         </form>
@@ -216,7 +264,7 @@
     <div class="preview-pane">
         <div id="quote-preview" class="paper-container"
              hx-get="@Url.Action("Preview")"
-             hx-trigger="load, previewUpdate from:body"
+             hx-trigger="load, rateCardsChanged from:body"
              hx-include="#quote-config-form">
             <div class="paper">
                 <div style="text-align: center; color: #999; padding: 4rem;">
@@ -228,6 +276,55 @@
     </div>
 </div>
 
+<!-- Minimal inline script for rate card checkbox handling (multi-select requires some JS) -->
+<script>
+(function() {
+    var rateCardList = document.getElementById('rate-card-list');
+    var selectedInput = document.getElementById('selected-rate-cards');
+    var previewContainer = document.getElementById('quote-preview');
+    
+    // Update hidden field when checkboxes change
+    rateCardList.addEventListener('change', function(e) {
+        if (e.target.type === 'checkbox' && e.target.name === 'rateCard') {
+            var checkboxes = rateCardList.querySelectorAll('input[name="rateCard"]:checked');
+            var ids = [];
+            for (var i = 0; i < checkboxes.length; i++) {
+                ids.push(checkboxes[i].value);
+            }
+            selectedInput.value = ids.join(',');
+            
+            // Trigger preview refresh via HTMX
+            htmx.trigger(previewContainer, 'rateCardsChanged');
+        }
+    });
+    
+    // After rate card list loads, re-check previously selected items
+    document.body.addEventListener('htmx:afterSwap', function(e) {
+        if (e.detail.target.id === 'rate-card-list') {
+            var selectedIds = selectedInput.value.split(',').filter(function(id) { return id; });
+            for (var i = 0; i < selectedIds.length; i++) {
+                var checkbox = rateCardList.querySelector('input[name="rateCard"][value="' + selectedIds[i] + '"]');
+                if (checkbox) checkbox.checked = true;
+            }
+        }
+    });
+    
+    // Template option visual selection
+    var radios = document.querySelectorAll('.template-option input[type="radio"]');
+    for (var i = 0; i < radios.length; i++) {
+        radios[i].addEventListener('change', function() {
+            var allOptions = document.querySelectorAll('.template-option');
+            for (var j = 0; j < allOptions.length; j++) {
+                allOptions[j].classList.remove('selected');
+            }
+            if (this.checked) {
+                this.closest('.template-option').classList.add('selected');
+            }
+        });
+    }
+})();
+</script>
+
 @functions {
     string GetTypeIcon(AgencyCardPro.Data.Entities.InventoryType type) => type switch
     {
@@ -238,70 +335,4 @@
         AgencyCardPro.Data.Entities.InventoryType.Visa => "📄",
         _ => "📦"
     };
-}
-
-@section Scripts {
-    <script>
-        // Markup slider display
-        function updateMarkupDisplay() {
-            const slider = document.getElementById('markup-slider');
-            const display = document.getElementById('markup-display');
-            display.textContent = slider.value + '%';
-        }
-
-        // Debounced preview update for text inputs
-        let previewTimeout;
-        function updatePreviewDebounced() {
-            clearTimeout(previewTimeout);
-            previewTimeout = setTimeout(updatePreview, 500);
-        }
-
-        // Trigger preview update via HTMX event
-        function updatePreview() {
-            document.body.dispatchEvent(new CustomEvent('previewUpdate'));
-        }
-
-        // Template option selection styling
-        document.querySelectorAll('.template-option input[type="radio"]').forEach(radio => {
-            radio.addEventListener('change', function() {
-                document.querySelectorAll('.template-option').forEach(opt => opt.classList.remove('selected'));
-                if (this.checked) {
-                    this.closest('.template-option').classList.add('selected');
-                }
-            });
-        });
-
-        // Rate card selection handling
-        function updateSelectedRateCards() {
-            const checkboxes = document.querySelectorAll('#rate-card-list input[type="checkbox"]:checked');
-            const ids = Array.from(checkboxes).map(cb => cb.value);
-            document.getElementById('selected-rate-cards').value = ids.join(',');
-            updatePreview();
-        }
-
-        // Listen for checkbox changes in rate card list
-        document.getElementById('rate-card-list').addEventListener('change', function(e) {
-            if (e.target.type === 'checkbox') {
-                updateSelectedRateCards();
-            }
-        });
-
-        // Re-apply selection after HTMX loads rate card list
-        document.body.addEventListener('htmx:afterSwap', function(e) {
-            if (e.detail.target.id === 'rate-card-list') {
-                const selectedIds = document.getElementById('selected-rate-cards').value.split(',').filter(id => id);
-                selectedIds.forEach(id => {
-                    const checkbox = document.querySelector(`#rate-card-list input[value="${id}"]`);
-                    if (checkbox) checkbox.checked = true;
-                });
-            }
-        });
-
-        // Form submission
-        document.body.addEventListener('htmx:afterRequest', function(e) {
-            if (e.detail.elt.id === 'quote-config-form' && e.detail.successful) {
-                // Handled by Swap.Htmx redirect
-            }
-        });
-    </script>
 }

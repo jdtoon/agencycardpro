@@ -27,7 +27,7 @@ else
             var isSelected = selectedIds.Contains(item.Id);
             <label class="rate-card-selector-item @(isSelected ? "selected" : "")">
                 <input type="checkbox" 
-                       name="rateCardCheckbox" 
+                       name="rateCard" 
                        value="@item.Id" 
                        @(isSelected ? "checked" : "") />
                 <div class="rate-card-selector-content">

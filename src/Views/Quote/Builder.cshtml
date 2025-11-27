@@ -52,6 +52,7 @@
                     <select id="rate-card-type-filter" class="form-input" 
                             hx-get="@Url.Action("RateCardSelector")"
                             hx-target="#rate-card-list"
+                            hx-swap="innerHTML"
                             hx-trigger="change"
                             hx-include="#rate-card-search, #selected-rate-cards"
                             name="type">
@@ -68,6 +69,7 @@
                            placeholder="Search rate cards..."
                            hx-get="@Url.Action("RateCardSelector")"
                            hx-target="#rate-card-list"
+                           hx-swap="innerHTML"
                            hx-trigger="keyup changed delay:300ms"
                            hx-include="#rate-card-type-filter, #selected-rate-cards" />
                 </div>
@@ -75,6 +77,7 @@
                 <div id="rate-card-list" 
                      hx-get="@Url.Action("RateCardSelector")"
                      hx-trigger="load"
+                     hx-swap="innerHTML"
                      hx-vals='{"selectedIds": "@selectedIds"}'>
                     <div class="loading-placeholder">Loading rate cards...</div>
                 </div>

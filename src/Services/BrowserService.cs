@@ -17,12 +17,14 @@ namespace AgencyCardPro.Services
                 if (_browser == null || !_browser.IsConnected)
                 {
                     // Download Chromium if not already installed
-                    await new BrowserFetcher().DownloadAsync(BrowserTag.Stable);
+                    var browserFetcher = new BrowserFetcher();
+                    var installedBrowser = await browserFetcher.DownloadAsync();
 
                     // Launch the browser
                     _browser = await Puppeteer.LaunchAsync(new LaunchOptions
                     {
                         Headless = true,
+                        ExecutablePath = installedBrowser.GetExecutablePath(),
                         Args = new[] 
                         { 
                             "--no-sandbox", 

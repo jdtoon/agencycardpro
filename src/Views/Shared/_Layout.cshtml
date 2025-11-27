@@ -12,6 +12,12 @@
 </head>
 <body hx-boost="false">
 
+    <!-- Mobile header bar -->
+    <div class="mobile-header">
+        <button class="mobile-menu-toggle" onclick="toggleSidebar()" aria-label="Open menu">☰</button>
+        <div class="brand-mobile">AgencyCard<span>Pro</span></div>
+    </div>
+
     <!-- Mobile sidebar overlay -->
     <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
 
@@ -68,8 +74,6 @@
 
     <!-- Main Content -->
     <main class="main-content">
-        <!-- Mobile menu toggle (injected into page headers via CSS) -->
-        <div id="mobile-menu-btn" class="mobile-menu-toggle" onclick="toggleSidebar()">☰</div>
         @RenderBody()
     </main>
 

@@ -1,0 +1,81 @@
+@model List<AgencyCardPro.Data.Entities.RateCategory>
+
+@{
+    var currentType = (AgencyCardPro.Data.Entities.InventoryType)ViewData["CurrentType"]!;
+    var typeLabel = currentType switch
+    {
+        AgencyCardPro.Data.Entities.InventoryType.Flight => "Fare Class",
+        AgencyCardPro.Data.Entities.InventoryType.Excursion => "Ticket Type",
+        AgencyCardPro.Data.Entities.InventoryType.Transfer => "Vehicle Type",
+        AgencyCardPro.Data.Entities.InventoryType.Visa => "Processing Type",
+        _ => "Category"
+    };
+    var showCapacity = currentType == AgencyCardPro.Data.Entities.InventoryType.Transfer;
+}
+
+@if (!Model.Any())
+{
+    <div class="empty-state-small">
+        <p>No @typeLabel.ToLower()s defined yet. Add your first @typeLabel.ToLower() to get started.</p>
+    </div>
+}
+else
+{
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 40px;">#</th>
+                <th style="width: 80px;">Code</th>
+                <th>Name</th>
+                @if (showCapacity)
+                {
+                    <th style="width: 100px;">Capacity</th>
+                }
+                <th>Description</th>
+                <th style="width: 80px;">Status</th>
+                <th style="width: 120px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.SortOrder</td>
+                    <td><strong>@item.Code</strong></td>
+                    <td>@item.Name</td>
+                    @if (showCapacity)
+                    {
+                        <td>@(item.Capacity?.ToString() ?? "—") pax</td>
+                    }
+                    <td class="text-muted">@(item.Description ?? "—")</td>
+                    <td>
+                        @if (item.IsActive)
+                        {
+                            <span class="status-badge status-active">Active</span>
+                        }
+                        else
+                        {
+                            <span class="status-badge status-draft">Inactive</span>
+                        }
+                    </td>
+                    <td>
+                        <div class="table-actions">
+                            <button class="btn-icon" title="Edit"
+                                    hx-get="@Url.Action("EditRateCategory", new { id = item.Id })"
+                                    hx-target="#modal-container"
+                                    hx-swap="innerHTML">
+                                ✏️
+                            </button>
+                            <button class="btn-icon btn-icon-danger" title="Delete"
+                                    hx-post="@Url.Action("DeleteRateCategory", new { id = item.Id })"
+                                    hx-confirm="Are you sure you want to delete this @typeLabel.ToLower()?"
+                                    hx-swap="none">
+                                🗑️
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

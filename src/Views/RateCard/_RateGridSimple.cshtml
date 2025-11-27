@@ -1,36 +1,47 @@
 @model AgencyCardPro.Data.Entities.RateCard
+@using AgencyCardPro.Data.Entities
 @*
-    Simplified rate grid for non-hotel inventory types (Flights, Excursions, Transfers, Visas)
-    Shows one rate per season - no room types, no weekday/weekend distinction
+    Rate grid for non-hotel inventory types (Flights, Excursions, Transfers, Visas)
+    Shows rate categories as rows × seasons as columns (similar to hotel room type grid)
 *@
 @{
-    var inventoryType = Model.InventoryItem?.Type ?? AgencyCardPro.Data.Entities.InventoryType.Other;
+    var inventoryType = Model.InventoryItem?.Type ?? InventoryType.Other;
+    var rateCategories = ViewData["RateCategories"] as List<RateCategory> ?? new List<RateCategory>();
     
     string GetTypeIcon() => inventoryType switch
     {
-        AgencyCardPro.Data.Entities.InventoryType.Flight => "✈️",
-        AgencyCardPro.Data.Entities.InventoryType.Excursion => "🎯",
-        AgencyCardPro.Data.Entities.InventoryType.Transfer => "🚐",
-        AgencyCardPro.Data.Entities.InventoryType.Visa => "📄",
+        InventoryType.Flight => "✈️",
+        InventoryType.Excursion => "🎯",
+        InventoryType.Transfer => "🚐",
+        InventoryType.Visa => "📄",
         _ => "📦"
     };
     
-    string GetRateLabel() => inventoryType switch
+    string GetCategoryLabel() => inventoryType switch
     {
-        AgencyCardPro.Data.Entities.InventoryType.Flight => "Per Passenger",
-        AgencyCardPro.Data.Entities.InventoryType.Excursion => "Per Person",
-        AgencyCardPro.Data.Entities.InventoryType.Transfer => "Per Vehicle",
-        AgencyCardPro.Data.Entities.InventoryType.Visa => "Per Application",
-        _ => "Unit Rate"
+        InventoryType.Flight => "Fare Class",
+        InventoryType.Excursion => "Ticket Type",
+        InventoryType.Transfer => "Vehicle Type",
+        InventoryType.Visa => "Processing Type",
+        _ => "Category"
     };
     
-    string GetSeasonHint() => inventoryType switch
+    string GetSeasonLabel() => inventoryType switch
     {
-        AgencyCardPro.Data.Entities.InventoryType.Flight => "Seasons can represent fare classes (Economy, Business, First) or travel periods",
-        AgencyCardPro.Data.Entities.InventoryType.Excursion => "Seasons can represent pricing tiers (Adult, Child, Group) or seasonal pricing",
-        AgencyCardPro.Data.Entities.InventoryType.Transfer => "Seasons can represent vehicle types (Sedan, Van, Bus) or peak/off-peak pricing",
-        AgencyCardPro.Data.Entities.InventoryType.Visa => "Seasons can represent visa types (Tourist, Business) or processing speeds (Standard, Express)",
-        _ => "Use seasons to define different pricing periods or service tiers"
+        InventoryType.Flight => "Route / Period",
+        InventoryType.Excursion => "Season / Tier",
+        InventoryType.Transfer => "Period / Zone",
+        InventoryType.Visa => "Period",
+        _ => "Season"
+    };
+    
+    string GetEmptyHint() => inventoryType switch
+    {
+        InventoryType.Flight => "Add seasons to define pricing periods, then set rates per fare class.",
+        InventoryType.Excursion => "Add seasons for different pricing periods, then set rates per ticket type.",
+        InventoryType.Transfer => "Add seasons for different periods/zones, then set rates per vehicle type.",
+        InventoryType.Visa => "Add seasons for different periods, then set rates per processing type.",
+        _ => "Add seasons to start entering rates."
     };
 }
 
@@ -39,89 +50,142 @@
     <div style="text-align: center; padding: 3rem;">
         <div style="font-size: 3rem; margin-bottom: 1rem;">@GetTypeIcon()</div>
         <h3 style="color: var(--text-light); margin-bottom: 0.5rem;">No pricing defined</h3>
-        <p style="color: var(--text-light); margin-bottom: 0.5rem;">Add pricing tiers for this @inventoryType.ToString().ToLower().</p>
-        <p style="color: var(--text-light); margin-bottom: 1.5rem; font-size: 0.875rem; font-style: italic;">
-            💡 @GetSeasonHint()
+        <p style="color: var(--text-light); margin-bottom: 1.5rem;">
+            @GetEmptyHint()
         </p>
         <button class="btn btn-primary"
                 hx-get="/RateCard/CreateSeason?rateCardId=@Model.Id"
                 hx-target="#modal-container"
                 hx-swap="innerHTML">
-            + Add Pricing Tier
+            + Add @GetSeasonLabel()
         </button>
+    </div>
+}
+else if (!rateCategories.Any())
+{
+    <div style="text-align: center; padding: 3rem;">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">⚠️</div>
+        <h3 style="color: var(--text-light); margin-bottom: 0.5rem;">No @GetCategoryLabel()s Configured</h3>
+        <p style="color: var(--text-light); margin-bottom: 1.5rem;">
+            Go to Settings → Rate Categories to add @GetCategoryLabel().ToLower()s for @inventoryType.ToString().ToLower()s.
+        </p>
+        <a href="/Settings?tab=rate-categories&categoryType=@inventoryType" class="btn btn-outline">
+            Go to Settings
+        </a>
     </div>
 }
 else
 {
-    <div style="padding: 1.5rem;">
-        <p style="color: var(--text-light); margin-bottom: 1rem; font-size: 0.875rem;">
-            💡 @GetSeasonHint()
-        </p>
-        
-        <div style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
-            @foreach (var season in Model.Seasons.OrderBy(s => s.SortOrder))
-            {
-                // Get the first rate or create a placeholder value
-                var rate = season.Rates.FirstOrDefault();
-                var currentRate = rate?.WeekdayRate ?? 0;
-                
-                <div class="card" style="@(season.IsBlackout ? "border-color: #EF4444; background: #FEF2F2;" : "")">
-                    <div style="padding: 1rem;">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
-                            <div>
-                                <h4 style="margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+    <div style="overflow-x: auto;">
+        <table class="rate-grid">
+            <thead>
+                <tr>
+                    <th style="min-width: 150px; position: sticky; left: 0; background: white; z-index: 1;">
+                        @GetCategoryLabel()
+                    </th>
+                    @foreach (var season in Model.Seasons.OrderBy(s => s.SortOrder))
+                    {
+                        <th style="min-width: 140px; text-align: center; @(season.IsBlackout ? "background: #FEF2F2;" : "")">
+                            <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                                <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
                                     @if (season.IsBlackout)
                                     {
-                                        <span style="background: #EF4444; color: white; padding: 0.125rem 0.375rem; border-radius: 0.25rem; font-size: 0.625rem; font-weight: 600;">UNAVAILABLE</span>
+                                        <span style="background: #EF4444; color: white; padding: 0.125rem 0.375rem; border-radius: 0.25rem; font-size: 0.625rem; font-weight: 600;">N/A</span>
                                     }
-                                    @season.Name
-                                </h4>
-                                <div style="font-size: 0.75rem; color: var(--text-light);">
-                                    @season.StartDate.ToString("d MMM yyyy") — @season.EndDate.ToString("d MMM yyyy")
+                                    <span>@season.Name</span>
+                                    <button class="btn-icon" style="width: 24px; height: 24px; font-size: 0.75rem;"
+                                            hx-get="/RateCard/EditSeason/@season.Id"
+                                            hx-target="#modal-container"
+                                            hx-swap="innerHTML"
+                                            title="Edit @GetSeasonLabel()">✏️</button>
                                 </div>
-                                @if (!string.IsNullOrEmpty(season.Notes))
+                                <div style="font-size: 0.625rem; color: var(--text-light); font-weight: normal;">
+                                    @season.StartDate.ToString("d MMM") — @season.EndDate.ToString("d MMM yy")
+                                </div>
+                            </div>
+                        </th>
+                    }
+                    <th style="width: 60px;">
+                        <button class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;"
+                                hx-get="/RateCard/CreateSeason?rateCardId=@Model.Id"
+                                hx-target="#modal-container"
+                                hx-swap="innerHTML"
+                                title="Add @GetSeasonLabel()">
+                            + Add
+                        </button>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var category in rateCategories)
+                {
+                    <tr>
+                        <td style="position: sticky; left: 0; background: white; z-index: 1;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <strong style="font-size: 0.75rem; color: var(--primary); background: #D1FAE5; padding: 0.125rem 0.375rem; border-radius: 0.25rem;">
+                                    @category.Code
+                                </strong>
+                                <span>@category.Name</span>
+                            </div>
+                            @if (category.Capacity.HasValue)
+                            {
+                                <div style="font-size: 0.75rem; color: var(--text-light);">
+                                    👥 @category.Capacity pax
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(category.Description))
+                            {
+                                <div style="font-size: 0.75rem; color: var(--text-light);">
+                                    @category.Description
+                                </div>
+                            }
+                        </td>
+                        @foreach (var season in Model.Seasons.OrderBy(s => s.SortOrder))
+                        {
+                            var rate = season.Rates.FirstOrDefault(r => r.RateCategoryId == category.Id);
+                            var currentRate = rate?.WeekdayRate ?? 0;
+                            var isIncluded = rate?.IsIncluded ?? true;
+                            
+                            <td style="text-align: center; @(season.IsBlackout ? "background: #FEF2F2;" : "") @(!isIncluded ? "opacity: 0.5;" : "")">
+                                @if (season.IsBlackout)
                                 {
-                                    <div style="font-size: 0.75rem; color: var(--text-light); font-style: italic; margin-top: 0.25rem;">
-                                        📝 @season.Notes
+                                    <span style="color: #EF4444; font-weight: 500;">—</span>
+                                }
+                                else
+                                {
+                                    <div style="display: flex; align-items: center; gap: 0.25rem;">
+                                        <input type="checkbox" 
+                                               title="Include in quotes"
+                                               @(isIncluded ? "checked" : "")
+                                               hx-post="/RateCard/ToggleRateIncluded"
+                                               hx-trigger="change"
+                                               hx-swap="none"
+                                               hx-vals='{"seasonId": @season.Id, "rateCategoryId": @category.Id}'
+                                               style="margin: 0;">
+                                        <input type="number" 
+                                               value="@(currentRate > 0 ? currentRate.ToString("0.##") : "")"
+                                               step="0.01"
+                                               min="0"
+                                               hx-post="/RateCard/UpdateSimpleRate"
+                                               hx-trigger="blur changed"
+                                               hx-swap="none"
+                                               hx-vals='{"seasonId": @season.Id, "rateCategoryId": @category.Id}'
+                                               name="rate"
+                                               placeholder="0"
+                                               class="form-input"
+                                               style="width: 80px; text-align: right; padding: 0.25rem 0.5rem; font-size: 0.875rem;">
                                     </div>
                                 }
-                            </div>
-                            <div style="display: flex; gap: 0.25rem;">
-                                <button class="btn-icon"
-                                        hx-get="/RateCard/EditSeason/@season.Id"
-                                        hx-target="#modal-container"
-                                        hx-swap="innerHTML"
-                                        title="Edit">✏️</button>
-                                <button class="btn-icon"
-                                        hx-post="/RateCard/DeleteSeason/@season.Id"
-                                        hx-confirm="Delete '@season.Name'? The rate will be lost."
-                                        title="Delete">🗑️</button>
-                            </div>
-                        </div>
-                        
-                        <div class="form-group" style="margin-bottom: 0;">
-                            <label class="form-label">@GetRateLabel() (@Model.ContractCurrency)</label>
-                            <input type="number" 
-                                   value="@currentRate.ToString("0.##")"
-                                   step="0.01"
-                                   min="0"
-                                   hx-post="/RateCard/UpdateSimpleRate"
-                                   hx-trigger="change"
-                                   hx-swap="none"
-                                   hx-vals='{"seasonId": @season.Id}'
-                                   name="rate"
-                                   placeholder="0.00"
-                                   class="form-input"
-                                   @(season.IsBlackout ? "disabled" : "")
-                                   style="font-size: 1.25rem; font-weight: 600; text-align: right; @(season.IsBlackout ? "background: #F3F4F6; cursor: not-allowed;" : "")">
-                        </div>
-                    </div>
-                </div>
-            }
-        </div>
+                            </td>
+                        }
+                        <td></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
     </div>
     
     <div style="padding: 1rem 1.5rem; background: #F9FAFB; border-top: 1px solid var(--border); font-size: 0.875rem; color: var(--text-light);">
-        💡 Rates auto-save on change. Mark a tier as "Unavailable" to indicate it's not currently offered.
+        💡 Rates in <strong>@Model.ContractCurrency</strong>. Auto-saves on blur. Use checkboxes to include/exclude categories from quotes.
     </div>
 }

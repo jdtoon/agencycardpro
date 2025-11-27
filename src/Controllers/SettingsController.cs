@@ -24,9 +24,24 @@ public class SettingsController : SwapController
     // ===== MAIN SETTINGS PAGE =====
     
     [HttpGet]
-    public IActionResult Index(string tab = "room-types")
+    public IActionResult Index(string tab = "room-types", string? categoryType = null)
     {
         ViewData["ActiveTab"] = tab;
+        
+        // Handle rate category type for the rate-categories tab
+        if (tab == "rate-categories")
+        {
+            var type = categoryType?.ToLower() switch
+            {
+                "flight" => InventoryType.Flight,
+                "excursion" => InventoryType.Excursion,
+                "transfer" => InventoryType.Transfer,
+                "visa" => InventoryType.Visa,
+                _ => InventoryType.Flight
+            };
+            ViewData["RateCategoryType"] = type;
+        }
+        
         return SwapView();
     }
 
@@ -532,5 +547,141 @@ public class SettingsController : SwapController
         await _context.SaveChangesAsync();
 
         return SwapEvent(AppEvents.Settings.Supplier.Deleted).Build();
+    }
+
+    // ===== RATE CATEGORIES =====
+    
+    [HttpGet]
+    public async Task<IActionResult> RateCategories(InventoryType? type = null)
+    {
+        // Default to Flight if no type specified
+        var filterType = type ?? InventoryType.Flight;
+        
+        var items = await _context.RateCategories
+            .Where(x => x.ForType == filterType)
+            .OrderBy(x => x.SortOrder)
+            .ToListAsync();
+            
+        ViewData["CurrentType"] = filterType;
+        return PartialView("_RateCategoriesList", items);
+    }
+
+    [HttpGet]
+    public IActionResult CreateRateCategory(InventoryType type)
+    {
+        return PartialView("_RateCategoryModal", new RateCategory 
+        { 
+            Code = "", 
+            Name = "", 
+            ForType = type 
+        });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> CreateRateCategory(RateCategory model)
+    {
+        if (string.IsNullOrWhiteSpace(model.Code))
+        {
+            return SwapResponse()
+                .WithErrorToast("Code is required")
+                .Build();
+        }
+
+        if (string.IsNullOrWhiteSpace(model.Name))
+        {
+            return SwapResponse()
+                .WithErrorToast("Name is required")
+                .Build();
+        }
+
+        // Check for duplicate code within the same type
+        if (await _context.RateCategories.AnyAsync(x => x.ForType == model.ForType && x.Code == model.Code.ToUpper()))
+        {
+            return SwapResponse()
+                .WithErrorToast("A category with this code already exists for this type")
+                .Build();
+        }
+
+        model.Code = model.Code.ToUpper();
+        var maxOrder = await _context.RateCategories
+            .Where(x => x.ForType == model.ForType)
+            .MaxAsync(x => (int?)x.SortOrder) ?? 0;
+        model.SortOrder = maxOrder + 1;
+        
+        _context.RateCategories.Add(model);
+        await _context.SaveChangesAsync();
+
+        return SwapEvent(AppEvents.Settings.Ratecategory.Created).Build();
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> EditRateCategory(int id)
+    {
+        var item = await _context.RateCategories.FindAsync(id);
+        if (item == null) return NotFound();
+        return PartialView("_RateCategoryModal", item);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> EditRateCategory(RateCategory model)
+    {
+        var item = await _context.RateCategories.FindAsync(model.Id);
+        if (item == null) return NotFound();
+
+        // Check for duplicate code within the same type (excluding self)
+        if (await _context.RateCategories.AnyAsync(x => x.ForType == item.ForType && x.Code == model.Code.ToUpper() && x.Id != model.Id))
+        {
+            return SwapResponse()
+                .WithErrorToast("A category with this code already exists for this type")
+                .Build();
+        }
+
+        item.Code = model.Code.ToUpper();
+        item.Name = model.Name;
+        item.Description = model.Description;
+        item.Capacity = model.Capacity;
+        item.IsActive = model.IsActive;
+        
+        await _context.SaveChangesAsync();
+
+        return SwapEvent(AppEvents.Settings.Ratecategory.Updated).Build();
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> DeleteRateCategory(int id)
+    {
+        var item = await _context.RateCategories.FindAsync(id);
+        if (item == null) return NotFound();
+
+        // Check if in use
+        var inUse = await _context.RoomRates.AnyAsync(r => r.RateCategoryId == id);
+        if (inUse)
+        {
+            return SwapResponse()
+                .WithErrorToast("Cannot delete - category is in use by rate cards")
+                .Build();
+        }
+
+        _context.RateCategories.Remove(item);
+        await _context.SaveChangesAsync();
+
+        return SwapEvent(AppEvents.Settings.Ratecategory.Deleted).Build();
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> ReorderRateCategories([FromBody] List<int> ids)
+    {
+        var items = await _context.RateCategories
+            .Where(x => ids.Contains(x.Id))
+            .ToListAsync();
+
+        for (int i = 0; i < ids.Count; i++)
+        {
+            var item = items.FirstOrDefault(x => x.Id == ids[i]);
+            if (item != null) item.SortOrder = i + 1;
+        }
+
+        await _context.SaveChangesAsync();
+        return Ok();
     }
 }

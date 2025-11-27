@@ -43,7 +43,7 @@ Travel agencies managing hotel contracts face a daily nightmare:
 4. [Phase 1: Foundation & Inventory (Completed)](#phase-1-foundation--inventory-completed)
 5. [Phase 2: Master Data Expansion (Completed)](#phase-2-master-data-expansion-completed)
 6. [Phase 3: Rate Card Engine (Completed)](#phase-3-rate-card-engine-completed)
-7. [Phase 3.5: Rate Category Master Data (Next Up)](#phase-35-rate-category-master-data-next-up)
+7. [Phase 3.5: Rate Category Master Data (Completed)](#phase-35-rate-category-master-data-completed)
 8. [Phase 4: Quote Builder & PDF Engine](#phase-4-quote-builder--pdf-engine)
 9. [Phase 5: Currency & Pricing Engine](#phase-5-currency--pricing-engine)
 10. [Phase 6: Agency Branding & White-Label](#phase-6-agency-branding--white-label)
@@ -67,7 +67,7 @@ Travel agencies managing hotel contracts face a daily nightmare:
 | Swap.Htmx Integration | ✅ Done | Event-driven reactive UI |
 | Inventory CRUD | ✅ Done | Hotels, Flights, Excursions with DTOs |
 | Event System | ✅ Done | `AppEvents` for centralized triggers |
-| Master Data | ✅ Done | Destinations, Suppliers, Room Types, Meal Plans, Currencies |
+| Master Data | ✅ Done | Destinations, Suppliers, Room Types, Meal Plans, Currencies, Rate Categories |
 | Settings UI | ✅ Done | Full CRUD for all master data entities |
 | Rate Card UI | ✅ Done | Full CRUD with interactive grid editor, multi-type support |
 | Quote Entity | ⚠️ Partial | Basic model, PDF scaffolded, no UI polish |
@@ -76,8 +76,6 @@ Travel agencies managing hotel contracts face a daily nightmare:
 ### 🟡 Remaining Gaps
 | Gap | Impact | Priority |
 |-----|--------|----------|
-| Missing Inventory Types (Transfers, Visas) | Cannot price complete packages | 🟠 High |
-| Rate Category Master Data (Flight Classes, etc.) | Cannot manage non-hotel rate rows | 🟠 High |
 | No Quote Builder UI | Cannot generate branded PDFs | 🔴 Critical |
 | No Agency Branding | Cannot white-label | 🟡 Medium |
 | No Authentication | Insecure | 🟠 Required for production |
@@ -91,7 +89,7 @@ Travel agencies managing hotel contracts face a daily nightmare:
 │ Inventory - Core       │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
 │ Master Data (Settings) │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
 │ Rate Cards - Hotels    │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
-│ Rate Cards - Other     │ ✅ 90%  │ ✅ 90%     │ ⚠️ Needs Meta│
+│ Rate Cards - Other     │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
 │ Quote Builder          │ ⚠️ 40%  │ ⚠️ 20%     │ ⚠️ Basic    │
 │ Currency Conversion    │ ⚠️ 60%  │ ❌ 0%      │ ❌ None     │
 │ Agency Settings        │ ❌ 0%   │ ❌ 0%      │ ❌ None     │
@@ -501,13 +499,84 @@ The `RateGrid` action checks `InventoryItem.Type` and returns either `_RateGrid.
 
 ---
 
-## Phase 3.5: Rate Category Master Data (Next Up)
+## Phase 3.5: Rate Category Master Data (Completed)
 
 **Goal:** Add master data entities for non-hotel rate categories, similar to how Room Types work for Hotels.
 
-### Why This Is Needed
+### ✅ Implementation Summary
 
-Currently, non-hotel inventory types use a simplified single-rate-per-season model. But real-world pricing needs categories:
+Implemented a unified `RateCategory` entity instead of separate entities per inventory type:
+
+```csharp
+public class RateCategory
+{
+    public int Id { get; set; }
+    public InventoryType ForType { get; set; }    // Flight, Excursion, Transfer, Visa
+    public required string Code { get; set; }     // "ECO", "ADT", "SDN", "STD"
+    public required string Name { get; set; }     // "Economy Class", "Adult", etc.
+    public string? Description { get; set; }
+    public int? Capacity { get; set; }            // For vehicles only
+    public int SortOrder { get; set; }
+    public bool IsActive { get; set; } = true;
+}
+```
+
+### ✅ Completed Tasks
+
+**Database & Entities:**
+- [x] Created unified `RateCategory` entity with `ForType` discriminator
+- [x] Added `RateCategoryId` nullable FK to `RoomRate` entity
+- [x] Migration `20251127063410_AddRateCategories` with seed data:
+  - ✈️ **Flights:** Economy, Premium Economy, Business, First Class
+  - 🎯 **Excursions:** Adult, Child, Infant, Senior, Private Tour
+  - 🚐 **Transfers:** Sedan (3 pax), SUV (5 pax), Van (7 pax), Minibus (14 pax), Coach (45 pax), Luxury
+  - 📄 **Visas:** Standard, Express, Urgent, VIP Service
+
+**Settings UI:**
+- [x] Added "📊 Rate Categories" tab to Settings page
+- [x] Sub-tabs for each inventory type (Flights, Excursions, Transfers, Visas)
+- [x] Full CRUD with context-aware labels and placeholders
+- [x] Events: `settings.ratecategory.created/updated/deleted`
+
+**Rate Grid Updates:**
+- [x] Updated `_RateGridSimple.cshtml` to show category rows × season columns
+- [x] Categories displayed with Code badge, Name, Description, and Capacity
+- [x] Include/exclude checkboxes per category per season
+- [x] Auto-save on blur for rate inputs
+- [x] Updated `RateCardController.CreateSeason` to create rates for all active categories
+- [x] Added `ToggleRateIncluded` endpoint for category rates
+- [x] Updated `UpdateSimpleRate` to accept `rateCategoryId`
+
+### 📁 Files Created/Updated
+
+**New Files:**
+- `Data/Entities/RateCategory.cs` — Unified category entity
+- `Views/Settings/_RateCategoriesList.cshtml` — Category list table
+- `Views/Settings/_RateCategoryModal.cshtml` — Create/edit modal
+
+**Updated Files:**
+- `Data/Entities/RateCard.cs` — Added `RateCategoryId` to `RoomRate`
+- `Data/AppDbContext.cs` — Added `DbSet<RateCategory>`, configurations, seed data
+- `Events/AppEvents.cs` — Added rate category events
+- `Events/SettingsEventConfig.cs` — Added toast handlers
+- `Controllers/SettingsController.cs` — Added category CRUD endpoints
+- `Controllers/RateCardController.cs` — Updated for category-based rates
+- `Views/Settings/Index.cshtml` — Added Rate Categories tab with sub-tabs
+- `Views/RateCard/_RateGridSimple.cshtml` — Category-based grid layout
+- `wwwroot/css/app.css` — Added sub-tabs and card-subheader styles
+
+---
+
+### 📝 Legacy Notes (Original Specification)
+
+The original plan considered separate entities per type (FlightClass, VehicleType, etc.), but the unified approach was chosen for:
+- Simpler queries and maintenance
+- Single table with `ForType` discriminator
+- Easier to add new inventory types in the future
+
+### Why This Was Needed
+
+Previously, non-hotel inventory types used a simplified single-rate-per-season model. Real-world pricing needs categories:
 
 | Inventory Type | Categories Needed | Example Values |
 |---------------|-------------------|----------------|

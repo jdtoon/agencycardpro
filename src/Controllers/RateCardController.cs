@@ -171,6 +171,9 @@ public class RateCardController : SwapController
             .Include(r => r.Seasons.OrderBy(s => s.SortOrder))
                 .ThenInclude(s => s.Rates)
                     .ThenInclude(r => r.RoomType)
+            .Include(r => r.Seasons)
+                .ThenInclude(s => s.Rates)
+                    .ThenInclude(r => r.RateCategory)
             .FirstOrDefaultAsync(r => r.Id == id);
 
         if (rateCard == null) return NotFound();
@@ -186,7 +189,13 @@ public class RateCardController : SwapController
             return PartialView("_RateGrid", rateCard);
         }
         
-        // For all other inventory types, use the simplified grid
+        // For non-hotel types, get the appropriate rate categories
+        var inventoryType = rateCard.InventoryItem?.Type ?? InventoryType.Other;
+        ViewData["RateCategories"] = await _context.RateCategories
+            .Where(c => c.ForType == inventoryType && c.IsActive)
+            .OrderBy(c => c.SortOrder)
+            .ToListAsync();
+        
         return PartialView("_RateGridSimple", rateCard);
     }
 
@@ -247,7 +256,7 @@ public class RateCardController : SwapController
             .FirstOrDefaultAsync(r => r.Id == model.RateCardId);
         
         // For Hotels: Create empty rates for all active room types
-        // For other types: Create a single rate entry (using RoomTypeId = 0 or first room type as placeholder)
+        // For other types: Create rates for all active rate categories of that type
         if (rateCard?.InventoryItem?.Type == InventoryType.Hotel)
         {
             var roomTypes = await _context.RoomTypes.Where(r => r.IsActive).ToListAsync();
@@ -264,14 +273,24 @@ public class RateCardController : SwapController
         }
         else
         {
-            // For non-hotels, create a single rate entry using first room type as placeholder
-            var firstRoomType = await _context.RoomTypes.FirstOrDefaultAsync();
-            if (firstRoomType != null)
+            // For non-hotels, create rates for all active rate categories of that type
+            var inventoryType = rateCard?.InventoryItem?.Type ?? InventoryType.Other;
+            var categories = await _context.RateCategories
+                .Where(c => c.ForType == inventoryType && c.IsActive)
+                .OrderBy(c => c.SortOrder)
+                .ToListAsync();
+            
+            // Get a placeholder room type (required by FK constraint)
+            var placeholderRoomType = await _context.RoomTypes.FirstOrDefaultAsync();
+            var roomTypeId = placeholderRoomType?.Id ?? 1;
+            
+            foreach (var category in categories)
             {
                 _context.RoomRates.Add(new RoomRate
                 {
                     RateSeasonId = model.Id,
-                    RoomTypeId = firstRoomType.Id,  // Placeholder - not displayed for non-hotels
+                    RoomTypeId = roomTypeId,      // Placeholder - not displayed for non-hotels
+                    RateCategoryId = category.Id, // The actual category
                     WeekdayRate = 0,
                     IsIncluded = true
                 });
@@ -418,6 +437,52 @@ public class RateCardController : SwapController
 
         return SwapEvent(AppEvents.Ratecard.Season.Updated).Build();  // Refresh grid
     }
+
+    /// <summary>
+    /// Toggle included status for a rate category rate (non-hotel types)
+    /// </summary>
+    [HttpPost]
+    public async Task<IActionResult> ToggleRateIncluded(int seasonId, int rateCategoryId)
+    {
+        var rate = await _context.RoomRates
+            .Include(r => r.Season)
+            .FirstOrDefaultAsync(r => r.RateSeasonId == seasonId && r.RateCategoryId == rateCategoryId);
+
+        if (rate == null)
+        {
+            // Create new rate if it doesn't exist
+            var placeholderRoomType = await _context.RoomTypes.FirstOrDefaultAsync();
+            rate = new RoomRate
+            {
+                RateSeasonId = seasonId,
+                RoomTypeId = placeholderRoomType?.Id ?? 1,
+                RateCategoryId = rateCategoryId,
+                WeekdayRate = 0,
+                IsIncluded = true
+            };
+            _context.RoomRates.Add(rate);
+        }
+        else
+        {
+            rate.IsIncluded = !rate.IsIncluded;
+        }
+
+        await _context.SaveChangesAsync();
+
+        // Update parent timestamp
+        var season = await _context.RateSeasons.FindAsync(seasonId);
+        if (season != null)
+        {
+            var rateCard = await _context.RateCards.FindAsync(season.RateCardId);
+            if (rateCard != null)
+            {
+                rateCard.UpdatedAt = DateTime.UtcNow;
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        return SwapEvent(AppEvents.Ratecard.Rate.Changed).Build();
+    }
     
     [HttpPost]
     public async Task<IActionResult> UpdateRateField(int seasonId, int roomTypeId, string field, decimal? value)
@@ -465,14 +530,25 @@ public class RateCardController : SwapController
     }
 
     /// <summary>
-    /// Updates a single rate for non-hotel inventory types (simplified grid)
+    /// Updates a single rate for non-hotel inventory types (category-based grid)
     /// </summary>
     [HttpPost]
-    public async Task<IActionResult> UpdateSimpleRate(int seasonId, decimal rate)
+    public async Task<IActionResult> UpdateSimpleRate(int seasonId, int? rateCategoryId, decimal rate)
     {
-        // Get the first rate for this season (non-hotels only have one rate per season)
-        var existingRate = await _context.RoomRates
-            .FirstOrDefaultAsync(r => r.RateSeasonId == seasonId);
+        RoomRate? existingRate;
+        
+        if (rateCategoryId.HasValue)
+        {
+            // Find rate by season and category
+            existingRate = await _context.RoomRates
+                .FirstOrDefaultAsync(r => r.RateSeasonId == seasonId && r.RateCategoryId == rateCategoryId);
+        }
+        else
+        {
+            // Legacy: Get the first rate for this season (backward compatibility)
+            existingRate = await _context.RoomRates
+                .FirstOrDefaultAsync(r => r.RateSeasonId == seasonId);
+        }
 
         if (existingRate == null)
         {
@@ -487,6 +563,7 @@ public class RateCardController : SwapController
             {
                 RateSeasonId = seasonId,
                 RoomTypeId = firstRoomType.Id,
+                RateCategoryId = rateCategoryId,
                 WeekdayRate = rate,
                 IsIncluded = true
             };

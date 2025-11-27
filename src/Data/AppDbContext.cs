@@ -15,6 +15,7 @@ public class AppDbContext : DbContext
     public DbSet<Currency> Currencies { get; set; }
     public DbSet<Destination> Destinations { get; set; }
     public DbSet<Supplier> Suppliers { get; set; }
+    public DbSet<RateCategory> RateCategories { get; set; }
     
     // Core Entities
     public DbSet<InventoryItem> InventoryItems { get; set; }
@@ -118,12 +119,24 @@ public class AppDbContext : DbContext
             .OnDelete(DeleteBehavior.SetNull);
             
         modelBuilder.Entity<RoomRate>()
+            .HasOne(x => x.RateCategory)
+            .WithMany(x => x.RoomRates)
+            .HasForeignKey(x => x.RateCategoryId)
+            .OnDelete(DeleteBehavior.Restrict);
+            
+        modelBuilder.Entity<RoomRate>()
             .Property(x => x.WeekdayRate)
             .HasPrecision(18, 2);
             
         modelBuilder.Entity<RoomRate>()
             .Property(x => x.WeekendRate)
             .HasPrecision(18, 2);
+
+        // === RATE CATEGORIES ===
+        
+        modelBuilder.Entity<RateCategory>()
+            .HasIndex(x => new { x.ForType, x.Code })
+            .IsUnique();
 
         // === QUOTES ===
 
@@ -182,6 +195,36 @@ public class AppDbContext : DbContext
             new Currency { Id = 7, Code = "INR", Name = "Indian Rupee", Symbol = "₹", ExchangeRate = 4.6m },
             new Currency { Id = 8, Code = "PKR", Name = "Pakistani Rupee", Symbol = "₨", ExchangeRate = 15.3m },
             new Currency { Id = 9, Code = "EGP", Name = "Egyptian Pound", Symbol = "E£", ExchangeRate = 1.7m }
+        );
+        
+        // Seed rate categories for non-hotel inventory types
+        modelBuilder.Entity<RateCategory>().HasData(
+            // Flight Classes
+            new RateCategory { Id = 1, ForType = InventoryType.Flight, Code = "ECO", Name = "Economy Class", SortOrder = 1 },
+            new RateCategory { Id = 2, ForType = InventoryType.Flight, Code = "PRM", Name = "Premium Economy", SortOrder = 2 },
+            new RateCategory { Id = 3, ForType = InventoryType.Flight, Code = "BUS", Name = "Business Class", SortOrder = 3 },
+            new RateCategory { Id = 4, ForType = InventoryType.Flight, Code = "FST", Name = "First Class", SortOrder = 4 },
+            
+            // Excursion Ticket Types
+            new RateCategory { Id = 5, ForType = InventoryType.Excursion, Code = "ADT", Name = "Adult", Description = "12+ years", SortOrder = 1 },
+            new RateCategory { Id = 6, ForType = InventoryType.Excursion, Code = "CHD", Name = "Child", Description = "2-11 years", SortOrder = 2 },
+            new RateCategory { Id = 7, ForType = InventoryType.Excursion, Code = "INF", Name = "Infant", Description = "0-2 years", SortOrder = 3 },
+            new RateCategory { Id = 8, ForType = InventoryType.Excursion, Code = "SNR", Name = "Senior", Description = "60+ years", SortOrder = 4 },
+            new RateCategory { Id = 9, ForType = InventoryType.Excursion, Code = "PVT", Name = "Private Tour", Description = "Exclusive private tour", SortOrder = 5 },
+            
+            // Transfer Vehicle Types
+            new RateCategory { Id = 10, ForType = InventoryType.Transfer, Code = "SDN", Name = "Sedan", Description = "Standard sedan car", Capacity = 3, SortOrder = 1 },
+            new RateCategory { Id = 11, ForType = InventoryType.Transfer, Code = "SUV", Name = "SUV", Description = "Sport utility vehicle", Capacity = 5, SortOrder = 2 },
+            new RateCategory { Id = 12, ForType = InventoryType.Transfer, Code = "VAN", Name = "Van", Description = "Passenger van", Capacity = 7, SortOrder = 3 },
+            new RateCategory { Id = 13, ForType = InventoryType.Transfer, Code = "MNB", Name = "Minibus", Description = "Mini coach", Capacity = 14, SortOrder = 4 },
+            new RateCategory { Id = 14, ForType = InventoryType.Transfer, Code = "BUS", Name = "Coach", Description = "Full-size coach bus", Capacity = 45, SortOrder = 5 },
+            new RateCategory { Id = 15, ForType = InventoryType.Transfer, Code = "LUX", Name = "Luxury", Description = "Premium luxury vehicle", Capacity = 3, SortOrder = 6 },
+            
+            // Visa Processing Types
+            new RateCategory { Id = 16, ForType = InventoryType.Visa, Code = "STD", Name = "Standard", Description = "Normal processing (5-7 days)", SortOrder = 1 },
+            new RateCategory { Id = 17, ForType = InventoryType.Visa, Code = "EXP", Name = "Express", Description = "Fast processing (2-3 days)", SortOrder = 2 },
+            new RateCategory { Id = 18, ForType = InventoryType.Visa, Code = "URG", Name = "Urgent", Description = "Rush processing (24-48 hours)", SortOrder = 3 },
+            new RateCategory { Id = 19, ForType = InventoryType.Visa, Code = "VIP", Name = "VIP Service", Description = "Premium concierge service", SortOrder = 4 }
         );
     }
 }

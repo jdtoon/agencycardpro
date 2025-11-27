@@ -1,6 +1,25 @@
 @{
     ViewData["Title"] = "Settings";
     var activeTab = ViewData["ActiveTab"]?.ToString() ?? "room-types";
+    
+    // Rate category type variables
+    var currentCategoryType = (AgencyCardPro.Data.Entities.InventoryType)(ViewData["RateCategoryType"] ?? AgencyCardPro.Data.Entities.InventoryType.Flight);
+    var categoryTypeLabel = currentCategoryType switch
+    {
+        AgencyCardPro.Data.Entities.InventoryType.Flight => "Fare Classes",
+        AgencyCardPro.Data.Entities.InventoryType.Excursion => "Ticket Types",
+        AgencyCardPro.Data.Entities.InventoryType.Transfer => "Vehicle Types",
+        AgencyCardPro.Data.Entities.InventoryType.Visa => "Processing Types",
+        _ => "Categories"
+    };
+    var categorySingular = currentCategoryType switch
+    {
+        AgencyCardPro.Data.Entities.InventoryType.Flight => "Fare Class",
+        AgencyCardPro.Data.Entities.InventoryType.Excursion => "Ticket Type",
+        AgencyCardPro.Data.Entities.InventoryType.Transfer => "Vehicle Type",
+        AgencyCardPro.Data.Entities.InventoryType.Visa => "Processing Type",
+        _ => "Category"
+    };
 }
 
 <header>
@@ -16,6 +35,12 @@
                hx-target=".main-content"
                hx-push-url="true">
                 🛏️ Room Types
+            </a>
+            <a class="settings-nav-item @(activeTab == "rate-categories" ? "active" : "")"
+               hx-get="@Url.Action("Index", new { tab = "rate-categories" })"
+               hx-target=".main-content"
+               hx-push-url="true">
+                📊 Rate Categories
             </a>
             <a class="settings-nav-item @(activeTab == "meal-plans" ? "active" : "")"
                hx-get="@Url.Action("Index", new { tab = "meal-plans" })"
@@ -61,6 +86,55 @@
                         <div id="room-types-list"
                              hx-get="@Url.Action("RoomTypes")"
                              hx-trigger="load, settings.roomtype.created from:body, settings.roomtype.updated from:body, settings.roomtype.deleted from:body"
+                             hx-swap="innerHTML">
+                            <div class="loading-placeholder">Loading...</div>
+                        </div>
+                    </div>
+                    break;
+
+                case "rate-categories":
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Rate Categories</h3>
+                        </div>
+                        <div class="sub-tabs">
+                            <button class="sub-tab @(currentCategoryType == AgencyCardPro.Data.Entities.InventoryType.Flight ? "active" : "")"
+                                    hx-get="@Url.Action("Index", new { tab = "rate-categories", categoryType = "Flight" })"
+                                    hx-target=".main-content"
+                                    hx-push-url="true">
+                                ✈️ Flights
+                            </button>
+                            <button class="sub-tab @(currentCategoryType == AgencyCardPro.Data.Entities.InventoryType.Excursion ? "active" : "")"
+                                    hx-get="@Url.Action("Index", new { tab = "rate-categories", categoryType = "Excursion" })"
+                                    hx-target=".main-content"
+                                    hx-push-url="true">
+                                🎯 Excursions
+                            </button>
+                            <button class="sub-tab @(currentCategoryType == AgencyCardPro.Data.Entities.InventoryType.Transfer ? "active" : "")"
+                                    hx-get="@Url.Action("Index", new { tab = "rate-categories", categoryType = "Transfer" })"
+                                    hx-target=".main-content"
+                                    hx-push-url="true">
+                                🚐 Transfers
+                            </button>
+                            <button class="sub-tab @(currentCategoryType == AgencyCardPro.Data.Entities.InventoryType.Visa ? "active" : "")"
+                                    hx-get="@Url.Action("Index", new { tab = "rate-categories", categoryType = "Visa" })"
+                                    hx-target=".main-content"
+                                    hx-push-url="true">
+                                📄 Visas
+                            </button>
+                        </div>
+                        <div class="card-subheader">
+                            <h4>@categoryTypeLabel</h4>
+                            <button class="btn btn-primary"
+                                    hx-get="@Url.Action("CreateRateCategory", new { type = currentCategoryType })"
+                                    hx-target="#modal-container"
+                                    hx-swap="innerHTML">
+                                + Add @categorySingular
+                            </button>
+                        </div>
+                        <div id="rate-categories-list"
+                             hx-get="@Url.Action("RateCategories", new { type = currentCategoryType })"
+                             hx-trigger="load, settings.ratecategory.created from:body, settings.ratecategory.updated from:body, settings.ratecategory.deleted from:body"
                              hx-swap="innerHTML">
                             <div class="loading-placeholder">Loading...</div>
                         </div>

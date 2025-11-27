@@ -466,6 +466,237 @@ namespace AgencyCardPro.Migrations
                     b.ToTable("RateCards");
                 });
 
+            modelBuilder.Entity("AgencyCardPro.Data.Entities.RateCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("Capacity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ForType")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ForType", "Code")
+                        .IsUnique();
+
+                    b.ToTable("RateCategories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "ECO",
+                            ForType = 1,
+                            IsActive = true,
+                            Name = "Economy Class",
+                            SortOrder = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "PRM",
+                            ForType = 1,
+                            IsActive = true,
+                            Name = "Premium Economy",
+                            SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "BUS",
+                            ForType = 1,
+                            IsActive = true,
+                            Name = "Business Class",
+                            SortOrder = 3
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Code = "FST",
+                            ForType = 1,
+                            IsActive = true,
+                            Name = "First Class",
+                            SortOrder = 4
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Code = "ADT",
+                            Description = "12+ years",
+                            ForType = 2,
+                            IsActive = true,
+                            Name = "Adult",
+                            SortOrder = 1
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Code = "CHD",
+                            Description = "2-11 years",
+                            ForType = 2,
+                            IsActive = true,
+                            Name = "Child",
+                            SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Code = "INF",
+                            Description = "0-2 years",
+                            ForType = 2,
+                            IsActive = true,
+                            Name = "Infant",
+                            SortOrder = 3
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Code = "SNR",
+                            Description = "60+ years",
+                            ForType = 2,
+                            IsActive = true,
+                            Name = "Senior",
+                            SortOrder = 4
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Code = "PVT",
+                            Description = "Exclusive private tour",
+                            ForType = 2,
+                            IsActive = true,
+                            Name = "Private Tour",
+                            SortOrder = 5
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Capacity = 3,
+                            Code = "SDN",
+                            Description = "Standard sedan car",
+                            ForType = 3,
+                            IsActive = true,
+                            Name = "Sedan",
+                            SortOrder = 1
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Capacity = 5,
+                            Code = "SUV",
+                            Description = "Sport utility vehicle",
+                            ForType = 3,
+                            IsActive = true,
+                            Name = "SUV",
+                            SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = 12,
+                            Capacity = 7,
+                            Code = "VAN",
+                            Description = "Passenger van",
+                            ForType = 3,
+                            IsActive = true,
+                            Name = "Van",
+                            SortOrder = 3
+                        },
+                        new
+                        {
+                            Id = 13,
+                            Capacity = 14,
+                            Code = "MNB",
+                            Description = "Mini coach",
+                            ForType = 3,
+                            IsActive = true,
+                            Name = "Minibus",
+                            SortOrder = 4
+                        },
+                        new
+                        {
+                            Id = 14,
+                            Capacity = 45,
+                            Code = "BUS",
+                            Description = "Full-size coach bus",
+                            ForType = 3,
+                            IsActive = true,
+                            Name = "Coach",
+                            SortOrder = 5
+                        },
+                        new
+                        {
+                            Id = 15,
+                            Capacity = 3,
+                            Code = "LUX",
+                            Description = "Premium luxury vehicle",
+                            ForType = 3,
+                            IsActive = true,
+                            Name = "Luxury",
+                            SortOrder = 6
+                        },
+                        new
+                        {
+                            Id = 16,
+                            Code = "STD",
+                            Description = "Normal processing (5-7 days)",
+                            ForType = 4,
+                            IsActive = true,
+                            Name = "Standard",
+                            SortOrder = 1
+                        },
+                        new
+                        {
+                            Id = 17,
+                            Code = "EXP",
+                            Description = "Fast processing (2-3 days)",
+                            ForType = 4,
+                            IsActive = true,
+                            Name = "Express",
+                            SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = 18,
+                            Code = "URG",
+                            Description = "Rush processing (24-48 hours)",
+                            ForType = 4,
+                            IsActive = true,
+                            Name = "Urgent",
+                            SortOrder = 3
+                        },
+                        new
+                        {
+                            Id = 19,
+                            Code = "VIP",
+                            Description = "Premium concierge service",
+                            ForType = 4,
+                            IsActive = true,
+                            Name = "VIP Service",
+                            SortOrder = 4
+                        });
+                });
+
             modelBuilder.Entity("AgencyCardPro.Data.Entities.RateSeason", b =>
                 {
                     b.Property<int>("Id")
@@ -513,6 +744,9 @@ namespace AgencyCardPro.Migrations
                     b.Property<int?>("MealPlanId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("RateCategoryId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("RateSeasonId")
                         .HasColumnType("INTEGER");
 
@@ -530,6 +764,8 @@ namespace AgencyCardPro.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("MealPlanId");
+
+                    b.HasIndex("RateCategoryId");
 
                     b.HasIndex("RateSeasonId");
 
@@ -729,6 +965,11 @@ namespace AgencyCardPro.Migrations
                         .HasForeignKey("MealPlanId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("AgencyCardPro.Data.Entities.RateCategory", "RateCategory")
+                        .WithMany("RoomRates")
+                        .HasForeignKey("RateCategoryId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("AgencyCardPro.Data.Entities.RateSeason", "Season")
                         .WithMany("Rates")
                         .HasForeignKey("RateSeasonId")
@@ -742,6 +983,8 @@ namespace AgencyCardPro.Migrations
                         .IsRequired();
 
                     b.Navigation("MealPlan");
+
+                    b.Navigation("RateCategory");
 
                     b.Navigation("RoomType");
 
@@ -773,6 +1016,11 @@ namespace AgencyCardPro.Migrations
             modelBuilder.Entity("AgencyCardPro.Data.Entities.RateCard", b =>
                 {
                     b.Navigation("Seasons");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Data.Entities.RateCategory", b =>
+                {
+                    b.Navigation("RoomRates");
                 });
 
             modelBuilder.Entity("AgencyCardPro.Data.Entities.RateSeason", b =>

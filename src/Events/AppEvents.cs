@@ -51,6 +51,11 @@ public static partial class AppEvents
     public const string Settings_Supplier_Updated = "settings.supplier.updated";
     public const string Settings_Supplier_Deleted = "settings.supplier.deleted";
     
+    // Settings - Rate Categories
+    public const string Settings_Ratecategory_Created = "settings.ratecategory.created";
+    public const string Settings_Ratecategory_Updated = "settings.ratecategory.updated";
+    public const string Settings_Ratecategory_Deleted = "settings.ratecategory.deleted";
+    
     // Legacy
     public const string User_Clicked = "user.clicked";
 }

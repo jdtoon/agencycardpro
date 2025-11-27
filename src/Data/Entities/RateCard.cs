@@ -53,7 +53,8 @@ public class RoomRate
 {
     public int Id { get; set; }
     public int RateSeasonId { get; set; }
-    public int RoomTypeId { get; set; }           // FK to RoomType
+    public int RoomTypeId { get; set; }           // FK to RoomType (Hotels)
+    public int? RateCategoryId { get; set; }      // FK to RateCategory (non-Hotels: Flights, Transfers, etc.)
     public int? MealPlanId { get; set; }          // Override meal plan (optional)
     
     // Pricing
@@ -64,5 +65,6 @@ public class RoomRate
     // Navigation properties
     public RateSeason? Season { get; set; }
     public RoomType? RoomType { get; set; }
+    public RateCategory? RateCategory { get; set; }
     public MealPlan? MealPlan { get; set; }
 }

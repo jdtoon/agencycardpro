@@ -53,5 +53,15 @@ public class SettingsEventConfig : ISwapEventConfiguration
 
         events.When(AppEvents.Settings.Supplier.Deleted)
               .SuccessToast("Supplier deleted!");
+
+        // Rate Categories
+        events.When(AppEvents.Settings.Ratecategory.Created)
+              .SuccessToast("Rate category added!");
+
+        events.When(AppEvents.Settings.Ratecategory.Updated)
+              .SuccessToast("Rate category updated!");
+
+        events.When(AppEvents.Settings.Ratecategory.Deleted)
+              .SuccessToast("Rate category deleted!");
     }
 }

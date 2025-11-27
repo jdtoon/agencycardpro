@@ -1,7 +1,10 @@
+@using AgencyCardPro.Data.Entities
 @model List<AgencyCardPro.ViewDtos.RateCardSelectorDto>
 @{
     var selectedIds = ViewData["SelectedIds"] as List<int> ?? new List<int>();
     var searchTerm = ViewData["SearchTerm"] as string ?? "";
+    var totalCount = Model.Count;
+    var activeCount = Model.Count(x => x.Status == RateCardStatus.Active);
 }
 
 @if (!Model.Any())
@@ -14,18 +17,29 @@
         }
         else
         {
-            <p>No active rate cards available.</p>
+            <p>No rate cards available.</p>
             <p style="font-size: 0.875rem;">Create rate cards in the Rate Cards section first.</p>
         }
     </div>
 }
 else
 {
-    <div class="rate-card-selector-list" style="max-height: 300px; overflow-y: auto;">
-        @foreach (var item in Model)
+    <!-- Header with counts -->
+    <div class="rate-card-selector-header-bar">
+        <span class="available-count">@totalCount available</span>
+        @if (totalCount > activeCount)
+        {
+            <span class="active-hint">(@activeCount active)</span>
+        }
+    </div>
+    
+    <!-- Scrollable list -->
+    <div class="rate-card-selector-list">
+        @foreach (var item in Model.OrderByDescending(x => x.Status == RateCardStatus.Active).ThenBy(x => x.InventoryName))
         {
             var isSelected = selectedIds.Contains(item.Id);
-            <label class="rate-card-selector-item @(isSelected ? "selected" : "")">
+            var isInactive = item.Status != RateCardStatus.Active;
+            <label class="rate-card-selector-item @(isSelected ? "selected" : "") @(isInactive ? "inactive" : "")">
                 <input type="checkbox" 
                        name="rateCard" 
                        value="@item.Id" 
@@ -37,6 +51,10 @@ else
                         @if (item.Rating.HasValue)
                         {
                             <span class="rating">@(new string('★', item.Rating.Value))</span>
+                        }
+                        @if (isInactive)
+                        {
+                            <span class="badge badge-secondary" style="font-size: 0.6rem; padding: 0.1rem 0.3rem;">@item.Status</span>
                         }
                     </div>
                     <div class="rate-card-selector-details">
@@ -59,18 +77,57 @@ else
         }
     </div>
     
-    <div class="rate-card-selector-footer" style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border);">
-        <span class="selected-count" style="font-size: 0.875rem; color: var(--text-light);">
-            <span id="selected-count">@selectedIds.Count</span> rate card@(selectedIds.Count != 1 ? "s" : "") selected
+    <!-- Footer with selection count -->
+    <div class="rate-card-selector-footer">
+        <span class="selected-count">
+            <strong id="selected-count">@selectedIds.Count</strong> selected
         </span>
+        @if (totalCount > 5)
+        {
+            <span class="scroll-hint">↑↓ scroll for more</span>
+        }
     </div>
 }
 
 <style>
+    .rate-card-selector-header-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem 0;
+        font-size: 0.75rem;
+        color: var(--text-light);
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 0.5rem;
+    }
+    
+    .rate-card-selector-header-bar .active-hint {
+        color: var(--success);
+    }
+
     .rate-card-selector-list {
         display: flex;
         flex-direction: column;
         gap: 0.5rem;
+        max-height: 320px;
+        overflow-y: auto;
+        padding-right: 0.25rem;
+    }
+    
+    /* Custom scrollbar */
+    .rate-card-selector-list::-webkit-scrollbar {
+        width: 6px;
+    }
+    .rate-card-selector-list::-webkit-scrollbar-track {
+        background: var(--bg-light);
+        border-radius: 3px;
+    }
+    .rate-card-selector-list::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 3px;
+    }
+    .rate-card-selector-list::-webkit-scrollbar-thumb:hover {
+        background: var(--text-light);
     }
     
     .rate-card-selector-item {
@@ -95,9 +152,19 @@ else
         background: var(--primary-light);
     }
     
+    .rate-card-selector-item.inactive {
+        opacity: 0.6;
+    }
+    
+    .rate-card-selector-item.inactive:hover {
+        opacity: 0.8;
+    }
+    
     .rate-card-selector-item input[type="checkbox"] {
         margin-top: 0.25rem;
         accent-color: var(--primary);
+        width: 16px;
+        height: 16px;
     }
     
     .rate-card-selector-content {
@@ -110,6 +177,7 @@ else
         align-items: center;
         gap: 0.5rem;
         margin-bottom: 0.25rem;
+        flex-wrap: wrap;
     }
     
     .rate-card-selector-header .type-icon {
@@ -120,9 +188,6 @@ else
         font-weight: 600;
         font-size: 0.875rem;
         color: var(--text-dark);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
     }
     
     .rate-card-selector-header .rating {
@@ -146,34 +211,56 @@ else
         gap: 0.5rem;
         font-size: 0.75rem;
         color: var(--text-light);
+        flex-wrap: wrap;
     }
     
     .rate-card-selector-meta .badge-outline {
         font-size: 0.625rem;
         padding: 0.125rem 0.375rem;
     }
+    
+    .rate-card-selector-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--border);
+        font-size: 0.875rem;
+    }
+    
+    .rate-card-selector-footer .selected-count {
+        color: var(--text);
+    }
+    
+    .rate-card-selector-footer .scroll-hint {
+        font-size: 0.75rem;
+        color: var(--text-light);
+    }
 </style>
 
 <script>
-    // Update selected count when checkboxes change
-    (function() {
-        const list = document.querySelector('.rate-card-selector-list');
-        if (list) {
-            list.addEventListener('change', function() {
-                const count = list.querySelectorAll('input[type="checkbox"]:checked').length;
-                const countSpan = document.getElementById('selected-count');
-                if (countSpan) countSpan.textContent = count;
-                
-                // Update visual selection state
-                list.querySelectorAll('.rate-card-selector-item').forEach(item => {
-                    const checkbox = item.querySelector('input[type="checkbox"]');
-                    if (checkbox.checked) {
-                        item.classList.add('selected');
-                    } else {
-                        item.classList.remove('selected');
-                    }
-                });
-            });
+(function() {
+    var list = document.querySelector('.rate-card-selector-list');
+    if (!list) return;
+    
+    list.addEventListener('change', function(e) {
+        if (e.target.type !== 'checkbox') return;
+        
+        // Update count display
+        var count = list.querySelectorAll('input[type="checkbox"]:checked').length;
+        var countSpan = document.getElementById('selected-count');
+        if (countSpan) countSpan.textContent = count;
+        
+        // Update visual selection state on the item
+        var item = e.target.closest('.rate-card-selector-item');
+        if (item) {
+            if (e.target.checked) {
+                item.classList.add('selected');
+            } else {
+                item.classList.remove('selected');
+            }
         }
-    })();
+    });
+})();
 </script>

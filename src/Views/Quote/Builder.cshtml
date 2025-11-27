@@ -296,19 +296,31 @@
             }
             selectedInput.value = ids.join(',');
             
-            // Trigger preview refresh via HTMX
+            // Update the footer count display
+            var countSpan = document.getElementById('selected-count');
+            if (countSpan) countSpan.textContent = ids.length;
+            
+            // Trigger preview refresh via HTMX event
             htmx.trigger(previewContainer, 'rateCardsChanged');
         }
     });
     
-    // After rate card list loads, re-check previously selected items
+    // After rate card list loads, re-check previously selected items and update count
     document.body.addEventListener('htmx:afterSwap', function(e) {
         if (e.detail.target.id === 'rate-card-list') {
             var selectedIds = selectedInput.value.split(',').filter(function(id) { return id; });
             for (var i = 0; i < selectedIds.length; i++) {
                 var checkbox = rateCardList.querySelector('input[name="rateCard"][value="' + selectedIds[i] + '"]');
-                if (checkbox) checkbox.checked = true;
+                if (checkbox) {
+                    checkbox.checked = true;
+                    // Also mark the parent item as selected
+                    var item = checkbox.closest('.rate-card-selector-item');
+                    if (item) item.classList.add('selected');
+                }
             }
+            // Update the count display
+            var countSpan = document.getElementById('selected-count');
+            if (countSpan) countSpan.textContent = selectedIds.length;
         }
     });
     

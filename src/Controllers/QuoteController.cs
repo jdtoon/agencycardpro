@@ -95,8 +95,7 @@ public class QuoteController : SwapController
                 .ThenInclude(i => i!.Destination)
             .Include(r => r.DefaultMealPlan)
             .Include(r => r.Seasons)
-            .Where(r => r.Status == RateCardStatus.Active)  // Only active rate cards
-            .AsQueryable();
+            .AsQueryable();  // Show ALL rate cards (with status indicator)
 
         // Filter by type
         if (!string.IsNullOrEmpty(type) && Enum.TryParse<InventoryType>(type, out var inventoryType))

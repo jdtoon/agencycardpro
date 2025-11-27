@@ -1,0 +1,393 @@
+@model AgencyCardPro.ViewDtos.QuotePdfViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Quote @Model.ReferenceNumber</title>
+    <style>
+        @@page {
+            size: A4;
+            margin: 15mm;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 11px;
+            color: #1F2937;
+            line-height: 1.4;
+        }
+        
+        .pdf-page {
+            width: 100%;
+            max-width: 180mm;
+            margin: 0 auto;
+        }
+        
+        .pdf-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 3px solid @Model.PrimaryColor;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .agency-info {
+            max-width: 50%;
+        }
+        
+        .agency-name {
+            font-size: 24px;
+            font-weight: 700;
+            color: @Model.PrimaryColor;
+            margin-bottom: 5px;
+        }
+        
+        .agency-logo {
+            max-height: 50px;
+            max-width: 150px;
+            margin-bottom: 5px;
+        }
+        
+        .agency-contact {
+            font-size: 10px;
+            color: #6B7280;
+        }
+        
+        .quote-info {
+            text-align: right;
+        }
+        
+        .quote-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1F2937;
+        }
+        
+        .quote-ref {
+            font-size: 14px;
+            color: @Model.PrimaryColor;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .quote-meta {
+            font-size: 10px;
+            color: #6B7280;
+        }
+        
+        .quote-client {
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        
+        .quote-client strong {
+            font-size: 14px;
+            color: #1F2937;
+        }
+        
+        /* Inventory Section */
+        .inventory-section {
+            margin-bottom: 25px;
+            page-break-inside: avoid;
+        }
+        
+        .item-header {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #E5E7EB;
+        }
+        
+        .item-image {
+            width: 100px;
+            height: 70px;
+            border-radius: 4px;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: #f3f4f6;
+        }
+        
+        .item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .item-info h3 {
+            font-size: 16px;
+            color: #1F2937;
+            margin-bottom: 3px;
+        }
+        
+        .item-rating {
+            color: #F59E0B;
+            font-size: 11px;
+        }
+        
+        .item-destination {
+            font-size: 11px;
+            color: #6B7280;
+            margin-bottom: 5px;
+        }
+        
+        .meal-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            background: #ECFDF5;
+            color: #047857;
+            font-size: 10px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+        
+        /* Rate Card Block (List Style) */
+        .rate-card-block {
+            border: 1px solid #E5E7EB;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #FAFAFA;
+        }
+        
+        .block-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1F2937;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #E5E7EB;
+        }
+        
+        .block-description {
+            font-size: 10px;
+            color: #6B7280;
+            margin-bottom: 8px;
+        }
+        
+        .rate-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            border-bottom: 1px dotted #E5E7EB;
+        }
+        
+        .rate-list-item:last-child {
+            border-bottom: none;
+        }
+        
+        .season-name {
+            font-size: 10px;
+            color: #4B5563;
+        }
+        
+        .rate-value {
+            font-size: 12px;
+            font-weight: 600;
+            color: #1F2937;
+        }
+        
+        /* Notes */
+        .item-notes {
+            margin-top: 8px;
+            padding: 8px;
+            background: #F9FAFB;
+            border-radius: 4px;
+            font-size: 10px;
+            color: #6B7280;
+        }
+        
+        .quote-notes {
+            margin-top: 20px;
+            padding: 12px;
+            background: #ECFDF5;
+            border-radius: 4px;
+            border-left: 3px solid @Model.PrimaryColor;
+        }
+        
+        .quote-notes strong {
+            font-size: 11px;
+            color: #047857;
+        }
+        
+        /* Rate Info */
+        .rate-info {
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid #E5E7EB;
+            font-size: 9px;
+            color: #9CA3AF;
+        }
+        
+        /* Footer */
+        .pdf-footer {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px solid #E5E7EB;
+            text-align: center;
+            font-size: 9px;
+            color: #9CA3AF;
+        }
+    </style>
+</head>
+<body>
+    <div class="pdf-page">
+        <!-- Header -->
+        <div class="pdf-header">
+            <div class="agency-info">
+                @if (!string.IsNullOrEmpty(Model.AgencyLogoUrl))
+                {
+                    <img src="@Model.AgencyLogoUrl" alt="@Model.AgencyName" class="agency-logo" />
+                }
+                else
+                {
+                    <div class="agency-name">@Model.AgencyName</div>
+                }
+                @if (!string.IsNullOrEmpty(Model.AgencyAddress))
+                {
+                    <div class="agency-contact">@Model.AgencyAddress</div>
+                }
+            </div>
+            <div class="quote-info">
+                <div class="quote-title">RATE QUOTE</div>
+                <div class="quote-ref">@Model.ReferenceNumber</div>
+                <div class="quote-meta">Date: @Model.CreatedAt.ToString("dd MMMM yyyy")</div>
+                <div class="quote-client">
+                    Prepared for:<br />
+                    <strong>@Model.ClientName</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        @foreach (var group in Model.InventoryGroups)
+        {
+            @foreach (var item in group.Items)
+            {
+                <div class="inventory-section">
+                    <!-- Item Header -->
+                    <div class="item-header">
+                        @if (Model.ShowImages && !string.IsNullOrEmpty(item.ImageUrl))
+                        {
+                            <div class="item-image">
+                                <img src="@item.ImageUrl" alt="@item.Name" />
+                            </div>
+                        }
+                        <div class="item-info">
+                            <h3>
+                                @item.Name
+                                @if (item.Rating.HasValue)
+                                {
+                                    <span class="item-rating">@item.StarsDisplay</span>
+                                }
+                            </h3>
+                            @if (!string.IsNullOrEmpty(item.Destination))
+                            {
+                                <div class="item-destination">@item.Destination</div>
+                            }
+                            @if (Model.ShowMealPlan && !string.IsNullOrEmpty(item.MealPlan))
+                            {
+                                <span class="meal-badge">@item.MealPlanCode - @item.MealPlan</span>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Rate List by Room Type / Category -->
+                    @if (item.Type == AgencyCardPro.Data.Entities.InventoryType.Hotel)
+                    {
+                        @foreach (var roomType in item.RoomTypes)
+                        {
+                            <div class="rate-card-block">
+                                <h4 class="block-title">@roomType.Name</h4>
+                                @if (Model.ShowRoomDescriptions && !string.IsNullOrEmpty(roomType.Description))
+                                {
+                                    <p class="block-description">@roomType.Description</p>
+                                }
+                                <div class="rate-list">
+                                    @foreach (var season in item.Seasons)
+                                    {
+                                        var rate = season.Rates.FirstOrDefault(r => r.RoomTypeId == roomType.Id);
+                                        @if (rate != null)
+                                        {
+                                            <div class="rate-list-item">
+                                                <span class="season-name">@season.Name (@season.DateRange)</span>
+                                                <span class="rate-value">@Model.FormatPrice(rate.SellingPrice)</span>
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        @foreach (var category in item.Categories)
+                        {
+                            <div class="rate-card-block">
+                                <h4 class="block-title">@category.Name</h4>
+                                @if (!string.IsNullOrEmpty(category.Description))
+                                {
+                                    <p class="block-description">@category.Description</p>
+                                }
+                                <div class="rate-list">
+                                    @foreach (var seasonRate in category.SeasonRates.Where(sr => sr.SellingPrice > 0))
+                                    {
+                                        <div class="rate-list-item">
+                                            <span class="season-name">@seasonRate.SeasonName</span>
+                                            <span class="rate-value">@Model.FormatPrice(seasonRate.SellingPrice)</span>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+
+                    @if (!string.IsNullOrEmpty(item.Notes))
+                    {
+                        <div class="item-notes">@item.Notes</div>
+                    }
+                </div>
+            }
+        }
+
+        <!-- Quote Notes -->
+        @if (!string.IsNullOrEmpty(Model.Notes))
+        {
+            <div class="quote-notes">
+                <strong>Notes:</strong> @Model.Notes
+            </div>
+        }
+
+        <!-- Rate Info -->
+        <div class="rate-info">
+            * All rates per room/person per night in @Model.CurrencyCode. Service fee of @Model.MarkupPercentage% included.
+        </div>
+
+        <!-- Footer -->
+        @if (Model.ShowFooter)
+        {
+            <div class="pdf-footer">
+                @if (!string.IsNullOrEmpty(Model.AgencyFooterText))
+                {
+                    @Model.AgencyFooterText
+                }
+                else
+                {
+                    <text>Terms & Conditions Apply. Rates are subject to availability.</text>
+                }
+            </div>
+        }
+    </div>
+</body>
+</html>

@@ -1260,3 +1260,132 @@ input:checked + .slider:before {
     }
 }
 
+/* ===== QUOTE BUILDER STYLES ===== */
+
+/* Config Sections */
+.config-section {
+    margin-bottom: 1rem;
+}
+
+.config-section-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    color: var(--text-dark);
+}
+
+.config-divider {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 1.25rem 0;
+}
+
+/* Template Options */
+.template-options {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.template-option {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.75rem;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    background: var(--white);
+}
+
+.template-option:hover {
+    border-color: var(--primary);
+}
+
+.template-option.selected {
+    border-color: var(--primary);
+    background: var(--primary-light);
+}
+
+.template-option input[type="radio"] {
+    display: none;
+}
+
+.template-preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.template-preview span:last-child {
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+/* Toggle Rows */
+.toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    font-size: 0.875rem;
+}
+
+/* Paper Container */
+.paper-container {
+    display: flex;
+    justify-content: center;
+}
+
+/* Loading Placeholder */
+.loading-placeholder {
+    padding: 2rem;
+    text-align: center;
+    color: var(--text-light);
+}
+
+/* Badge variants */
+.badge-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+.badge-success {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+}
+
+.badge-warning {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.badge-secondary {
+    background: var(--bg);
+    color: var(--text-light);
+}
+
+/* Quote Builder Split View Adjustments */
+.split-view .settings-panel {
+    width: 400px;
+}
+
+@media (max-width: 1024px) {
+    .split-view {
+        flex-direction: column;
+    }
+    
+    .split-view .settings-panel {
+        width: 100%;
+        max-height: 50vh;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+    
+    .split-view .preview-pane {
+        min-height: 50vh;
+    }
+}

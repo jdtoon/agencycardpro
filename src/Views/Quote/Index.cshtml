@@ -2,12 +2,21 @@
 
 @{
     ViewData["Title"] = "Quotes";
+    
+    string GetStatusBadgeClass(AgencyCardPro.Data.Entities.QuoteStatus status) => status switch
+    {
+        AgencyCardPro.Data.Entities.QuoteStatus.Draft => "badge-warning",
+        AgencyCardPro.Data.Entities.QuoteStatus.Sent => "badge-primary",
+        AgencyCardPro.Data.Entities.QuoteStatus.Accepted => "badge-success",
+        AgencyCardPro.Data.Entities.QuoteStatus.Expired => "badge-secondary",
+        _ => "badge-secondary"
+    };
 }
 
 <header>
     <h1 class="page-title">Quotes</h1>
     <div class="header-actions">
-        <a hx-get="@Url.Action("Create")" 
+        <a hx-get="@Url.Action("Builder")" 
            hx-target=".main-content" 
            hx-swap="innerHTML" 
            hx-push-url="true" 
@@ -18,35 +27,100 @@
 </header>
 
 <div class="content-scroll">
-    <div class="card">
-        <table>
-            <thead>
-                <tr>
-                    <th>Client</th>
-                    <th>Date</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var quote in Model)
-                {
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon">📋</div>
+            <h3 class="empty-state-title">No quotes yet</h3>
+            <p class="empty-state-text">Create your first quote to generate professional PDF rate sheets for your clients.</p>
+            <a hx-get="@Url.Action("Builder")" 
+               hx-target=".main-content" 
+               hx-swap="innerHTML" 
+               hx-push-url="true" 
+               class="btn btn-primary" style="margin-top: 1rem;">
+                Create Quote
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="card" id="quote-list">
+            <table>
+                <thead>
                     <tr>
-                        <td>
-                            <div style="font-weight: 500;">@quote.ClientName</div>
-                            <div style="font-size: 0.75rem; color: #6B7280;">@quote.ClientEmail</div>
-                        </td>
-                        <td>@quote.CreatedAt.ToShortDateString()</td>
-                        <td>@quote.TotalAmount.ToString("C")</td>
-                        <td><span class="status-badge status-draft">Draft</span></td>
-                        <td>
-                            <button class="btn btn-outline" style="padding: 0.25rem 0.5rem;">Edit</button>
-                            <a href="@Url.Action("DownloadPdf", new { id = quote.Id })" target="_blank" class="btn btn-outline" style="padding: 0.25rem 0.5rem; text-decoration: none;">PDF</a>
-                        </td>
+                        <th>Reference</th>
+                        <th>Client</th>
+                        <th>Rate Cards</th>
+                        <th>Created</th>
+                        <th>Status</th>
+                        <th style="text-align: right;">Actions</th>
                     </tr>
-                }
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @foreach (var quote in Model)
+                    {
+                        var rateCardCount = quote.QuoteRateCards.Count;
+                        var firstRateCard = quote.QuoteRateCards.FirstOrDefault()?.RateCard;
+                        <tr>
+                            <td>
+                                <div style="font-weight: 600; color: var(--primary);">@quote.ReferenceNumber</div>
+                            </td>
+                            <td>
+                                <div style="font-weight: 500;">@quote.ClientName</div>
+                                @if (!string.IsNullOrEmpty(quote.ClientEmail))
+                                {
+                                    <div style="font-size: 0.75rem; color: #6B7280;">@quote.ClientEmail</div>
+                                }
+                            </td>
+                            <td>
+                                @if (rateCardCount == 0)
+                                {
+                                    <span style="color: #9CA3AF;">No rate cards</span>
+                                }
+                                else if (rateCardCount == 1 && firstRateCard != null)
+                                {
+                                    <span>@firstRateCard.InventoryItem?.Name</span>
+                                }
+                                else
+                                {
+                                    <span>@rateCardCount rate cards</span>
+                                }
+                            </td>
+                            <td>
+                                <div>@quote.CreatedAt.ToString("dd MMM yyyy")</div>
+                                <div style="font-size: 0.75rem; color: #6B7280;">@quote.CreatedAt.ToString("HH:mm")</div>
+                            </td>
+                            <td>
+                                <span class="badge @GetStatusBadgeClass(quote.Status)">@quote.Status</span>
+                            </td>
+                            <td style="text-align: right;">
+                                <a hx-get="@Url.Action("Builder", new { id = quote.Id })" 
+                                   hx-target=".main-content" 
+                                   hx-swap="innerHTML" 
+                                   hx-push-url="true"
+                                   class="btn btn-outline" style="padding: 0.25rem 0.5rem;">
+                                    Edit
+                                </a>
+                                <a href="@Url.Action("DownloadPdf", new { id = quote.Id })" 
+                                   target="_blank" 
+                                   class="btn btn-outline" 
+                                   style="padding: 0.25rem 0.5rem; text-decoration: none;">
+                                    📄 PDF
+                                </a>
+                                <button class="btn btn-outline" 
+                                        style="padding: 0.25rem 0.5rem; color: #EF4444;"
+                                        hx-delete="@Url.Action("Delete", new { id = quote.Id })"
+                                        hx-confirm="Are you sure you want to delete this quote?"
+                                        hx-target="closest tr"
+                                        hx-swap="outerHTML">
+                                    🗑️
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
     </div>
 </div>

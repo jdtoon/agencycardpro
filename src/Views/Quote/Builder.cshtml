@@ -1,96 +1,307 @@
-@model AgencyCardPro.Data.Entities.Quote
+@model AgencyCardPro.ViewDtos.QuoteConfigDto
 
 @{
     ViewData["Title"] = "Quote Builder";
+    var currencies = ViewData["Currencies"] as List<AgencyCardPro.Data.Entities.Currency> ?? new();
+    var quoteId = ViewData["QuoteId"] as int?;
+    var referenceNumber = ViewData["ReferenceNumber"] as string ?? AgencyCardPro.Data.Entities.Quote.GenerateReference();
+    
+    // Build comma-separated list of selected rate card IDs
+    var selectedIds = string.Join(",", Model.RateCardIds);
 }
 
-<form hx-post="@Url.Action("Save")" hx-swap="none">
-    <header>
-        <h1 class="page-title">Quote Builder</h1>
-        <div class="header-actions">
-            <button type="submit" class="btn btn-primary">Save Quote</button>
-        </div>
-    </header>
+<header>
+    <h1 class="page-title">Quote Builder</h1>
+    <div class="header-actions">
+        <span class="badge badge-secondary" style="margin-right: 1rem;">@referenceNumber</span>
+        <button type="button" class="btn btn-outline" 
+                hx-get="@Url.Action("PreviewPdf")" 
+                hx-include="#quote-config-form"
+                hx-vals='{"referenceNumber": "@referenceNumber"}'
+                hx-swap="none"
+                onclick="this.setAttribute('hx-get', '@Url.Action("PreviewPdf")?' + new URLSearchParams(new FormData(document.getElementById('quote-config-form'))).toString() + '&referenceNumber=@referenceNumber'); htmx.ajax('GET', this.getAttribute('hx-get'), {swap:'none'}).then(() => window.open(this.getAttribute('hx-get'), '_blank'));">
+            📄 Preview PDF
+        </button>
+        <button type="submit" form="quote-config-form" class="btn btn-primary">
+            💾 Save Quote
+        </button>
+    </div>
+</header>
 
-    <div class="split-view">
-        <!-- Settings Panel -->
-        <div class="settings-panel">
-            <h3 style="margin-bottom: 1.5rem; font-size: 1rem;">Configuration</h3>
+<div class="split-view">
+    <!-- Configuration Panel (Left Side) -->
+    <div class="settings-panel" style="width: 400px;">
+        <form id="quote-config-form" 
+              hx-post="@Url.Action("Save")" 
+              hx-vals='{"quoteId": "@quoteId", "referenceNumber": "@referenceNumber"}'
+              hx-swap="none">
             
-            <div class="form-group">
-                <label asp-for="ClientName" class="form-label">Client Name</label>
-                <input asp-for="ClientName" class="form-input" placeholder="Enter client name...">
-                <span asp-validation-for="ClientName" class="text-danger"></span>
+            <!-- Hidden field to store selected rate card IDs -->
+            <input type="hidden" name="rateCardIds" id="selected-rate-cards" value="@selectedIds" />
+
+            <!-- Section: Rate Card Selection -->
+            <div class="config-section">
+                <h4 class="config-section-title">📋 Select Rate Cards</h4>
+                
+                <div class="form-group" style="margin-bottom: 0.75rem;">
+                    <select id="rate-card-type-filter" class="form-input" 
+                            hx-get="@Url.Action("RateCardSelector")"
+                            hx-target="#rate-card-list"
+                            hx-trigger="change"
+                            hx-include="#rate-card-search, #selected-rate-cards"
+                            name="type">
+                        <option value="">All Types</option>
+                        @foreach (AgencyCardPro.Data.Entities.InventoryType type in Enum.GetValues(typeof(AgencyCardPro.Data.Entities.InventoryType)))
+                        {
+                            <option value="@type">@GetTypeIcon(type) @type</option>
+                        }
+                    </select>
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 0.75rem;">
+                    <input type="text" id="rate-card-search" name="search" class="form-input" 
+                           placeholder="Search rate cards..."
+                           hx-get="@Url.Action("RateCardSelector")"
+                           hx-target="#rate-card-list"
+                           hx-trigger="keyup changed delay:300ms"
+                           hx-include="#rate-card-type-filter, #selected-rate-cards" />
+                </div>
+                
+                <div id="rate-card-list" 
+                     hx-get="@Url.Action("RateCardSelector")"
+                     hx-trigger="load"
+                     hx-vals='{"selectedIds": "@selectedIds"}'>
+                    <div class="loading-placeholder">Loading rate cards...</div>
+                </div>
             </div>
 
-            <div class="form-group">
-                <label asp-for="ClientEmail" class="form-label">Client Email</label>
-                <input asp-for="ClientEmail" class="form-input" placeholder="client@example.com">
-            </div>
+            <hr class="config-divider" />
 
-            <div class="form-group">
-                <label asp-for="Currency" class="form-label">Currency</label>
-                <select asp-for="Currency" class="form-input">
-                    <option value="USD">USD (United States Dollar)</option>
-                    <option value="EUR">EUR (Euro)</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="MarkupPercentage" class="form-label">Markup (%)</label>
-                <input asp-for="MarkupPercentage" class="form-input" type="number">
-            </div>
-
-            <hr style="border: 0; border-top: 1px solid var(--border); margin: 1.5rem 0;">
-
-            <h4 style="margin-bottom: 1rem; font-size: 0.875rem;">Line Items</h4>
-            
-            <div id="line-items-container">
-                @foreach(var item in Model.LineItems)
-                {
-                    <partial name="_QuoteLineItem" model="item" />
-                }
-            </div>
-
-            <button type="button" class="btn btn-outline" style="width: 100%;"
-                    hx-post="@Url.Action("AddLineItem")"
-                    hx-target="#line-items-container"
-                    hx-swap="beforeend">
-                + Add Line Item
-            </button>
-
-        </div>
-
-        <!-- Preview Pane -->
-        <div class="preview-pane">
-            <div class="paper">
-                <!-- Header -->
-                <div style="display: flex; justify-content: space-between; margin-bottom: 2rem; border-bottom: 2px solid var(--primary); padding-bottom: 1rem;">
-                    <div>
-                        <h1 style="color: var(--primary); font-size: 24px; margin-bottom: 5px;">AGENCY NAME</h1>
-                        <div style="color: #666;">123 Travel Street, London, UK</div>
-                    </div>
-                    <div style="text-align: right;">
-                        <h2 style="font-size: 18px; margin-bottom: 5px;">QUOTE</h2>
-                        <div style="color: #666;">Date: @DateTime.Now.ToShortDateString()</div>
+            <!-- Section: Currency & Pricing -->
+            <div class="config-section">
+                <h4 class="config-section-title">💱 Currency & Pricing</h4>
+                
+                <div class="form-group">
+                    <label class="form-label">Output Currency</label>
+                    <select name="outputCurrency" class="form-input" onchange="updatePreview()">
+                        @foreach (var currency in currencies)
+                        {
+                            <option value="@currency.Code" selected="@(Model.OutputCurrency == currency.Code)">
+                                @currency.Symbol @currency.Code - @currency.Name
+                            </option>
+                        }
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Markup Percentage</label>
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <input type="range" name="markupPercentage" id="markup-slider"
+                               min="0" max="50" step="1" value="@Model.MarkupPercentage"
+                               style="flex: 1;" onchange="updateMarkupDisplay(); updatePreview();" oninput="updateMarkupDisplay();" />
+                        <span id="markup-display" style="min-width: 50px; font-weight: 600;">@Model.MarkupPercentage%</span>
                     </div>
                 </div>
+            </div>
 
-                <div style="text-align: center; color: #999; margin-top: 50px;">
-                    Preview updates will appear here...
-                    <br>(Live preview implementation pending)
+            <hr class="config-divider" />
+
+            <!-- Section: Template & Display -->
+            <div class="config-section">
+                <h4 class="config-section-title">📄 Template Layout</h4>
+                
+                <div class="template-options">
+                    <label class="template-option @(Model.TemplateLayout == "grid" ? "selected" : "")">
+                        <input type="radio" name="templateLayout" value="grid" 
+                               @(Model.TemplateLayout == "grid" ? "checked" : "") onchange="updatePreview();" />
+                        <div class="template-preview">
+                            <span style="font-size: 1.5rem;">📊</span>
+                            <span>Grid</span>
+                        </div>
+                    </label>
+                    <label class="template-option @(Model.TemplateLayout == "list" ? "selected" : "")">
+                        <input type="radio" name="templateLayout" value="list" 
+                               @(Model.TemplateLayout == "list" ? "checked" : "") onchange="updatePreview();" />
+                        <div class="template-preview">
+                            <span style="font-size: 1.5rem;">📋</span>
+                            <span>List</span>
+                        </div>
+                    </label>
+                    <label class="template-option @(Model.TemplateLayout == "compact" ? "selected" : "")">
+                        <input type="radio" name="templateLayout" value="compact" 
+                               @(Model.TemplateLayout == "compact" ? "checked" : "") onchange="updatePreview();" />
+                        <div class="template-preview">
+                            <span style="font-size: 1.5rem;">📝</span>
+                            <span>Compact</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <hr class="config-divider" />
+
+            <!-- Section: Display Options -->
+            <div class="config-section">
+                <h4 class="config-section-title">🎛️ Display Options</h4>
+                
+                <div class="toggle-row">
+                    <span>Show Images</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="showImages" value="true" 
+                               @(Model.ShowImages ? "checked" : "") onchange="updatePreview();" />
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <div class="toggle-row">
+                    <span>Show Meal Plan</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="showMealPlan" value="true" 
+                               @(Model.ShowMealPlan ? "checked" : "") onchange="updatePreview();" />
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <div class="toggle-row">
+                    <span>Show Footer</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="showFooter" value="true" 
+                               @(Model.ShowFooter ? "checked" : "") onchange="updatePreview();" />
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <div class="toggle-row">
+                    <span>Show Room Descriptions</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="showRoomDescriptions" value="true" 
+                               @(Model.ShowRoomDescriptions ? "checked" : "") onchange="updatePreview();" />
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <hr class="config-divider" />
+
+            <!-- Section: Client Details -->
+            <div class="config-section">
+                <h4 class="config-section-title">👤 Client Details</h4>
+                
+                <div class="form-group">
+                    <label class="form-label">Client Name <span class="text-danger">*</span></label>
+                    <input type="text" name="clientName" class="form-input" 
+                           placeholder="Enter client name..."
+                           value="@Model.ClientName"
+                           onchange="updatePreview();" onkeyup="updatePreviewDebounced();" />
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Client Email</label>
+                    <input type="email" name="clientEmail" class="form-input" 
+                           placeholder="client@example.com"
+                           value="@Model.ClientEmail" />
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Notes (appears on PDF)</label>
+                    <textarea name="notes" class="form-input" rows="3"
+                              placeholder="Special terms, validity period, etc."
+                              onchange="updatePreview();">@Model.Notes</textarea>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Preview Pane (Right Side) -->
+    <div class="preview-pane">
+        <div id="quote-preview" class="paper-container"
+             hx-get="@Url.Action("Preview")"
+             hx-trigger="load, previewUpdate from:body"
+             hx-include="#quote-config-form">
+            <div class="paper">
+                <div style="text-align: center; color: #999; padding: 4rem;">
+                    <div style="font-size: 2rem; margin-bottom: 1rem;">📋</div>
+                    Loading preview...
                 </div>
             </div>
         </div>
     </div>
-</form>
+</div>
+
+@functions {
+    string GetTypeIcon(AgencyCardPro.Data.Entities.InventoryType type) => type switch
+    {
+        AgencyCardPro.Data.Entities.InventoryType.Hotel => "🏨",
+        AgencyCardPro.Data.Entities.InventoryType.Flight => "✈️",
+        AgencyCardPro.Data.Entities.InventoryType.Excursion => "🎯",
+        AgencyCardPro.Data.Entities.InventoryType.Transfer => "🚐",
+        AgencyCardPro.Data.Entities.InventoryType.Visa => "📄",
+        _ => "📦"
+    };
+}
 
 @section Scripts {
     <script>
-        document.body.addEventListener('quote-saved', function() {
-            setTimeout(function() {
-                window.location.href = '@Url.Action("Index")';
-            }, 1000); // Wait for toast
+        // Markup slider display
+        function updateMarkupDisplay() {
+            const slider = document.getElementById('markup-slider');
+            const display = document.getElementById('markup-display');
+            display.textContent = slider.value + '%';
+        }
+
+        // Debounced preview update for text inputs
+        let previewTimeout;
+        function updatePreviewDebounced() {
+            clearTimeout(previewTimeout);
+            previewTimeout = setTimeout(updatePreview, 500);
+        }
+
+        // Trigger preview update via HTMX event
+        function updatePreview() {
+            document.body.dispatchEvent(new CustomEvent('previewUpdate'));
+        }
+
+        // Template option selection styling
+        document.querySelectorAll('.template-option input[type="radio"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                document.querySelectorAll('.template-option').forEach(opt => opt.classList.remove('selected'));
+                if (this.checked) {
+                    this.closest('.template-option').classList.add('selected');
+                }
+            });
+        });
+
+        // Rate card selection handling
+        function updateSelectedRateCards() {
+            const checkboxes = document.querySelectorAll('#rate-card-list input[type="checkbox"]:checked');
+            const ids = Array.from(checkboxes).map(cb => cb.value);
+            document.getElementById('selected-rate-cards').value = ids.join(',');
+            updatePreview();
+        }
+
+        // Listen for checkbox changes in rate card list
+        document.getElementById('rate-card-list').addEventListener('change', function(e) {
+            if (e.target.type === 'checkbox') {
+                updateSelectedRateCards();
+            }
+        });
+
+        // Re-apply selection after HTMX loads rate card list
+        document.body.addEventListener('htmx:afterSwap', function(e) {
+            if (e.detail.target.id === 'rate-card-list') {
+                const selectedIds = document.getElementById('selected-rate-cards').value.split(',').filter(id => id);
+                selectedIds.forEach(id => {
+                    const checkbox = document.querySelector(`#rate-card-list input[value="${id}"]`);
+                    if (checkbox) checkbox.checked = true;
+                });
+            }
+        });
+
+        // Form submission
+        document.body.addEventListener('htmx:afterRequest', function(e) {
+            if (e.detail.elt.id === 'quote-config-form' && e.detail.successful) {
+                // Handled by Swap.Htmx redirect
+            }
         });
     </script>
 }

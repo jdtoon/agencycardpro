@@ -1,6 +1,6 @@
 using AgencyCardPro.Data.Entities;
 
-namespace AgencyCardPro.ViewDtos;
+namespace AgencyCardPro.Domain.Quotes;
 
 /// <summary>
 /// DTO for quote configuration state - sent from client to server on each preview update.
@@ -242,27 +242,4 @@ public class QuoteRateDto
     public decimal? WeekendSellingPrice { get; set; }
     
     public bool IsIncluded { get; set; } = true;
-}
-
-/// <summary>
-/// Currency conversion helper.
-/// </summary>
-public class CurrencyConversionDto
-{
-    public string FromCode { get; set; } = "";
-    public string ToCode { get; set; } = "";
-    public string ToSymbol { get; set; } = "";
-    public decimal ExchangeRate { get; set; } = 1m;
-    
-    public decimal Convert(decimal amount)
-    {
-        if (ExchangeRate == 0) return amount;
-        return amount * ExchangeRate;
-    }
-    
-    public decimal ConvertWithMarkup(decimal amount, decimal markupPercent)
-    {
-        var converted = Convert(amount);
-        return converted * (1 + markupPercent / 100);
-    }
 }

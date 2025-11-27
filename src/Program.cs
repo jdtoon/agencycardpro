@@ -8,6 +8,10 @@ using AgencyCardPro.Settings;
 using AgencyCardPro.Services;
 using AgencyCardPro.Services.Storage;
 using AgencyCardPro.Services.Backup;
+using AgencyCardPro.Domain.Inventory;
+using AgencyCardPro.Domain.RateCards;
+using AgencyCardPro.Domain.Quotes;
+using AgencyCardPro.Domain.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -67,6 +71,13 @@ builder.Services.AddSingleton<BrowserService>();
 builder.Services.AddScoped<ViewRenderService>();
 builder.Services.AddHttpClient<ICurrencyService, CurrencyService>();
 builder.Services.AddHttpClient<ICountryService, CountryService>();
+
+// Domain Services
+builder.Services.AddScoped<IInventoryService, InventoryService>();
+builder.Services.AddScoped<IRateCardService, RateCardService>();
+builder.Services.AddScoped<IQuoteService, QuoteService>();
+builder.Services.AddScoped<ISettingsService, SettingsService>();
+
 builder.Services.AddControllersWithViews(options =>
 {
     // Accept both 123.45 and 123,45 for decimal inputs

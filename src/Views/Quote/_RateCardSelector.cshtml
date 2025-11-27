@@ -1,5 +1,5 @@
 @using AgencyCardPro.Data.Entities
-@model List<AgencyCardPro.ViewDtos.RateCardSelectorDto>
+@model List<RateCardSelectorDto>
 @{
     var selectedIds = ViewData["SelectedIds"] as List<int> ?? new List<int>();
     var searchTerm = ViewData["SearchTerm"] as string ?? "";

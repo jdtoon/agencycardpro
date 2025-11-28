@@ -4,6 +4,8 @@
 
 > **Stack:** ASP.NET Core 9.0 + HTMX + Swap.Htmx + SQLite + PuppeteerSharp (PDF)
 
+> **Icons:** Emoji icons (📊, 📅, 🏨, ⚡, ⚙️) - no icon library
+
 ---
 
 ## Rules
@@ -15,10 +17,11 @@
 3. **Server-driven architecture.** All UI updates flow through the server returning HTML partials. JavaScript is sprinkled in ONLY where absolutely unavoidable (e.g., syncing checkbox state before HTMX request).
 
 4. **Use Swap.Htmx patterns exclusively** for UI orchestration. See [swap.htmx.llms.txt](swap.htmx.llms.txt) for the full API. Key patterns:
-   - `SwapController` + `SwapView()` / `SwapResponse()` for all responses
+   - `SwapController` base class for all controllers
+   - `SwapView()` for full page/boosted navigation
+   - `SwapResponse().WithView().WithTrigger().Build()` for partial updates with events
    - `AppEvents` for event triggers (source-generated constants)
    - `SwapState` for complex form state management
-   - Event chains via `ISwapEventConfiguration`
 
 5. **HTMX drives all interactivity.** See [htmx.llms.txt](htmx.llms.txt) for attribute reference. Key principles:
    - `hx-get`/`hx-post` on elements, not JavaScript fetch calls

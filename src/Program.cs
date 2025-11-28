@@ -72,6 +72,7 @@ builder.Services.AddSingleton<BrowserService>();
 builder.Services.AddScoped<ViewRenderService>();
 builder.Services.AddHttpClient<ICurrencyService, CurrencyService>();
 builder.Services.AddHttpClient<ICountryService, CountryService>();
+builder.Services.AddScoped<IPricingService, PricingService>();
 
 // Domain Services
 builder.Services.AddScoped<IInventoryService, InventoryService>();

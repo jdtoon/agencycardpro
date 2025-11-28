@@ -91,7 +91,7 @@ Travel agencies managing hotel contracts face a daily nightmare:
 │ Rate Cards - Hotels    │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
 │ Rate Cards - Other     │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
 │ Quote Builder          │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
-│ Currency Conversion    │ ✅ 80%  │ ✅ 80%     │ ✅ Working  │
+│ Currency Conversion    │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
 │ Agency Settings        │ ❌ 0%   │ ❌ 0%      │ ❌ None     │
 │ User Management        │ ❌ 0%   │ ❌ 0%      │ ❌ None     │
 └────────────────────────┴─────────┴────────────┴─────────────┘
@@ -974,36 +974,81 @@ public static class Quote
 
 ---
 
-## Phase 5: Currency & Pricing Engine
+## Phase 5: Currency & Pricing Engine (Complete)
 
 **Goal:** Automate multi-currency conversion with configurable markups.
 
 > Reference: `demo-app/currencies.html`
 
-### 5.1 Currency Management
-- [ ] **Entity:** `Currency`
-  ```
-  Currency
-  ├── Id, Code (USD, EUR, SAR), Name
-  ├── ExchangeRateToBase (decimal)
-  ├── DefaultMarkup (percentage)
-  ├── RoundingRule (None, Up1, Up5, Up10, Up100)
-  └── IsBaseCurrency (bool)
-  ```
-- [ ] **UI:** Table with inline edit for exchange rates
-- [ ] **Note:** Support daily rate updates (manual or API future)
+### ✅ 5.1 Currency Management
+- [x] **Entity:** `Currency` with comprehensive fields:
+  - `Code` (ISO 4217: USD, EUR, SAR, etc.)
+  - `Name` (human readable)
+  - `Symbol` ($, €, ﷼)
+  - `ExchangeRate` (relative to base currency)
+  - `DefaultMarkup` (percentage for this currency)
+  - `RoundingRule` (None, Nearest1, Nearest5, Nearest10, Up5, Up10, etc.)
+  - `IsBaseCurrency` (only one true)
+  - `LastApiUpdate` / `LastManualUpdate` timestamps
+- [x] **UI:** Full CRUD in Settings page with exchange rate display
+- [x] **API Integration:** Frankfurter API for live exchange rates (manual refresh)
+- [x] **Base Currency:** Configurable (default ZAR)
 
-### 5.2 Pricing Logic
-- [ ] **Formula:**
+### ✅ 5.2 Pricing Logic
+- [x] **Formula:**
   ```
-  SellingPrice = (CostPrice / ExchangeRateToBase) × OutputCurrencyRate × (1 + Markup%)
+  SellingPrice = ApplyRounding((CostPrice × ConversionRate) × (1 + Markup%), OutputCurrency.RoundingRule)
   ```
-- [ ] **Rounding:** Apply per-currency rules
-- [ ] **Service:** `PricingService.ConvertAndMarkup(decimal cost, string fromCurrency, string toCurrency, decimal markupPercent)`
+- [x] **Rounding:** Applied per output currency rules
+- [x] **Service:** `IPricingService.ConvertAndMarkup(costPrice, fromCurrency, toCurrency, markupPercent)`
+  - Full pipeline: Convert → Markup → Round
+  - Caches currency data for performance
+  - Fallback to 1:1 if currency not found
 
-### 5.3 Base Currency Setting
-- [ ] **Agency Setting:** Define base/contract currency
-- [ ] **Display:** All exchange rates relative to base
+### ✅ 5.3 Base Currency Setting
+- [x] **Settings UI:** "Set as Base" button per currency
+- [x] **Display:** All exchange rates relative to base currency
+- [x] **Protection:** Cannot delete base currency
+
+### ✅ 5.4 Files Created/Updated
+
+**New Files:**
+- [x] `Services/PricingService.cs` — Unified pricing service with `ConvertAndMarkup()` method
+- [x] `Data/Entities/Currency.cs` — Currency entity with rounding rules
+- [x] `Services/CurrencyService.cs` — API integration, conversion helpers
+
+**Updated Files:**
+- [x] `Domain/Quotes/QuoteService.cs` — Now uses `IPricingService` for all price calculations
+- [x] `Controllers/SettingsController.cs` — Currency CRUD, "Set as Base", "Fetch Rates" actions
+- [x] `Views/Settings/_CurrenciesList.cshtml` — Currency table with all fields
+- [x] `Views/Settings/_CurrencyModal.cshtml` — Currency edit form
+- [x] `Program.cs` — Registered `IPricingService`
+
+### 📝 Implementation Notes
+
+**PricingService Pattern:**
+```csharp
+// Full pricing pipeline in one call
+decimal sellingPrice = _pricing.ConvertAndMarkup(
+    costPrice: 450m,           // Contract price
+    fromCurrencyCode: "SAR",   // Contract currency
+    toCurrencyCode: "USD",     // Output currency
+    markupPercent: 15m         // Agency markup
+);
+// Result includes: conversion → markup → rounding per USD rules
+```
+
+**Rounding Rules:**
+| Rule | Example (123.45) |
+|------|-----------------|
+| None | 123.45 |
+| Nearest1 | 123 |
+| Nearest5 | 125 |
+| Nearest10 | 120 |
+| Up1 | 124 |
+| Up5 | 125 |
+| Up10 | 130 |
+| Up100 | 200 |
 
 ---
 

@@ -1,5 +1,6 @@
 using AgencyCardPro.Data;
 using AgencyCardPro.Data.Entities;
+using AgencyCardPro.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace AgencyCardPro.Domain.Quotes;
@@ -20,10 +21,12 @@ public interface IQuoteService
 public class QuoteService : IQuoteService
 {
     private readonly AppDbContext _db;
+    private readonly IPricingService _pricing;
 
-    public QuoteService(AppDbContext db)
+    public QuoteService(AppDbContext db, IPricingService pricing)
     {
         _db = db;
+        _pricing = pricing;
     }
 
     public async Task<List<Quote>> GetAllQuotesAsync()
@@ -313,21 +316,24 @@ public class QuoteService : IQuoteService
             Notes = rc.Notes
         };
 
-        var conversionRate = GetConversionRate(rc.ContractCurrency, config.OutputCurrency, outputCurrency, baseCurrency);
+        // Use PricingService for unified conversion + markup + rounding
+        var contractCurrency = rc.ContractCurrency;
+        var outputCurrencyCode = config.OutputCurrency;
+        var markupPercent = config.MarkupPercentage;
 
         if (item.Type == InventoryType.Hotel)
         {
-            MapHotelRates(rc, config, conversionRate, item);
+            MapHotelRates(rc, contractCurrency, outputCurrencyCode, markupPercent, item);
         }
         else
         {
-            MapCategoryRates(rc, config, conversionRate, item);
+            MapCategoryRates(rc, contractCurrency, outputCurrencyCode, markupPercent, item);
         }
 
         return item;
     }
 
-    private void MapHotelRates(RateCard rc, QuoteConfigDto config, decimal conversionRate, QuoteItemDto item)
+    private void MapHotelRates(RateCard rc, string contractCurrency, string outputCurrency, decimal markupPercent, QuoteItemDto item)
     {
         var roomTypes = rc.Seasons
             .SelectMany(s => s.Rates)
@@ -345,6 +351,9 @@ public class QuoteService : IQuoteService
             Description = rt.Description
         }).ToList();
 
+        // Get conversion rate for display (ConvertedPrice before markup/rounding)
+        var conversionRate = _pricing.GetConversionRate(contractCurrency, outputCurrency);
+
         item.Seasons = rc.Seasons.Where(s => !s.IsBlackout).Select(s => new QuoteSeasonDto
         {
             Id = s.Id,
@@ -360,17 +369,18 @@ public class QuoteService : IQuoteService
                 RoomTypeCode = r.RoomType?.Code ?? "",
                 CostPrice = r.WeekdayRate,
                 ConvertedPrice = r.WeekdayRate * conversionRate,
-                SellingPrice = Math.Round(r.WeekdayRate * conversionRate * (1 + config.MarkupPercentage / 100), 0),
+                // Use PricingService for full pipeline: convert → markup → round
+                SellingPrice = _pricing.ConvertAndMarkup(r.WeekdayRate, contractCurrency, outputCurrency, markupPercent),
                 WeekendCostPrice = r.WeekendRate,
                 WeekendSellingPrice = r.WeekendRate.HasValue 
-                    ? Math.Round(r.WeekendRate.Value * conversionRate * (1 + config.MarkupPercentage / 100), 0) 
+                    ? _pricing.ConvertAndMarkup(r.WeekendRate.Value, contractCurrency, outputCurrency, markupPercent)
                     : null,
                 IsIncluded = r.IsIncluded
             }).ToList()
         }).ToList();
     }
 
-    private void MapCategoryRates(RateCard rc, QuoteConfigDto config, decimal conversionRate, QuoteItemDto item)
+    private void MapCategoryRates(RateCard rc, string contractCurrency, string outputCurrency, decimal markupPercent, QuoteItemDto item)
     {
         var categories = rc.Seasons
             .SelectMany(s => s.Rates)
@@ -395,8 +405,9 @@ public class QuoteService : IQuoteService
                     SeasonId = s.Id,
                     SeasonName = s.Name,
                     CostPrice = rate?.WeekdayRate ?? 0,
+                    // Use PricingService for full pipeline: convert → markup → round
                     SellingPrice = rate != null 
-                        ? Math.Round(rate.WeekdayRate * conversionRate * (1 + config.MarkupPercentage / 100), 0) 
+                        ? _pricing.ConvertAndMarkup(rate.WeekdayRate, contractCurrency, outputCurrency, markupPercent)
                         : 0,
                     IsBlackout = s.IsBlackout
                 };
@@ -412,18 +423,5 @@ public class QuoteService : IQuoteService
             IsBlackout = s.IsBlackout,
             Notes = s.Notes
         }).ToList();
-    }
-
-    private decimal GetConversionRate(string fromCurrency, string toCurrency, Currency? outputCurrency, Currency? baseCurrency)
-    {
-        if (fromCurrency == toCurrency) return 1m;
-        if (outputCurrency == null || baseCurrency == null) return 1m;
-        
-        var fromRate = _db.Currencies.FirstOrDefault(c => c.Code == fromCurrency)?.ExchangeRate ?? 1m;
-        var toRate = outputCurrency.ExchangeRate;
-        
-        if (fromRate == 0) return 1m;
-        
-        return toRate / fromRate;
     }
 }

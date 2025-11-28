@@ -259,7 +259,12 @@ public class RateCardController : SwapController
         try
         {
             await _rateCardService.ActivateAsync(id);
-            return SwapEvent(AppEvents.Ratecard.Activated).Build();
+            var rateCard = await _rateCardService.GetByIdAsync(id);
+            return SwapResponse()
+                .AlsoUpdate(RateCardElements.HeaderActions, RateCardViews.Partials.HeaderActions, rateCard)
+                .AlsoUpdate(RateCardElements.StatusBadge, RateCardViews.Partials.StatusBadge, rateCard)
+                .WithTrigger(AppEvents.Ratecard.Activated)
+                .Build();
         }
         catch (InvalidOperationException ex)
         {
@@ -271,14 +276,24 @@ public class RateCardController : SwapController
     public async Task<IActionResult> Archive(int id)
     {
         await _rateCardService.ArchiveAsync(id);
-        return SwapEvent(AppEvents.Ratecard.Archived).Build();
+        var rateCard = await _rateCardService.GetByIdAsync(id);
+        return SwapResponse()
+            .AlsoUpdate(RateCardElements.HeaderActions, RateCardViews.Partials.HeaderActions, rateCard)
+            .AlsoUpdate(RateCardElements.StatusBadge, RateCardViews.Partials.StatusBadge, rateCard)
+            .WithTrigger(AppEvents.Ratecard.Archived)
+            .Build();
     }
 
     [HttpPost]
     public async Task<IActionResult> SetDraft(int id)
     {
         await _rateCardService.SetDraftAsync(id);
-        return SwapEvent(AppEvents.Ratecard.Updated).Build();
+        var rateCard = await _rateCardService.GetByIdAsync(id);
+        return SwapResponse()
+            .AlsoUpdate(RateCardElements.HeaderActions, RateCardViews.Partials.HeaderActions, rateCard)
+            .AlsoUpdate(RateCardElements.StatusBadge, RateCardViews.Partials.StatusBadge, rateCard)
+            .WithTrigger(AppEvents.Ratecard.Updated)
+            .Build();
     }
 
     // ===== DELETE =====

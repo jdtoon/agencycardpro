@@ -128,18 +128,50 @@ public class QuoteController : SwapController
     // ===== SAVE QUOTE =====
 
     [HttpPost]
-    public async Task<IActionResult> Save(QuoteConfigDto config, int? quoteId = null, string? referenceNumber = null)
+    public async Task<IActionResult> Save(
+        int? quoteId,
+        string? referenceNumber,
+        string? rateCardIds,
+        string? clientName,
+        string? clientEmail,
+        string outputCurrency = "USD",
+        decimal markupPercentage = 10,
+        string templateLayout = "grid",
+        string showImages = "true",
+        string showMealPlan = "true",
+        string showFooter = "true",
+        string showRoomDescriptions = "false",
+        string? notes = null)
     {
-        if (string.IsNullOrWhiteSpace(config.ClientName))
+        if (string.IsNullOrWhiteSpace(clientName))
         {
             return SwapResponse().WithErrorToast("Client name is required").Build();
         }
 
+        // Build config from form values (handling comma-separated IDs and string booleans)
+        var config = new QuoteConfigDto
+        {
+            RateCardIds = string.IsNullOrEmpty(rateCardIds)
+                ? new List<int>()
+                : rateCardIds.Split(',').Where(s => int.TryParse(s, out _)).Select(int.Parse).ToList(),
+            ClientName = clientName,
+            ClientEmail = clientEmail,
+            OutputCurrency = outputCurrency,
+            MarkupPercentage = markupPercentage,
+            TemplateLayout = templateLayout,
+            ShowImages = showImages?.ToLower() == "true",
+            ShowMealPlan = showMealPlan?.ToLower() == "true",
+            ShowFooter = showFooter?.ToLower() == "true",
+            ShowRoomDescriptions = showRoomDescriptions?.ToLower() == "true",
+            Notes = notes
+        };
+
         var quote = await _quoteService.SaveQuoteAsync(config, quoteId, referenceNumber);
 
+        // Return success toast without redirect - state is preserved
         return SwapResponse()
             .WithTrigger(quoteId.HasValue ? AppEvents.Quote.Updated : AppEvents.Quote.Created)
-            .WithRedirect($"/Quote/Builder/{quote.Id}")
+            .WithSuccessToast(quoteId.HasValue ? "Quote updated" : "Quote saved")
             .Build();
     }
 

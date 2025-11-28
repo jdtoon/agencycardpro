@@ -5,23 +5,43 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - AgencyCardPro</title>
     <link rel="stylesheet" href="~/css/bundle.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/branding/theme.css?v=@DateTime.UtcNow.Ticks" />
     <link rel="stylesheet" href="~/_content/Swap.Htmx/css/swap.css" asp-append-version="true" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
+@{
+    var agencyName = ViewData["AgencyName"]?.ToString() ?? "Travel Agency";
+    var agencyLogoUrl = ViewData["AgencyLogoUrl"]?.ToString();
+    var hasLogo = !string.IsNullOrEmpty(agencyLogoUrl);
+}
 <body hx-boost="false">
 
     <!-- Collapsed header bar (visible on desktop when sidebar is collapsed) -->
     <div class="collapsed-header" id="collapsed-header">
         <button class="collapsed-menu-toggle" onclick="toggleSidebar()" aria-label="Open menu">☰</button>
-        <div class="collapsed-brand">AgencyCard<span>Pro</span></div>
+        @if (hasLogo)
+        {
+            <img src="@agencyLogoUrl" alt="@agencyName" class="collapsed-brand-logo" />
+        }
+        else
+        {
+            <div class="collapsed-brand">@agencyName</div>
+        }
     </div>
 
     <!-- Mobile header bar (green bar with burger + app name) -->
     <div class="mobile-header" id="mobile-header">
         <button class="mobile-menu-toggle" onclick="toggleSidebar()" aria-label="Open menu">☰</button>
-        <div class="brand-mobile">AgencyCard<span>Pro</span></div>
+        @if (hasLogo)
+        {
+            <img src="@agencyLogoUrl" alt="@agencyName" class="brand-mobile-logo" />
+        }
+        else
+        {
+            <div class="brand-mobile">@agencyName</div>
+        }
     </div>
 
     <!-- Sidebar overlay -->
@@ -30,9 +50,14 @@
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-header">
-            <div class="brand">
-                AgencyCard<span>Pro</span>
-            </div>
+            @if (hasLogo)
+            {
+                <img src="@agencyLogoUrl" alt="@agencyName" class="brand-logo" />
+            }
+            else
+            {
+                <div class="brand">@agencyName</div>
+            }
             <button class="sidebar-collapse-btn" onclick="toggleSidebar()" aria-label="Collapse sidebar" title="Collapse sidebar">☰</button>
         </div>
         <nav class="nav-menu" id="nav-menu">

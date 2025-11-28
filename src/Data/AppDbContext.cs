@@ -17,6 +17,9 @@ public class AppDbContext : DbContext
     public DbSet<Supplier> Suppliers { get; set; }
     public DbSet<RateCategory> RateCategories { get; set; }
     
+    // Settings
+    public DbSet<AgencySettings> AgencySettings { get; set; }
+    
     // Core Entities
     public DbSet<InventoryItem> InventoryItems { get; set; }
     public DbSet<RateCard> RateCards { get; set; }
@@ -243,6 +246,20 @@ public class AppDbContext : DbContext
             new RateCategory { Id = 17, ForType = InventoryType.Visa, Code = "EXP", Name = "Express", Description = "Fast processing (2-3 days)", SortOrder = 2 },
             new RateCategory { Id = 18, ForType = InventoryType.Visa, Code = "URG", Name = "Urgent", Description = "Rush processing (24-48 hours)", SortOrder = 3 },
             new RateCategory { Id = 19, ForType = InventoryType.Visa, Code = "VIP", Name = "VIP Service", Description = "Premium concierge service", SortOrder = 4 }
+        );
+        
+        // Seed default agency settings (singleton)
+        modelBuilder.Entity<AgencySettings>().HasData(
+            new AgencySettings 
+            { 
+                Id = 1, 
+                AgencyName = "Travel Agency",
+                PrimaryColor = "#10B981",
+                SecondaryColor = "#064E3B",
+                PdfFooterText = "Terms & Conditions Apply. Rates are subject to availability.",
+                CreatedAt = new DateTime(2025, 11, 28, 0, 0, 0, DateTimeKind.Utc),
+                UpdatedAt = new DateTime(2025, 11, 28, 0, 0, 0, DateTimeKind.Utc)
+            }
         );
     }
 }

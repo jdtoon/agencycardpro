@@ -41,6 +41,25 @@ body {
     color: var(--primary);
 }
 
+/* Logo styles for branded sidebar */
+.brand-logo {
+    max-height: 40px;
+    max-width: 150px;
+    object-fit: contain;
+}
+
+.brand-mobile-logo {
+    max-height: 32px;
+    max-width: 120px;
+    object-fit: contain;
+}
+
+.collapsed-brand-logo {
+    max-height: 32px;
+    max-width: 120px;
+    object-fit: contain;
+}
+
 /* Desktop sidebar collapse button (hamburger in sidebar header) */
 .sidebar-collapse-btn {
     display: flex;

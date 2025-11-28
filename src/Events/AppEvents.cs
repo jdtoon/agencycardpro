@@ -56,6 +56,9 @@ public static partial class AppEvents
     public const string Settings_Ratecategory_Updated = "settings.ratecategory.updated";
     public const string Settings_Ratecategory_Deleted = "settings.ratecategory.deleted";
     
+    // Settings - Agency Settings
+    public const string Settings_Agency_Updated = "settings.agency.updated";
+    
     // Quote Events
     public const string Quote_Created = "quote.created";
     public const string Quote_Updated = "quote.updated";

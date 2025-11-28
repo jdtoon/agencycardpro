@@ -2,11 +2,11 @@
 /* Variables, resets, typography, and foundational styles */
 
 :root {
-    /* Colors */
-    --primary: #10B981;       /* Emerald 500 */
-    --primary-dark: #059669;  /* Emerald 600 */
-    --primary-light: #D1FAE5; /* Emerald 100 */
-    --secondary: #064E3B;     /* Emerald 900 */
+    /* Colors - Primary/Secondary defined in /branding/theme.css for dynamic theming */
+    --primary: #10B981;       /* Fallback - overridden by theme.css */
+    --primary-dark: #059669;  /* Fallback - overridden by theme.css */
+    --primary-light: #D1FAE5; /* Fallback - overridden by theme.css */
+    --secondary: #064E3B;     /* Fallback - overridden by theme.css */
     --accent: #34D399;        /* Emerald 400 */
     --success: #10B981;
     --warning: #F59E0B;

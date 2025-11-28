@@ -30,6 +30,12 @@
     <div class="settings-layout">
         <!-- Settings Navigation -->
         <nav class="settings-nav">
+            <a class="settings-nav-item @(activeTab == "agency" ? "active" : "")"
+               hx-get="@Url.Action("Index", new { tab = "agency" })"
+               hx-target=".main-content"
+               hx-push-url="true">
+                🏢 Agency
+            </a>
             <a class="settings-nav-item @(activeTab == "room-types" ? "active" : "")"
                hx-get="@Url.Action("Index", new { tab = "room-types" })"
                hx-target=".main-content"
@@ -72,6 +78,15 @@
         <div class="settings-content">
             @switch (activeTab)
             {
+                case "agency":
+                    <div id="agency-settings"
+                         hx-get="@Url.Action("AgencySettings")"
+                         hx-trigger="load, settings.agency.updated from:body"
+                         hx-swap="innerHTML">
+                        <div class="loading-placeholder">Loading...</div>
+                    </div>
+                    break;
+
                 case "room-types":
                     <div class="card">
                         <div class="card-header">

@@ -77,7 +77,6 @@ Travel agencies managing hotel contracts face a daily nightmare:
 ### 🟡 Remaining Gaps
 | Gap | Impact | Priority |
 |-----|--------|----------|
-| No Agency Branding | Cannot white-label | 🟡 Medium |
 | No Authentication | Insecure | 🟠 Required for production |
 
 ### 📊 Feature Completion Matrix
@@ -92,7 +91,7 @@ Travel agencies managing hotel contracts face a daily nightmare:
 │ Rate Cards - Other     │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
 │ Quote Builder          │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
 │ Currency Conversion    │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
-│ Agency Settings        │ ❌ 0%   │ ❌ 0%      │ ❌ None     │
+│ Agency Settings        │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
 │ User Management        │ ❌ 0%   │ ❌ 0%      │ ❌ None     │
 └────────────────────────┴─────────┴────────────┴─────────────┘
 ```
@@ -1052,43 +1051,45 @@ decimal sellingPrice = _pricing.ConvertAndMarkup(
 
 ---
 
-## Phase 6: Agency Branding & White-Label
+## Phase 6: Agency Branding & White-Label ✅
 
 **Goal:** Make the application appear fully owned by the client agency.
 
 > Reference: Business Spec §4.A
 
-### 6.1 Agency Profile Entity
-- [ ] **Entity:** `AgencySettings` (singleton)
-  ```
-  AgencySettings
-  ├── AgencyName
-  ├── LogoUrl (upload to R2)
-  ├── Address, Phone, Email, Website
-  ├── PrimaryColor (hex)
-  ├── SecondaryColor (hex)
-  ├── PdfFooterText (disclaimer)
-  ├── PdfHeaderTemplate (optional HTML)
-  └── BaseCurrencyCode
-  ```
+**Status:** ✅ Complete (100%)
 
-### 6.2 Settings UI
-- [ ] **Page:** `/Settings/Agency`
-- [ ] **Sections:**
-  - Company Info (Name, Address, Contact)
-  - Branding (Logo upload, Color pickers)
-  - PDF Defaults (Footer text, Header template)
-  - System (Base Currency)
+### 6.1 Agency Profile Entity ✅
+- [x] **Entity:** `AgencySettings` (singleton)
+  - File: `Data/Entities/AgencySettings.cs`
+  - Fields: AgencyName, LogoUrl, Address, Phone, Email, Website, PrimaryColor, SecondaryColor, PdfFooterText, PdfHeaderHtml, CreatedAt, UpdatedAt
+  - Migration: `AddAgencySettings` with default seed data
 
-### 6.3 Dynamic Theming
-- [ ] **CSS Variables:** Inject `--primary` from `AgencySettings.PrimaryColor`
-- [ ] **Layout:** Display Agency Name/Logo in sidebar header
-- [ ] **Login Page:** White-label (no "AgencyCardPro" branding)
+### 6.2 Settings UI ✅
+- [x] **Page:** `/Settings` → Agency tab (first tab)
+- [x] **Partial:** `Views/Settings/_AgencySettings.cshtml`
+- [x] **Sections:**
+  - Company Info (Name, Address, Phone, Email, Website)
+  - Branding (Logo URL, Primary/Secondary Color pickers)
+  - PDF Defaults (Footer text)
+- [x] **Controller:** `SettingsController.AgencySettings()`, `SaveAgencySettings()`
+- [x] **Event:** `AppEvents.Settings.Agency.Updated` for UI coordination
 
-### 6.4 PDF Branding
-- [ ] **Header:** Agency logo + name
-- [ ] **Footer:** Custom disclaimer text
-- [ ] **Colors:** Use agency primary color for accents
+### 6.3 Dynamic Theming ✅
+- [x] **Dynamic CSS Endpoint:** `/branding/theme.css` via `BrandingController`
+  - Generates CSS variables from `AgencySettings.PrimaryColor`
+  - Includes color manipulation helpers (DarkenColor, LightenColor)
+- [x] **Layout:** `_Layout.cshtml` displays Agency Name/Logo in sidebar header
+  - Uses `AgencyBrandingFilter` to inject settings into ViewData
+- [x] **Filter:** `Infrastructure/AgencyBrandingFilter.cs` loads settings into ViewData
+- [x] **Registration:** Filter registered globally in `Program.cs`
+
+### 6.4 PDF Branding ✅
+- [x] **QuoteService:** Loads `AgencySettings` and populates `QuotePdfViewModel`
+- [x] **Header:** All templates display agency logo (if set) or name
+- [x] **Footer:** Custom `AgencyFooterText` rendered in all templates
+- [x] **Colors:** `PrimaryColor` used for accents (borders, headings, badges)
+- [x] **Templates Updated:** PdfTemplateGrid, PdfTemplateList, PdfTemplateCompact
 
 ---
 

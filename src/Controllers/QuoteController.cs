@@ -2,6 +2,7 @@ using AgencyCardPro.Data.Entities;
 using AgencyCardPro.Domain.Quotes;
 using AgencyCardPro.Events;
 using AgencyCardPro.Services;
+using AgencyCardPro.Views;
 using Microsoft.AspNetCore.Mvc;
 using Swap.Htmx;
 
@@ -86,7 +87,7 @@ public class QuoteController : SwapController
         ViewData["SelectedType"] = type;
         ViewData["SearchTerm"] = search;
 
-        return PartialView("_RateCardSelector", items);
+        return PartialView(QuoteViews.Partials.RateCardSelector, items);
     }
 
     // ===== LIVE PREVIEW =====
@@ -121,7 +122,7 @@ public class QuoteController : SwapController
         };
 
         var viewModel = await _quoteService.BuildPreviewViewModelAsync(config);
-        return PartialView("_QuotePreview", viewModel);
+        return PartialView(QuoteViews.Partials.QuotePreview, viewModel);
     }
 
     // ===== SAVE QUOTE =====
@@ -170,9 +171,9 @@ public class QuoteController : SwapController
 
         var templateName = config.TemplateLayout switch
         {
-            "list" => "PdfTemplateList",
-            "compact" => "PdfTemplateCompact",
-            _ => "PdfTemplateGrid"
+            "list" => QuoteViews.PdfTemplateList,
+            "compact" => QuoteViews.PdfTemplateCompact,
+            _ => QuoteViews.PdfTemplateGrid
         };
 
         var html = await _viewRenderService.RenderToStringAsync($"Quote/{templateName}", viewModel);
@@ -216,9 +217,9 @@ public class QuoteController : SwapController
 
         var templateName = config.TemplateLayout switch
         {
-            "list" => "PdfTemplateList",
-            "compact" => "PdfTemplateCompact",
-            _ => "PdfTemplateGrid"
+            "list" => QuoteViews.PdfTemplateList,
+            "compact" => QuoteViews.PdfTemplateCompact,
+            _ => QuoteViews.PdfTemplateGrid
         };
 
         var html = await _viewRenderService.RenderToStringAsync($"Quote/{templateName}", viewModel);

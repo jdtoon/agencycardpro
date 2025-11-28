@@ -1,6 +1,8 @@
 using AgencyCardPro.Data.Entities;
 using AgencyCardPro.Domain.Inventory;
 using AgencyCardPro.Events;
+using AgencyCardPro.Views;
+using AgencyCardPro.Elements;
 using Microsoft.AspNetCore.Mvc;
 using Swap.Htmx;
 
@@ -28,11 +30,11 @@ public class InventoryController : SwapController
         };
 
         // Only perform partial updates if specifically targeting the grid
-        if (Request.Headers.ContainsKey("HX-Request") && Request.Headers["HX-Target"] == "inventory-grid")
+        if (Request.Headers.ContainsKey("HX-Request") && Request.Headers["HX-Target"] == InventoryElements.InventoryGrid)
         {
             ViewData["FilterModel"] = filterDto;
             return SwapResponse()
-                .WithView("_InventoryGrid", paginationDto)
+                .WithView(InventoryViews.Partials.InventoryGrid, paginationDto)
                 .WithTrigger(AppEvents.Inventory.State.Changed)
                 .Build();
         }
@@ -50,7 +52,7 @@ public class InventoryController : SwapController
             Search = search, 
             PageSize = pageSize 
         };
-        return PartialView("_InventorySearch", model);
+        return PartialView(InventoryViews.Partials.InventorySearch, model);
     }
 
     [HttpGet]
@@ -62,20 +64,20 @@ public class InventoryController : SwapController
             Search = search, 
             PageSize = pageSize 
         };
-        return PartialView("_InventoryTabs", model);
+        return PartialView(InventoryViews.Partials.InventoryTabs, model);
     }
 
     [HttpGet]
     public async Task<IActionResult> Pagination(int page = 1, int pageSize = 10, string? type = null, string? search = null)
     {
         var paginationDto = await _inventoryService.GetPaginatedAsync(page, pageSize, type, search);
-        return PartialView("_InventoryPagination", paginationDto);
+        return PartialView(InventoryViews.Partials.InventoryPagination, paginationDto);
     }
 
     [HttpGet]
     public IActionResult Create()
     {
-        return SwapView("_CreateModal");
+        return SwapView(InventoryViews.Partials.CreateModal);
     }
 
     [HttpPost]
@@ -84,7 +86,7 @@ public class InventoryController : SwapController
         if (!ModelState.IsValid)
         {
             return SwapResponse()
-                .WithView("_CreateModal", item)
+                .WithView(InventoryViews.Partials.CreateModal, item)
                 .WithErrorToast("Please fix the errors.")
                 .Build();
         }
@@ -115,7 +117,7 @@ public class InventoryController : SwapController
             Type = item.Type.ToString()
         };
 
-        return SwapView("_EditModal", dto);
+        return SwapView(InventoryViews.Partials.EditModal, dto);
     }
 
     [HttpPost]
@@ -152,7 +154,7 @@ public class InventoryController : SwapController
             Type = item.Type.ToString()
         };
 
-        return SwapView("_DeleteConfirmModal", dto);
+        return SwapView(InventoryViews.Partials.DeleteConfirmModal, dto);
     }
 
     [HttpPost]

@@ -2,6 +2,7 @@ using AgencyCardPro.Data;
 using AgencyCardPro.Data.Entities;
 using AgencyCardPro.Events;
 using AgencyCardPro.Services;
+using AgencyCardPro.Views;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Swap.Htmx;
@@ -53,13 +54,13 @@ public class SettingsController : SwapController
         var items = await _context.RoomTypes
             .OrderBy(x => x.SortOrder)
             .ToListAsync();
-        return PartialView("_RoomTypesList", items);
+        return PartialView(SettingsViews.Partials.RoomTypesList, items);
     }
 
     [HttpGet]
     public IActionResult CreateRoomType()
     {
-        return PartialView("_RoomTypeModal", new RoomType { Code = "", Name = "" });
+        return PartialView(SettingsViews.Partials.RoomTypeModal, new RoomType { Code = "", Name = "" });
     }
 
     [HttpPost]
@@ -93,7 +94,7 @@ public class SettingsController : SwapController
     {
         var item = await _context.RoomTypes.FindAsync(id);
         if (item == null) return NotFound();
-        return PartialView("_RoomTypeModal", item);
+        return PartialView(SettingsViews.Partials.RoomTypeModal, item);
     }
 
     [HttpPost]
@@ -157,13 +158,13 @@ public class SettingsController : SwapController
         var items = await _context.MealPlans
             .OrderBy(x => x.SortOrder)
             .ToListAsync();
-        return PartialView("_MealPlansList", items);
+        return PartialView(SettingsViews.Partials.MealPlansList, items);
     }
 
     [HttpGet]
     public IActionResult CreateMealPlan()
     {
-        return PartialView("_MealPlanModal", new MealPlan { Code = "", Name = "" });
+        return PartialView(SettingsViews.Partials.MealPlanModal, new MealPlan { Code = "", Name = "" });
     }
 
     [HttpPost]
@@ -198,7 +199,7 @@ public class SettingsController : SwapController
     {
         var item = await _context.MealPlans.FindAsync(id);
         if (item == null) return NotFound();
-        return PartialView("_MealPlanModal", item);
+        return PartialView(SettingsViews.Partials.MealPlanModal, item);
     }
 
     [HttpPost]
@@ -248,13 +249,13 @@ public class SettingsController : SwapController
             .OrderByDescending(x => x.IsBaseCurrency)
             .ThenBy(x => x.Code)
             .ToListAsync();
-        return PartialView("_CurrenciesList", items);
+        return PartialView(SettingsViews.Partials.CurrenciesList, items);
     }
 
     [HttpGet]
     public IActionResult CreateCurrency()
     {
-        return PartialView("_CurrencyModal", new Currency { Code = "", Name = "" });
+        return PartialView(SettingsViews.Partials.CurrencyModal, new Currency { Code = "", Name = "" });
     }
 
     [HttpPost]
@@ -296,7 +297,7 @@ public class SettingsController : SwapController
     {
         var item = await _context.Currencies.FindAsync(id);
         if (item == null) return NotFound();
-        return PartialView("_CurrencyModal", item);
+        return PartialView(SettingsViews.Partials.CurrencyModal, item);
     }
 
     [HttpPost]
@@ -388,13 +389,13 @@ public class SettingsController : SwapController
             .OrderBy(x => x.SortOrder)
             .ThenBy(x => x.Name)
             .ToListAsync();
-        return PartialView("_DestinationsList", items);
+        return PartialView(SettingsViews.Partials.DestinationsList, items);
     }
 
     [HttpGet]
     public IActionResult CreateDestination()
     {
-        return PartialView("_DestinationModal", new Destination { Name = "" });
+        return PartialView(SettingsViews.Partials.DestinationModal, new Destination { Name = "" });
     }
 
     [HttpPost]
@@ -421,7 +422,7 @@ public class SettingsController : SwapController
     {
         var item = await _context.Destinations.FindAsync(id);
         if (item == null) return NotFound();
-        return PartialView("_DestinationModal", item);
+        return PartialView(SettingsViews.Partials.DestinationModal, item);
     }
 
     [HttpPost]
@@ -477,13 +478,13 @@ public class SettingsController : SwapController
         var items = await _context.Suppliers
             .OrderBy(x => x.Name)
             .ToListAsync();
-        return PartialView("_SuppliersList", items);
+        return PartialView(SettingsViews.Partials.SuppliersList, items);
     }
 
     [HttpGet]
     public IActionResult CreateSupplier()
     {
-        return PartialView("_SupplierModal", new Supplier { Name = "" });
+        return PartialView(SettingsViews.Partials.SupplierModal, new Supplier { Name = "" });
     }
 
     [HttpPost]
@@ -507,7 +508,7 @@ public class SettingsController : SwapController
     {
         var item = await _context.Suppliers.FindAsync(id);
         if (item == null) return NotFound();
-        return PartialView("_SupplierModal", item);
+        return PartialView(SettingsViews.Partials.SupplierModal, item);
     }
 
     [HttpPost]
@@ -563,13 +564,13 @@ public class SettingsController : SwapController
             .ToListAsync();
             
         ViewData["CurrentType"] = filterType;
-        return PartialView("_RateCategoriesList", items);
+        return PartialView(SettingsViews.Partials.RateCategoriesList, items);
     }
 
     [HttpGet]
     public IActionResult CreateRateCategory(InventoryType type)
     {
-        return PartialView("_RateCategoryModal", new RateCategory 
+        return PartialView(SettingsViews.Partials.RateCategoryModal, new RateCategory 
         { 
             Code = "", 
             Name = "", 
@@ -619,7 +620,7 @@ public class SettingsController : SwapController
     {
         var item = await _context.RateCategories.FindAsync(id);
         if (item == null) return NotFound();
-        return PartialView("_RateCategoryModal", item);
+        return PartialView(SettingsViews.Partials.RateCategoryModal, item);
     }
 
     [HttpPost]

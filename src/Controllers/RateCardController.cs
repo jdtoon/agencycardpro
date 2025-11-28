@@ -2,6 +2,8 @@ using AgencyCardPro.Data;
 using AgencyCardPro.Data.Entities;
 using AgencyCardPro.Domain.RateCards;
 using AgencyCardPro.Events;
+using AgencyCardPro.Views;
+using AgencyCardPro.Elements;
 using Microsoft.AspNetCore.Mvc;
 using Swap.Htmx;
 
@@ -55,7 +57,7 @@ public class RateCardController : SwapController
         ViewData["SelectedItemId"] = itemId;
         ViewData["SelectedStatus"] = status;
 
-        return PartialView("_RateCardList", rateCards);
+        return PartialView(RateCardViews.Partials.RateCardList, rateCards);
     }
 
     // ===== CREATE =====
@@ -64,7 +66,7 @@ public class RateCardController : SwapController
     public async Task<IActionResult> Create()
     {
         await LoadFormDropdowns();
-        return PartialView("_CreateModal", new RateCard { Name = "", ContractCurrency = "ZAR" });
+        return PartialView(RateCardViews.Partials.CreateModal, new RateCard { Name = "", ContractCurrency = "ZAR" });
     }
 
     [HttpPost]
@@ -121,13 +123,13 @@ public class RateCardController : SwapController
         if (rateCard.InventoryItem?.Type == InventoryType.Hotel)
         {
             ViewData["RoomTypes"] = await _rateCardService.GetActiveRoomTypesAsync();
-            return PartialView("_RateGrid", rateCard);
+            return PartialView(RateCardViews.Partials.RateGrid, rateCard);
         }
         
         var inventoryType = rateCard.InventoryItem?.Type ?? InventoryType.Other;
         ViewData["RateCategories"] = await _rateCardService.GetRateCategoriesAsync(inventoryType);
         
-        return PartialView("_RateGridSimple", rateCard);
+        return PartialView(RateCardViews.Partials.RateGridSimple, rateCard);
     }
 
     [HttpGet]
@@ -144,7 +146,7 @@ public class RateCardController : SwapController
             StartDate = DateOnly.FromDateTime(DateTime.Today),
             EndDate = DateOnly.FromDateTime(DateTime.Today.AddMonths(1))
         };
-        return PartialView("_SeasonModal", season);
+        return PartialView(RateCardViews.Partials.SeasonModal, season);
     }
 
     [HttpPost]
@@ -177,7 +179,7 @@ public class RateCardController : SwapController
         
         ViewData["InventoryType"] = season.RateCard?.InventoryItem?.Type ?? InventoryType.Other;
         
-        return PartialView("_SeasonModal", season);
+        return PartialView(RateCardViews.Partials.SeasonModal, season);
     }
 
     [HttpPost]

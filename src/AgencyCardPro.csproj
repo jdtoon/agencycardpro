@@ -4,11 +4,18 @@
     <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+    <CompilerGeneratedFilesOutputPath>Generated</CompilerGeneratedFilesOutputPath>
   </PropertyGroup>
 
   <!-- Required for Swap.Htmx source generators to scan views -->
   <ItemGroup>
     <AdditionalFiles Include="Views\**\*.cshtml" />
+  </ItemGroup>
+
+  <!-- Exclude ALL generated files from being re-included (prevents duplicate definition errors) -->
+  <ItemGroup>
+    <Compile Remove="$(CompilerGeneratedFilesOutputPath)/**/*.cs" />
   </ItemGroup>
 
   <ItemGroup>

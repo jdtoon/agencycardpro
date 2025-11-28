@@ -74,7 +74,7 @@ namespace AgencyCardPro.Migrations
                             CreatedAt = new DateTime(2025, 11, 28, 0, 0, 0, 0, DateTimeKind.Utc),
                             PdfFooterText = "Terms & Conditions Apply. Rates are subject to availability.",
                             PrimaryColor = "#10B981",
-                            SecondaryColor = "#6366F1",
+                            SecondaryColor = "#064E3B",
                             UpdatedAt = new DateTime(2025, 11, 28, 0, 0, 0, 0, DateTimeKind.Utc)
                         });
                 });

@@ -93,9 +93,9 @@
                                    value="@Model.SecondaryColor" 
                                    pattern="^#[0-9A-Fa-f]{6}$"
                                    oninput="document.getElementById('secondary-color-picker').value = this.value"
-                                   placeholder="#6366F1" />
+                                   placeholder="#064E3B" />
                         </div>
-                        <small class="form-hint">Used for links and secondary elements</small>
+                        <small class="form-hint">Used for sidebar background</small>
                     </div>
                 </div>
                 
@@ -231,3 +231,16 @@
         }
     }
 </style>
+
+<script>
+    // Reload theme CSS when agency settings are saved (no page reload!)
+    document.body.addEventListener('Settings_Agency_Updated', function() {
+        // Find and reload the theme stylesheet
+        var themeLink = document.querySelector('link[href*="/branding/theme.css"]');
+        if (themeLink) {
+            // Add cache-busting query param to force reload
+            var href = themeLink.href.split('?')[0];
+            themeLink.href = href + '?v=' + Date.now();
+        }
+    });
+</script>

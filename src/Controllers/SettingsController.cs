@@ -728,7 +728,7 @@ public class SettingsController : SwapController
         settings.Email = model.Email;
         settings.Website = model.Website;
         settings.PrimaryColor = model.PrimaryColor ?? "#10B981";
-        settings.SecondaryColor = model.SecondaryColor ?? "#6366F1";
+        settings.SecondaryColor = model.SecondaryColor ?? "#064E3B";
         settings.PdfFooterText = model.PdfFooterText;
         settings.UpdatedAt = DateTime.UtcNow;
         

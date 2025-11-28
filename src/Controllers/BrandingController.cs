@@ -18,16 +18,16 @@ public class BrandingController : Controller
     
     /// <summary>
     /// Returns dynamic CSS variables based on agency settings.
-    /// Cached for 1 hour, invalidated on settings update.
+    /// No caching - always fresh for immediate theme updates.
     /// </summary>
     [HttpGet("/branding/theme.css")]
-    [ResponseCache(Duration = 3600, VaryByHeader = "Accept-Encoding")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> ThemeCss()
     {
         var settings = await _context.AgencySettings.FirstOrDefaultAsync();
         
         var primaryColor = settings?.PrimaryColor ?? "#10B981";
-        var secondaryColor = settings?.SecondaryColor ?? "#6366F1";
+        var secondaryColor = settings?.SecondaryColor ?? "#064E3B";
         
         // Generate darker/lighter variants
         var primaryDark = DarkenColor(primaryColor, 0.15);
@@ -56,7 +56,7 @@ public class BrandingController : Controller
             return Json(new { 
                 AgencyName = "Travel Agency",
                 PrimaryColor = "#10B981",
-                SecondaryColor = "#6366F1"
+                SecondaryColor = "#064E3B"
             });
         }
         

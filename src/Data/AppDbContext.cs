@@ -255,7 +255,7 @@ public class AppDbContext : DbContext
                 Id = 1, 
                 AgencyName = "Travel Agency",
                 PrimaryColor = "#10B981",
-                SecondaryColor = "#6366F1",
+                SecondaryColor = "#064E3B",
                 PdfFooterText = "Terms & Conditions Apply. Rates are subject to availability.",
                 CreatedAt = new DateTime(2025, 11, 28, 0, 0, 0, DateTimeKind.Utc),
                 UpdatedAt = new DateTime(2025, 11, 28, 0, 0, 0, DateTimeKind.Utc)

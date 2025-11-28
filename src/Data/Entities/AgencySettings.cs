@@ -17,8 +17,8 @@ public class AgencySettings
     public string? Website { get; set; }
     
     // Branding
-    public string PrimaryColor { get; set; } = "#10B981";    // Green
-    public string SecondaryColor { get; set; } = "#6366F1";  // Indigo
+    public string PrimaryColor { get; set; } = "#10B981";    // Emerald 500
+    public string SecondaryColor { get; set; } = "#064E3B";  // Emerald 900 (sidebar)
     
     // PDF Defaults
     public string? PdfFooterText { get; set; } = "Terms & Conditions Apply. Rates are subject to availability.";

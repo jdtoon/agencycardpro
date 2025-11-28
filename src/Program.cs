@@ -98,6 +98,8 @@ builder.Services.AddControllersWithViews(options =>
 {
     // Accept both 123.45 and 123,45 for decimal inputs
     options.ModelBinderProviders.Insert(0, new AgencyCardPro.Infrastructure.InvariantDecimalModelBinderProvider());
+    // Load agency branding into ViewData for all views
+    options.Filters.Add<AgencyCardPro.Infrastructure.AgencyBrandingFilter>();
 });
 builder.Services.AddSwapHtmx(options =>
 {

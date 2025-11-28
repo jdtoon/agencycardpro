@@ -197,6 +197,9 @@ public class QuoteService : IQuoteService
         var baseCurrency = await _db.Currencies.FirstOrDefaultAsync(c => c.IsBaseCurrency);
         
         var currencySymbol = outputCurrency?.Symbol ?? "$";
+        
+        // Load agency settings for branding
+        var agencySettings = await _db.AgencySettings.FirstOrDefaultAsync();
 
         // Group rate cards by inventory type
         var inventoryGroups = rateCards
@@ -223,7 +226,17 @@ public class QuoteService : IQuoteService
             CurrencyCode = config.OutputCurrency,
             CurrencySymbol = currencySymbol,
             MarkupPercentage = config.MarkupPercentage,
-            InventoryGroups = inventoryGroups
+            InventoryGroups = inventoryGroups,
+            
+            // Agency branding from settings
+            AgencyName = agencySettings?.AgencyName ?? "Travel Agency",
+            AgencyLogoUrl = agencySettings?.LogoUrl,
+            AgencyAddress = agencySettings?.Address,
+            AgencyPhone = agencySettings?.Phone,
+            AgencyEmail = agencySettings?.Email,
+            AgencyWebsite = agencySettings?.Website,
+            AgencyFooterText = agencySettings?.PdfFooterText ?? "Terms & Conditions Apply. Rates are subject to availability.",
+            PrimaryColor = agencySettings?.PrimaryColor ?? "#10B981"
         };
     }
 

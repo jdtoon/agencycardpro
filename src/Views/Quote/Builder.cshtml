@@ -12,9 +12,10 @@
     <h1 class="page-title">Quote Builder</h1>
     <div class="header-actions">
         <span class="badge badge-secondary" style="margin-right: 1rem;">@referenceNumber</span>
-        <button type="button" 
-                class="btn btn-outline"
-                onclick="openPdfPreview()">
+        <button type="submit" 
+                form="pdf-preview-form"
+                formtarget="_blank"
+                class="btn btn-outline">
             📄 Preview PDF
         </button>
         <button type="submit" form="quote-config-form" class="btn btn-primary">
@@ -22,6 +23,14 @@
         </button>
     </div>
 </header>
+
+<!-- Hidden form for PDF preview (submits to new tab) -->
+<form id="pdf-preview-form" 
+      method="post" 
+      action="@Url.Action("PreviewPdf")">
+    <input type="hidden" name="referenceNumber" value="@referenceNumber" />
+    <!-- State fields are copied via hx-include on the preview container -->
+</form>
 
 <div class="split-view">
     <!-- Configuration Panel (Left Side) -->
@@ -271,34 +280,20 @@
             if (countSpan) countSpan.textContent = selectedIds.length;
         }
     });
-})();
-
-// PDF Preview function - submits state via POST to new window
-function openPdfPreview() {
-    var stateContainer = document.getElementById('quote-builder-state');
-    var form = document.createElement('form');
-    form.method = 'POST';
-    form.action = '@Url.Action("PreviewPdf")';
-    form.target = '_blank';
     
-    // Copy all hidden inputs from the swap-state container
-    var inputs = stateContainer.querySelectorAll('input[type="hidden"]');
-    inputs.forEach(function(input) {
-        var clone = input.cloneNode();
-        form.appendChild(clone);
+    // Sync state to PDF preview form before submit
+    document.getElementById('pdf-preview-form').addEventListener('submit', function(e) {
+        var pdfForm = e.target;
+        var stateInputs = stateRateCards.closest('[data-swap-state]').querySelectorAll('input[type="hidden"]');
+        // Remove old state inputs (except referenceNumber)
+        pdfForm.querySelectorAll('input:not([name="referenceNumber"])').forEach(function(i) { i.remove(); });
+        // Copy current state
+        stateInputs.forEach(function(input) {
+            var clone = input.cloneNode();
+            pdfForm.appendChild(clone);
+        });
     });
-    
-    // Add reference number
-    var refInput = document.createElement('input');
-    refInput.type = 'hidden';
-    refInput.name = 'referenceNumber';
-    refInput.value = '@referenceNumber';
-    form.appendChild(refInput);
-    
-    document.body.appendChild(form);
-    form.submit();
-    document.body.removeChild(form);
-}
+})();
 </script>
 
 @functions {

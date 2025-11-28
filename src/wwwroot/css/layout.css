@@ -194,7 +194,8 @@ header {
     background-color: #525659;
     padding: 2rem;
     overflow: auto;
-    display: block;
+    /* Ensure scrolling works within flex context */
+    min-height: 0;
 }
 
 .paper {
@@ -202,15 +203,17 @@ header {
     width: 210mm;
     min-height: 297mm;
     padding: 20mm;
-    margin: 0 auto;
+    margin: 0 auto 2rem auto;
     box-shadow: 0 0 10px rgba(0,0,0,0.3);
     font-size: 12px;
     position: relative;
+    /* Content flows naturally, scrolls in preview-pane */
 }
 
 .paper-container {
     width: fit-content;
-    margin: 0 auto;
+    min-width: 100%;
+    /* Remove flex to avoid height constraints */
 }
 
 /* Multi-page preview support */

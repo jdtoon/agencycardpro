@@ -56,14 +56,14 @@ public class CountryService : ICountryService
             _cachedCountries = countries
                 .Select(c => new CountryInfo
                 {
-                    Code = c.Cca2,
-                    Code3 = c.Cca3,
+                    Code = c.Cca2 ?? "",
+                    Code3 = c.Cca3 ?? "",
                     Name = c.Name?.Common ?? "",
                     OfficialName = c.Name?.Official ?? "",
                     Region = c.Region ?? "",
                     Subregion = c.Subregion ?? "",
                     FlagUrl = c.Flags?.Svg ?? c.Flags?.Png ?? "",
-                    FlagEmoji = GetFlagEmoji(c.Cca2),
+                    FlagEmoji = GetFlagEmoji(c.Cca2 ?? ""),
                     Capital = c.Capital?.FirstOrDefault() ?? ""
                 })
                 .Where(c => !string.IsNullOrEmpty(c.Name))

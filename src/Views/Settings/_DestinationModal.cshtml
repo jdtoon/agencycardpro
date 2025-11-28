@@ -10,10 +10,10 @@
     <div class="modal" style="max-width: 500px;">
         <div class="modal-header">
             <h3 class="card-title">@title</h3>
-            <button class="btn btn-outline" style="border:none;" onclick="document.getElementById('destination-modal').remove()">✕</button>
+            <button class="btn btn-outline" style="border:none;" onclick="document.getElementById('@SettingsElements.DestinationModal').remove()">✕</button>
         </div>
         <div class="modal-body">
-            <form hx-post="@Url.Action(action)" hx-target="#modal-container" id="destination-form">
+            <form hx-post="@Url.Action(action)" hx-target="#@SettingsElements.ModalContainer" id="destination-form">
                 @if (isEdit)
                 {
                     <input type="hidden" name="Id" value="@Model.Id" />
@@ -54,7 +54,7 @@
                 </div>
 
                 <div class="action-bar">
-                    <button type="button" class="btn btn-outline" onclick="document.getElementById('destination-modal').remove()">Cancel</button>
+                    <button type="button" class="btn btn-outline" onclick="document.getElementById('@SettingsElements.DestinationModal').remove()">Cancel</button>
                     <button type="submit" class="btn btn-primary">@(isEdit ? "Save Changes" : "Add Destination")</button>
                 </div>
             </form>
@@ -64,11 +64,11 @@
 
 <script>
 (function() {
-    const searchInput = document.getElementById('country-search');
-    const resultsDiv = document.getElementById('country-results');
-    const codeInput = document.getElementById('country-code');
-    const nameInput = document.getElementById('country-name');
-    const regionInput = document.getElementById('country-region');
+    const searchInput = document.getElementById('@SettingsElements.CountrySearch');
+    const resultsDiv = document.getElementById('@SettingsElements.CountryResults');
+    const codeInput = document.getElementById('@SettingsElements.CountryCode');
+    const nameInput = document.getElementById('@SettingsElements.CountryName');
+    const regionInput = document.getElementById('@SettingsElements.CountryRegion');
     let debounceTimer;
 
     searchInput.addEventListener('input', function() {
@@ -121,7 +121,7 @@
         resultsDiv.style.display = 'none';
         
         // Update the info display
-        const infoEl = document.getElementById('selected-country-info');
+        const infoEl = document.getElementById('@SettingsElements.SelectedCountryInfo');
         if (infoEl) {
             infoEl.textContent = `${region} • ${code}`;
         } else {

@@ -168,7 +168,7 @@
             <span class="card-title">@GetSeasonLabel()</span>
             <button class="btn btn-primary"
                     hx-get="/RateCard/CreateSeason?rateCardId=@Model.Id"
-                    hx-target="#modal-container"
+                    hx-target="#@RateCardElements.ModalContainer"
                     hx-swap="innerHTML">
                 @GetAddSeasonLabel()
             </button>

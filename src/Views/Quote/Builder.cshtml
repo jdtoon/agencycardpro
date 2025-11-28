@@ -56,10 +56,10 @@
                 <div class="form-group" style="margin-bottom: 0.75rem;">
                     <select id="rate-card-type-filter" class="form-input" 
                             hx-get="@Url.Action("RateCardSelector")"
-                            hx-target="#rate-card-list"
+                            hx-target="#@QuoteElements.RateCardList"
                             hx-swap="innerHTML"
                             hx-trigger="change"
-                            hx-include="#rate-card-search, #state-rate-cards"
+                            hx-include="#@QuoteElements.RateCardSearch, #@QuoteElements.StateRateCards"
                             name="type">
                         <option value="">All Types</option>
                         @foreach (AgencyCardPro.Data.Entities.InventoryType type in Enum.GetValues(typeof(AgencyCardPro.Data.Entities.InventoryType)))
@@ -73,10 +73,10 @@
                     <input type="text" id="rate-card-search" name="search" class="form-input" 
                            placeholder="Search rate cards..."
                            hx-get="@Url.Action("RateCardSelector")"
-                           hx-target="#rate-card-list"
+                           hx-target="#@QuoteElements.RateCardList"
                            hx-swap="innerHTML"
                            hx-trigger="keyup changed delay:300ms"
-                           hx-include="#rate-card-type-filter, #state-rate-cards" />
+                           hx-include="#@QuoteElements.RateCardTypeFilter, #@QuoteElements.StateRateCards" />
                 </div>
                 
                 <div id="rate-card-list" 
@@ -97,7 +97,7 @@
                 <div class="form-group">
                     <label class="form-label">Output Currency</label>
                     <select id="input-currency" class="form-input"
-                            hx-on:change="document.getElementById('state-currency').value = this.value; htmx.trigger('#quote-preview', 'configChanged')">
+                            hx-on:change="document.getElementById('@QuoteElements.StateCurrency').value = this.value; htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')">
                         @foreach (var currency in currencies)
                         {
                             var isSelected = Model.OutputCurrency == currency.Code;
@@ -114,8 +114,8 @@
                         <input type="range" id="input-markup"
                                min="0" max="50" step="1" value="@Model.MarkupPercentage"
                                style="flex: 1;"
-                               hx-on:change="document.getElementById('state-markup').value = this.value; htmx.trigger('#quote-preview', 'configChanged')"
-                               oninput="document.getElementById('markup-display').textContent = this.value + '%'" />
+                               hx-on:change="document.getElementById('@QuoteElements.StateMarkup').value = this.value; htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')"
+                               oninput="document.getElementById('@QuoteElements.MarkupDisplay').textContent = this.value + '%'" />
                         <span id="markup-display" style="min-width: 50px; font-weight: 600;">@Model.MarkupPercentage%</span>
                     </div>
                 </div>
@@ -133,7 +133,7 @@
                         <label class="template-option @(Model.TemplateLayout == layout.Item1 ? "selected" : "")">
                             <input type="radio" name="templateLayoutInput" value="@layout.Item1" 
                                    @(Model.TemplateLayout == layout.Item1 ? "checked" : "")
-                                   hx-on:change="document.getElementById('state-template').value = this.value; this.closest('.template-options').querySelectorAll('.template-option').forEach(o => o.classList.remove('selected')); this.closest('.template-option').classList.add('selected'); htmx.trigger('#quote-preview', 'configChanged')" />
+                                   hx-on:change="document.getElementById('@QuoteElements.StateTemplate').value = this.value; this.closest('.template-options').querySelectorAll('.template-option').forEach(o => o.classList.remove('selected')); this.closest('.template-option').classList.add('selected'); htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
                             <div class="template-preview">
                                 <span style="font-size: 1.5rem;">@layout.Item2</span>
                                 <span>@layout.Item3</span>
@@ -154,7 +154,7 @@
                     <label class="toggle-switch">
                         <input type="checkbox" id="input-show-images" 
                                @(Model.ShowImages ? "checked" : "")
-                               hx-on:change="document.getElementById('state-show-images').value = this.checked; htmx.trigger('#quote-preview', 'configChanged')" />
+                               hx-on:change="document.getElementById('@QuoteElements.StateShowImages').value = this.checked; htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
                         <span class="slider"></span>
                     </label>
                 </div>
@@ -164,7 +164,7 @@
                     <label class="toggle-switch">
                         <input type="checkbox" id="input-show-meal-plan"
                                @(Model.ShowMealPlan ? "checked" : "")
-                               hx-on:change="document.getElementById('state-show-meal-plan').value = this.checked; htmx.trigger('#quote-preview', 'configChanged')" />
+                               hx-on:change="document.getElementById('@QuoteElements.StateShowMealPlan').value = this.checked; htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
                         <span class="slider"></span>
                     </label>
                 </div>
@@ -174,7 +174,7 @@
                     <label class="toggle-switch">
                         <input type="checkbox" id="input-show-footer"
                                @(Model.ShowFooter ? "checked" : "")
-                               hx-on:change="document.getElementById('state-show-footer').value = this.checked; htmx.trigger('#quote-preview', 'configChanged')" />
+                               hx-on:change="document.getElementById('@QuoteElements.StateShowFooter').value = this.checked; htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
                         <span class="slider"></span>
                     </label>
                 </div>
@@ -184,7 +184,7 @@
                     <label class="toggle-switch">
                         <input type="checkbox" id="input-show-room-desc"
                                @(Model.ShowRoomDescriptions ? "checked" : "")
-                               hx-on:change="document.getElementById('state-show-room-desc').value = this.checked; htmx.trigger('#quote-preview', 'configChanged')" />
+                               hx-on:change="document.getElementById('@QuoteElements.StateShowRoomDesc').value = this.checked; htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
                         <span class="slider"></span>
                     </label>
                 </div>
@@ -201,8 +201,8 @@
                     <input type="text" id="input-client-name" class="form-input" 
                            placeholder="Enter client name..."
                            value="@Model.ClientName"
-                           hx-on:change="document.getElementById('state-client-name').value = this.value; htmx.trigger('#quote-preview', 'configChanged')"
-                           hx-on:keyup="clearTimeout(window._clientNameDebounce); window._clientNameDebounce = setTimeout(() => { document.getElementById('state-client-name').value = this.value; htmx.trigger('#quote-preview', 'configChanged'); }, 500)" />
+                           hx-on:change="document.getElementById('@QuoteElements.StateClientName').value = this.value; htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')"
+                           hx-on:keyup="clearTimeout(window._clientNameDebounce); window._clientNameDebounce = setTimeout(() => { document.getElementById('@QuoteElements.StateClientName').value = this.value; htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged'); }, 500)" />
                 </div>
                 
                 <div class="form-group">
@@ -210,15 +210,15 @@
                     <input type="email" id="input-client-email" class="form-input" 
                            placeholder="client@example.com"
                            value="@Model.ClientEmail"
-                           hx-on:change="document.getElementById('state-client-email').value = this.value" />
+                           hx-on:change="document.getElementById('@QuoteElements.StateClientEmail').value = this.value" />
                 </div>
                 
                 <div class="form-group">
                     <label class="form-label">Notes (appears on PDF)</label>
                     <textarea id="input-notes" class="form-input" rows="3"
                               placeholder="Special terms, validity period, etc."
-                              hx-on:change="document.getElementById('state-notes').value = this.value; htmx.trigger('#quote-preview', 'configChanged')"
-                              hx-on:keyup="clearTimeout(window._notesDebounce); window._notesDebounce = setTimeout(() => { document.getElementById('state-notes').value = this.value; htmx.trigger('#quote-preview', 'configChanged'); }, 500)">@Model.Notes</textarea>
+                              hx-on:change="document.getElementById('@QuoteElements.StateNotes').value = this.value; htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')"
+                              hx-on:keyup="clearTimeout(window._notesDebounce); window._notesDebounce = setTimeout(() => { document.getElementById('@QuoteElements.StateNotes').value = this.value; htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged'); }, 500)">@Model.Notes</textarea>
                 </div>
             </div>
         </form>
@@ -229,7 +229,7 @@
         <div id="quote-preview" class="paper-container"
              hx-get="@Url.Action("Preview")"
              hx-trigger="load, configChanged, rateCardsChanged"
-             hx-include="#state-rate-cards, #state-currency, #state-markup, #state-template, #state-show-images, #state-show-meal-plan, #state-show-footer, #state-show-room-desc, #state-client-name, #state-notes"
+             hx-include="#@QuoteElements.StateRateCards, #@QuoteElements.StateCurrency, #@QuoteElements.StateMarkup, #@QuoteElements.StateTemplate, #@QuoteElements.StateShowImages, #@QuoteElements.StateShowMealPlan, #@QuoteElements.StateShowFooter, #@QuoteElements.StateShowRoomDesc, #@QuoteElements.StateClientName, #@QuoteElements.StateNotes"
              hx-swap="innerHTML">
             <div class="paper">
                 <div style="text-align: center; color: #999; padding: 4rem;">
@@ -244,9 +244,9 @@
 <!-- Minimal script for rate card checkbox handling -->
 <script>
 (function() {
-    var rateCardList = document.getElementById('rate-card-list');
-    var stateRateCards = document.getElementById('state-rate-cards');
-    var previewContainer = document.getElementById('quote-preview');
+    var rateCardList = document.getElementById('@QuoteElements.RateCardList');
+    var stateRateCards = document.getElementById('@QuoteElements.StateRateCards');
+    var previewContainer = document.getElementById('@QuoteElements.QuotePreview');
     
     // Update hidden state when rate card checkboxes change
     rateCardList.addEventListener('change', function(e) {
@@ -259,7 +259,7 @@
             stateRateCards.value = ids.join(',');
             
             // Update the footer count display
-            var countSpan = document.getElementById('selected-count');
+            var countSpan = document.getElementById('@QuoteElements.SelectedCount');
             if (countSpan) countSpan.textContent = ids.length;
             
             // Trigger preview refresh
@@ -269,7 +269,7 @@
     
     // After rate card list loads, restore selections from state
     document.body.addEventListener('htmx:afterSwap', function(e) {
-        if (e.detail.target.id === 'rate-card-list') {
+        if (e.detail.target.id === '@QuoteElements.RateCardList') {
             var selectedIds = stateRateCards.value.split(',').filter(function(id) { return id; });
             for (var i = 0; i < selectedIds.length; i++) {
                 var checkbox = rateCardList.querySelector('input[name="rateCard"][value="' + selectedIds[i] + '"]');
@@ -280,7 +280,7 @@
                 }
             }
             // Update count
-            var countSpan = document.getElementById('selected-count');
+            var countSpan = document.getElementById('@QuoteElements.SelectedCount');
             if (countSpan) countSpan.textContent = selectedIds.length;
         }
     });

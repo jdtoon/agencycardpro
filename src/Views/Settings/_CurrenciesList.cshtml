@@ -74,7 +74,7 @@ else
                         <div class="table-actions">
                             <button class="btn-icon" title="Edit"
                                     hx-get="@Url.Action("EditCurrency", new { id = item.Id })"
-                                    hx-target="#modal-container"
+                                    hx-target="#@SettingsElements.ModalContainer"
                                     hx-swap="innerHTML">
                                 ✏️
                             </button>

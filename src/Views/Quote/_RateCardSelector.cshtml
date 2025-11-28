@@ -100,7 +100,7 @@ else
         
         // Update count display
         var count = list.querySelectorAll('input[type="checkbox"]:checked').length;
-        var countSpan = document.getElementById('selected-count');
+        var countSpan = document.getElementById('@QuoteElements.SelectedCount');
         if (countSpan) countSpan.textContent = count;
         
         // Update visual selection state on the item

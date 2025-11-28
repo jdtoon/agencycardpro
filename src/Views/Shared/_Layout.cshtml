@@ -85,7 +85,7 @@
     
     <script>
         // Simple client-side active state handling for HTMX nav
-        document.getElementById('nav-menu').addEventListener('click', function(e) {
+        document.getElementById('@SharedElements.NavMenu').addEventListener('click', function(e) {
             const link = e.target.closest('a');
             if (link && link.classList.contains('nav-item')) {
                 document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
@@ -99,8 +99,8 @@
         
         // Mobile sidebar toggle
         function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('sidebar-overlay');
+            const sidebar = document.getElementById('@SharedElements.Sidebar');
+            const overlay = document.getElementById('@SharedElements.SidebarOverlay');
             sidebar.classList.toggle('open');
             overlay.classList.toggle('open');
             document.body.style.overflow = sidebar.classList.contains('open') ? 'hidden' : '';
@@ -109,7 +109,7 @@
         // Close sidebar on escape key
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
-                const sidebar = document.getElementById('sidebar');
+                const sidebar = document.getElementById('@SharedElements.Sidebar');
                 if (sidebar.classList.contains('open')) {
                     toggleSidebar();
                 }
@@ -119,8 +119,8 @@
         // Close sidebar on window resize to desktop
         window.addEventListener('resize', function() {
             if (window.innerWidth > 768) {
-                const sidebar = document.getElementById('sidebar');
-                const overlay = document.getElementById('sidebar-overlay');
+                const sidebar = document.getElementById('@SharedElements.Sidebar');
+                const overlay = document.getElementById('@SharedElements.SidebarOverlay');
                 sidebar.classList.remove('open');
                 overlay.classList.remove('open');
                 document.body.style.overflow = '';

@@ -22,7 +22,7 @@
         <p style="color: var(--text-light); margin-bottom: 1.5rem;">Add a season to start entering rates for different date periods.</p>
         <button class="btn btn-primary"
                 hx-get="/RateCard/CreateSeason?rateCardId=@Model.Id"
-                hx-target="#modal-container"
+                hx-target="#@RateCardElements.ModalContainer"
                 hx-swap="innerHTML">
             + Add First Season
         </button>

@@ -3,7 +3,7 @@
 <div id="inventory-grid"
      hx-get="@Url.Action("Index")"
      hx-trigger="@AppEvents.Inventory.Data.Changed from:body"
-     hx-include="#inventory-type, #inventory-search-value, #inventory-page-size"
+     hx-include="#@InventoryElements.InventoryType, #@InventoryElements.InventorySearchValue, #@InventoryElements.InventoryPageSize"
      hx-swap="outerHTML">
     
     @if (!Model.Items.Any())
@@ -74,14 +74,14 @@
                         <button class="card-action-btn" 
                                 title="Edit"
                                 hx-get="@Url.Action("Edit", new { id = item.Id })" 
-                                hx-target="#modal-container" 
+                                hx-target="#@InventoryElements.ModalContainer" 
                                 hx-swap="innerHTML">
                             ✏️
                         </button>
                         <button class="card-action-btn card-action-delete" 
                                 title="Delete"
                                 hx-get="@Url.Action("DeleteConfirm", new { id = item.Id })" 
-                                hx-target="#modal-container" 
+                                hx-target="#@InventoryElements.ModalContainer" 
                                 hx-swap="innerHTML">
                             🗑️
                         </button>

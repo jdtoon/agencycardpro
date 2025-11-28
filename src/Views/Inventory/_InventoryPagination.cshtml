@@ -3,7 +3,7 @@
 <div id="inventory-pagination"
      hx-get="@Url.Action("Pagination")"
      hx-trigger="@AppEvents.Inventory.State.Changed from:body"
-     hx-include="#inventory-type, #inventory-search-value, #inventory-page-size, #inventory-page"
+     hx-include="#@InventoryElements.InventoryType, #@InventoryElements.InventorySearchValue, #@InventoryElements.InventoryPageSize, #@InventoryElements.InventoryPage"
      hx-swap="outerHTML">
     
     @if (Model.TotalPages > 1)
@@ -14,10 +14,10 @@
                 <button class="btn btn-outline" 
                         hx-get="@Url.Action("Index")"
                         hx-vals='{"page": @(Model.PageIndex - 1)}'
-                        hx-target="#inventory-grid"
+                        hx-target="#@InventoryElements.InventoryGrid"
                         hx-swap="outerHTML"
-                        hx-include="#inventory-type, #inventory-search-value, #inventory-page-size"
-                        hx-on::before-request="document.getElementById('inventory-page').value='@(Model.PageIndex - 1)'">
+                        hx-include="#@InventoryElements.InventoryType, #@InventoryElements.InventorySearchValue, #@InventoryElements.InventoryPageSize"
+                        hx-on::before-request="document.getElementById('@InventoryElements.InventoryPage').value='@(Model.PageIndex - 1)'">
                     &larr;
                 </button>
             }
@@ -28,10 +28,10 @@
                 <button class="btn @(pageNum == Model.PageIndex ? "btn-primary" : "btn-outline")"
                         hx-get="@Url.Action("Index")"
                         hx-vals='{"page": @pageNum}'
-                        hx-target="#inventory-grid"
+                        hx-target="#@InventoryElements.InventoryGrid"
                         hx-swap="outerHTML"
-                        hx-include="#inventory-type, #inventory-search-value, #inventory-page-size"
-                        hx-on::before-request="document.getElementById('inventory-page').value='@pageNum'">
+                        hx-include="#@InventoryElements.InventoryType, #@InventoryElements.InventorySearchValue, #@InventoryElements.InventoryPageSize"
+                        hx-on::before-request="document.getElementById('@InventoryElements.InventoryPage').value='@pageNum'">
                     @pageNum
                 </button>
             }
@@ -41,10 +41,10 @@
                 <button class="btn btn-outline" 
                         hx-get="@Url.Action("Index")"
                         hx-vals='{"page": @(Model.PageIndex + 1)}'
-                        hx-target="#inventory-grid"
+                        hx-target="#@InventoryElements.InventoryGrid"
                         hx-swap="outerHTML"
-                        hx-include="#inventory-type, #inventory-search-value, #inventory-page-size"
-                        hx-on::before-request="document.getElementById('inventory-page').value='@(Model.PageIndex + 1)'">
+                        hx-include="#@InventoryElements.InventoryType, #@InventoryElements.InventorySearchValue, #@InventoryElements.InventoryPageSize"
+                        hx-on::before-request="document.getElementById('@InventoryElements.InventoryPage').value='@(Model.PageIndex + 1)'">
                     &rarr;
                 </button>
             }

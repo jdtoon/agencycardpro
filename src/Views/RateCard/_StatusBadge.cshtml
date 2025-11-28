@@ -1,0 +1,11 @@
+@model AgencyCardPro.Data.Entities.RateCard
+@{
+    var statusClass = Model.Status switch
+    {
+        AgencyCardPro.Data.Entities.RateCardStatus.Active => "status-active",
+        AgencyCardPro.Data.Entities.RateCardStatus.Draft => "status-draft",
+        AgencyCardPro.Data.Entities.RateCardStatus.Archived => "status-archived",
+        _ => "status-draft"
+    };
+}
+<span id="status-badge" class="status-badge @statusClass">@Model.Status</span>

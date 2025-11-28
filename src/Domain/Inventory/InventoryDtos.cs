@@ -1,4 +1,4 @@
-namespace AgencyCardPro.ViewDtos;
+namespace AgencyCardPro.Domain.Inventory;
 
 public class InventoryItemDto
 {

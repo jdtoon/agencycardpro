@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - AgencyCardPro</title>
-    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/bundle.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/_content/Swap.Htmx/css/swap.css" asp-append-version="true" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,19 +12,28 @@
 </head>
 <body hx-boost="false">
 
-    <!-- Mobile header bar -->
-    <div class="mobile-header">
+    <!-- Collapsed header bar (visible on desktop when sidebar is collapsed) -->
+    <div class="collapsed-header" id="collapsed-header">
+        <button class="collapsed-menu-toggle" onclick="toggleSidebar()" aria-label="Open menu">☰</button>
+        <div class="collapsed-brand">AgencyCard<span>Pro</span></div>
+    </div>
+
+    <!-- Mobile header bar (green bar with burger + app name) -->
+    <div class="mobile-header" id="mobile-header">
         <button class="mobile-menu-toggle" onclick="toggleSidebar()" aria-label="Open menu">☰</button>
         <div class="brand-mobile">AgencyCard<span>Pro</span></div>
     </div>
 
-    <!-- Mobile sidebar overlay -->
+    <!-- Sidebar overlay -->
     <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
 
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
-        <div class="brand">
-            AgencyCard<span>Pro</span>
+        <div class="sidebar-header">
+            <div class="brand">
+                AgencyCard<span>Pro</span>
+            </div>
+            <button class="sidebar-collapse-btn" onclick="toggleSidebar()" aria-label="Collapse sidebar" title="Collapse sidebar">☰</button>
         </div>
         <nav class="nav-menu" id="nav-menu">
             <a hx-get="@Url.Action("Index", "Home")" 
@@ -84,43 +93,64 @@
     <script src="~/_content/Swap.Htmx/js/swap.client.js" asp-append-version="true"></script>
     
     <script>
+        // Sidebar is visible by default - no localStorage restore
+        
         // Simple client-side active state handling for HTMX nav
-        document.getElementById('nav-menu').addEventListener('click', function(e) {
+        document.getElementById('@SharedElements.NavMenu').addEventListener('click', function(e) {
             const link = e.target.closest('a');
             if (link && link.classList.contains('nav-item')) {
                 document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
                 link.classList.add('active');
                 // Close sidebar on mobile after navigation
                 if (window.innerWidth <= 768) {
-                    toggleSidebar();
+                    closeMobileSidebar();
                 }
             }
         });
         
-        // Mobile sidebar toggle
+        // Sidebar toggle - works on all screen sizes
         function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('sidebar-overlay');
-            sidebar.classList.toggle('open');
-            overlay.classList.toggle('open');
-            document.body.style.overflow = sidebar.classList.contains('open') ? 'hidden' : '';
+            const isMobile = window.innerWidth <= 768;
+            
+            if (isMobile) {
+                // Mobile: slide in/out drawer
+                const sidebar = document.getElementById('@SharedElements.Sidebar');
+                const overlay = document.getElementById('@SharedElements.SidebarOverlay');
+                sidebar.classList.toggle('open');
+                overlay.classList.toggle('open');
+                document.body.style.overflow = sidebar.classList.contains('open') ? 'hidden' : '';
+            } else {
+                // Desktop: collapse/expand
+                document.body.classList.toggle('sidebar-collapsed');
+            }
+        }
+        
+        function closeMobileSidebar() {
+            const sidebar = document.getElementById('@SharedElements.Sidebar');
+            const overlay = document.getElementById('@SharedElements.SidebarOverlay');
+            sidebar.classList.remove('open');
+            overlay.classList.remove('open');
+            document.body.style.overflow = '';
         }
         
         // Close sidebar on escape key
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
-                const sidebar = document.getElementById('sidebar');
-                if (sidebar.classList.contains('open')) {
-                    toggleSidebar();
+                const isMobile = window.innerWidth <= 768;
+                if (isMobile) {
+                    closeMobileSidebar();
+                } else {
+                    // Desktop: collapse sidebar
+                    document.body.classList.add('sidebar-collapsed');
                 }
             }
         });
         
-        // Close sidebar on window resize to desktop
+        // Reset mobile state on resize to desktop
         window.addEventListener('resize', function() {
             if (window.innerWidth > 768) {
-                const sidebar = document.getElementById('sidebar');
-                const overlay = document.getElementById('sidebar-overlay');
+                const sidebar = document.getElementById('@SharedElements.Sidebar');
+                const overlay = document.getElementById('@SharedElements.SidebarOverlay');
                 sidebar.classList.remove('open');
                 overlay.classList.remove('open');
                 document.body.style.overflow = '';

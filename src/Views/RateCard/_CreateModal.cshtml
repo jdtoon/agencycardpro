@@ -23,7 +23,7 @@
     <div class="modal" style="max-width: 650px;">
         <div class="modal-header">
             <h3 class="card-title">Create Rate Card</h3>
-            <button class="btn btn-outline" style="border:none;" onclick="document.getElementById('create-rate-card-modal').remove()">✕</button>
+            <button class="btn btn-outline" style="border:none;" onclick="document.getElementById('@RateCardElements.CreateRateCardModal').remove()">✕</button>
         </div>
         <div class="modal-body">
             <form hx-post="/RateCard/Create" hx-swap="none">
@@ -111,7 +111,7 @@
 
                 <div class="action-bar">
                     <button type="button" class="btn btn-outline" 
-                            onclick="document.getElementById('create-rate-card-modal').remove()">Cancel</button>
+                            onclick="document.getElementById('@RateCardElements.CreateRateCardModal').remove()">Cancel</button>
                     <button type="submit" class="btn btn-primary">+ Create Rate Card</button>
                 </div>
             </form>
@@ -136,9 +136,9 @@
     };
     
     function updateCreateItems(type) {
-        const itemSelect = document.getElementById('create-item-select');
+        const itemSelect = document.getElementById('@RateCardElements.CreateItemSelect');
         const itemLabel = itemSelect.previousElementSibling;
-        const mealPlanSelect = document.getElementById('create-mealplan-select');
+        const mealPlanSelect = document.getElementById('@RateCardElements.CreateMealplanSelect');
         const items = createItemsByType[type] || [];
         
         // Update the label to match selected type
@@ -165,7 +165,7 @@
     
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
-            var modal = document.getElementById('create-rate-card-modal');
+            var modal = document.getElementById('@RateCardElements.CreateRateCardModal');
             if (modal) modal.remove();
         }
     });

@@ -8,6 +8,11 @@ using AgencyCardPro.Settings;
 using AgencyCardPro.Services;
 using AgencyCardPro.Services.Storage;
 using AgencyCardPro.Services.Backup;
+using AgencyCardPro.Domain.Inventory;
+using AgencyCardPro.Domain.RateCards;
+using AgencyCardPro.Domain.Quotes;
+using AgencyCardPro.Domain.Settings;
+using WebOptimizer;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -67,6 +72,27 @@ builder.Services.AddSingleton<BrowserService>();
 builder.Services.AddScoped<ViewRenderService>();
 builder.Services.AddHttpClient<ICurrencyService, CurrencyService>();
 builder.Services.AddHttpClient<ICountryService, CountryService>();
+
+// Domain Services
+builder.Services.AddScoped<IInventoryService, InventoryService>();
+builder.Services.AddScoped<IRateCardService, RateCardService>();
+builder.Services.AddScoped<IQuoteService, QuoteService>();
+builder.Services.AddScoped<ISettingsService, SettingsService>();
+
+// WebOptimizer - CSS bundling and minification
+builder.Services.AddWebOptimizer(pipeline =>
+{
+    // Bundle all CSS files into a single minified file
+    pipeline.AddCssBundle("/css/bundle.css",
+        "css/base.css",
+        "css/layout.css",
+        "css/components.css",
+        "css/forms.css",
+        "css/quote-builder.css",
+        "css/responsive.css"
+    ).MinifyCss();
+});
+
 builder.Services.AddControllersWithViews(options =>
 {
     // Accept both 123.45 and 123,45 for decimal inputs
@@ -77,6 +103,7 @@ builder.Services.AddSwapHtmx(options =>
     options.AddConfig<AgencyCardPro.Events.InventoryEventConfig>();
     options.AddConfig<AgencyCardPro.Events.SettingsEventConfig>();
     options.AddConfig<AgencyCardPro.Events.RateCardEventConfig>();
+    options.AddConfig<AgencyCardPro.Events.QuoteEventConfig>();
 });
 
 var app = builder.Build();
@@ -109,6 +136,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseWebOptimizer();
 app.UseStaticFiles();
 app.UseRouting();
 

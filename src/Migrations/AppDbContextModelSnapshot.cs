@@ -348,15 +348,28 @@ namespace AgencyCardPro.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ClientPhone")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Currency")
-                        .IsRequired()
+                    b.Property<string>("InternalNotes")
                         .HasColumnType("TEXT");
 
                     b.Property<decimal>("MarkupPercentage")
                         .HasPrecision(5, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OutputCurrency")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ReferenceNumber")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("ShowFooter")
@@ -368,11 +381,26 @@ namespace AgencyCardPro.Migrations
                     b.Property<bool>("ShowMealPlan")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("ShowRoomDescriptions")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("TemplateLayout")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("ValidUntil")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("ReferenceNumber")
+                        .IsUnique();
 
                     b.ToTable("Quotes");
                 });
@@ -417,6 +445,30 @@ namespace AgencyCardPro.Migrations
                     b.HasIndex("QuoteId");
 
                     b.ToTable("QuoteLineItems");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Data.Entities.QuoteRateCard", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("QuoteId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("RateCardId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuoteId");
+
+                    b.HasIndex("RateCardId");
+
+                    b.ToTable("QuoteRateCards");
                 });
 
             modelBuilder.Entity("AgencyCardPro.Data.Entities.RateCard", b =>
@@ -929,6 +981,25 @@ namespace AgencyCardPro.Migrations
                     b.Navigation("Quote");
                 });
 
+            modelBuilder.Entity("AgencyCardPro.Data.Entities.QuoteRateCard", b =>
+                {
+                    b.HasOne("AgencyCardPro.Data.Entities.Quote", "Quote")
+                        .WithMany("QuoteRateCards")
+                        .HasForeignKey("QuoteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AgencyCardPro.Data.Entities.RateCard", "RateCard")
+                        .WithMany()
+                        .HasForeignKey("RateCardId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Quote");
+
+                    b.Navigation("RateCard");
+                });
+
             modelBuilder.Entity("AgencyCardPro.Data.Entities.RateCard", b =>
                 {
                     b.HasOne("AgencyCardPro.Data.Entities.MealPlan", "DefaultMealPlan")
@@ -1011,6 +1082,8 @@ namespace AgencyCardPro.Migrations
             modelBuilder.Entity("AgencyCardPro.Data.Entities.Quote", b =>
                 {
                     b.Navigation("LineItems");
+
+                    b.Navigation("QuoteRateCards");
                 });
 
             modelBuilder.Entity("AgencyCardPro.Data.Entities.RateCard", b =>

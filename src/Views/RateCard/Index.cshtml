@@ -30,7 +30,7 @@
     <div class="header-actions">
         <button class="btn btn-primary" 
                 hx-get="/RateCard/Create" 
-                hx-target="#modal-container" 
+                hx-target="#@RateCardElements.ModalContainer" 
                 hx-swap="innerHTML">
             + New Rate Card
         </button>
@@ -43,7 +43,7 @@
         <div style="padding: 1rem 1.5rem;">
             <form id="rate-card-filter-form"
                   hx-get="/RateCard/RateCardList" 
-                  hx-target="#rate-card-list" 
+                  hx-target="#@RateCardElements.RateCardList" 
                   hx-trigger="change from:select, submit"
                   style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
                 <!-- Hidden fields for pagination -->
@@ -94,9 +94,9 @@
                     <input type="text" name="search" id="rate-card-search" class="form-input" 
                            placeholder="Search rate cards..." value="@searchTerm"
                            hx-get="/RateCard/RateCardList"
-                           hx-target="#rate-card-list"
+                           hx-target="#@RateCardElements.RateCardList"
                            hx-trigger="keyup changed delay:300ms"
-                           hx-include="#rate-card-filter-form"
+                           hx-include="#@RateCardElements.RateCardFilterForm"
                            oninput="resetPage();" />
                 </div>
                 <button type="submit" class="btn btn-outline" onclick="resetPage();">
@@ -123,7 +123,7 @@
     )));
     
     function updateFilterItems(type) {
-        const itemSelect = document.getElementById('filter-item-select');
+        const itemSelect = document.getElementById('@RateCardElements.FilterItemSelect');
         const items = itemsByType[type] || [];
         
         // If "All Types" selected, disable the item dropdown
@@ -147,11 +147,11 @@
     }
     
     function resetPage() {
-        document.getElementById('rate-card-page').value = '1';
+        document.getElementById('@RateCardElements.RateCardPage').value = '1';
     }
     
     function setPage(pageNum) {
-        document.getElementById('rate-card-page').value = pageNum;
-        htmx.trigger(document.getElementById('rate-card-filter-form'), 'submit');
+        document.getElementById('@RateCardElements.RateCardPage').value = pageNum;
+        htmx.trigger(document.getElementById('@RateCardElements.RateCardFilterForm'), 'submit');
     }
 </script>

@@ -1,13 +1,13 @@
-@model AgencyCardPro.ViewDtos.InventoryItemDto
+@model InventoryItemDto
 
 <div class="modal-overlay" style="display: flex;" id="edit-modal">
     <div class="modal">
         <div class="modal-header">
             <h3 class="card-title">Edit Inventory Item</h3>
-            <button class="btn btn-outline" style="border:none;" onclick="document.getElementById('edit-modal').remove()">✕</button>
+            <button class="btn btn-outline" style="border:none;" onclick="document.getElementById('@InventoryElements.EditModal').remove()">✕</button>
         </div>
         <div class="modal-body">
-            <form hx-post="@Url.Action("Edit")" hx-target="#modal-container">
+            <form hx-post="@Url.Action("Edit")" hx-target="#@InventoryElements.ModalContainer">
                 <input type="hidden" name="Id" value="@Model.Id" />
                 
                 <div class="form-group">
@@ -41,7 +41,7 @@
                 </div>
 
                 <div class="action-bar">
-                    <button type="button" class="btn btn-outline" onclick="document.getElementById('edit-modal').remove()">Cancel</button>
+                    <button type="button" class="btn btn-outline" onclick="document.getElementById('@InventoryElements.EditModal').remove()">Cancel</button>
                     <button type="submit" class="btn btn-primary">Save Changes</button>
                 </div>
             </form>

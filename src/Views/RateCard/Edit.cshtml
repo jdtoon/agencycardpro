@@ -55,7 +55,7 @@
         <div>
             <h1 class="page-title" style="display: flex; align-items: center; gap: 0.75rem;">
                 @Model.Name
-                <span class="status-badge @statusClass">@Model.Status</span>
+                <partial name="@RateCardViews.Partials.StatusBadge" model="Model" />
             </h1>
             <div style="font-size: 0.875rem; color: var(--text-light);">
                 @typeIcon @Model.InventoryItem?.Name
@@ -68,35 +68,7 @@
             </div>
         </div>
     </div>
-    <div class="header-actions">
-        @if (Model.Status == AgencyCardPro.Data.Entities.RateCardStatus.Active)
-        {
-            <a href="/Quote/Builder?rateCardIds=@Model.Id" class="btn btn-primary">
-                📄 Generate Quote
-            </a>
-        }
-        @if (Model.Status == AgencyCardPro.Data.Entities.RateCardStatus.Draft)
-        {
-            <button class="btn btn-primary"
-                    hx-post="/RateCard/Activate/@Model.Id"
-                    hx-swap="none">
-                ✓ Activate
-            </button>
-        }
-        @if (Model.Status == AgencyCardPro.Data.Entities.RateCardStatus.Active)
-        {
-            <button class="btn btn-outline"
-                    hx-post="/RateCard/Archive/@Model.Id"
-                    hx-swap="none">
-                📦 Archive
-            </button>
-        }
-        <button class="btn btn-outline"
-                hx-post="/RateCard/Duplicate/@Model.Id"
-                hx-swap="none">
-            📋 Duplicate
-        </button>
-    </div>
+    <partial name="@RateCardViews.Partials.HeaderActions" model="Model" />
 </header>
 
 <div class="content-scroll">
@@ -168,7 +140,7 @@
             <span class="card-title">@GetSeasonLabel()</span>
             <button class="btn btn-primary"
                     hx-get="/RateCard/CreateSeason?rateCardId=@Model.Id"
-                    hx-target="#modal-container"
+                    hx-target="#@RateCardElements.ModalContainer"
                     hx-swap="innerHTML">
                 @GetAddSeasonLabel()
             </button>
@@ -182,15 +154,4 @@
 
 <div id="modal-container"></div>
 
-<style>
-    .status-archived {
-        background-color: #E5E7EB;
-        color: #6B7280;
-    }
-    details[open] summary span:last-child {
-        transform: rotate(180deg);
-    }
-    details summary span:last-child {
-        transition: transform 0.2s;
-    }
-</style>
+

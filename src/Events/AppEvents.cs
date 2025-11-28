@@ -56,6 +56,15 @@ public static partial class AppEvents
     public const string Settings_Ratecategory_Updated = "settings.ratecategory.updated";
     public const string Settings_Ratecategory_Deleted = "settings.ratecategory.deleted";
     
+    // Quote Events
+    public const string Quote_Created = "quote.created";
+    public const string Quote_Updated = "quote.updated";
+    public const string Quote_Deleted = "quote.deleted";
+    public const string Quote_Downloaded = "quote.downloaded";
+    public const string Quote_Preview_Updated = "quote.preview.updated";
+    public const string Quote_Ratecards_Changed = "quote.ratecards.changed";
+    public const string Quote_State_Changed = "quote.state.changed";
+    
     // Legacy
     public const string User_Clicked = "user.clicked";
 }

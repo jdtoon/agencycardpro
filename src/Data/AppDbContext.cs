@@ -24,6 +24,7 @@ public class AppDbContext : DbContext
     public DbSet<RoomRate> RoomRates { get; set; }
     public DbSet<Quote> Quotes { get; set; }
     public DbSet<QuoteLineItem> QuoteLineItems { get; set; }
+    public DbSet<QuoteRateCard> QuoteRateCards { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -141,6 +142,10 @@ public class AppDbContext : DbContext
         // === QUOTES ===
 
         modelBuilder.Entity<Quote>()
+            .HasIndex(x => x.ReferenceNumber)
+            .IsUnique();
+
+        modelBuilder.Entity<Quote>()
             .Property(x => x.MarkupPercentage)
             .HasPrecision(5, 2);
 
@@ -157,6 +162,19 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<QuoteLineItem>()
             .Property(x => x.Price)
             .HasPrecision(18, 2);
+            
+        // QuoteRateCard junction table
+        modelBuilder.Entity<QuoteRateCard>()
+            .HasOne(x => x.Quote)
+            .WithMany(x => x.QuoteRateCards)
+            .HasForeignKey(x => x.QuoteId)
+            .OnDelete(DeleteBehavior.Cascade);
+            
+        modelBuilder.Entity<QuoteRateCard>()
+            .HasOne(x => x.RateCard)
+            .WithMany()
+            .HasForeignKey(x => x.RateCardId)
+            .OnDelete(DeleteBehavior.Cascade);
             
         // === SEED DATA (Master Data Only - required for app to function) ===
         SeedMasterData(modelBuilder);

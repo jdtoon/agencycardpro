@@ -1,67 +1,27 @@
-using AgencyCardPro.Data;
 using AgencyCardPro.Data.Entities;
+using AgencyCardPro.Domain.Inventory;
 using AgencyCardPro.Events;
-using AgencyCardPro.Models;
-using AgencyCardPro.ViewDtos;
+using AgencyCardPro.Views;
+using AgencyCardPro.Elements;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Swap.Htmx;
 
 namespace AgencyCardPro.Controllers;
 
 public class InventoryController : SwapController
 {
-    private readonly AppDbContext _context;
+    private readonly IInventoryService _inventoryService;
 
-    public InventoryController(AppDbContext context)
+    public InventoryController(IInventoryService inventoryService)
     {
-        _context = context;
+        _inventoryService = inventoryService;
     }
 
     [HttpGet]
     public async Task<IActionResult> Index(int page = 1, int pageSize = 10, string? type = null, string? search = null)
     {
-        var query = _context.InventoryItems.AsQueryable();
-
-        // Parse the type string to enum if provided
-        InventoryType? inventoryType = null;
-        if (!string.IsNullOrEmpty(type) && Enum.TryParse<InventoryType>(type, out var parsedType))
-        {
-            inventoryType = parsedType;
-            query = query.Where(x => x.Type == parsedType);
-        }
-
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            var term = search.ToLower();
-            query = query.Where(x => x.Name.ToLower().Contains(term) || (x.Supplier != null && x.Supplier.ToLower().Contains(term)));
-        }
-
-        // Ensure valid page size
-        if (pageSize < 5) pageSize = 5;
-        if (pageSize > 50) pageSize = 50;
-
-        var items = await PaginatedList<InventoryItem>.CreateAsync(
-            query.OrderByDescending(x => x.Id), page, pageSize);
-
-        var itemDtos = items.Select(x => new InventoryItemDto
-        {
-            Id = x.Id,
-            Name = x.Name,
-            Description = x.Description,
-            Supplier = x.Supplier,
-            BaseCost = x.BaseCost,
-            ImageUrl = x.ImageUrl,
-            Type = x.Type.ToString()
-        }).ToList();
-
-        var paginationDto = new InventoryPaginationDto<InventoryItemDto>
-        {
-            Items = itemDtos,
-            PageIndex = items.PageIndex,
-            TotalPages = items.TotalPages
-        };
-
+        var paginationDto = await _inventoryService.GetPaginatedAsync(page, pageSize, type, search);
+        
         var filterDto = new InventoryFilterDto 
         { 
             Type = type, 
@@ -70,12 +30,11 @@ public class InventoryController : SwapController
         };
 
         // Only perform partial updates if specifically targeting the grid
-        // Otherwise (e.g. sidebar navigation), return the full Index view
-        if (Request.Headers.ContainsKey("HX-Request") && Request.Headers["HX-Target"] == "inventory-grid")
+        if (Request.Headers.ContainsKey("HX-Request") && Request.Headers["HX-Target"] == InventoryElements.InventoryGrid)
         {
             ViewData["FilterModel"] = filterDto;
             return SwapResponse()
-                .WithView("_InventoryGrid", paginationDto)
+                .WithView(InventoryViews.Partials.InventoryGrid, paginationDto)
                 .WithTrigger(AppEvents.Inventory.State.Changed)
                 .Build();
         }
@@ -93,7 +52,7 @@ public class InventoryController : SwapController
             Search = search, 
             PageSize = pageSize 
         };
-        return PartialView("_InventorySearch", model);
+        return PartialView(InventoryViews.Partials.InventorySearch, model);
     }
 
     [HttpGet]
@@ -105,53 +64,20 @@ public class InventoryController : SwapController
             Search = search, 
             PageSize = pageSize 
         };
-        return PartialView("_InventoryTabs", model);
+        return PartialView(InventoryViews.Partials.InventoryTabs, model);
     }
 
     [HttpGet]
     public async Task<IActionResult> Pagination(int page = 1, int pageSize = 10, string? type = null, string? search = null)
     {
-        var query = _context.InventoryItems.AsQueryable();
-
-        if (!string.IsNullOrEmpty(type) && Enum.TryParse<InventoryType>(type, out var parsedType))
-        {
-            query = query.Where(x => x.Type == parsedType);
-        }
-
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            var term = search.ToLower();
-            query = query.Where(x => x.Name.ToLower().Contains(term) || (x.Supplier != null && x.Supplier.ToLower().Contains(term)));
-        }
-
-        var items = await PaginatedList<InventoryItem>.CreateAsync(
-            query.OrderByDescending(x => x.Id), page, pageSize);
-            
-        var itemDtos = items.Select(x => new InventoryItemDto
-        {
-            Id = x.Id,
-            Name = x.Name,
-            Description = x.Description,
-            Supplier = x.Supplier,
-            BaseCost = x.BaseCost,
-            ImageUrl = x.ImageUrl,
-            Type = x.Type.ToString()
-        }).ToList();
-
-        var paginationDto = new InventoryPaginationDto<InventoryItemDto>
-        {
-            Items = itemDtos,
-            PageIndex = items.PageIndex,
-            TotalPages = items.TotalPages
-        };
-
-        return PartialView("_InventoryPagination", paginationDto);
+        var paginationDto = await _inventoryService.GetPaginatedAsync(page, pageSize, type, search);
+        return PartialView(InventoryViews.Partials.InventoryPagination, paginationDto);
     }
 
     [HttpGet]
     public IActionResult Create()
     {
-        return SwapView("_CreateModal");
+        return SwapView(InventoryViews.Partials.CreateModal);
     }
 
     [HttpPost]
@@ -160,23 +86,19 @@ public class InventoryController : SwapController
         if (!ModelState.IsValid)
         {
             return SwapResponse()
-                .WithView("_CreateModal", item)
+                .WithView(InventoryViews.Partials.CreateModal, item)
                 .WithErrorToast("Please fix the errors.")
                 .Build();
         }
 
-        _context.InventoryItems.Add(item);
-        await _context.SaveChangesAsync();
-
-        // Use the event system to trigger the update
-        // The configuration in InventoryEventConfig will handle the partial refresh
+        await _inventoryService.CreateAsync(item);
         return SwapEvent(AppEvents.Inventory.Item.Created).Build();
     }
 
     [HttpGet]
     public async Task<IActionResult> Edit(int id)
     {
-        var item = await _context.InventoryItems.FindAsync(id);
+        var item = await _inventoryService.GetByIdAsync(id);
         if (item == null)
         {
             return SwapResponse()
@@ -195,40 +117,29 @@ public class InventoryController : SwapController
             Type = item.Type.ToString()
         };
 
-        return SwapView("_EditModal", dto);
+        return SwapView(InventoryViews.Partials.EditModal, dto);
     }
 
     [HttpPost]
     public async Task<IActionResult> Edit(InventoryItemDto dto)
     {
-        var item = await _context.InventoryItems.FindAsync(dto.Id);
-        if (item == null)
+        try
+        {
+            await _inventoryService.UpdateAsync(dto.Id, dto);
+            return SwapEvent(AppEvents.Inventory.Item.Updated).Build();
+        }
+        catch (InvalidOperationException)
         {
             return SwapResponse()
                 .WithErrorToast("Item not found.")
                 .Build();
         }
-
-        // Update fields
-        item.Name = dto.Name;
-        item.Description = dto.Description;
-        item.Supplier = dto.Supplier;
-        item.BaseCost = dto.BaseCost;
-        
-        if (Enum.TryParse<InventoryType>(dto.Type, out var parsedType))
-        {
-            item.Type = parsedType;
-        }
-
-        await _context.SaveChangesAsync();
-
-        return SwapEvent(AppEvents.Inventory.Item.Updated).Build();
     }
 
     [HttpGet]
     public async Task<IActionResult> DeleteConfirm(int id)
     {
-        var item = await _context.InventoryItems.FindAsync(id);
+        var item = await _inventoryService.GetByIdAsync(id);
         if (item == null)
         {
             return SwapResponse()
@@ -243,23 +154,22 @@ public class InventoryController : SwapController
             Type = item.Type.ToString()
         };
 
-        return SwapView("_DeleteConfirmModal", dto);
+        return SwapView(InventoryViews.Partials.DeleteConfirmModal, dto);
     }
 
     [HttpPost]
     public async Task<IActionResult> Delete(int id)
     {
-        var item = await _context.InventoryItems.FindAsync(id);
-        if (item == null)
+        try
+        {
+            await _inventoryService.DeleteAsync(id);
+            return SwapEvent(AppEvents.Inventory.Item.Deleted).Build();
+        }
+        catch (InvalidOperationException)
         {
             return SwapResponse()
                 .WithErrorToast("Item not found.")
                 .Build();
         }
-
-        _context.InventoryItems.Remove(item);
-        await _context.SaveChangesAsync();
-
-        return SwapEvent(AppEvents.Inventory.Item.Deleted).Build();
     }
 }

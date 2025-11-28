@@ -1,10 +1,10 @@
-@model AgencyCardPro.ViewDtos.InventoryItemDto
+@model InventoryItemDto
 
 <div class="modal-overlay" style="display: flex;" id="delete-modal">
     <div class="modal" style="max-width: 400px;">
         <div class="modal-header">
             <h3 class="card-title">Confirm Delete</h3>
-            <button class="btn btn-outline" style="border:none;" onclick="document.getElementById('delete-modal').remove()">✕</button>
+            <button class="btn btn-outline" style="border:none;" onclick="document.getElementById('@InventoryElements.DeleteModal').remove()">✕</button>
         </div>
         <div class="modal-body">
             <p style="margin-bottom: 1rem; color: var(--text-light);">
@@ -12,10 +12,10 @@
             </p>
             
             <div class="action-bar">
-                <button type="button" class="btn btn-outline" onclick="document.getElementById('delete-modal').remove()">Cancel</button>
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('@InventoryElements.DeleteModal').remove()">Cancel</button>
                 <button class="btn btn-danger"
                         hx-post="@Url.Action("Delete", new { id = Model.Id })"
-                        hx-target="#modal-container">
+                        hx-target="#@InventoryElements.ModalContainer">
                     Delete
                 </button>
             </div>

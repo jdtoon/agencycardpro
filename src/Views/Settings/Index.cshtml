@@ -78,7 +78,7 @@
                             <h3 class="card-title">Room Types</h3>
                             <button class="btn btn-primary"
                                     hx-get="@Url.Action("CreateRoomType")"
-                                    hx-target="#modal-container"
+                                    hx-target="#@SettingsElements.ModalContainer"
                                     hx-swap="innerHTML">
                                 + Add Room Type
                             </button>
@@ -127,7 +127,7 @@
                             <h4>@categoryTypeLabel</h4>
                             <button class="btn btn-primary"
                                     hx-get="@Url.Action("CreateRateCategory", new { type = currentCategoryType })"
-                                    hx-target="#modal-container"
+                                    hx-target="#@SettingsElements.ModalContainer"
                                     hx-swap="innerHTML">
                                 + Add @categorySingular
                             </button>
@@ -147,7 +147,7 @@
                             <h3 class="card-title">Meal Plans</h3>
                             <button class="btn btn-primary"
                                     hx-get="@Url.Action("CreateMealPlan")"
-                                    hx-target="#modal-container"
+                                    hx-target="#@SettingsElements.ModalContainer"
                                     hx-swap="innerHTML">
                                 + Add Meal Plan
                             </button>
@@ -173,7 +173,7 @@
                                 </button>
                                 <button class="btn btn-primary"
                                         hx-get="@Url.Action("CreateCurrency")"
-                                        hx-target="#modal-container"
+                                        hx-target="#@SettingsElements.ModalContainer"
                                         hx-swap="innerHTML">
                                     + Add Currency
                                 </button>
@@ -194,7 +194,7 @@
                             <h3 class="card-title">Destinations</h3>
                             <button class="btn btn-primary"
                                     hx-get="@Url.Action("CreateDestination")"
-                                    hx-target="#modal-container"
+                                    hx-target="#@SettingsElements.ModalContainer"
                                     hx-swap="innerHTML">
                                 + Add Destination
                             </button>
@@ -214,7 +214,7 @@
                             <h3 class="card-title">Suppliers</h3>
                             <button class="btn btn-primary"
                                     hx-get="@Url.Action("CreateSupplier")"
-                                    hx-target="#modal-container"
+                                    hx-target="#@SettingsElements.ModalContainer"
                                     hx-swap="innerHTML">
                                 + Add Supplier
                             </button>

@@ -53,10 +53,10 @@
     <div class="modal" style="max-width: 500px;">
         <div class="modal-header">
             <h3 class="card-title">@title</h3>
-            <button class="btn btn-outline" style="border:none;" onclick="document.getElementById('season-modal').remove()">✕</button>
+            <button class="btn btn-outline" style="border:none;" onclick="document.getElementById('@RateCardElements.SeasonModal').remove()">✕</button>
         </div>
         <div class="modal-body">
-            <form hx-post="@action" hx-swap="none" hx-on::after-request="if(event.detail.successful) document.getElementById('season-modal').remove()">
+            <form hx-post="@action" hx-swap="none" hx-on::after-request="if(event.detail.successful) document.getElementById('@RateCardElements.SeasonModal').remove()">
                 @if (isEdit)
                 {
                     <input type="hidden" name="Id" value="@Model.Id" />
@@ -107,7 +107,7 @@
 
                 <div class="action-bar">
                     <button type="button" class="btn btn-outline" 
-                            onclick="document.getElementById('season-modal').remove()">Cancel</button>
+                            onclick="document.getElementById('@RateCardElements.SeasonModal').remove()">Cancel</button>
                     <button type="submit" class="btn btn-primary">
                         @(isEdit ? "💾 Save Changes" : $"+ Add {GetEntityLabel()}")
                     </button>
@@ -120,7 +120,7 @@
 <script>
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
-            var modal = document.getElementById('season-modal');
+            var modal = document.getElementById('@RateCardElements.SeasonModal');
             if (modal) modal.remove();
         }
     });

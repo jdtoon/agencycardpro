@@ -1,0 +1,407 @@
+/* ===== LAYOUT STYLES ===== */
+/* Sidebar, header, main content structure */
+
+/* App layout */
+body {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* Sidebar */
+.sidebar {
+    width: var(--sidebar-width);
+    background-color: var(--secondary);
+    color: var(--white);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    transition: width 0.2s ease, transform 0.2s ease;
+}
+
+.sidebar-header {
+    height: var(--header-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1rem 0 1.5rem;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    font-size: 1.25rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.brand span {
+    color: var(--primary);
+}
+
+/* Desktop sidebar collapse button (hamburger in sidebar header) */
+.sidebar-collapse-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: none;
+    border: none;
+    color: #9CA3AF;
+    font-size: 1.25rem;
+    cursor: pointer;
+    border-radius: var(--radius);
+    transition: all 0.15s;
+    flex-shrink: 0;
+}
+
+.sidebar-collapse-btn:hover {
+    background-color: rgba(255,255,255,0.1);
+    color: var(--white);
+}
+
+/* Mobile header bar - green bar with burger + app name */
+.mobile-header {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 56px;
+    background-color: var(--secondary);
+    z-index: 35;
+    align-items: center;
+    padding: 0 1rem;
+    gap: 1rem;
+}
+
+.mobile-header .brand-mobile {
+    color: var(--white);
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.mobile-header .brand-mobile span {
+    color: var(--primary);
+}
+
+/* Mobile menu toggle button (in mobile header) */
+.mobile-menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    padding: 0.5rem;
+    cursor: pointer;
+    font-size: 1.5rem;
+    color: var(--white);
+    border-radius: var(--radius);
+    transition: background-color 0.2s;
+}
+
+.mobile-menu-toggle:hover,
+.mobile-menu-toggle:active {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Collapsed header bar - visible on desktop when sidebar is collapsed */
+.collapsed-header {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--header-height);
+    background-color: var(--secondary);
+    z-index: 35;
+    align-items: center;
+    padding: 0 1rem;
+    gap: 1rem;
+}
+
+.collapsed-header .collapsed-brand {
+    color: var(--white);
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.collapsed-header .collapsed-brand span {
+    color: var(--primary);
+}
+
+.collapsed-header .collapsed-menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    padding: 0.5rem;
+    cursor: pointer;
+    font-size: 1.5rem;
+    color: var(--white);
+    border-radius: var(--radius);
+    transition: background-color 0.2s;
+}
+
+.collapsed-header .collapsed-menu-toggle:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Desktop collapsed state - show collapsed header bar */
+.sidebar-collapsed .collapsed-header {
+    display: flex;
+}
+
+.sidebar-collapsed .sidebar {
+    width: 0;
+    overflow: hidden;
+}
+
+.sidebar-collapsed .main-content {
+    margin-left: 0;
+    padding-top: var(--header-height);
+}
+
+.nav-menu {
+    padding: 1.5rem 1rem;
+    flex: 1;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    color: #D1D5DB;
+    text-decoration: none;
+    border-radius: var(--radius);
+    margin-bottom: 0.5rem;
+    transition: all 0.2s;
+}
+
+.nav-item:hover,
+.nav-item.active {
+    background-color: rgba(255,255,255,0.1);
+    color: var(--white);
+    text-decoration: none;
+}
+
+.nav-icon {
+    margin-right: 0.75rem;
+    width: 20px;
+    text-align: center;
+}
+
+.user-profile {
+    padding: 1rem;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.avatar {
+    width: 32px;
+    height: 32px;
+    background-color: var(--primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Header */
+header {
+    height: var(--header-height);
+    background-color: var(--white);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    flex-shrink: 0;
+}
+
+.page-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.header-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+/* Scrollable Content Area */
+.content-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 2rem;
+}
+
+/* Mobile menu toggle (removed - using .menu-toggle instead) */
+
+/* Overlay for mobile sidebar */
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 40;
+}
+
+/* Desktop collapsed state: also hide sidebar overlay for desktop */
+.sidebar-collapsed .sidebar-overlay {
+    display: none;
+}
+
+/* Split View Layout (Quote Builder) */
+.split-view {
+    display: flex;
+    height: calc(100vh - var(--header-height));
+    overflow: hidden;
+}
+
+.settings-panel {
+    width: 400px;
+    background-color: var(--white);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem;
+    overflow-y: auto;
+    flex-shrink: 0;
+}
+
+.preview-pane {
+    flex: 1;
+    background-color: #525659;
+    padding: 2rem;
+    overflow: auto;
+    /* Ensure scrolling works within flex context */
+    min-height: 0;
+}
+
+.paper {
+    background-color: white;
+    width: 210mm;
+    min-height: 297mm;
+    padding: 15mm;
+    margin: 0 auto 2rem auto;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    font-size: 11px;
+    position: relative;
+    line-height: 1.4;
+}
+
+/* Visual A4 page boundary indicator */
+.paper::after {
+    content: '— Page Break —';
+    position: absolute;
+    bottom: -1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: #888;
+    white-space: nowrap;
+    opacity: 0.7;
+}
+
+/* Hide page break indicator on short content */
+.paper:only-child::after,
+.paper.no-break::after {
+    display: none;
+}
+
+.paper-container {
+    width: fit-content;
+    min-width: 100%;
+}
+
+/* Multi-page preview: stacked A4 pages with visible separation */
+.paper + .paper {
+    margin-top: 2rem;
+}
+
+/* Multi-page preview support */
+.paper-page {
+    background-color: white;
+    width: 210mm;
+    height: 297mm;
+    padding: 15mm;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    font-size: 11px;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+    margin-bottom: 2rem;
+}
+
+/* Page number indicator */
+.page-indicator {
+    position: absolute;
+    bottom: 8mm;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 9px;
+    color: #9CA3AF;
+}
+
+/* Settings Page Layout */
+.settings-layout {
+    display: flex;
+    gap: 2rem;
+    min-height: calc(100vh - var(--header-height) - 4rem);
+}
+
+.settings-nav {
+    width: 200px;
+    flex-shrink: 0;
+    background-color: var(--white);
+    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+    padding: 0.5rem;
+    height: fit-content;
+}
+
+.settings-nav-item {
+    display: block;
+    padding: 0.75rem 1rem;
+    color: var(--text-main);
+    text-decoration: none;
+    border-radius: var(--radius);
+    margin-bottom: 0.25rem;
+    transition: all 0.2s;
+    cursor: pointer;
+}
+
+.settings-nav-item:hover {
+    background-color: var(--bg-light);
+    text-decoration: none;
+}
+
+.settings-nav-item.active {
+    background-color: var(--primary-light);
+    color: var(--primary-dark);
+    font-weight: 500;
+}
+
+.settings-content {
+    flex: 1;
+    min-width: 0;
+}

@@ -63,14 +63,14 @@
         display: flex;
     }
     
+    /* Hide desktop collapsed header on mobile */
+    .collapsed-header {
+        display: none !important;
+    }
+    
     /* Hide desktop sidebar collapse button on mobile */
     .sidebar-collapse-btn {
         display: none;
-    }
-    
-    /* Hide desktop floating menu toggle on mobile */
-    .menu-toggle {
-        display: none !important;
     }
     
     /* Sidebar becomes off-canvas drawer */

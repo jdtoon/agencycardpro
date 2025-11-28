@@ -12,6 +12,12 @@
 </head>
 <body hx-boost="false">
 
+    <!-- Collapsed header bar (visible on desktop when sidebar is collapsed) -->
+    <div class="collapsed-header" id="collapsed-header">
+        <button class="collapsed-menu-toggle" onclick="toggleSidebar()" aria-label="Open menu">☰</button>
+        <div class="collapsed-brand">AgencyCard<span>Pro</span></div>
+    </div>
+
     <!-- Mobile header bar (green bar with burger + app name) -->
     <div class="mobile-header" id="mobile-header">
         <button class="mobile-menu-toggle" onclick="toggleSidebar()" aria-label="Open menu">☰</button>
@@ -77,8 +83,6 @@
 
     <!-- Main Content -->
     <main class="main-content">
-        <!-- Persistent menu toggle (visible when sidebar collapsed) -->
-        <button class="menu-toggle" id="menu-toggle" onclick="toggleSidebar()" aria-label="Open menu" title="Open menu">☰</button>
         @RenderBody()
     </main>
 
@@ -89,13 +93,7 @@
     <script src="~/_content/Swap.Htmx/js/swap.client.js" asp-append-version="true"></script>
     
     <script>
-        // Restore sidebar state from localStorage
-        (function() {
-            const collapsed = localStorage.getItem('sidebarCollapsed') === 'true';
-            if (collapsed) {
-                document.body.classList.add('sidebar-collapsed');
-            }
-        })();
+        // Sidebar is visible by default - no localStorage restore
         
         // Simple client-side active state handling for HTMX nav
         document.getElementById('@SharedElements.NavMenu').addEventListener('click', function(e) {
@@ -105,7 +103,7 @@
                 link.classList.add('active');
                 // Close sidebar on mobile after navigation
                 if (window.innerWidth <= 768) {
-                    closeSidebar();
+                    closeMobileSidebar();
                 }
             }
         });
@@ -113,22 +111,21 @@
         // Sidebar toggle - works on all screen sizes
         function toggleSidebar() {
             const isMobile = window.innerWidth <= 768;
-            const sidebar = document.getElementById('@SharedElements.Sidebar');
-            const overlay = document.getElementById('@SharedElements.SidebarOverlay');
             
             if (isMobile) {
                 // Mobile: slide in/out drawer
+                const sidebar = document.getElementById('@SharedElements.Sidebar');
+                const overlay = document.getElementById('@SharedElements.SidebarOverlay');
                 sidebar.classList.toggle('open');
                 overlay.classList.toggle('open');
                 document.body.style.overflow = sidebar.classList.contains('open') ? 'hidden' : '';
             } else {
-                // Desktop: collapse/expand with persistence
+                // Desktop: collapse/expand
                 document.body.classList.toggle('sidebar-collapsed');
-                localStorage.setItem('sidebarCollapsed', document.body.classList.contains('sidebar-collapsed'));
             }
         }
         
-        function closeSidebar() {
+        function closeMobileSidebar() {
             const sidebar = document.getElementById('@SharedElements.Sidebar');
             const overlay = document.getElementById('@SharedElements.SidebarOverlay');
             sidebar.classList.remove('open');
@@ -139,19 +136,17 @@
         // Close sidebar on escape key
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
-                const sidebar = document.getElementById('@SharedElements.Sidebar');
-                if (sidebar.classList.contains('open')) {
-                    closeSidebar();
-                }
-                // Also close desktop sidebar if user presses Escape
-                if (window.innerWidth > 768 && !document.body.classList.contains('sidebar-collapsed')) {
+                const isMobile = window.innerWidth <= 768;
+                if (isMobile) {
+                    closeMobileSidebar();
+                } else {
+                    // Desktop: collapse sidebar
                     document.body.classList.add('sidebar-collapsed');
-                    localStorage.setItem('sidebarCollapsed', 'true');
                 }
             }
         });
         
-        // Reset mobile state on resize to desktop (but keep collapsed preference)
+        // Reset mobile state on resize to desktop
         window.addEventListener('resize', function() {
             if (window.innerWidth > 768) {
                 const sidebar = document.getElementById('@SharedElements.Sidebar');

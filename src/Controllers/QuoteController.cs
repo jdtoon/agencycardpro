@@ -5,6 +5,7 @@ using AgencyCardPro.Services;
 using AgencyCardPro.Views;
 using Microsoft.AspNetCore.Mvc;
 using Swap.Htmx;
+using Swap.Htmx.State;
 
 namespace AgencyCardPro.Controllers;
 
@@ -37,6 +38,8 @@ public class QuoteController : SwapController
     {
         ViewData["Currencies"] = await _quoteService.GetActiveCurrenciesAsync();
         
+        QuoteBuilderState state;
+        
         if (id.HasValue)
         {
             var quote = await _quoteService.GetQuoteByIdAsync(id.Value);
@@ -57,13 +60,17 @@ public class QuoteController : SwapController
                 Notes = quote.Notes
             };
             
+            state = QuoteBuilderState.FromConfigDto(config);
             ViewData["QuoteId"] = quote.Id;
             ViewData["ReferenceNumber"] = quote.ReferenceNumber;
-            return SwapView(config);
+        }
+        else
+        {
+            state = new QuoteBuilderState();
+            ViewData["ReferenceNumber"] = Quote.GenerateReference();
         }
         
-        ViewData["ReferenceNumber"] = Quote.GenerateReference();
-        return SwapView(new QuoteConfigDto());
+        return SwapView(state);
     }
     
     [HttpGet]
@@ -93,34 +100,9 @@ public class QuoteController : SwapController
     // ===== LIVE PREVIEW =====
 
     [HttpGet]
-    public async Task<IActionResult> Preview(
-        [FromQuery] string? rateCardIds,
-        [FromQuery] string? clientName,
-        [FromQuery] string outputCurrency = "USD",
-        [FromQuery] decimal markupPercentage = 10,
-        [FromQuery] string templateLayout = "grid",
-        [FromQuery] bool showImages = true,
-        [FromQuery] bool showMealPlan = true,
-        [FromQuery] bool showFooter = true,
-        [FromQuery] bool showRoomDescriptions = false,
-        [FromQuery] string? notes = null)
+    public async Task<IActionResult> Preview([FromSwapState] QuoteBuilderState state)
     {
-        var config = new QuoteConfigDto
-        {
-            RateCardIds = string.IsNullOrEmpty(rateCardIds) 
-                ? new List<int>() 
-                : rateCardIds.Split(',').Where(s => int.TryParse(s, out _)).Select(int.Parse).ToList(),
-            ClientName = clientName,
-            OutputCurrency = outputCurrency,
-            MarkupPercentage = markupPercentage,
-            TemplateLayout = templateLayout,
-            ShowImages = showImages,
-            ShowMealPlan = showMealPlan,
-            ShowFooter = showFooter,
-            ShowRoomDescriptions = showRoomDescriptions,
-            Notes = notes
-        };
-
+        var config = state.ToConfigDto();
         var viewModel = await _quoteService.BuildPreviewViewModelAsync(config);
         return PartialView(QuoteViews.Partials.QuotePreview, viewModel);
     }
@@ -129,43 +111,16 @@ public class QuoteController : SwapController
 
     [HttpPost]
     public async Task<IActionResult> Save(
-        int? quoteId,
-        string? referenceNumber,
-        string? rateCardIds,
-        string? clientName,
-        string? clientEmail,
-        string outputCurrency = "USD",
-        decimal markupPercentage = 10,
-        string templateLayout = "grid",
-        string showImages = "true",
-        string showMealPlan = "true",
-        string showFooter = "true",
-        string showRoomDescriptions = "false",
-        string? notes = null)
+        [FromSwapState] QuoteBuilderState state,
+        [FromForm] int? quoteId,
+        [FromForm] string? referenceNumber)
     {
-        if (string.IsNullOrWhiteSpace(clientName))
+        if (string.IsNullOrWhiteSpace(state.ClientName))
         {
             return SwapResponse().WithErrorToast("Client name is required").Build();
         }
 
-        // Build config from form values (handling comma-separated IDs and string booleans)
-        var config = new QuoteConfigDto
-        {
-            RateCardIds = string.IsNullOrEmpty(rateCardIds)
-                ? new List<int>()
-                : rateCardIds.Split(',').Where(s => int.TryParse(s, out _)).Select(int.Parse).ToList(),
-            ClientName = clientName,
-            ClientEmail = clientEmail,
-            OutputCurrency = outputCurrency,
-            MarkupPercentage = markupPercentage,
-            TemplateLayout = templateLayout,
-            ShowImages = showImages?.ToLower() == "true",
-            ShowMealPlan = showMealPlan?.ToLower() == "true",
-            ShowFooter = showFooter?.ToLower() == "true",
-            ShowRoomDescriptions = showRoomDescriptions?.ToLower() == "true",
-            Notes = notes
-        };
-
+        var config = state.ToConfigDto();
         var quote = await _quoteService.SaveQuoteAsync(config, quoteId, referenceNumber);
 
         // Return success toast without redirect - state is preserved
@@ -216,34 +171,10 @@ public class QuoteController : SwapController
 
     [HttpGet]
     public async Task<IActionResult> PreviewPdf(
-        [FromQuery] string? rateCardIds,
-        [FromQuery] string? clientName,
-        [FromQuery] string outputCurrency = "USD",
-        [FromQuery] decimal markupPercentage = 10,
-        [FromQuery] string templateLayout = "grid",
-        [FromQuery] bool showImages = true,
-        [FromQuery] bool showMealPlan = true,
-        [FromQuery] bool showFooter = true,
-        [FromQuery] bool showRoomDescriptions = false,
-        [FromQuery] string? notes = null,
+        [FromSwapState] QuoteBuilderState state,
         [FromQuery] string? referenceNumber = null)
     {
-        var config = new QuoteConfigDto
-        {
-            RateCardIds = string.IsNullOrEmpty(rateCardIds) 
-                ? new List<int>() 
-                : rateCardIds.Split(',').Where(s => int.TryParse(s, out _)).Select(int.Parse).ToList(),
-            ClientName = clientName,
-            OutputCurrency = outputCurrency,
-            MarkupPercentage = markupPercentage,
-            TemplateLayout = templateLayout,
-            ShowImages = showImages,
-            ShowMealPlan = showMealPlan,
-            ShowFooter = showFooter,
-            ShowRoomDescriptions = showRoomDescriptions,
-            Notes = notes
-        };
-
+        var config = state.ToConfigDto();
         var viewModel = await _quoteService.BuildPreviewViewModelAsync(config);
         viewModel.ReferenceNumber = referenceNumber ?? Quote.GenerateReference();
 

@@ -3,6 +3,54 @@ using AgencyCardPro.Data.Entities;
 namespace AgencyCardPro.Domain.Quotes;
 
 /// <summary>
+/// DTO for filtering quotes in the list view.
+/// </summary>
+public class QuoteFilterDto
+{
+    public string? Status { get; set; }
+    public string? Search { get; set; }
+    public int PageSize { get; set; } = 10;
+}
+
+/// <summary>
+/// DTO for paginated quote list.
+/// </summary>
+public class QuotePaginationDto
+{
+    public List<QuoteListItemDto> Items { get; set; } = new();
+    public int PageIndex { get; set; }
+    public int TotalPages { get; set; }
+    public int TotalCount { get; set; }
+    public bool HasPreviousPage => PageIndex > 1;
+    public bool HasNextPage => PageIndex < TotalPages;
+}
+
+/// <summary>
+/// DTO for quote list display.
+/// </summary>
+public class QuoteListItemDto
+{
+    public int Id { get; set; }
+    public string ReferenceNumber { get; set; } = "";
+    public string? ClientName { get; set; }
+    public string? ClientEmail { get; set; }
+    public QuoteStatus Status { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public int RateCardCount { get; set; }
+    public string? FirstRateCardName { get; set; }
+    public string OutputCurrency { get; set; } = "";
+    
+    public string StatusBadgeClass => Status switch
+    {
+        QuoteStatus.Draft => "badge-warning",
+        QuoteStatus.Sent => "badge-primary",
+        QuoteStatus.Accepted => "badge-success",
+        QuoteStatus.Expired => "badge-secondary",
+        _ => "badge-secondary"
+    };
+}
+
+/// <summary>
 /// DTO for quote configuration state - sent from client to server on each preview update.
 /// </summary>
 public class QuoteConfigDto

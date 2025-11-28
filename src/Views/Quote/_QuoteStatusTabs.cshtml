@@ -1,0 +1,30 @@
+@model QuoteFilterDto
+
+<div id="quote-status-tabs"
+     hx-get="@Url.Action("StatusTabs")"
+     hx-trigger="@AppEvents.Quote.State.Changed from:body"
+     hx-include="#quote-status, #quote-search-value, #quote-page-size"
+     hx-swap="outerHTML">
+    
+    <div class="tabs" style="margin-bottom: 1.5rem;">
+        @{
+            var currentStatus = Model?.Status;
+            var statuses = new[] { ("", "All"), ("Draft", "📝 Draft"), ("Sent", "📤 Sent"), ("Accepted", "✅ Accepted"), ("Expired", "⏱️ Expired") };
+        }
+        
+        @foreach (var (status, label) in statuses)
+        {
+            var isActive = (string.IsNullOrEmpty(currentStatus) && string.IsNullOrEmpty(status)) || currentStatus == status;
+            <a class="tab @(isActive ? "active" : "")"
+               hx-get="@Url.Action("Index")"
+               hx-target="#quote-list"
+               hx-swap="outerHTML"
+               hx-vals='@(string.IsNullOrEmpty(status) ? "{\"page\": 1}" : $"{{\"status\": \"{status}\", \"page\": 1}}")'
+               hx-include="#quote-search-value, #quote-page-size"
+               hx-on::before-request="document.getElementById('quote-status').value='@status'; document.getElementById('quote-page').value='1'"
+               hx-push-url="true">
+                @label
+            </a>
+        }
+    </div>
+</div>

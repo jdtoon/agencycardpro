@@ -25,10 +25,80 @@ public class QuoteController : SwapController
     // ===== QUOTE LIST =====
 
     [HttpGet]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(
+        [FromQuery] string? status = null,
+        [FromQuery] string? search = null,
+        [FromQuery] int pageSize = 10,
+        [FromQuery] int page = 1)
     {
-        var quotes = await _quoteService.GetAllQuotesAsync();
-        return SwapView(quotes);
+        var filter = new QuoteFilterDto
+        {
+            Status = status,
+            Search = search,
+            PageSize = pageSize
+        };
+        
+        var pagination = await _quoteService.GetPaginatedQuotesAsync(filter, page);
+        
+        ViewData["FilterModel"] = filter;
+        
+        // If this is an HTMX request targeting the grid, return just the grid partial
+        if (Request.Headers["HX-Target"].ToString() == "quote-list")
+        {
+            return SwapResponse()
+                .WithView("_QuoteList", pagination)
+                .WithTrigger(AppEvents.Quote.State.Changed)
+                .Build();
+        }
+        
+        return SwapView(pagination);
+    }
+    
+    [HttpGet]
+    public async Task<IActionResult> Search(
+        [FromQuery] string? status = null,
+        [FromQuery] string? search = null,
+        [FromQuery] int pageSize = 10)
+    {
+        var filter = new QuoteFilterDto
+        {
+            Status = status,
+            Search = search,
+            PageSize = pageSize
+        };
+        return PartialView("_QuoteSearch", filter);
+    }
+    
+    [HttpGet]
+    public async Task<IActionResult> StatusTabs(
+        [FromQuery] string? status = null,
+        [FromQuery] string? search = null,
+        [FromQuery] int pageSize = 10)
+    {
+        var filter = new QuoteFilterDto
+        {
+            Status = status,
+            Search = search,
+            PageSize = pageSize
+        };
+        return PartialView("_QuoteStatusTabs", filter);
+    }
+    
+    [HttpGet]
+    public async Task<IActionResult> Pagination(
+        [FromQuery] string? status = null,
+        [FromQuery] string? search = null,
+        [FromQuery] int pageSize = 10,
+        [FromQuery] int page = 1)
+    {
+        var filter = new QuoteFilterDto
+        {
+            Status = status,
+            Search = search,
+            PageSize = pageSize
+        };
+        var pagination = await _quoteService.GetPaginatedQuotesAsync(filter, page);
+        return PartialView("_QuotePagination", pagination);
     }
 
     // ===== QUOTE BUILDER =====
@@ -194,12 +264,30 @@ public class QuoteController : SwapController
     // ===== DELETE =====
 
     [HttpDelete]
-    public async Task<IActionResult> Delete(int id)
+    public async Task<IActionResult> Delete(
+        int id,
+        [FromQuery] string? status = null,
+        [FromQuery] string? search = null,
+        [FromQuery] int pageSize = 10,
+        [FromQuery] int page = 1)
     {
         await _quoteService.DeleteQuoteAsync(id);
 
+        // Refresh the list after deletion
+        var filter = new QuoteFilterDto
+        {
+            Status = status,
+            Search = search,
+            PageSize = pageSize
+        };
+        
+        var pagination = await _quoteService.GetPaginatedQuotesAsync(filter, page);
+        ViewData["FilterModel"] = filter;
+
         return SwapResponse()
+            .WithView("_QuoteList", pagination)
             .WithTrigger(AppEvents.Quote.Deleted)
+            .WithSuccessToast("Quote deleted")
             .Build();
     }
 }

@@ -7,6 +7,7 @@ namespace AgencyCardPro.Domain.Quotes;
 public interface IQuoteService
 {
     Task<List<Quote>> GetAllQuotesAsync();
+    Task<QuotePaginationDto> GetPaginatedQuotesAsync(QuoteFilterDto filter, int page = 1);
     Task<Quote?> GetQuoteByIdAsync(int id);
     Task<Quote?> GetQuoteWithDetailsAsync(int id);
     Task<List<RateCardSelectorDto>> GetRateCardsForSelectorAsync(string? type = null, string? search = null);
@@ -33,6 +34,66 @@ public class QuoteService : IQuoteService
                     .ThenInclude(rc => rc!.InventoryItem)
             .OrderByDescending(x => x.CreatedAt)
             .ToListAsync();
+    }
+
+    public async Task<QuotePaginationDto> GetPaginatedQuotesAsync(QuoteFilterDto filter, int page = 1)
+    {
+        var query = _db.Quotes
+            .Include(q => q.QuoteRateCards)
+                .ThenInclude(qrc => qrc.RateCard)
+                    .ThenInclude(rc => rc!.InventoryItem)
+            .AsQueryable();
+
+        // Filter by status
+        if (!string.IsNullOrEmpty(filter.Status) && Enum.TryParse<QuoteStatus>(filter.Status, out var status))
+        {
+            query = query.Where(q => q.Status == status);
+        }
+
+        // Search filter
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var term = filter.Search.ToLower();
+            query = query.Where(q => 
+                q.ReferenceNumber.ToLower().Contains(term) ||
+                (q.ClientName != null && q.ClientName.ToLower().Contains(term)) ||
+                (q.ClientEmail != null && q.ClientEmail.ToLower().Contains(term)));
+        }
+
+        var totalCount = await query.CountAsync();
+        var totalPages = (int)Math.Ceiling(totalCount / (double)filter.PageSize);
+        
+        // Ensure page is within bounds
+        page = Math.Max(1, Math.Min(page, Math.Max(1, totalPages)));
+
+        var items = await query
+            .OrderByDescending(q => q.CreatedAt)
+            .Skip((page - 1) * filter.PageSize)
+            .Take(filter.PageSize)
+            .Select(q => new QuoteListItemDto
+            {
+                Id = q.Id,
+                ReferenceNumber = q.ReferenceNumber,
+                ClientName = q.ClientName,
+                ClientEmail = q.ClientEmail,
+                Status = q.Status,
+                CreatedAt = q.CreatedAt,
+                RateCardCount = q.QuoteRateCards.Count,
+                FirstRateCardName = q.QuoteRateCards
+                    .OrderBy(qrc => qrc.SortOrder)
+                    .Select(qrc => qrc.RateCard!.InventoryItem!.Name)
+                    .FirstOrDefault(),
+                OutputCurrency = q.OutputCurrency
+            })
+            .ToListAsync();
+
+        return new QuotePaginationDto
+        {
+            Items = items,
+            PageIndex = page,
+            TotalPages = totalPages,
+            TotalCount = totalCount
+        };
     }
 
     public async Task<Quote?> GetQuoteByIdAsync(int id)

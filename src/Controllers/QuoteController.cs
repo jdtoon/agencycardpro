@@ -169,10 +169,10 @@ public class QuoteController : SwapController
         return File(pdfBytes, "application/pdf", $"{quote.ReferenceNumber}.pdf");
     }
 
-    [HttpGet]
+    [HttpPost]
     public async Task<IActionResult> PreviewPdf(
         [FromSwapState] QuoteBuilderState state,
-        [FromQuery] string? referenceNumber = null)
+        [FromForm] string? referenceNumber = null)
     {
         var config = state.ToConfigDto();
         var viewModel = await _quoteService.BuildPreviewViewModelAsync(config);

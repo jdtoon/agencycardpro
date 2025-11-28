@@ -10,7 +10,13 @@
     <style>
         @@page {
             size: A4;
-            margin: 15mm;
+            margin: 15mm 15mm 20mm 15mm;
+            
+            @@bottom-center {
+                content: "Page " counter(page) " of " counter(pages);
+                font-size: 9px;
+                color: #9CA3AF;
+            }
         }
         
         * {
@@ -78,6 +84,8 @@
         .compact-item {
             border-bottom: 1px solid #E5E7EB;
             padding: 10px 0;
+            page-break-inside: avoid;
+            break-inside: avoid;
         }
         
         .compact-item:last-child {
@@ -132,6 +140,8 @@
             background: #ECFDF5;
             border-radius: 4px;
             font-size: 10px;
+            page-break-inside: avoid;
+            break-inside: avoid;
         }
         
         /* Rate Info */
@@ -149,6 +159,19 @@
             text-align: center;
             font-size: 9px;
             color: #9CA3AF;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        
+        /* Page break utilities */
+        .page-break {
+            page-break-after: always;
+            break-after: page;
+        }
+        
+        .avoid-break {
+            page-break-inside: avoid;
+            break-inside: avoid;
         }
     </style>
 </head>

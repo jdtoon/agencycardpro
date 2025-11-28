@@ -194,8 +194,10 @@ header {
     background-color: #525659;
     padding: 2rem;
     overflow-y: auto;
+    overflow-x: auto;
     display: flex;
     justify-content: center;
+    align-items: flex-start;
 }
 
 .paper {
@@ -206,11 +208,38 @@ header {
     box-shadow: 0 0 10px rgba(0,0,0,0.3);
     font-size: 12px;
     position: relative;
+    flex-shrink: 0;
 }
 
 .paper-container {
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    padding-bottom: 2rem;
+    min-width: fit-content;
+}
+
+/* Multi-page preview support */
+.paper-page {
+    background-color: white;
+    width: 210mm;
+    height: 297mm;
+    padding: 20mm;
+    box-shadow: 0 0 10px rgba(0,0,0,0.3);
+    font-size: 12px;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+/* Page number indicator */
+.page-indicator {
+    position: absolute;
+    bottom: 10mm;
+    right: 10mm;
+    font-size: 10px;
+    color: #999;
 }
 
 /* Settings Page Layout */

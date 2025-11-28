@@ -10,7 +10,17 @@
     <style>
         @@page {
             size: A4;
-            margin: 15mm;
+            margin: 15mm 15mm 20mm 15mm;
+            
+            @@bottom-center {
+                content: "Page " counter(page) " of " counter(pages);
+                font-size: 9px;
+                color: #9CA3AF;
+            }
+        }
+        
+        @@page :first {
+            margin-top: 15mm;
         }
         
         * {
@@ -99,6 +109,13 @@
         .inventory-section {
             margin-bottom: 25px;
             page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        
+        /* Allow page break on large sections with many rates */
+        .inventory-section.allow-break {
+            page-break-inside: auto;
+            break-inside: auto;
         }
         
         .item-header {
@@ -156,6 +173,10 @@
             margin-bottom: 10px;
         }
         
+        .rate-grid thead {
+            display: table-header-group;
+        }
+        
         .rate-grid th {
             background: #1F2937;
             color: white;
@@ -174,6 +195,11 @@
             padding: 8px 10px;
             border-bottom: 1px solid #E5E7EB;
             font-size: 10px;
+        }
+        
+        .rate-grid tr {
+            page-break-inside: avoid;
+            break-inside: avoid;
         }
         
         .rate-grid .season-cell {
@@ -217,6 +243,8 @@
             background: #ECFDF5;
             border-radius: 4px;
             border-left: 3px solid @Model.PrimaryColor;
+            page-break-inside: avoid;
+            break-inside: avoid;
         }
         
         .quote-notes strong {
@@ -241,10 +269,24 @@
             text-align: center;
             font-size: 9px;
             color: #9CA3AF;
+            page-break-inside: avoid;
+            break-inside: avoid;
         }
         
+        /* Page break utility */
         .page-break {
             page-break-after: always;
+            break-after: page;
+        }
+        
+        .page-break-before {
+            page-break-before: always;
+            break-before: page;
+        }
+        
+        .avoid-break {
+            page-break-inside: avoid;
+            break-inside: avoid;
         }
     </style>
 </head>

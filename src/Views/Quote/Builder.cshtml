@@ -12,12 +12,11 @@
     <h1 class="page-title">Quote Builder</h1>
     <div class="header-actions">
         <span class="badge badge-secondary" style="margin-right: 1rem;">@referenceNumber</span>
-        <a href="@Url.Action("PreviewPdf")#" 
-           id="preview-pdf-link"
-           target="_blank"
-           class="btn btn-outline">
+        <button type="button" 
+                class="btn btn-outline"
+                onclick="openPdfPreview()">
             📄 Preview PDF
-        </a>
+        </button>
         <button type="submit" form="quote-config-form" class="btn btn-primary">
             💾 Save Quote
         </button>
@@ -273,6 +272,33 @@
         }
     });
 })();
+
+// PDF Preview function - submits state via POST to new window
+function openPdfPreview() {
+    var stateContainer = document.getElementById('quote-builder-state');
+    var form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '@Url.Action("PreviewPdf")';
+    form.target = '_blank';
+    
+    // Copy all hidden inputs from the swap-state container
+    var inputs = stateContainer.querySelectorAll('input[type="hidden"]');
+    inputs.forEach(function(input) {
+        var clone = input.cloneNode();
+        form.appendChild(clone);
+    });
+    
+    // Add reference number
+    var refInput = document.createElement('input');
+    refInput.type = 'hidden';
+    refInput.name = 'referenceNumber';
+    refInput.value = '@referenceNumber';
+    form.appendChild(refInput);
+    
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
+}
 </script>
 
 @functions {

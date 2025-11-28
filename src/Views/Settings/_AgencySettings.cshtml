@@ -234,7 +234,7 @@
 
 <script>
     // Reload theme CSS when agency settings are saved (no page reload!)
-    document.body.addEventListener('Settings_Agency_Updated', function() {
+    document.body.addEventListener('settings.agency.updated', function() {
         // Find and reload the theme stylesheet
         var themeLink = document.querySelector('link[href*="/branding/theme.css"]');
         if (themeLink) {

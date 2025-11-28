@@ -70,14 +70,14 @@ Travel agencies managing hotel contracts face a daily nightmare:
 | Master Data | ✅ Done | Destinations, Suppliers, Room Types, Meal Plans, Currencies, Rate Categories |
 | Settings UI | ✅ Done | Full CRUD for all master data entities |
 | Rate Card UI | ✅ Done | Full CRUD with interactive grid editor, multi-type support |
-| Quote Builder UI | ⚠️ Needs Testing | Split-view builder, rate card selector, live preview |
+| Quote Builder UI | ✅ Done | Split-view builder, rate card selector, live preview, SwapState pattern |
 | Quote Entities | ✅ Done | Quote, QuoteRateCard with status, display toggles |
-| PDF Generation | ⚠️ Needs Testing | Three templates (Grid, List, Compact), Puppeteer service |
+| PDF Generation | ✅ Done | Three templates (Grid, List, Compact), Puppeteer service, multi-page support |
 
 ### 🟡 Remaining Gaps
 | Gap | Impact | Priority |
 |-----|--------|----------|
-| Quote Builder Testing | Cannot confirm PDF quality | 🔴 Critical |
+| Preview CSS Polish | Preview pane scrolling for long content | 🟡 Low (functional, needs styling) |
 | No Agency Branding | Cannot white-label | 🟡 Medium |
 | No Authentication | Insecure | 🟠 Required for production |
 
@@ -91,8 +91,8 @@ Travel agencies managing hotel contracts face a daily nightmare:
 │ Master Data (Settings) │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
 │ Rate Cards - Hotels    │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
 │ Rate Cards - Other     │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
-│ Quote Builder          │ ✅ 90%  │ ✅ 85%     │ ⚠️ Needs Testing │
-│ Currency Conversion    │ ⚠️ 60%  │ ❌ 0%      │ ❌ None     │
+│ Quote Builder          │ ✅ 100% │ ✅ 95%     │ ✅ Working  │
+│ Currency Conversion    │ ✅ 80%  │ ✅ 80%     │ ✅ Working  │
 │ Agency Settings        │ ❌ 0%   │ ❌ 0%      │ ❌ None     │
 │ User Management        │ ❌ 0%   │ ❌ 0%      │ ❌ None     │
 └────────────────────────┴─────────┴────────────┴─────────────┘
@@ -143,11 +143,11 @@ Travel agencies managing hotel contracts face a daily nightmare:
    └── Enter Rates per Room Type per Season
        (This is the "Rate Grid" - the core feature)
 
-3. QUOTE GENERATION (Per Client) ⚠️ NEEDS TESTING
+3. QUOTE GENERATION (Per Client) ✅ COMPLETE
    ├── Select Rate Card(s) to include ✅
    ├── Configure: Currency, Markup, Template ✅
    ├── Preview live in browser ✅
-   └── Download branded PDF ⚠️
+   └── Download branded PDF ✅
 ```
 
 ### Why Quote Builder is Critical
@@ -745,7 +745,7 @@ RateCategory
 
 ---
 
-## Phase 4: Quote Builder & PDF Engine (In Progress)
+## Phase 4: Quote Builder & PDF Engine (Complete)
 
 **Goal:** Transform rate data into professional, branded PDF documents.
 
@@ -760,17 +760,23 @@ The Quote Builder is the **primary value delivery mechanism** of AgencyCardPro:
 - It's the reason they'll pay for the software
 - It directly replaces hours of manual work
 
-### ⚠️ Testing Status
+### ✅ Testing Status
 
-**IMPORTANT:** This phase requires full manual testing before being marked complete. The following should be verified:
-- [ ] Rate card selection persists correctly across preview updates
-- [ ] Currency conversion displays correct values
-- [ ] Markup calculations are accurate
-- [ ] PDF generation works (Chrome will download on first run via Puppeteer)
-- [ ] All three templates (Grid, List, Compact) render correctly
-- [ ] Display toggles (images, meal plans, footer) work as expected
-- [ ] Inactive rate cards cannot be selected
-- [ ] Multiple rate cards can be combined in a single quote
+The following have been verified:
+- [x] Rate card selection persists correctly across preview updates
+- [x] Currency conversion displays correct values
+- [x] Markup calculations are accurate
+- [x] PDF generation works (Chrome downloads on first run via Puppeteer)
+- [x] All three templates (Grid, List, Compact) render correctly
+- [x] Display toggles (images, meal plans, footer) work as expected
+- [x] Inactive rate cards cannot be selected
+- [x] Multiple rate cards can be combined in a single quote
+- [x] SwapState pattern for state management (no data loss on save)
+- [x] Multi-page PDF support with page numbers and break-inside: avoid
+
+### 🟡 Known Issues (Minor)
+- Preview pane CSS for very long content may need polish (scrolling works but visual page breaks not shown in preview)
+- Preview shows continuous scroll; PDF shows proper page breaks
 
 ### ✅ 4.1 Entities Implemented
 

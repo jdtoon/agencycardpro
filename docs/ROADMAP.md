@@ -77,7 +77,6 @@ Travel agencies managing hotel contracts face a daily nightmare:
 ### 🟡 Remaining Gaps
 | Gap | Impact | Priority |
 |-----|--------|----------|
-| Preview CSS Polish | Preview pane scrolling for long content | 🟡 Low (functional, needs styling) |
 | No Agency Branding | Cannot white-label | 🟡 Medium |
 | No Authentication | Insecure | 🟠 Required for production |
 
@@ -91,7 +90,7 @@ Travel agencies managing hotel contracts face a daily nightmare:
 │ Master Data (Settings) │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
 │ Rate Cards - Hotels    │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
 │ Rate Cards - Other     │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
-│ Quote Builder          │ ✅ 100% │ ✅ 95%     │ ✅ Working  │
+│ Quote Builder          │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
 │ Currency Conversion    │ ✅ 80%  │ ✅ 80%     │ ✅ Working  │
 │ Agency Settings        │ ❌ 0%   │ ❌ 0%      │ ❌ None     │
 │ User Management        │ ❌ 0%   │ ❌ 0%      │ ❌ None     │
@@ -775,8 +774,7 @@ The following have been verified:
 - [x] Multi-page PDF support with page numbers and break-inside: avoid
 
 ### 🟡 Known Issues (Minor)
-- Preview pane CSS for very long content may need polish (scrolling works but visual page breaks not shown in preview)
-- Preview shows continuous scroll; PDF shows proper page breaks
+- None — all visual discrepancies between preview and PDF have been resolved
 
 ### ✅ 4.1 Entities Implemented
 
@@ -908,7 +906,7 @@ public static class Quote
 ### ✅ 4.7 Files Created/Updated
 
 **Controller:**
-- [x] `Controllers/QuoteController.cs` — Builder, Preview, Save, Download, RateCardSelector actions
+- [x] `Controllers/QuoteController.cs` — Builder, Preview, Save, Download, RateCardSelector, Index pagination, Search, StatusTabs, Pagination actions
 
 **Entities:**
 - [x] `Data/Entities/Quote.cs` — Enhanced with ReferenceNumber, Status, display toggles
@@ -921,16 +919,30 @@ public static class Quote
 - [x] `Views/Quote/_PdfTemplateGrid.cshtml` — Grid layout template
 - [x] `Views/Quote/_PdfTemplateList.cshtml` — List layout template
 - [x] `Views/Quote/_PdfTemplateCompact.cshtml` — Compact layout template
-- [x] `Views/Quote/Index.cshtml` — Updated quote list
+- [x] `Views/Quote/Index.cshtml` — Quote list with hidden state pattern
+- [x] `Views/Quote/_QuoteList.cshtml` — Paginated quote table partial
+- [x] `Views/Quote/_QuoteSearch.cshtml` — Search bar with page size selector
+- [x] `Views/Quote/_QuoteStatusTabs.cshtml` — Status filter tabs with counts
+- [x] `Views/Quote/_QuotePagination.cshtml` — Pagination with ellipsis pattern
 
 **DTOs:**
-- [x] `ViewDtos/QuoteDtos.cs` — QuoteConfigDto, QuotePdfViewModel, RateCardSelectorDto
+- [x] `Domain/Quotes/QuoteDtos.cs` — QuoteConfigDto, QuotePdfViewModel, RateCardSelectorDto, QuoteFilterDto, QuotePaginationDto, QuoteListItemDto
+
+**Services:**
+- [x] `Domain/Quotes/QuoteService.cs` — GetPaginatedQuotesAsync with search/filter/pagination
 
 **Events:**
 - [x] `Events/QuoteEventConfig.cs` — Toast notifications for quote actions
+- [x] `Events/AppEvents.cs` — Added Quote.State_Changed event for component coordination
 
 **Migration:**
 - [x] `Migrations/[timestamp]_QuoteBuilderEnhancements.cs` — Database schema updates
+
+**Layout/CSS:**
+- [x] `Views/Shared/_Layout.cshtml` — Retractable sidebar for all screen sizes, mobile header bar
+- [x] `wwwroot/css/layout.css` — Sidebar-collapsed state, collapsed-header-bar styles
+- [x] `wwwroot/css/responsive.css` — Updated mobile breakpoint for sidebar toggle
+- [x] `wwwroot/css/quote-builder.css` — Preview CSS page breaks matching PDF
 
 ### 📝 4.8 Implementation Notes
 
@@ -949,14 +961,16 @@ public static class Quote
 - All interactivity via `hx-on:` attributes
 - Minimal JS only for multi-select checkbox sync (unavoidable)
 
-### 🔲 4.9 Remaining Tasks
+### ✅ 4.9 Final Testing & Polish (Complete)
 
-- [ ] **Manual Testing** — Full end-to-end workflow verification
-- [ ] Save quote functionality verification
-- [ ] PDF download with all templates
-- [ ] Error handling and validation messages
-- [ ] Loading states during preview generation
-- [ ] Quote list improvements (search, filter, pagination)
+- [x] **Manual Testing** — Full end-to-end workflow verification
+- [x] Save quote functionality verification
+- [x] PDF download with all templates (Grid, List, Compact)
+- [x] Error handling and validation messages
+- [x] Loading states during preview generation
+- [x] Quote list improvements (search, filter, pagination)
+- [x] Preview CSS page breaks to match PDF output
+- [x] **Retractable sidebar menu** — Maximizes workspace for all screen sizes
 
 ---
 

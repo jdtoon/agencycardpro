@@ -9,32 +9,32 @@ public class RateCardEventConfig : ISwapEventConfiguration
     {
         events.When(AppEvents.Ratecard.Created)
               .AlsoTrigger(AppEvents.Ratecard.Data.Changed)
-              .SuccessToast("Rate card created!");
+              .SuccessToast("Rate card created successfully");
 
         events.When(AppEvents.Ratecard.Updated)
               .AlsoTrigger(AppEvents.Ratecard.Data.Changed)
-              .SuccessToast("Rate card updated!");
+              .SuccessToast("Rate card updated");
 
         events.When(AppEvents.Ratecard.Deleted)
               .AlsoTrigger(AppEvents.Ratecard.Data.Changed)
-              .SuccessToast("Rate card deleted!");
+              .SuccessToast("Rate card deleted");
 
         events.When(AppEvents.Ratecard.Activated)
               .AlsoTrigger(AppEvents.Ratecard.Data.Changed)
-              .SuccessToast("Rate card activated!");
+              .SuccessToast("Rate card activated");
 
         events.When(AppEvents.Ratecard.Archived)
               .AlsoTrigger(AppEvents.Ratecard.Data.Changed)
-              .SuccessToast("Rate card archived!");
+              .SuccessToast("Rate card archived");
 
         events.When(AppEvents.Ratecard.Season.Added)
-              .SuccessToast("Season added!");
+              .SuccessToast("Season created successfully");
 
         events.When(AppEvents.Ratecard.Season.Updated)
-              .SuccessToast("Season updated!");
+              .SuccessToast("Season updated");
 
         events.When(AppEvents.Ratecard.Season.Deleted)
-              .SuccessToast("Season deleted!");
+              .SuccessToast("Season deleted");
 
         // Rate changes don't show toast - too frequent
         events.When(AppEvents.Ratecard.Rate.Changed);

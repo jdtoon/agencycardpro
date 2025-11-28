@@ -1,6 +1,3 @@
-using AgencyCardPro.Data;
-using AgencyCardPro.Events;
-using Microsoft.EntityFrameworkCore;
 using Swap.Htmx;
 using Swap.Htmx.Events;
 
@@ -12,14 +9,14 @@ public class InventoryEventConfig : ISwapEventConfiguration
     {
         events.When(AppEvents.Inventory.Item.Created)
               .AlsoTrigger(AppEvents.Inventory.Data.Changed)
-              .SuccessToast("Item added successfully!");
+              .SuccessToast("Inventory item created successfully");
 
         events.When(AppEvents.Inventory.Item.Updated)
               .AlsoTrigger(AppEvents.Inventory.Data.Changed)
-              .SuccessToast("Item updated successfully!");
+              .SuccessToast("Inventory item updated");
 
         events.When(AppEvents.Inventory.Item.Deleted)
               .AlsoTrigger(AppEvents.Inventory.Data.Changed)
-              .SuccessToast("Item deleted successfully!");
+              .SuccessToast("Inventory item deleted");
     }
 }

@@ -12,15 +12,15 @@ public class QuoteEventConfig : ISwapEventConfiguration
     {
         // Quote Created - show success toast
         events.When(AppEvents.Quote.Created)
-              .SuccessToast("Quote created!");
+              .SuccessToast("Quote created successfully");
 
         // Quote Updated - show success toast
         events.When(AppEvents.Quote.Updated)
-              .SuccessToast("Quote saved!");
+              .SuccessToast("Quote saved");
 
         // Quote Deleted - show success toast
         events.When(AppEvents.Quote.Deleted)
-              .SuccessToast("Quote deleted!");
+              .SuccessToast("Quote deleted");
 
         // Quote Downloaded - show success toast
         events.When(AppEvents.Quote.Downloaded)

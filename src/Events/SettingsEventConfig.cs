@@ -9,59 +9,59 @@ public class SettingsEventConfig : ISwapEventConfiguration
     {
         // Room Types
         events.When(AppEvents.Settings.Roomtype.Created)
-              .SuccessToast("Room type added!");
+              .SuccessToast("Room type created successfully");
 
         events.When(AppEvents.Settings.Roomtype.Updated)
-              .SuccessToast("Room type updated!");
+              .SuccessToast("Room type updated");
 
         events.When(AppEvents.Settings.Roomtype.Deleted)
-              .SuccessToast("Room type deleted!");
+              .SuccessToast("Room type deleted");
 
         // Meal Plans
         events.When(AppEvents.Settings.Mealplan.Created)
-              .SuccessToast("Meal plan added!");
+              .SuccessToast("Meal plan created successfully");
 
         events.When(AppEvents.Settings.Mealplan.Updated)
-              .SuccessToast("Meal plan updated!");
+              .SuccessToast("Meal plan updated");
 
         events.When(AppEvents.Settings.Mealplan.Deleted)
-              .SuccessToast("Meal plan deleted!");
+              .SuccessToast("Meal plan deleted");
 
         // Currencies
         events.When(AppEvents.Settings.Currency.Created)
-              .SuccessToast("Currency added!");
+              .SuccessToast("Currency created successfully");
 
         events.When(AppEvents.Settings.Currency.Deleted)
-              .SuccessToast("Currency deleted!");
+              .SuccessToast("Currency deleted");
 
         // Destinations
         events.When(AppEvents.Settings.Destination.Created)
-              .SuccessToast("Destination added!");
+              .SuccessToast("Destination created successfully");
 
         events.When(AppEvents.Settings.Destination.Updated)
-              .SuccessToast("Destination updated!");
+              .SuccessToast("Destination updated");
 
         events.When(AppEvents.Settings.Destination.Deleted)
-              .SuccessToast("Destination deleted!");
+              .SuccessToast("Destination deleted");
 
         // Suppliers
         events.When(AppEvents.Settings.Supplier.Created)
-              .SuccessToast("Supplier added!");
+              .SuccessToast("Supplier created successfully");
 
         events.When(AppEvents.Settings.Supplier.Updated)
-              .SuccessToast("Supplier updated!");
+              .SuccessToast("Supplier updated");
 
         events.When(AppEvents.Settings.Supplier.Deleted)
-              .SuccessToast("Supplier deleted!");
+              .SuccessToast("Supplier deleted");
 
         // Rate Categories
         events.When(AppEvents.Settings.Ratecategory.Created)
-              .SuccessToast("Rate category added!");
+              .SuccessToast("Rate category created successfully");
 
         events.When(AppEvents.Settings.Ratecategory.Updated)
-              .SuccessToast("Rate category updated!");
+              .SuccessToast("Rate category updated");
 
         events.When(AppEvents.Settings.Ratecategory.Deleted)
-              .SuccessToast("Rate category deleted!");
+              .SuccessToast("Rate category deleted");
     }
 }

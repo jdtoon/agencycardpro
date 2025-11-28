@@ -58,16 +58,19 @@
 
 /* ===== MOBILE LANDSCAPE / SMALL TABLET (≤768px) ===== */
 @media (max-width: 768px) {
-    /* Show mobile header bar */
+    /* Show mobile header bar (green bar with burger + app name) */
     .mobile-header {
         display: flex;
     }
     
-    /* Show mobile menu toggle */
-    .mobile-menu-toggle {
-        display: flex;
-        align-items: center;
-        justify-content: center;
+    /* Hide desktop sidebar collapse button on mobile */
+    .sidebar-collapse-btn {
+        display: none;
+    }
+    
+    /* Hide desktop floating menu toggle on mobile */
+    .menu-toggle {
+        display: none !important;
     }
     
     /* Sidebar becomes off-canvas drawer */
@@ -76,7 +79,7 @@
         left: -280px;
         top: 0;
         bottom: 0;
-        width: 280px;
+        width: 280px !important;
         z-index: 50;
         transition: left 0.3s ease;
     }
@@ -93,6 +96,20 @@
     .main-content {
         margin-left: 0;
         width: 100%;
+        padding-top: 56px;
+    }
+    
+    /* Reset any desktop collapsed state on mobile */
+    .sidebar-collapsed .sidebar {
+        width: 280px !important;
+        left: -280px;
+    }
+    
+    .sidebar-collapsed .sidebar.open {
+        left: 0;
+    }
+    
+    .sidebar-collapsed .main-content {
         padding-top: 56px;
     }
     

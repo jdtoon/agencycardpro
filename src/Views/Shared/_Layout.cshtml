@@ -12,7 +12,13 @@
 </head>
 <body hx-boost="false">
 
-    <!-- Sidebar overlay (mobile: full overlay, desktop: click-away) -->
+    <!-- Mobile header bar (green bar with burger + app name) -->
+    <div class="mobile-header" id="mobile-header">
+        <button class="mobile-menu-toggle" onclick="toggleSidebar()" aria-label="Open menu">☰</button>
+        <div class="brand-mobile">AgencyCard<span>Pro</span></div>
+    </div>
+
+    <!-- Sidebar overlay -->
     <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
 
     <!-- Sidebar -->
@@ -21,7 +27,7 @@
             <div class="brand">
                 AgencyCard<span>Pro</span>
             </div>
-            <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle menu" title="Collapse sidebar">✕</button>
+            <button class="sidebar-collapse-btn" onclick="toggleSidebar()" aria-label="Collapse sidebar" title="Collapse sidebar">☰</button>
         </div>
         <nav class="nav-menu" id="nav-menu">
             <a hx-get="@Url.Action("Index", "Home")" 

@@ -68,7 +68,7 @@ else if (!rateCategories.Any())
         <p style="color: var(--text-light); margin-bottom: 1.5rem;">
             Go to Settings → Rate Categories to add @GetCategoryLabel().ToLower()s for @inventoryType.ToString().ToLower()s.
         </p>
-        <a href="/Settings?tab=rate-categories&categoryType=@inventoryType" class="btn btn-outline">
+        <a hx-get="/Settings?tab=rate-categories&categoryType=@inventoryType" hx-target=".main-content" hx-push-url="true" class="btn btn-outline">
             Go to Settings
         </a>
     </div>

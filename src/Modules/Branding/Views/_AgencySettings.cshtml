@@ -126,6 +126,114 @@
             </div>
         </div>
         
+        <!-- Rate Card Rules -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">📋 Rate Card Rules</h3>
+            </div>
+            <div class="card-body">
+                <div class="rules-section">
+                    <div class="rule-group">
+                        <label class="form-label">Activation Mode</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="RateCardActivationMode" value="SingleActive" 
+                                       @(Model.RateCardActivationMode == RateCardActivationMode.SingleActive ? "checked" : "") />
+                                <span class="radio-label">
+                                    <strong>Single active per hotel</strong>
+                                    <small>Auto-archive previous rate card when activating a new one</small>
+                                </span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="RateCardActivationMode" value="MultipleActive"
+                                       @(Model.RateCardActivationMode == RateCardActivationMode.MultipleActive ? "checked" : "")
+                                       onchange="document.getElementById('overlap-section').style.display = this.checked ? 'block' : 'none'" />
+                                <span class="radio-label">
+                                    <strong>Multiple active per hotel</strong>
+                                    <small>Allow concurrent contracts (e.g., seasonal, different markets)</small>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="rule-group">
+                        <label class="form-label">Validity Dates</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="RateCardRequireValidityDates" value="false"
+                                       @(!Model.RateCardRequireValidityDates ? "checked" : "") />
+                                <span class="radio-label">
+                                    <strong>Optional</strong>
+                                    <small>ValidFrom / ValidTo dates are not required</small>
+                                </span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="RateCardRequireValidityDates" value="true"
+                                       @(Model.RateCardRequireValidityDates ? "checked" : "") />
+                                <span class="radio-label">
+                                    <strong>Required before activation</strong>
+                                    <small>Rate cards must have validity dates set to be activated</small>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="rule-group" id="overlap-section" style="display: @(Model.RateCardActivationMode == RateCardActivationMode.MultipleActive ? "block" : "none");">
+                        <label class="form-label">Date Overlap Handling</label>
+                        <small class="form-hint" style="display: block; margin-bottom: 0.5rem;">When multiple rate cards are active for the same hotel</small>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="RateCardOverlapHandling" value="Allow"
+                                       @(Model.RateCardOverlapHandling == DateOverlapHandling.Allow ? "checked" : "") />
+                                <span class="radio-label">
+                                    <strong>Allow overlapping dates</strong>
+                                    <small>No restriction on date ranges</small>
+                                </span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="RateCardOverlapHandling" value="Warn"
+                                       @(Model.RateCardOverlapHandling == DateOverlapHandling.Warn ? "checked" : "") />
+                                <span class="radio-label">
+                                    <strong>Warn but allow</strong>
+                                    <small>Show warning if dates overlap with another active rate card</small>
+                                </span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="RateCardOverlapHandling" value="Block"
+                                       @(Model.RateCardOverlapHandling == DateOverlapHandling.Block ? "checked" : "") />
+                                <span class="radio-label">
+                                    <strong>Block overlapping dates</strong>
+                                    <small>Prevent activation if dates overlap</small>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="rule-group">
+                        <label class="form-label">Expired Rate Cards</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="RateCardAutoArchiveExpired" value="false"
+                                       @(!Model.RateCardAutoArchiveExpired ? "checked" : "") />
+                                <span class="radio-label">
+                                    <strong>Manual archiving</strong>
+                                    <small>Rate cards remain active after ValidTo date passes</small>
+                                </span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="RateCardAutoArchiveExpired" value="true"
+                                       @(Model.RateCardAutoArchiveExpired ? "checked" : "") />
+                                <span class="radio-label">
+                                    <strong>Auto-archive expired</strong>
+                                    <small>Automatically archive when ValidTo date passes</small>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
         <!-- Save Button -->
         <div class="form-actions">
             <button type="submit" class="btn btn-primary btn-lg">
@@ -225,6 +333,70 @@
         display: none;
     }
     
+    /* Rate Card Rules styles */
+    .rules-section {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+    
+    .rule-group {
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border);
+    }
+    
+    .rule-group:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+    
+    .radio-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .radio-option {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    
+    .radio-option:hover {
+        background: var(--bg-secondary);
+    }
+    
+    .radio-option:has(input:checked) {
+        border-color: var(--primary);
+        background: color-mix(in srgb, var(--primary) 5%, transparent);
+    }
+    
+    .radio-option input[type="radio"] {
+        margin-top: 0.25rem;
+        accent-color: var(--primary);
+    }
+    
+    .radio-label {
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+    }
+    
+    .radio-label strong {
+        font-weight: 500;
+        color: var(--text);
+    }
+    
+    .radio-label small {
+        color: var(--text-light);
+        font-size: 0.8125rem;
+    }
+    
     @@media (max-width: 768px) {
         .form-grid {
             grid-template-columns: 1fr;
@@ -242,5 +414,15 @@
             var href = themeLink.href.split('?')[0];
             themeLink.href = href + '?v=' + Date.now();
         }
+    });
+    
+    // Toggle overlap section visibility based on activation mode
+    document.querySelectorAll('input[name="RateCardActivationMode"]').forEach(function(radio) {
+        radio.addEventListener('change', function() {
+            var overlapSection = document.getElementById('overlap-section');
+            if (overlapSection) {
+                overlapSection.style.display = this.value === 'MultipleActive' ? 'block' : 'none';
+            }
+        });
     });
 </script>

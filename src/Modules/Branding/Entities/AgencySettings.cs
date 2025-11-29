@@ -24,7 +24,37 @@ public class AgencySettings
     public string? PdfFooterText { get; set; } = "Terms & Conditions Apply. Rates are subject to availability.";
     public string? PdfHeaderHtml { get; set; }  // Optional custom header HTML
     
+    // Rate Card Rules
+    public RateCardActivationMode RateCardActivationMode { get; set; } = RateCardActivationMode.SingleActive;
+    public bool RateCardRequireValidityDates { get; set; } = false;
+    public DateOverlapHandling RateCardOverlapHandling { get; set; } = DateOverlapHandling.Allow;
+    public bool RateCardAutoArchiveExpired { get; set; } = false;
+    
     // Timestamps
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>
+/// How rate card activation behaves when other rate cards exist for the same inventory item.
+/// </summary>
+public enum RateCardActivationMode
+{
+    /// <summary>Auto-archive other active rate cards for the same inventory item when activating.</summary>
+    SingleActive,
+    /// <summary>Allow multiple active rate cards for the same inventory item.</summary>
+    MultipleActive
+}
+
+/// <summary>
+/// How to handle overlapping date ranges when multiple rate cards are active.
+/// </summary>
+public enum DateOverlapHandling
+{
+    /// <summary>No restriction on overlapping dates.</summary>
+    Allow,
+    /// <summary>Show warning but allow activation.</summary>
+    Warn,
+    /// <summary>Block activation if dates overlap.</summary>
+    Block
 }

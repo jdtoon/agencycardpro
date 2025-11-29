@@ -255,17 +255,30 @@ public class RateCardController : SwapController
     // ===== STATUS CHANGES =====
     
     [HttpPost]
-    public async Task<IActionResult> Activate(int id)
+    public async Task<IActionResult> Activate(int id, bool forceOverlap = false)
     {
         try
         {
-            await _rateCardService.ActivateAsync(id);
+            var result = await _rateCardService.ActivateAsync(id, forceOverlap);
+            
+            if (!result.IsSuccess)
+            {
+                return SwapResponse().WithErrorToast(result.Message ?? "Activation failed").Build();
+            }
+            
             var rateCard = await _rateCardService.GetByIdAsync(id);
-            return SwapResponse()
+            var response = SwapResponse()
                 .AlsoUpdate(RateCardElements.HeaderActions, RateCardViews.Partials.HeaderActions, rateCard)
                 .AlsoUpdate(RateCardElements.StatusBadge, RateCardViews.Partials.StatusBadge, rateCard)
-                .WithTrigger(RateCardEvents.Ratecard.Activated)
-                .Build();
+                .WithTrigger(RateCardEvents.Ratecard.Activated);
+                
+            // If it's a warning, show it but still succeed
+            if (result.IsWarning && !string.IsNullOrEmpty(result.Message))
+            {
+                response.WithWarningToast($"⚠️ {result.Message}");
+            }
+            
+            return response.Build();
         }
         catch (InvalidOperationException ex)
         {

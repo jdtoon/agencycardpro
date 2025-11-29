@@ -32,7 +32,7 @@ else if (!roomTypes.Any())
 {
     <div style="padding: 1.5rem; background: #FEF3C7; border-radius: 0.375rem; margin: 1rem;">
         <strong>⚠️ No room types configured</strong>
-        <p style="margin: 0.5rem 0 0;">Please add room types in the <a href="/Settings">Settings</a> section first.</p>
+        <p style="margin: 0.5rem 0 0;">Please add room types in the <a hx-get="/Settings?tab=room-types" hx-target=".main-content" hx-push-url="true">Settings</a> section first.</p>
     </div>
 }
 else

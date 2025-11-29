@@ -159,6 +159,18 @@ namespace AgencyCardPro.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("RateCardActivationMode")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("RateCardAutoArchiveExpired")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("RateCardOverlapHandling")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("RateCardRequireValidityDates")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("SecondaryColor")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -181,6 +193,10 @@ namespace AgencyCardPro.Migrations
                             CreatedAt = new DateTime(2025, 11, 28, 0, 0, 0, 0, DateTimeKind.Utc),
                             PdfFooterText = "Terms & Conditions Apply. Rates are subject to availability.",
                             PrimaryColor = "#10B981",
+                            RateCardActivationMode = 0,
+                            RateCardAutoArchiveExpired = false,
+                            RateCardOverlapHandling = 0,
+                            RateCardRequireValidityDates = false,
                             SecondaryColor = "#064E3B",
                             UpdatedAt = new DateTime(2025, 11, 28, 0, 0, 0, 0, DateTimeKind.Utc)
                         });

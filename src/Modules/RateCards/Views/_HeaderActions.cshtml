@@ -3,7 +3,7 @@
 <div id="header-actions" class="header-actions">
     @if (Model.Status == RateCardStatus.Active)
     {
-        <a href="/Quote/Builder?rateCardIds=@Model.Id" class="btn btn-primary">
+        <a hx-get="/Quote/Builder?rateCardIds=@Model.Id" hx-target=".main-content" hx-push-url="true" class="btn btn-primary">
             📄 Generate Quote
         </a>
     }

@@ -1,4 +1,5 @@
 using AgencyCardPro.Data;
+using AgencyCardPro.Modules.Branding.Entities;
 using AgencyCardPro.Modules.Inventory.Entities;
 using AgencyCardPro.Modules.RateCards.Entities;
 using AgencyCardPro.Modules.Settings.Entities;
@@ -30,7 +31,7 @@ public interface IRateCardService
     Task DeleteAsync(int id);
     
     // Status changes
-    Task ActivateAsync(int id);
+    Task<ActivateResult> ActivateAsync(int id, bool forceOverlap = false);
     Task ArchiveAsync(int id);
     Task SetDraftAsync(int id);
     
@@ -306,23 +307,103 @@ public class RateCardService : IRateCardService
 
     #region Status Changes
 
-    public async Task ActivateAsync(int id)
+    public async Task<ActivateResult> ActivateAsync(int id, bool forceOverlap = false)
     {
         var rateCard = await _db.RateCards
             .Include(r => r.Seasons)
+            .Include(r => r.InventoryItem)
             .FirstOrDefaultAsync(r => r.Id == id)
             ?? throw new InvalidOperationException($"Rate card {id} not found");
 
+        // Get agency settings for rules
+        var settings = await _db.AgencySettings.FirstOrDefaultAsync() ?? new AgencySettings();
+        
+        // Rule: Must have at least one season
         if (!rateCard.Seasons.Any())
         {
-            throw new InvalidOperationException("Cannot activate - add at least one season first");
+            return ActivateResult.Error("Cannot activate - add at least one season first");
         }
 
-        // Multiple rate cards can be active for the same inventory item
-        // (e.g., different seasons, different contract periods)
+        // Rule: Check if validity dates are required
+        if (settings.RateCardRequireValidityDates)
+        {
+            if (!rateCard.ValidFrom.HasValue || !rateCard.ValidTo.HasValue)
+            {
+                return ActivateResult.Error("Cannot activate - validity dates (Valid From and Valid To) are required");
+            }
+        }
+
+        // Rule: Single active mode - archive others
+        if (settings.RateCardActivationMode == RateCardActivationMode.SingleActive)
+        {
+            var otherActive = await _db.RateCards
+                .Where(r => r.InventoryItemId == rateCard.InventoryItemId && r.Id != id && r.Status == RateCardStatus.Active)
+                .ToListAsync();
+
+            foreach (var other in otherActive)
+            {
+                other.Status = RateCardStatus.Archived;
+                other.UpdatedAt = DateTime.UtcNow;
+            }
+        }
+        // Rule: Multiple active mode - check for date overlap
+        else if (settings.RateCardActivationMode == RateCardActivationMode.MultipleActive && 
+                 settings.RateCardOverlapHandling != DateOverlapHandling.Allow &&
+                 !forceOverlap)
+        {
+            var overlappingCard = await CheckDateOverlapAsync(rateCard);
+            
+            if (overlappingCard != null)
+            {
+                var message = $"Date range overlaps with \"{overlappingCard.Name}\" ({overlappingCard.ValidFrom:d} - {overlappingCard.ValidTo:d})";
+                
+                if (settings.RateCardOverlapHandling == DateOverlapHandling.Block)
+                {
+                    return ActivateResult.Error(message);
+                }
+                else // Warn
+                {
+                    return ActivateResult.Warning(message, overlappingCard.Name);
+                }
+            }
+        }
+
         rateCard.Status = RateCardStatus.Active;
         rateCard.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync();
+        
+        return ActivateResult.Success();
+    }
+    
+    /// <summary>
+    /// Checks if this rate card's date range overlaps with another active rate card for the same inventory item.
+    /// Null dates are treated as infinite (always overlap).
+    /// </summary>
+    private async Task<RateCard?> CheckDateOverlapAsync(RateCard rateCard)
+    {
+        var otherActiveCards = await _db.RateCards
+            .Where(r => r.InventoryItemId == rateCard.InventoryItemId && 
+                       r.Id != rateCard.Id && 
+                       r.Status == RateCardStatus.Active)
+            .ToListAsync();
+
+        foreach (var other in otherActiveCards)
+        {
+            // If either card has null dates, treat as overlapping (null = infinite)
+            if (!rateCard.ValidFrom.HasValue || !rateCard.ValidTo.HasValue ||
+                !other.ValidFrom.HasValue || !other.ValidTo.HasValue)
+            {
+                return other;
+            }
+            
+            // Check for date range overlap: A overlaps B if A.Start <= B.End AND A.End >= B.Start
+            if (rateCard.ValidFrom <= other.ValidTo && rateCard.ValidTo >= other.ValidFrom)
+            {
+                return other;
+            }
+        }
+
+        return null;
     }
 
     public async Task ArchiveAsync(int id)
@@ -608,4 +689,31 @@ public class RateCardService : IRateCardService
     }
 
     #endregion
+}
+
+/// <summary>
+/// Result of a rate card activation attempt.
+/// </summary>
+public class ActivateResult
+{
+    public bool IsSuccess { get; init; }
+    public bool IsWarning { get; init; }
+    public string? Message { get; init; }
+    public string? OverlappingCardName { get; init; }
+    
+    public static ActivateResult Success() => new() { IsSuccess = true };
+    
+    public static ActivateResult Error(string message) => new() 
+    { 
+        IsSuccess = false, 
+        Message = message 
+    };
+    
+    public static ActivateResult Warning(string message, string? overlappingCardName = null) => new() 
+    { 
+        IsSuccess = true, 
+        IsWarning = true, 
+        Message = message,
+        OverlappingCardName = overlappingCardName
+    };
 }

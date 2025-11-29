@@ -55,7 +55,7 @@ else
                 </div>
                 <div class="destination-info">
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
-                        <a href="/RateCard/Edit/@rateCard.Id" class="destination-title" style="text-decoration: none; color: inherit;">
+                        <a hx-get="/RateCard/Edit/@rateCard.Id" hx-target=".main-content" hx-push-url="true" class="destination-title" style="text-decoration: none; color: inherit; cursor: pointer;">
                             @rateCard.Name
                         </a>
                         <span class="status-badge @statusClass">@rateCard.Status</span>
@@ -84,7 +84,7 @@ else
                         </div>
                     }
                     <div style="display: flex; gap: 0.5rem; border-top: 1px solid var(--border); padding-top: 0.75rem; margin-top: 0.5rem;">
-                        <a href="/RateCard/Edit/@rateCard.Id" class="btn btn-primary" style="flex: 1; justify-content: center;">
+                        <a hx-get="/RateCard/Edit/@rateCard.Id" hx-target=".main-content" hx-push-url="true" class="btn btn-primary" style="flex: 1; justify-content: center; cursor: pointer;">
                             ✏️ Edit
                         </a>
                         <button class="btn btn-outline"

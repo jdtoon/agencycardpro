@@ -66,6 +66,13 @@ public class BrandingController : SwapController
         settings.PrimaryColor = model.PrimaryColor ?? "#10B981";
         settings.SecondaryColor = model.SecondaryColor ?? "#064E3B";
         settings.PdfFooterText = model.PdfFooterText;
+        
+        // Rate Card Rules
+        settings.RateCardActivationMode = model.RateCardActivationMode;
+        settings.RateCardRequireValidityDates = model.RateCardRequireValidityDates;
+        settings.RateCardOverlapHandling = model.RateCardOverlapHandling;
+        settings.RateCardAutoArchiveExpired = model.RateCardAutoArchiveExpired;
+        
         settings.UpdatedAt = DateTime.UtcNow;
         
         await _context.SaveChangesAsync();

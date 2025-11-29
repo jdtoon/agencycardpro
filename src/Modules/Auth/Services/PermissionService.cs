@@ -46,6 +46,7 @@ public class PermissionService : IPermissionService
     private readonly UserManager<ApplicationUser> _userManager;
     private ApplicationUser? _cachedUser;
     private bool _userLoaded;
+    private bool? _cachedIsAdmin;
 
     public PermissionService(
         IHttpContextAccessor httpContextAccessor,
@@ -73,10 +74,33 @@ public class PermissionService : IPermissionService
         _userLoaded = true;
         return _cachedUser;
     }
+    
+    /// <summary>
+    /// Loads the user from database to get fresh admin status (handles stale cookies).
+    /// </summary>
+    private bool LoadIsAdminFromDb()
+    {
+        if (_cachedIsAdmin.HasValue) return _cachedIsAdmin.Value;
+        
+        var userId = GetCurrentUserId();
+        if (userId == null)
+        {
+            _cachedIsAdmin = false;
+            return false;
+        }
+        
+        // Sync call - acceptable for permission checks that happen once per request
+        var user = _userManager.FindByIdAsync(userId).GetAwaiter().GetResult();
+        _cachedIsAdmin = user?.IsAdmin ?? false;
+        _cachedUser = user;
+        _userLoaded = true;
+        return _cachedIsAdmin.Value;
+    }
 
     public bool IsAuthenticated => User?.Identity?.IsAuthenticated ?? false;
 
-    public bool IsAdmin => User?.HasClaim("IsAdmin", "true") ?? false;
+    // Check database for admin status to handle stale cookies after app restart
+    public bool IsAdmin => IsAuthenticated && LoadIsAdminFromDb();
 
     // === Global Permissions ===
 

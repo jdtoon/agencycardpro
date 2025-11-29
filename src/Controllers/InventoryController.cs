@@ -1,6 +1,7 @@
 using AgencyCardPro.Data.Entities;
 using AgencyCardPro.Domain.Inventory;
 using AgencyCardPro.Events;
+using AgencyCardPro.Modules.Inventory.Entities;
 using AgencyCardPro.Views;
 using AgencyCardPro.Elements;
 using Microsoft.AspNetCore.Mvc;

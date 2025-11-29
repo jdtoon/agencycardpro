@@ -1,7 +1,7 @@
 @model AgencyCardPro.Data.Entities.QuoteLineItem
 @{
     var index = Guid.NewGuid().ToString();
-    var inventory = ViewBag.InventoryItems as List<AgencyCardPro.Data.Entities.InventoryItem>;
+    var inventory = ViewBag.InventoryItems as List<InventoryItem>;
 }
 
 <div class="quote-line-item" style="border: 1px solid #E5E7EB; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem; background: #fff;">

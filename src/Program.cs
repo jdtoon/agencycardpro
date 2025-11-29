@@ -8,7 +8,7 @@ using AgencyCardPro.Settings;
 using AgencyCardPro.Services;
 using AgencyCardPro.Services.Storage;
 using AgencyCardPro.Services.Backup;
-using AgencyCardPro.Domain.Inventory;
+using AgencyCardPro.Modules.Inventory;
 using AgencyCardPro.Domain.RateCards;
 using AgencyCardPro.Domain.Quotes;
 using AgencyCardPro.Modules.Branding;
@@ -76,7 +76,7 @@ builder.Services.AddHttpClient<ICountryService, CountryService>();
 builder.Services.AddScoped<IPricingService, PricingService>();
 
 // Domain Services
-builder.Services.AddScoped<IInventoryService, InventoryService>();
+builder.Services.AddInventoryModule();
 builder.Services.AddScoped<IRateCardService, RateCardService>();
 builder.Services.AddScoped<IQuoteService, QuoteService>();
 
@@ -109,10 +109,11 @@ builder.Services.AddControllersWithViews(options =>
     // === MODULE: Views ===
     BrandingModule.ConfigureBrandingViews(options);
     SettingsModule.ConfigureSettingsViews(options);
+    InventoryModule.ConfigureInventoryViews(options);
 });
 builder.Services.AddSwapHtmx(options =>
 {
-    options.AddConfig<AgencyCardPro.Events.InventoryEventConfig>();
+    options.AddConfig<AgencyCardPro.Modules.Inventory.Events.InventoryEventConfig>();
     options.AddConfig<AgencyCardPro.Events.RateCardEventConfig>();
     options.AddConfig<AgencyCardPro.Events.QuoteEventConfig>();
     options.AddConfig<AgencyCardPro.Modules.Settings.Events.SettingsEventConfig>();

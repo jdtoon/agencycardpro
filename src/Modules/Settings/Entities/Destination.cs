@@ -1,4 +1,5 @@
 using AgencyCardPro.Data.Entities;
+using AgencyCardPro.Modules.Inventory.Entities;
 
 namespace AgencyCardPro.Modules.Settings.Entities;
 

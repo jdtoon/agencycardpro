@@ -10,11 +10,11 @@
     
     string GetTypeIcon(InventoryType type) => type switch
     {
-        AgencyCardPro.Data.Entities.InventoryType.Hotel => "🏨",
-        AgencyCardPro.Data.Entities.InventoryType.Flight => "✈️",
-        AgencyCardPro.Data.Entities.InventoryType.Excursion => "🎯",
-        AgencyCardPro.Data.Entities.InventoryType.Transfer => "🚐",
-        AgencyCardPro.Data.Entities.InventoryType.Visa => "📄",
+        InventoryType.Hotel => "🏨",
+        InventoryType.Flight => "✈️",
+        InventoryType.Excursion => "🎯",
+        InventoryType.Transfer => "🚐",
+        InventoryType.Visa => "📄",
         _ => "📦"
     };
 }
@@ -36,9 +36,9 @@
                     <div class="form-group">
                         <label class="form-label">Inventory Type</label>
                         <select class="form-input" id="create-type-select" onchange="updateCreateItems(this.value)">
-                            @foreach (AgencyCardPro.Data.Entities.InventoryType type in Enum.GetValues(typeof(AgencyCardPro.Data.Entities.InventoryType)))
+                            @foreach (InventoryType type in Enum.GetValues(typeof(InventoryType)))
                             {
-                                <option value="@type" selected="@(type == AgencyCardPro.Data.Entities.InventoryType.Hotel)">
+                                <option value="@type" selected="@(type == InventoryType.Hotel)">
                                     @GetTypeIcon(type) @type
                                 </option>
                             }

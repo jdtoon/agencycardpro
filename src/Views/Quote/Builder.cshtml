@@ -58,7 +58,7 @@
                             hx-include="#@QuoteElements.RateCardSearch, [name='RateCardIds']"
                             name="type">
                         <option value="">All Types</option>
-                        @foreach (AgencyCardPro.Data.Entities.InventoryType type in Enum.GetValues(typeof(AgencyCardPro.Data.Entities.InventoryType)))
+                        @foreach (InventoryType type in Enum.GetValues(typeof(InventoryType)))
                         {
                             <option value="@type">@GetTypeIcon(type) @type</option>
                         }
@@ -297,13 +297,13 @@
 </script>
 
 @functions {
-    string GetTypeIcon(AgencyCardPro.Data.Entities.InventoryType type) => type switch
+    string GetTypeIcon(InventoryType type) => type switch
     {
-        AgencyCardPro.Data.Entities.InventoryType.Hotel => "🏨",
-        AgencyCardPro.Data.Entities.InventoryType.Flight => "✈️",
-        AgencyCardPro.Data.Entities.InventoryType.Excursion => "🎯",
-        AgencyCardPro.Data.Entities.InventoryType.Transfer => "🚐",
-        AgencyCardPro.Data.Entities.InventoryType.Visa => "📄",
+        InventoryType.Hotel => "🏨",
+        InventoryType.Flight => "✈️",
+        InventoryType.Excursion => "🎯",
+        InventoryType.Transfer => "🚐",
+        InventoryType.Visa => "📄",
         _ => "📦"
     };
 }

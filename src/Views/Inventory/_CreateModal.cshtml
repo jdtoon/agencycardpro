@@ -1,4 +1,4 @@
-@model AgencyCardPro.Data.Entities.InventoryItem
+@model InventoryItem
 
 <div class="modal-overlay" style="display: flex;" id="create-modal">
     <div class="modal">
@@ -16,7 +16,7 @@
 
                 <div class="form-group">
                     <label asp-for="Type" class="form-label">Type</label>
-                    <select asp-for="Type" asp-items="Html.GetEnumSelectList<AgencyCardPro.Data.Entities.InventoryType>()" class="form-input"></select>
+                    <select asp-for="Type" asp-items="Html.GetEnumSelectList<InventoryType>()" class="form-input"></select>
                 </div>
 
                 <div class="form-group">

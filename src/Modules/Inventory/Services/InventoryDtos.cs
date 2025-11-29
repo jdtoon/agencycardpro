@@ -1,4 +1,4 @@
-namespace AgencyCardPro.Domain.Inventory;
+namespace AgencyCardPro.Modules.Inventory.Services;
 
 public class InventoryItemDto
 {

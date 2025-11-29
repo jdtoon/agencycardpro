@@ -1,7 +1,10 @@
 using AgencyCardPro.Data.Entities;
 using AgencyCardPro.Modules.Branding.Entities;
+using AgencyCardPro.Modules.Inventory.Entities;
 using AgencyCardPro.Modules.Settings.Entities;
 using Microsoft.EntityFrameworkCore;
+using InventoryItem = AgencyCardPro.Modules.Inventory.Entities.InventoryItem;
+using InventoryType = AgencyCardPro.Modules.Inventory.Entities.InventoryType;
 
 namespace AgencyCardPro.Data;
 

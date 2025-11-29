@@ -18,7 +18,7 @@
                 <div class="form-group">
                     <label class="form-label">Type</label>
                     <select name="Type" class="form-input">
-                        @foreach (var type in Enum.GetValues<AgencyCardPro.Data.Entities.InventoryType>())
+                        @foreach (var type in Enum.GetValues<InventoryType>())
                         {
                             <option value="@type" selected="@(Model.Type == type.ToString())">@type</option>
                         }

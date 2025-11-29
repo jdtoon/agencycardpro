@@ -1,47 +1,48 @@
 @model AgencyCardPro.Data.Entities.RateSeason
+@using InventoryType = AgencyCardPro.Modules.Inventory.Entities.InventoryType
 @{
     var isEdit = Model.Id > 0;
-    var inventoryType = ViewData["InventoryType"] as AgencyCardPro.Data.Entities.InventoryType? ?? AgencyCardPro.Data.Entities.InventoryType.Other;
-    var isHotel = inventoryType == AgencyCardPro.Data.Entities.InventoryType.Hotel;
+    var inventoryType = ViewData["InventoryType"] as InventoryType? ?? InventoryType.Other;
+    var isHotel = inventoryType == InventoryType.Hotel;
     
     // Context-aware labels based on inventory type
     string GetEntityLabel() => inventoryType switch
     {
-        AgencyCardPro.Data.Entities.InventoryType.Hotel => "Season",
-        AgencyCardPro.Data.Entities.InventoryType.Flight => "Fare Class",
-        AgencyCardPro.Data.Entities.InventoryType.Excursion => "Pricing Tier",
-        AgencyCardPro.Data.Entities.InventoryType.Transfer => "Vehicle Type",
-        AgencyCardPro.Data.Entities.InventoryType.Visa => "Visa Type",
+        InventoryType.Hotel => "Season",
+        InventoryType.Flight => "Fare Class",
+        InventoryType.Excursion => "Pricing Tier",
+        InventoryType.Transfer => "Vehicle Type",
+        InventoryType.Visa => "Visa Type",
         _ => "Pricing Tier"
     };
     
     string GetNamePlaceholder() => inventoryType switch
     {
-        AgencyCardPro.Data.Entities.InventoryType.Hotel => "e.g., Peak Season, Low Season, Shoulder",
-        AgencyCardPro.Data.Entities.InventoryType.Flight => "e.g., Economy, Business, First Class",
-        AgencyCardPro.Data.Entities.InventoryType.Excursion => "e.g., Adult, Child, Private Tour, Group",
-        AgencyCardPro.Data.Entities.InventoryType.Transfer => "e.g., Sedan, Van, Minibus, Luxury",
-        AgencyCardPro.Data.Entities.InventoryType.Visa => "e.g., Tourist, Business, Express Processing",
+        InventoryType.Hotel => "e.g., Peak Season, Low Season, Shoulder",
+        InventoryType.Flight => "e.g., Economy, Business, First Class",
+        InventoryType.Excursion => "e.g., Adult, Child, Private Tour, Group",
+        InventoryType.Transfer => "e.g., Sedan, Van, Minibus, Luxury",
+        InventoryType.Visa => "e.g., Tourist, Business, Express Processing",
         _ => "e.g., Standard, Premium"
     };
     
     string GetDateHint() => inventoryType switch
     {
-        AgencyCardPro.Data.Entities.InventoryType.Hotel => "Season dates should not overlap with other seasons in this rate card.",
-        AgencyCardPro.Data.Entities.InventoryType.Flight => "Set the validity period for this fare class pricing.",
-        AgencyCardPro.Data.Entities.InventoryType.Excursion => "Set when this pricing tier is valid (or use broad dates for year-round pricing).",
-        AgencyCardPro.Data.Entities.InventoryType.Transfer => "Set when this vehicle type pricing is valid.",
-        AgencyCardPro.Data.Entities.InventoryType.Visa => "Set the validity period for this visa fee.",
+        InventoryType.Hotel => "Season dates should not overlap with other seasons in this rate card.",
+        InventoryType.Flight => "Set the validity period for this fare class pricing.",
+        InventoryType.Excursion => "Set when this pricing tier is valid (or use broad dates for year-round pricing).",
+        InventoryType.Transfer => "Set when this vehicle type pricing is valid.",
+        InventoryType.Visa => "Set the validity period for this visa fee.",
         _ => "Set the validity period for this pricing."
     };
     
     string GetUnavailableLabel() => inventoryType switch
     {
-        AgencyCardPro.Data.Entities.InventoryType.Hotel => "🚫 Mark as Sold Out / Blackout",
-        AgencyCardPro.Data.Entities.InventoryType.Flight => "🚫 Mark as Unavailable",
-        AgencyCardPro.Data.Entities.InventoryType.Excursion => "🚫 Mark as Unavailable",
-        AgencyCardPro.Data.Entities.InventoryType.Transfer => "🚫 Mark as Unavailable",
-        AgencyCardPro.Data.Entities.InventoryType.Visa => "🚫 Mark as Unavailable",
+        InventoryType.Hotel => "🚫 Mark as Sold Out / Blackout",
+        InventoryType.Flight => "🚫 Mark as Unavailable",
+        InventoryType.Excursion => "🚫 Mark as Unavailable",
+        InventoryType.Transfer => "🚫 Mark as Unavailable",
+        InventoryType.Visa => "🚫 Mark as Unavailable",
         _ => "🚫 Mark as Unavailable"
     };
     

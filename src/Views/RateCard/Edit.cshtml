@@ -16,13 +16,13 @@
         _ => "status-draft"
     };
     
-    string GetTypeIcon(AgencyCardPro.Data.Entities.InventoryType? type) => type switch
+    string GetTypeIcon(InventoryType? type) => type switch
     {
-        AgencyCardPro.Data.Entities.InventoryType.Hotel => "🏨",
-        AgencyCardPro.Data.Entities.InventoryType.Flight => "✈️",
-        AgencyCardPro.Data.Entities.InventoryType.Excursion => "🎯",
-        AgencyCardPro.Data.Entities.InventoryType.Transfer => "🚐",
-        AgencyCardPro.Data.Entities.InventoryType.Visa => "📄",
+        InventoryType.Hotel => "🏨",
+        InventoryType.Flight => "✈️",
+        InventoryType.Excursion => "🎯",
+        InventoryType.Transfer => "🚐",
+        InventoryType.Visa => "📄",
         _ => "📦"
     };
     var typeIcon = GetTypeIcon(Model.InventoryItem?.Type);
@@ -30,21 +30,21 @@
     // Context-aware labels
     string GetSeasonLabel() => inventoryType switch
     {
-        AgencyCardPro.Data.Entities.InventoryType.Hotel => "📊 Seasons & Rates",
-        AgencyCardPro.Data.Entities.InventoryType.Flight => "✈️ Fare Classes & Pricing",
-        AgencyCardPro.Data.Entities.InventoryType.Excursion => "🎯 Pricing Tiers",
-        AgencyCardPro.Data.Entities.InventoryType.Transfer => "🚐 Vehicle Types & Pricing",
-        AgencyCardPro.Data.Entities.InventoryType.Visa => "📄 Visa Types & Fees",
+        InventoryType.Hotel => "📊 Seasons & Rates",
+        InventoryType.Flight => "✈️ Fare Classes & Pricing",
+        InventoryType.Excursion => "🎯 Pricing Tiers",
+        InventoryType.Transfer => "🚐 Vehicle Types & Pricing",
+        InventoryType.Visa => "📄 Visa Types & Fees",
         _ => "📊 Pricing"
     };
     
     string GetAddSeasonLabel() => inventoryType switch
     {
-        AgencyCardPro.Data.Entities.InventoryType.Hotel => "+ Add Season",
-        AgencyCardPro.Data.Entities.InventoryType.Flight => "+ Add Fare Class",
-        AgencyCardPro.Data.Entities.InventoryType.Excursion => "+ Add Pricing Tier",
-        AgencyCardPro.Data.Entities.InventoryType.Transfer => "+ Add Vehicle Type",
-        AgencyCardPro.Data.Entities.InventoryType.Visa => "+ Add Visa Type",
+        InventoryType.Hotel => "+ Add Season",
+        InventoryType.Flight => "+ Add Fare Class",
+        InventoryType.Excursion => "+ Add Pricing Tier",
+        InventoryType.Transfer => "+ Add Vehicle Type",
+        InventoryType.Visa => "+ Add Visa Type",
         _ => "+ Add Pricing"
     };
 }

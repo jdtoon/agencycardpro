@@ -3,13 +3,6 @@ using Swap.Htmx.Attributes;
 namespace AgencyCardPro.Elements;
 
 /// <summary>
-/// Type-safe element ID constants for Inventory views.
-/// Generated from id="..." attributes in Views/Inventory/*.cshtml files.
-/// </summary>
-[SwapElementSource("Views/Inventory")]
-public static partial class InventoryElements { }
-
-/// <summary>
 /// Type-safe element ID constants for RateCard views.
 /// Generated from id="..." attributes in Views/RateCard/*.cshtml files.
 /// </summary>

@@ -3,21 +3,21 @@
     var activeTab = ViewData["ActiveTab"]?.ToString() ?? "room-types";
     
     // Rate category type variables
-    var currentCategoryType = (AgencyCardPro.Data.Entities.InventoryType)(ViewData["RateCategoryType"] ?? AgencyCardPro.Data.Entities.InventoryType.Flight);
+    var currentCategoryType = (InventoryType)(ViewData["RateCategoryType"] ?? InventoryType.Flight);
     var categoryTypeLabel = currentCategoryType switch
     {
-        AgencyCardPro.Data.Entities.InventoryType.Flight => "Fare Classes",
-        AgencyCardPro.Data.Entities.InventoryType.Excursion => "Ticket Types",
-        AgencyCardPro.Data.Entities.InventoryType.Transfer => "Vehicle Types",
-        AgencyCardPro.Data.Entities.InventoryType.Visa => "Processing Types",
+        InventoryType.Flight => "Fare Classes",
+        InventoryType.Excursion => "Ticket Types",
+        InventoryType.Transfer => "Vehicle Types",
+        InventoryType.Visa => "Processing Types",
         _ => "Categories"
     };
     var categorySingular = currentCategoryType switch
     {
-        AgencyCardPro.Data.Entities.InventoryType.Flight => "Fare Class",
-        AgencyCardPro.Data.Entities.InventoryType.Excursion => "Ticket Type",
-        AgencyCardPro.Data.Entities.InventoryType.Transfer => "Vehicle Type",
-        AgencyCardPro.Data.Entities.InventoryType.Visa => "Processing Type",
+        InventoryType.Flight => "Fare Class",
+        InventoryType.Excursion => "Ticket Type",
+        InventoryType.Transfer => "Vehicle Type",
+        InventoryType.Visa => "Processing Type",
         _ => "Category"
     };
 }
@@ -113,25 +113,25 @@
                             <h3 class="card-title">Rate Categories</h3>
                         </div>
                         <div class="sub-tabs">
-                            <button class="sub-tab @(currentCategoryType == AgencyCardPro.Data.Entities.InventoryType.Flight ? "active" : "")"
+                            <button class="sub-tab @(currentCategoryType == InventoryType.Flight ? "active" : "")"
                                     hx-get="@Url.Action("Index", new { tab = "rate-categories", categoryType = "Flight" })"
                                     hx-target=".main-content"
                                     hx-push-url="true">
                                 ✈️ Flights
                             </button>
-                            <button class="sub-tab @(currentCategoryType == AgencyCardPro.Data.Entities.InventoryType.Excursion ? "active" : "")"
+                            <button class="sub-tab @(currentCategoryType == InventoryType.Excursion ? "active" : "")"
                                     hx-get="@Url.Action("Index", new { tab = "rate-categories", categoryType = "Excursion" })"
                                     hx-target=".main-content"
                                     hx-push-url="true">
                                 🎯 Excursions
                             </button>
-                            <button class="sub-tab @(currentCategoryType == AgencyCardPro.Data.Entities.InventoryType.Transfer ? "active" : "")"
+                            <button class="sub-tab @(currentCategoryType == InventoryType.Transfer ? "active" : "")"
                                     hx-get="@Url.Action("Index", new { tab = "rate-categories", categoryType = "Transfer" })"
                                     hx-target=".main-content"
                                     hx-push-url="true">
                                 🚐 Transfers
                             </button>
-                            <button class="sub-tab @(currentCategoryType == AgencyCardPro.Data.Entities.InventoryType.Visa ? "active" : "")"
+                            <button class="sub-tab @(currentCategoryType == InventoryType.Visa ? "active" : "")"
                                     hx-get="@Url.Action("Index", new { tab = "rate-categories", categoryType = "Visa" })"
                                     hx-target=".main-content"
                                     hx-push-url="true">

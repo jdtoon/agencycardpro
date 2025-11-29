@@ -1,13 +1,16 @@
 @using AgencyCardPro
 @using AgencyCardPro.Data.Entities
 @using AgencyCardPro.Events
-@using AgencyCardPro.Domain.Inventory
 @using AgencyCardPro.Domain.RateCards
 @using AgencyCardPro.Domain.Quotes
 @using AgencyCardPro.Modules.Branding.Entities
+@using AgencyCardPro.Modules.Inventory.Entities
+@using AgencyCardPro.Modules.Inventory.Services
 @using AgencyCardPro.Modules.Settings.Entities
 @using AgencyCardPro.Modules.Settings.Services
 @using AgencyCardPro.Views
 @using AgencyCardPro.Elements
+@using InventoryItem = AgencyCardPro.Modules.Inventory.Entities.InventoryItem
+@using InventoryType = AgencyCardPro.Modules.Inventory.Entities.InventoryType
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @addTagHelper *, Swap.Htmx

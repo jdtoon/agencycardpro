@@ -1,6 +1,6 @@
 @{
     ViewData["Title"] = "Rate Cards";
-    var inventoryItems = ViewData["InventoryItems"] as List<AgencyCardPro.Data.Entities.InventoryItem> ?? new();
+    var inventoryItems = ViewData["InventoryItems"] as List<InventoryItem> ?? new();
     var selectedItemId = ViewData["SelectedItemId"] as int?;
     var selectedType = ViewData["SelectedType"] as string ?? ""; // Empty = All Types
     var selectedStatus = ViewData["SelectedStatus"] as AgencyCardPro.Data.Entities.RateCardStatus?;
@@ -9,20 +9,20 @@
     // Group items by type
     var itemsByType = inventoryItems.GroupBy(x => x.Type).ToDictionary(g => g.Key.ToString(), g => g.OrderBy(x => x.Name).ToList());
     
-    string GetTypeIcon(AgencyCardPro.Data.Entities.InventoryType type) => type switch
+    string GetTypeIcon(InventoryType type) => type switch
     {
-        AgencyCardPro.Data.Entities.InventoryType.Hotel => "🏨",
-        AgencyCardPro.Data.Entities.InventoryType.Flight => "✈️",
-        AgencyCardPro.Data.Entities.InventoryType.Excursion => "🎯",
-        AgencyCardPro.Data.Entities.InventoryType.Transfer => "🚐",
-        AgencyCardPro.Data.Entities.InventoryType.Visa => "📄",
+        InventoryType.Hotel => "🏨",
+        InventoryType.Flight => "✈️",
+        InventoryType.Excursion => "🎯",
+        InventoryType.Transfer => "🚐",
+        InventoryType.Visa => "📄",
         _ => "📦"
     };
     
     // Get items for currently selected type (empty for All Types)
     var currentTypeItems = !string.IsNullOrEmpty(selectedType) && itemsByType.ContainsKey(selectedType) 
         ? itemsByType[selectedType] 
-        : new List<AgencyCardPro.Data.Entities.InventoryItem>();
+        : new List<InventoryItem>();
 }
 
 <header>
@@ -54,7 +54,7 @@
                     <select name="type" class="form-input" id="filter-type-select" 
                             onchange="updateFilterItems(this.value); resetPage();">
                         <option value="" selected="@(string.IsNullOrEmpty(selectedType))">📦 All Types</option>
-                        @foreach (AgencyCardPro.Data.Entities.InventoryType type in Enum.GetValues(typeof(AgencyCardPro.Data.Entities.InventoryType)))
+                        @foreach (InventoryType type in Enum.GetValues(typeof(InventoryType)))
                         {
                             <option value="@type" selected="@(selectedType == type.ToString())">
                                 @GetTypeIcon(type) @type

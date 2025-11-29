@@ -5,14 +5,6 @@ namespace AgencyCardPro.Events;
 [SwapEventSource]
 public static partial class AppEvents
 {
-    // Inventory Events
-    public const string Inventory_Item_Created = "inventory.item.created";
-    public const string Inventory_Item_Updated = "inventory.item.updated";
-    public const string Inventory_Item_Deleted = "inventory.item.deleted";
-    public const string Inventory_Filters_Updated = "inventory.filters.updated";
-    public const string Inventory_Data_Changed = "inventory.data.changed";
-    public const string Inventory_State_Changed = "inventory.state.changed";
-    
     // Rate Card Events
     public const string Ratecard_Created = "ratecard.created";
     public const string Ratecard_Updated = "ratecard.updated";

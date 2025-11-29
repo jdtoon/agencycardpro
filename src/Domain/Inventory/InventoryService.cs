@@ -1,5 +1,6 @@
 using AgencyCardPro.Data;
 using AgencyCardPro.Data.Entities;
+using AgencyCardPro.Modules.Inventory.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace AgencyCardPro.Domain.Inventory;

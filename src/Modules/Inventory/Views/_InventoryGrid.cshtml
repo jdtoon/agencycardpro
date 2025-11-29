@@ -2,7 +2,7 @@
 
 <div id="inventory-grid"
      hx-get="@Url.Action("Index")"
-     hx-trigger="@AppEvents.Inventory.Data.Changed from:body"
+     hx-trigger="@InventoryEvents.Data.Changed from:body"
      hx-include="#@InventoryElements.InventoryType, #@InventoryElements.InventorySearchValue, #@InventoryElements.InventoryPageSize"
      hx-swap="outerHTML">
     

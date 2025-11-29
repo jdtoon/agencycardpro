@@ -8,13 +8,13 @@
     var selectedItemId = ViewData["SelectedItemId"] as int?;
     var selectedStatus = ViewData["SelectedStatus"] as AgencyCardPro.Data.Entities.RateCardStatus?;
     
-    string GetTypeIcon(AgencyCardPro.Data.Entities.InventoryType? type) => type switch
+    string GetTypeIcon(InventoryType? type) => type switch
     {
-        AgencyCardPro.Data.Entities.InventoryType.Hotel => "🏨",
-        AgencyCardPro.Data.Entities.InventoryType.Flight => "✈️",
-        AgencyCardPro.Data.Entities.InventoryType.Excursion => "🎯",
-        AgencyCardPro.Data.Entities.InventoryType.Transfer => "🚐",
-        AgencyCardPro.Data.Entities.InventoryType.Visa => "📄",
+        InventoryType.Hotel => "🏨",
+        InventoryType.Flight => "✈️",
+        InventoryType.Excursion => "🎯",
+        InventoryType.Transfer => "🚐",
+        InventoryType.Visa => "📄",
         _ => "📦"
     };
 }

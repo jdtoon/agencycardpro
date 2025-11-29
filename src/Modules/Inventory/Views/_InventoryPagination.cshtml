@@ -2,7 +2,7 @@
 
 <div id="inventory-pagination"
      hx-get="@Url.Action("Pagination")"
-     hx-trigger="@AppEvents.Inventory.State.Changed from:body"
+     hx-trigger="@InventoryEvents.State.Changed from:body"
      hx-include="#@InventoryElements.InventoryType, #@InventoryElements.InventorySearchValue, #@InventoryElements.InventoryPageSize, #@InventoryElements.InventoryPage"
      hx-swap="outerHTML">
     

@@ -71,7 +71,7 @@
                     <!-- Rates Grid/List based on template -->
                     @if (Model.TemplateLayout == "grid")
                     {
-                        @if (item.Type == AgencyCardPro.Data.Entities.InventoryType.Hotel)
+                        @if (item.Type == InventoryType.Hotel)
                         {
                             <!-- Hotel Grid: Room Types × Seasons -->
                             @if (item.Seasons.Any() && item.RoomTypes.Any())
@@ -163,7 +163,7 @@
                     else if (Model.TemplateLayout == "list")
                     {
                         <!-- List Layout -->
-                        @if (item.Type == AgencyCardPro.Data.Entities.InventoryType.Hotel)
+                        @if (item.Type == InventoryType.Hotel)
                         {
                             @foreach (var roomType in item.RoomTypes)
                             {
@@ -216,7 +216,7 @@
                     {
                         <!-- Compact Layout -->
                         <div class="compact-rates">
-                            @if (item.Type == AgencyCardPro.Data.Entities.InventoryType.Hotel)
+                            @if (item.Type == InventoryType.Hotel)
                             {
                                 @foreach (var roomType in item.RoomTypes)
                                 {

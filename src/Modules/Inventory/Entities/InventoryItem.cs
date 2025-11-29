@@ -1,6 +1,7 @@
+using AgencyCardPro.Data.Entities;
 using AgencyCardPro.Modules.Settings.Entities;
 
-namespace AgencyCardPro.Data.Entities;
+namespace AgencyCardPro.Modules.Inventory.Entities;
 
 public enum InventoryType
 {

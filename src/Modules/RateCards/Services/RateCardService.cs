@@ -318,16 +318,8 @@ public class RateCardService : IRateCardService
             throw new InvalidOperationException("Cannot activate - add at least one season first");
         }
 
-        // Deactivate other rate cards for the same inventory item
-        var otherActive = await _db.RateCards
-            .Where(r => r.InventoryItemId == rateCard.InventoryItemId && r.Id != id && r.Status == RateCardStatus.Active)
-            .ToListAsync();
-
-        foreach (var other in otherActive)
-        {
-            other.Status = RateCardStatus.Archived;
-        }
-
+        // Multiple rate cards can be active for the same inventory item
+        // (e.g., different seasons, different contract periods)
         rateCard.Status = RateCardStatus.Active;
         rateCard.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync();

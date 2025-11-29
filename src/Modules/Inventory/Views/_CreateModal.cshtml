@@ -16,11 +16,10 @@
 
                 <div class="form-group">
                     <label asp-for="Type" class="form-label">Type</label>
-                    <select asp-for="Type" asp-items="Html.GetEnumSelectList<InventoryType>()" class="form-input"
-                            onchange="document.getElementById('rating-group').style.display = this.value === 'Hotel' ? 'block' : 'none'"></select>
+                    <select asp-for="Type" asp-items="Html.GetEnumSelectList<InventoryType>()" class="form-input"></select>
                 </div>
 
-                <div class="form-group" id="rating-group" style="display: none;">
+                <div class="form-group">
                     <label asp-for="Rating" class="form-label">Star Rating</label>
                     <select asp-for="Rating" class="form-input">
                         <option value="">Not Rated</option>

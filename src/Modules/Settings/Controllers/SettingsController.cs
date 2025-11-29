@@ -1,13 +1,13 @@
 using AgencyCardPro.Data;
 using AgencyCardPro.Data.Entities;
-using AgencyCardPro.Events;
+using AgencyCardPro.Modules.Settings.Events;
 using AgencyCardPro.Services;
 using AgencyCardPro.Views;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Swap.Htmx;
 
-namespace AgencyCardPro.Controllers;
+namespace AgencyCardPro.Modules.Settings.Controllers;
 
 public class SettingsController : SwapController
 {
@@ -86,7 +86,7 @@ public class SettingsController : SwapController
         _context.RoomTypes.Add(model);
         await _context.SaveChangesAsync();
 
-        return SwapEvent(AppEvents.Settings.Roomtype.Created).Build();
+        return SwapEvent(SettingsEvents.Roomtype.Created).Build();
     }
 
     [HttpGet]
@@ -109,7 +109,7 @@ public class SettingsController : SwapController
         
         await _context.SaveChangesAsync();
 
-        return SwapEvent(AppEvents.Settings.Roomtype.Updated).Build();
+        return SwapEvent(SettingsEvents.Roomtype.Updated).Build();
     }
 
     [HttpPost]
@@ -130,7 +130,7 @@ public class SettingsController : SwapController
         _context.RoomTypes.Remove(item);
         await _context.SaveChangesAsync();
 
-        return SwapEvent(AppEvents.Settings.Roomtype.Deleted).Build();
+        return SwapEvent(SettingsEvents.Roomtype.Deleted).Build();
     }
 
     [HttpPost]
@@ -191,7 +191,7 @@ public class SettingsController : SwapController
         _context.MealPlans.Add(model);
         await _context.SaveChangesAsync();
 
-        return SwapEvent(AppEvents.Settings.Mealplan.Created).Build();
+        return SwapEvent(SettingsEvents.Mealplan.Created).Build();
     }
 
     [HttpGet]
@@ -215,7 +215,7 @@ public class SettingsController : SwapController
         
         await _context.SaveChangesAsync();
 
-        return SwapEvent(AppEvents.Settings.Mealplan.Updated).Build();
+        return SwapEvent(SettingsEvents.Mealplan.Updated).Build();
     }
 
     [HttpPost]
@@ -237,7 +237,7 @@ public class SettingsController : SwapController
         _context.MealPlans.Remove(item);
         await _context.SaveChangesAsync();
 
-        return SwapEvent(AppEvents.Settings.Mealplan.Deleted).Build();
+        return SwapEvent(SettingsEvents.Mealplan.Deleted).Build();
     }
 
     // ===== CURRENCIES =====
@@ -289,7 +289,7 @@ public class SettingsController : SwapController
         _context.Currencies.Add(model);
         await _context.SaveChangesAsync();
 
-        return SwapEvent(AppEvents.Settings.Currency.Created).Build();
+        return SwapEvent(SettingsEvents.Currency.Created).Build();
     }
 
     [HttpGet]
@@ -325,7 +325,7 @@ public class SettingsController : SwapController
         
         await _context.SaveChangesAsync();
 
-        return SwapEvent(AppEvents.Settings.Currency.Updated).Build();
+        return SwapEvent(SettingsEvents.Currency.Updated).Build();
     }
 
     [HttpPost]
@@ -344,7 +344,7 @@ public class SettingsController : SwapController
         _context.Currencies.Remove(item);
         await _context.SaveChangesAsync();
 
-        return SwapEvent(AppEvents.Settings.Currency.Deleted).Build();
+        return SwapEvent(SettingsEvents.Currency.Deleted).Build();
     }
 
     [HttpPost]
@@ -360,7 +360,7 @@ public class SettingsController : SwapController
         }
 
         return SwapResponse()
-            .WithTrigger(AppEvents.Settings.Currency.Updated)
+            .WithTrigger(SettingsEvents.Currency.Updated)
             .WithSuccessToast($"Updated {count} currency rates")
             .Build();
     }
@@ -377,7 +377,7 @@ public class SettingsController : SwapController
 
         await _context.SaveChangesAsync();
 
-        return SwapEvent(AppEvents.Settings.Currency.Updated).Build();
+        return SwapEvent(SettingsEvents.Currency.Updated).Build();
     }
 
     // ===== DESTINATIONS =====
@@ -414,7 +414,7 @@ public class SettingsController : SwapController
         _context.Destinations.Add(model);
         await _context.SaveChangesAsync();
 
-        return SwapEvent(AppEvents.Settings.Destination.Created).Build();
+        return SwapEvent(SettingsEvents.Destination.Created).Build();
     }
 
     [HttpGet]
@@ -439,7 +439,7 @@ public class SettingsController : SwapController
         
         await _context.SaveChangesAsync();
 
-        return SwapEvent(AppEvents.Settings.Destination.Updated).Build();
+        return SwapEvent(SettingsEvents.Destination.Updated).Build();
     }
 
     [HttpPost]
@@ -460,7 +460,7 @@ public class SettingsController : SwapController
         _context.Destinations.Remove(item);
         await _context.SaveChangesAsync();
 
-        return SwapEvent(AppEvents.Settings.Destination.Deleted).Build();
+        return SwapEvent(SettingsEvents.Destination.Deleted).Build();
     }
 
     [HttpGet]
@@ -500,7 +500,7 @@ public class SettingsController : SwapController
         _context.Suppliers.Add(model);
         await _context.SaveChangesAsync();
 
-        return SwapEvent(AppEvents.Settings.Supplier.Created).Build();
+        return SwapEvent(SettingsEvents.Supplier.Created).Build();
     }
 
     [HttpGet]
@@ -526,7 +526,7 @@ public class SettingsController : SwapController
         
         await _context.SaveChangesAsync();
 
-        return SwapEvent(AppEvents.Settings.Supplier.Updated).Build();
+        return SwapEvent(SettingsEvents.Supplier.Updated).Build();
     }
 
     [HttpPost]
@@ -547,7 +547,7 @@ public class SettingsController : SwapController
         _context.Suppliers.Remove(item);
         await _context.SaveChangesAsync();
 
-        return SwapEvent(AppEvents.Settings.Supplier.Deleted).Build();
+        return SwapEvent(SettingsEvents.Supplier.Deleted).Build();
     }
 
     // ===== RATE CATEGORIES =====
@@ -612,7 +612,7 @@ public class SettingsController : SwapController
         _context.RateCategories.Add(model);
         await _context.SaveChangesAsync();
 
-        return SwapEvent(AppEvents.Settings.Ratecategory.Created).Build();
+        return SwapEvent(SettingsEvents.Ratecategory.Created).Build();
     }
 
     [HttpGet]
@@ -645,7 +645,7 @@ public class SettingsController : SwapController
         
         await _context.SaveChangesAsync();
 
-        return SwapEvent(AppEvents.Settings.Ratecategory.Updated).Build();
+        return SwapEvent(SettingsEvents.Ratecategory.Updated).Build();
     }
 
     [HttpPost]
@@ -666,7 +666,7 @@ public class SettingsController : SwapController
         _context.RateCategories.Remove(item);
         await _context.SaveChangesAsync();
 
-        return SwapEvent(AppEvents.Settings.Ratecategory.Deleted).Build();
+        return SwapEvent(SettingsEvents.Ratecategory.Deleted).Build();
     }
 
     [HttpPost]
@@ -735,7 +735,7 @@ public class SettingsController : SwapController
         await _context.SaveChangesAsync();
         
         return SwapResponse()
-            .WithTrigger(AppEvents.Settings.Agency.Updated)
+            .WithTrigger(SettingsEvents.Agency.Updated)
             .WithSuccessToast("Agency settings saved")
             .Build();
     }

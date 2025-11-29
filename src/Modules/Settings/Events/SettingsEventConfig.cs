@@ -1,67 +1,71 @@
 using Swap.Htmx;
 using Swap.Htmx.Events;
 
-namespace AgencyCardPro.Events;
+namespace AgencyCardPro.Modules.Settings.Events;
 
+/// <summary>
+/// Event configuration for the Settings module.
+/// Configures toast notifications for settings CRUD operations.
+/// </summary>
 public class SettingsEventConfig : ISwapEventConfiguration
 {
     public void Configure(SwapEventBusOptions events)
     {
         // Room Types
-        events.When(AppEvents.Settings.Roomtype.Created)
+        events.When(SettingsEvents.Roomtype.Created)
               .SuccessToast("Room type created successfully");
 
-        events.When(AppEvents.Settings.Roomtype.Updated)
+        events.When(SettingsEvents.Roomtype.Updated)
               .SuccessToast("Room type updated");
 
-        events.When(AppEvents.Settings.Roomtype.Deleted)
+        events.When(SettingsEvents.Roomtype.Deleted)
               .SuccessToast("Room type deleted");
 
         // Meal Plans
-        events.When(AppEvents.Settings.Mealplan.Created)
+        events.When(SettingsEvents.Mealplan.Created)
               .SuccessToast("Meal plan created successfully");
 
-        events.When(AppEvents.Settings.Mealplan.Updated)
+        events.When(SettingsEvents.Mealplan.Updated)
               .SuccessToast("Meal plan updated");
 
-        events.When(AppEvents.Settings.Mealplan.Deleted)
+        events.When(SettingsEvents.Mealplan.Deleted)
               .SuccessToast("Meal plan deleted");
 
         // Currencies
-        events.When(AppEvents.Settings.Currency.Created)
+        events.When(SettingsEvents.Currency.Created)
               .SuccessToast("Currency created successfully");
 
-        events.When(AppEvents.Settings.Currency.Deleted)
+        events.When(SettingsEvents.Currency.Deleted)
               .SuccessToast("Currency deleted");
 
         // Destinations
-        events.When(AppEvents.Settings.Destination.Created)
+        events.When(SettingsEvents.Destination.Created)
               .SuccessToast("Destination created successfully");
 
-        events.When(AppEvents.Settings.Destination.Updated)
+        events.When(SettingsEvents.Destination.Updated)
               .SuccessToast("Destination updated");
 
-        events.When(AppEvents.Settings.Destination.Deleted)
+        events.When(SettingsEvents.Destination.Deleted)
               .SuccessToast("Destination deleted");
 
         // Suppliers
-        events.When(AppEvents.Settings.Supplier.Created)
+        events.When(SettingsEvents.Supplier.Created)
               .SuccessToast("Supplier created successfully");
 
-        events.When(AppEvents.Settings.Supplier.Updated)
+        events.When(SettingsEvents.Supplier.Updated)
               .SuccessToast("Supplier updated");
 
-        events.When(AppEvents.Settings.Supplier.Deleted)
+        events.When(SettingsEvents.Supplier.Deleted)
               .SuccessToast("Supplier deleted");
 
         // Rate Categories
-        events.When(AppEvents.Settings.Ratecategory.Created)
+        events.When(SettingsEvents.Ratecategory.Created)
               .SuccessToast("Rate category created successfully");
 
-        events.When(AppEvents.Settings.Ratecategory.Updated)
+        events.When(SettingsEvents.Ratecategory.Updated)
               .SuccessToast("Rate category updated");
 
-        events.When(AppEvents.Settings.Ratecategory.Deleted)
+        events.When(SettingsEvents.Ratecategory.Deleted)
               .SuccessToast("Rate category deleted");
     }
 }

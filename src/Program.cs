@@ -11,7 +11,8 @@ using AgencyCardPro.Services.Backup;
 using AgencyCardPro.Domain.Inventory;
 using AgencyCardPro.Domain.RateCards;
 using AgencyCardPro.Domain.Quotes;
-using AgencyCardPro.Domain.Settings;
+using AgencyCardPro.Modules.Branding;
+using AgencyCardPro.Modules.Settings;
 using WebOptimizer;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -78,7 +79,9 @@ builder.Services.AddScoped<IPricingService, PricingService>();
 builder.Services.AddScoped<IInventoryService, InventoryService>();
 builder.Services.AddScoped<IRateCardService, RateCardService>();
 builder.Services.AddScoped<IQuoteService, QuoteService>();
-builder.Services.AddScoped<ISettingsService, SettingsService>();
+
+// === MODULE: Settings (Master Data) ===
+builder.Services.AddSettingsModule();
 
 // WebOptimizer - CSS bundling and minification
 builder.Services.AddWebOptimizer(pipeline =>
@@ -98,15 +101,16 @@ builder.Services.AddControllersWithViews(options =>
 {
     // Accept both 123.45 and 123,45 for decimal inputs
     options.ModelBinderProviders.Insert(0, new AgencyCardPro.Infrastructure.InvariantDecimalModelBinderProvider());
-    // Load agency branding into ViewData for all views
-    options.Filters.Add<AgencyCardPro.Infrastructure.AgencyBrandingFilter>();
+    
+    // === MODULE: Branding ===
+    BrandingModule.ConfigureBrandingMvc(options);
 });
 builder.Services.AddSwapHtmx(options =>
 {
     options.AddConfig<AgencyCardPro.Events.InventoryEventConfig>();
-    options.AddConfig<AgencyCardPro.Events.SettingsEventConfig>();
     options.AddConfig<AgencyCardPro.Events.RateCardEventConfig>();
     options.AddConfig<AgencyCardPro.Events.QuoteEventConfig>();
+    options.AddConfig<AgencyCardPro.Modules.Settings.Events.SettingsEventConfig>();
 });
 
 var app = builder.Build();

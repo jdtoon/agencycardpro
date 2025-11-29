@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.EntityFrameworkCore;
 
-namespace AgencyCardPro.Infrastructure;
+namespace AgencyCardPro.Modules.Branding.Infrastructure;
 
 /// <summary>
 /// Filter that loads agency settings into ViewData for all views.

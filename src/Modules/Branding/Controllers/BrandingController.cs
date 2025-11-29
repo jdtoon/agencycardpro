@@ -2,7 +2,7 @@ using AgencyCardPro.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace AgencyCardPro.Controllers;
+namespace AgencyCardPro.Modules.Branding.Controllers;
 
 /// <summary>
 /// Controller for dynamic branding assets (CSS, logo, etc.)
@@ -71,7 +71,8 @@ public class BrandingController : Controller
         });
     }
     
-    // Simple color manipulation helpers
+    #region Color Helpers
+    
     private static string DarkenColor(string hex, double factor)
     {
         if (!TryParseHex(hex, out var r, out var g, out var b))
@@ -114,4 +115,6 @@ public class BrandingController : Controller
             return false;
         }
     }
+    
+    #endregion
 }

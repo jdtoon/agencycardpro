@@ -2,12 +2,11 @@ using AgencyCardPro.Data;
 using AgencyCardPro.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace AgencyCardPro.Domain.Settings;
+namespace AgencyCardPro.Modules.Settings.Services;
 
 /// <summary>
 /// Service for master data operations (Room Types, Meal Plans, Currencies, etc.)
-/// Note: CRUD operations are still handled directly in the controller for simplicity.
-/// This service provides shared queries and validation logic.
+/// Provides shared queries and validation logic for the Settings module.
 /// </summary>
 public interface ISettingsService
 {

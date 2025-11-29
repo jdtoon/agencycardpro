@@ -7,19 +7,25 @@ namespace AgencyCardPro.Modules.Inventory;
 /// </summary>
 public class InventoryViewLocationExpander : IViewLocationExpander
 {
-    public IEnumerable<string> ExpandViewLocations(ViewLocationExpanderContext context, IEnumerable<string> viewLocations)
-    {
-        // Add our module's view location
-        var moduleLocations = new[]
-        {
-            "Modules/Inventory/Views/{0}.cshtml"
-        };
-        
-        return moduleLocations.Concat(viewLocations);
-    }
-
     public void PopulateValues(ViewLocationExpanderContext context)
     {
-        // No values to populate
+        // No values needed
+    }
+
+    public IEnumerable<string> ExpandViewLocations(ViewLocationExpanderContext context, IEnumerable<string> viewLocations)
+    {
+        // Add module view locations for Inventory controller
+        if (context.ControllerName == "Inventory")
+        {
+            var moduleLocations = new[]
+            {
+                "/Modules/Inventory/Views/{0}.cshtml",
+                "/Modules/Inventory/Views/Shared/{0}.cshtml"
+            };
+            
+            return moduleLocations.Concat(viewLocations);
+        }
+        
+        return viewLocations;
     }
 }

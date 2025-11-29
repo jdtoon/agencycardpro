@@ -260,7 +260,8 @@ body {
     flex: 1;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
 /* Header */
@@ -289,7 +290,9 @@ header {
 .content-scroll {
     flex: 1;
     overflow-y: auto;
+    overflow-x: hidden;
     padding: 2rem;
+    -webkit-overflow-scrolling: touch;
 }
 
 /* Mobile menu toggle (removed - using .menu-toggle instead) */

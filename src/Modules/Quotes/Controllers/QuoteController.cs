@@ -234,6 +234,7 @@ public class QuoteController : SwapController
             "compact" => QuoteViews.PdfTemplateCompact,
             "modern" => QuoteViews.PdfTemplateModern,
             "elegant" => QuoteViews.PdfTemplateElegant,
+            "executive" => QuoteViews.PdfTemplateExecutive,
             _ => QuoteViews.PdfTemplateGrid
         };
 
@@ -258,6 +259,7 @@ public class QuoteController : SwapController
             "compact" => QuoteViews.PdfTemplateCompact,
             "modern" => QuoteViews.PdfTemplateModern,
             "elegant" => QuoteViews.PdfTemplateElegant,
+            "executive" => QuoteViews.PdfTemplateExecutive,
             _ => QuoteViews.PdfTemplateGrid
         };
 

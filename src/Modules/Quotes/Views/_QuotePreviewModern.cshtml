@@ -1,8 +1,12 @@
 @model QuotePdfViewModel
 
+@{
+    var primaryColor = Model.PrimaryColor ?? "#667eea";
+}
+
 <style>
     .paper-modern {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: @primaryColor;
         padding: 0 !important;
         font-family: 'Inter', system-ui, sans-serif;
     }
@@ -19,15 +23,12 @@
         align-items: flex-start;
         margin-bottom: 25px;
         padding-bottom: 20px;
-        border-bottom: 3px solid #667eea;
+        border-bottom: 3px solid @primaryColor;
     }
     .paper-modern .modern-agency {
         font-size: 28px;
         font-weight: 800;
-        background: linear-gradient(135deg, #667eea, #764ba2);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
+        color: @primaryColor;
     }
     .paper-modern .modern-quote-info {
         text-align: right;
@@ -41,11 +42,11 @@
     .paper-modern .modern-quote-ref {
         font-size: 18px;
         font-weight: 700;
-        color: #667eea;
+        color: @primaryColor;
     }
     .paper-modern .modern-client {
         display: inline-block;
-        background: linear-gradient(135deg, #667eea, #764ba2);
+        background: @primaryColor;
         color: white;
         padding: 12px 24px;
         border-radius: 50px;
@@ -120,7 +121,7 @@
     .paper-modern .modern-rate-value {
         font-size: 16px;
         font-weight: 700;
-        color: #667eea;
+        color: @primaryColor;
         margin-top: 4px;
     }
     .paper-modern .modern-footer {
@@ -203,8 +204,8 @@
 
     @if (!string.IsNullOrEmpty(Model.Notes))
     {
-        <div style="background: #EEF2FF; padding: 15px; border-radius: 8px; margin-top: 20px; border-left: 4px solid #667eea;">
-            <strong style="color: #4338CA;">Notes:</strong> @Model.Notes
+        <div style="background: #F0FDF4; padding: 15px; border-radius: 8px; margin-top: 20px; border-left: 4px solid @primaryColor;">
+            <strong style="color: @primaryColor;">Notes:</strong> @Model.Notes
         </div>
     }
 

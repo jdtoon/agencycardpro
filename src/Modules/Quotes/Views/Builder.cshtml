@@ -11,9 +11,8 @@
     <h1 class="page-title">Quote Builder</h1>
     <div class="header-actions">
         <span class="badge badge-secondary" style="margin-right: 1rem;">@referenceNumber</span>
-        <button type="submit" 
-                form="pdf-preview-form"
-                formtarget="_blank"
+        <button type="button" 
+                id="preview-pdf-btn"
                 class="btn btn-outline">
             📄 Preview PDF
         </button>
@@ -23,12 +22,13 @@
     </div>
 </header>
 
-<!-- Hidden form for PDF preview (submits to new tab) -->
+<!-- Hidden form for PDF preview (submits via JavaScript to new tab) -->
 <form id="pdf-preview-form" 
       method="post" 
-      action="@Url.Action("PreviewPdf")">
+      action="@Url.Action("PreviewPdf")"
+      target="_blank">
     <input type="hidden" name="referenceNumber" value="@referenceNumber" />
-    <!-- State fields are copied via hx-include on the preview container -->
+    <!-- State fields are copied via JavaScript before submit -->
 </form>
 
 <div class="split-view">
@@ -280,17 +280,24 @@
         }
     });
     
-    // Sync state to PDF preview form before submit
-    document.getElementById('pdf-preview-form').addEventListener('submit', function(e) {
-        var pdfForm = e.target;
+    // Handle PDF preview button click - opens PDF in new tab without disrupting HTMX
+    document.getElementById('preview-pdf-btn').addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        var pdfForm = document.getElementById('pdf-preview-form');
         var stateInputs = stateRateCards.closest('[data-swap-state]').querySelectorAll('input[type="hidden"]');
+        
         // Remove old state inputs (except referenceNumber)
         pdfForm.querySelectorAll('input:not([name="referenceNumber"])').forEach(function(i) { i.remove(); });
-        // Copy current state
+        
+        // Copy current state to form
         stateInputs.forEach(function(input) {
             var clone = input.cloneNode();
             pdfForm.appendChild(clone);
         });
+        
+        // Submit form to new tab
+        pdfForm.submit();
     });
 })();
 </script>

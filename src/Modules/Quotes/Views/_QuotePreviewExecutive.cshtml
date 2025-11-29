@@ -1,89 +1,90 @@
 @model QuotePdfViewModel
 
+@{
+    var primaryColor = Model.PrimaryColor ?? "#3B82F6";
+}
+
 <style>
     .paper-executive {
-        background: #0F172A !important;
-        color: #E2E8F0;
+        background: #0f172a;
+        padding: 0 !important;
         font-family: 'Inter', system-ui, sans-serif;
     }
+    .paper-executive .exec-content {
+        background: white;
+        margin: 20px;
+        padding: 0;
+    }
     .paper-executive .exec-header {
+        background: @primaryColor;
+        color: white;
+        padding: 25px;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding-bottom: 20px;
-        margin-bottom: 25px;
-        border-bottom: 1px solid #334155;
     }
     .paper-executive .exec-agency {
-        font-size: 26px;
+        font-size: 24px;
         font-weight: 700;
-        color: #F8FAFC;
-        letter-spacing: -0.5px;
     }
-    .paper-executive .exec-quote-badge {
-        background: linear-gradient(135deg, #3B82F6, #1D4ED8);
-        padding: 8px 20px;
-        border-radius: 4px;
+    .paper-executive .exec-quote-info {
+        text-align: right;
+    }
+    .paper-executive .exec-quote-label {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        opacity: 0.8;
     }
     .paper-executive .exec-quote-ref {
-        font-size: 14px;
+        font-size: 16px;
         font-weight: 600;
-        color: white;
     }
-    .paper-executive .exec-client-bar {
-        background: #1E293B;
-        padding: 15px 20px;
-        margin-bottom: 25px;
-        border-radius: 6px;
+    .paper-executive .exec-subheader {
+        background: #f1f5f9;
+        padding: 15px 25px;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        border-bottom: 2px solid @primaryColor;
     }
-    .paper-executive .exec-client-info {
-        display: flex;
-        gap: 25px;
-    }
-    .paper-executive .exec-client-item {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-    }
-    .paper-executive .exec-client-label {
-        font-size: 10px;
-        color: #64748B;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-    }
-    .paper-executive .exec-client-value {
-        font-size: 14px;
+    .paper-executive .exec-client {
         font-weight: 600;
-        color: #F8FAFC;
+        color: #1e293b;
     }
-    .paper-executive .exec-property {
-        background: #1E293B;
-        border-radius: 8px;
-        margin-bottom: 20px;
+    .paper-executive .exec-date {
+        color: #64748b;
+        font-size: 12px;
+    }
+    .paper-executive .exec-body {
+        padding: 25px;
+    }
+    .paper-executive .exec-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        margin-bottom: 15px;
         overflow: hidden;
     }
-    .paper-executive .exec-property-header {
-        background: linear-gradient(135deg, #334155, #1E293B);
-        padding: 15px 20px;
+    .paper-executive .exec-card-header {
+        background: #f8fafc;
+        padding: 15px;
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
+        border-bottom: 1px solid #e2e8f0;
     }
-    .paper-executive .exec-property-name {
-        font-size: 18px;
+    .paper-executive .exec-card-name {
+        font-size: 16px;
         font-weight: 600;
-        color: #F8FAFC;
+        color: #1e293b;
         margin: 0 0 4px 0;
     }
-    .paper-executive .exec-property-location {
+    .paper-executive .exec-card-location {
         font-size: 12px;
-        color: #94A3B8;
+        color: #64748b;
     }
     .paper-executive .exec-stars {
-        color: #FBBF24;
+        color: #F59E0B;
         font-size: 14px;
     }
     .paper-executive .exec-badges {
@@ -93,218 +94,134 @@
     }
     .paper-executive .exec-badge {
         padding: 3px 10px;
-        border-radius: 4px;
+        border-radius: 3px;
         font-size: 10px;
         font-weight: 600;
         text-transform: uppercase;
     }
     .paper-executive .exec-badge-type {
-        background: #3B82F6;
+        background: @primaryColor;
         color: white;
     }
     .paper-executive .exec-badge-meal {
         background: #059669;
         color: white;
     }
-    .paper-executive .exec-property-body {
-        padding: 15px 20px;
+    .paper-executive .exec-rates {
+        padding: 15px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 10px;
     }
-    .paper-executive .exec-rates-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 11px;
-    }
-    .paper-executive .exec-rates-table th {
-        background: #0F172A;
-        padding: 10px 12px;
+    .paper-executive .exec-rate-item {
         text-align: center;
-        font-weight: 600;
-        color: #94A3B8;
+        padding: 10px;
+        background: #f8fafc;
+        border-radius: 4px;
+    }
+    .paper-executive .exec-rate-label {
+        font-size: 10px;
+        color: #64748b;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
-        font-size: 10px;
-    }
-    .paper-executive .exec-rates-table th:first-child {
-        text-align: left;
-    }
-    .paper-executive .exec-rates-table td {
-        padding: 12px;
-        border-bottom: 1px solid #334155;
-        text-align: center;
-        color: #E2E8F0;
-    }
-    .paper-executive .exec-rates-table td:first-child {
-        text-align: left;
-    }
-    .paper-executive .exec-rates-table tr:last-child td {
-        border-bottom: none;
-    }
-    .paper-executive .exec-season-name {
-        font-weight: 600;
-        color: #F8FAFC;
-    }
-    .paper-executive .exec-season-dates {
-        font-size: 10px;
-        color: #64748B;
+        font-weight: 500;
     }
     .paper-executive .exec-rate-value {
-        font-weight: 600;
-        color: #3B82F6;
-    }
-    .paper-executive .exec-notes {
-        background: #1E293B;
-        padding: 15px 20px;
-        margin-top: 20px;
-        border-radius: 6px;
-        border-left: 3px solid #3B82F6;
-        font-size: 12px;
-    }
-    .paper-executive .exec-notes strong {
-        color: #3B82F6;
+        font-size: 16px;
+        font-weight: 700;
+        color: @primaryColor;
+        margin-top: 4px;
     }
     .paper-executive .exec-footer {
-        margin-top: 30px;
-        padding-top: 20px;
-        border-top: 1px solid #334155;
-        text-align: center;
-    }
-    .paper-executive .exec-footer-text {
+        background: #1e293b;
+        color: #94a3b8;
+        padding: 15px 25px;
         font-size: 10px;
-        color: #64748B;
+        text-align: center;
     }
 </style>
 
-<div class="exec-header">
-    <div class="exec-agency">@Model.AgencyName</div>
-    <div class="exec-quote-badge">
-        <div class="exec-quote-ref">@Model.ReferenceNumber</div>
-    </div>
-</div>
-
-<div class="exec-client-bar">
-    <div class="exec-client-info">
-        <div class="exec-client-item">
-            <span class="exec-client-label">Prepared For</span>
-            <span class="exec-client-value">@Model.ClientName</span>
-        </div>
-        <div class="exec-client-item">
-            <span class="exec-client-label">Date</span>
-            <span class="exec-client-value">@Model.CreatedAt.ToString("dd MMM yyyy")</span>
-        </div>
-        <div class="exec-client-item">
-            <span class="exec-client-label">Currency</span>
-            <span class="exec-client-value">@Model.CurrencyCode</span>
+<div class="exec-content">
+    <div class="exec-header">
+        <div class="exec-agency">@Model.AgencyName</div>
+        <div class="exec-quote-info">
+            <div class="exec-quote-label">Reference</div>
+            <div class="exec-quote-ref">@Model.ReferenceNumber</div>
         </div>
     </div>
-</div>
 
-@foreach (var group in Model.InventoryGroups)
-{
-    @foreach (var item in group.Items)
-    {
-        <div class="exec-property">
-            <div class="exec-property-header">
-                <div>
-                    <h3 class="exec-property-name">@item.Name</h3>
-                    @if (!string.IsNullOrEmpty(item.Destination))
-                    {
-                        <div class="exec-property-location">📍 @item.Destination</div>
-                    }
-                    <div class="exec-badges">
-                        <span class="exec-badge exec-badge-type">@item.Type</span>
-                        @if (Model.ShowMealPlan && !string.IsNullOrEmpty(item.MealPlanCode))
+    <div class="exec-subheader">
+        <div class="exec-client">Client: @Model.ClientName</div>
+        <div class="exec-date">@Model.CreatedAt.ToString("dd MMM yyyy")</div>
+    </div>
+
+    <div class="exec-body">
+        @foreach (var group in Model.InventoryGroups)
+        {
+            @foreach (var item in group.Items)
+            {
+                <div class="exec-card">
+                    <div class="exec-card-header">
+                        <div>
+                            <h3 class="exec-card-name">@item.Name</h3>
+                            @if (!string.IsNullOrEmpty(item.Destination))
+                            {
+                                <div class="exec-card-location">@item.Destination</div>
+                            }
+                            <div class="exec-badges">
+                                <span class="exec-badge exec-badge-type">@item.Type</span>
+                                @if (Model.ShowMealPlan && !string.IsNullOrEmpty(item.MealPlanCode))
+                                {
+                                    <span class="exec-badge exec-badge-meal">@item.MealPlanCode</span>
+                                }
+                            </div>
+                        </div>
+                        @if (item.Rating.HasValue)
                         {
-                            <span class="exec-badge exec-badge-meal">@item.MealPlanCode</span>
+                            <div class="exec-stars">@item.StarsDisplay</div>
+                        }
+                    </div>
+
+                    <div class="exec-rates">
+                        @if (item.Type == InventoryType.Hotel)
+                        {
+                            @foreach (var roomType in item.RoomTypes)
+                            {
+                                var minRate = item.Seasons.SelectMany(s => s.Rates).Where(r => r.RoomTypeId == roomType.Id).Select(r => r.SellingPrice).DefaultIfEmpty(0).Min();
+                                <div class="exec-rate-item">
+                                    <div class="exec-rate-label">@roomType.Code</div>
+                                    <div class="exec-rate-value">@Model.FormatPrice(minRate)</div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            @foreach (var category in item.Categories)
+                            {
+                                var minRate = category.SeasonRates.Select(sr => sr.SellingPrice).Where(p => p > 0).DefaultIfEmpty(0).Min();
+                                <div class="exec-rate-item">
+                                    <div class="exec-rate-label">@category.Code</div>
+                                    <div class="exec-rate-value">@Model.FormatPrice(minRate)</div>
+                                </div>
+                            }
                         }
                     </div>
                 </div>
-                @if (item.Rating.HasValue)
-                {
-                    <div class="exec-stars">@item.StarsDisplay</div>
-                }
+            }
+        }
+
+        @if (!string.IsNullOrEmpty(Model.Notes))
+        {
+            <div style="background: #f1f5f9; padding: 15px; border-radius: 4px; margin-top: 15px; border-left: 4px solid @primaryColor;">
+                <strong style="color: @primaryColor;">Notes:</strong> @Model.Notes
             </div>
-
-            <div class="exec-property-body">
-                @if (item.Type == InventoryType.Hotel && item.Seasons.Any() && item.RoomTypes.Any())
-                {
-                    <table class="exec-rates-table">
-                        <thead>
-                            <tr>
-                                <th style="width: 35%;">Season</th>
-                                @foreach (var roomType in item.RoomTypes)
-                                {
-                                    <th>@roomType.Code</th>
-                                }
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var season in item.Seasons)
-                            {
-                                <tr>
-                                    <td>
-                                        <div class="exec-season-name">@season.Name</div>
-                                        <div class="exec-season-dates">@season.DateRange</div>
-                                    </td>
-                                    @foreach (var roomType in item.RoomTypes)
-                                    {
-                                        var rate = season.Rates.FirstOrDefault(r => r.RoomTypeId == roomType.Id);
-                                        <td class="exec-rate-value">
-                                            @(rate != null ? Model.FormatPrice(rate.SellingPrice) : "—")
-                                        </td>
-                                    }
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                }
-                else if (item.Categories.Any())
-                {
-                    <table class="exec-rates-table">
-                        <thead>
-                            <tr>
-                                <th style="width: 40%;">Category</th>
-                                @foreach (var season in item.Seasons)
-                                {
-                                    <th>@season.Name</th>
-                                }
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var category in item.Categories)
-                            {
-                                <tr>
-                                    <td>
-                                        <div class="exec-season-name">@category.Name</div>
-                                    </td>
-                                    @foreach (var seasonRate in category.SeasonRates)
-                                    {
-                                        <td class="exec-rate-value">
-                                            @(seasonRate.SellingPrice > 0 ? Model.FormatPrice(seasonRate.SellingPrice) : "—")
-                                        </td>
-                                    }
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                }
-            </div>
-        </div>
-    }
-}
-
-@if (!string.IsNullOrEmpty(Model.Notes))
-{
-    <div class="exec-notes">
-        <strong>Notes:</strong> @Model.Notes
+        }
     </div>
-}
 
-<div class="exec-footer">
-    <div class="exec-footer-text">
-        All rates per room/person per night • @Model.MarkupPercentage% service fee included • Subject to availability
+    <div class="exec-footer">
+        All rates in @Model.CurrencyCode per room/person per night • @Model.MarkupPercentage% service fee included
+        @if (Model.ShowFooter)
+        {
+            <span style="margin-left: 15px;">@(Model.AgencyFooterText ?? "Terms & Conditions Apply.")</span>
+        }
     </div>
-    @if (Model.ShowFooter && !string.IsNullOrEmpty(Model.AgencyFooterText))
-    {
-        <div class="exec-footer-text" style="margin-top: 8px;">@Model.AgencyFooterText</div>
-    }
 </div>

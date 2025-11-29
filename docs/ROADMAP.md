@@ -77,7 +77,9 @@ Travel agencies managing hotel contracts face a daily nightmare:
 ### 🟡 Remaining Gaps
 | Gap | Impact | Priority |
 |-----|--------|----------|
-| No Authentication | Insecure | 🟠 Required for production |
+| No Caching | Performance at scale | 🟢 Low (optimize later) |
+| No Unit Tests | Code confidence | 🟡 Medium |
+| No Health Endpoint | Deployment monitoring | 🟢 Low |
 
 ### 📊 Feature Completion Matrix
 
@@ -92,7 +94,8 @@ Travel agencies managing hotel contracts face a daily nightmare:
 │ Quote Builder          │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
 │ Currency Conversion    │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
 │ Agency Settings        │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
-│ User Management        │ ❌ 0%   │ ❌ 0%      │ ❌ None     │
+│ User Management        │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
+│ Rate Card Rules        │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
 └────────────────────────┴─────────┴────────────┴─────────────┘
 ```
 
@@ -1093,47 +1096,118 @@ decimal sellingPrice = _pricing.ConvertAndMarkup(
 
 ---
 
-## Phase 7: User Management & Security
+## Phase 7: User Management & Security (Complete)
 
 **Goal:** Secure the application with role-based access control.
 
 > Reference: Business Spec §5
 
-### 7.1 Authentication
-- [ ] **ASP.NET Core Identity** setup
-- [ ] **Pages:** Login, Logout, Forgot Password
-- [ ] **Remember Me:** Persistent sessions
+**Status:** ✅ Complete (100%)
 
-### 7.2 User Entity
-- [ ] **Entity:** `ApplicationUser` (extends IdentityUser)
-  ```
-  ApplicationUser
-  ├── FullName
-  ├── Role (Admin / Agent)
-  ├── IsActive
-  └── CreatedAt
-  ```
+### ✅ 7.1 Authentication
+- [x] **ASP.NET Core Identity** setup with SQLite
+- [x] **Pages:** Login, Logout, Change Password (full-screen layout)
+- [x] **Access Denied:** Custom 403 page
+- [x] **Remember Me:** 14-day persistent sessions with sliding expiration
+- [x] **Force Password Change:** First admin must change password on login
 
-### 7.3 Authorization Policies
-- [ ] **Admin:**
-  - Full access to Settings, Master Data, Users
-  - Can delete Rate Cards
-- [ ] **Agent:**
-  - Inventory: Read-only
-  - Rate Cards: Create, Edit (own)
-  - Quotes: Full access
-  - Settings: No access
+### ✅ 7.2 User Entity
+- [x] **Entity:** `ApplicationUser` (extends IdentityUser)
+  - `FullName` — Display name
+  - `IsAdmin` — Full system access (bypasses all permissions)
+  - `IsActive` — Can be deactivated without deletion
+  - `MustChangePassword` — Forces password change on next login
+  - `CreatedAt`, `LastLoginAt` — Timestamps
 
-### 7.4 UI Adjustments
-- [ ] **Sidebar:** Show user avatar + name
-- [ ] **Conditional Rendering:** Hide admin-only features for Agents
-- [ ] **Audit Trail:** `CreatedByUserId`, `ModifiedByUserId` on entities
+### ✅ 7.3 Granular Permissions
+- [x] **Permission Flags** (per user, ignored if IsAdmin):
+  - `CanManageInventory` — Create/Edit/Delete inventory items
+  - `CanManageAllRateCards` — Edit ANY rate card (not just own)
+  - `CanDeleteRateCards` — Delete rate cards
+  - `CanManageAllQuotes` — Edit ANY quote (not just own)
+  - `CanDeleteQuotes` — Delete quotes
+  - `CanAccessSettings` — View Settings page
+  - `CanManageMasterData` — Edit destinations, suppliers, room types, etc.
+  - `CanManageUsers` — Create/edit/deactivate users
+
+### ✅ 7.4 User Management UI
+- [x] **Settings > Users Tab** — Admin-only user management
+- [x] **User List:** Email, Full Name, Admin badge, Active badge, Last Login
+- [x] **Create User:** Modal with email, name, password, permissions
+- [x] **Edit User:** Modal with permission checkboxes
+- [x] **Reset Password:** Admin can reset any user's password
+- [x] **Deactivate:** Toggle active status (no hard delete)
+
+### ✅ 7.5 Authorization
+- [x] **All Controllers:** Protected with `[Authorize]` attribute
+- [x] **Permission Attribute:** `[RequirePermission("CanAccessSettings")]`
+- [x] **Ownership Checks:** Users can edit own Rate Cards/Quotes
+- [x] **UI Conditional Rendering:** Hide admin-only features for regular users
+- [x] **Settings Nav:** Only visible if `CanAccessSettings`
+
+### ✅ 7.6 Audit Trail
+- [x] **Entities Updated:** RateCard, Quote
+- [x] **Fields Added:** `CreatedById`, `ModifiedById`, `CreatedAt`, `ModifiedAt`
+- [x] **Auto-Population:** `SaveChangesAsync` override sets audit fields automatically
+
+### ✅ 7.7 First-Run Experience
+- [x] **Default Admin:** Created on first run if no users exist
+- [x] **Random Password:** Generated and logged to console
+- [x] **Force Change:** Admin must change password on first login
+- [x] **Config:** `appsettings.json` contains email/name (not password)
+
+### 📁 Files Created
+
+**Auth Module:**
+- `Modules/Auth/Entities/ApplicationUser.cs`
+- `Modules/Auth/Services/AuthService.cs`
+- `Modules/Auth/Services/PermissionService.cs`
+- `Modules/Auth/Services/AuthDtos.cs`
+- `Modules/Auth/Controllers/AccountController.cs`
+- `Modules/Auth/Views/Login.cshtml`
+- `Modules/Auth/Views/ChangePassword.cshtml`
+- `Modules/Auth/Views/AccessDenied.cshtml`
+- `Modules/Auth/Events/AuthEvents.cs`
+- `Modules/Auth/Events/AuthEventConfig.cs`
+- `Modules/Auth/AuthModule.cs`
+- `Modules/Auth/AuthViewLocationExpander.cs`
+
+**Settings Updates:**
+- `Modules/Settings/Views/_UsersList.cshtml`
+- `Modules/Settings/Views/_UserModal.cshtml`
+- `Modules/Settings/Views/_ResetPasswordModal.cshtml`
+
+**Infrastructure:**
+- `Infrastructure/RequirePermissionAttribute.cs`
+- `Views/Shared/_AuthLayout.cshtml`
+
+**Migration:**
+- `Migrations/[timestamp]_AddIdentity.cs`
 
 ---
 
-## Phase 8: Production Readiness
+## Phase 8: Production Readiness (Partial)
 
 **Goal:** Polish, optimize, and prepare for deployment.
+
+### ✅ 8.0 Rate Card Business Rules (Added)
+- [x] **Activation Mode Setting:**
+  - `SingleActive` — Auto-archive other active rate cards for same hotel
+  - `MultipleActive` — Allow multiple active rate cards per hotel
+- [x] **Require Validity Dates:** Optional enforcement before activation
+- [x] **Date Overlap Handling:**
+  - `Allow` — No restriction on overlapping dates
+  - `Warn` — Show warning but allow activation
+  - `Block` — Prevent activation if dates overlap
+- [x] **Auto-Archive Expired:** Setting for background cleanup of expired rate cards
+- [x] **Settings UI:** Radio buttons in Agency tab under "Rate Card Rules"
+- [x] **Null = Infinite:** Rate cards without dates treated as infinitely valid
+
+**Files Created:**
+- `Migrations/[timestamp]_AddRateCardRules.cs`
+- Updated `Modules/Branding/Entities/AgencySettings.cs` with enums and properties
+- Updated `Modules/Branding/Views/_AgencySettings.cshtml` with Rate Card Rules section
+- Updated `Modules/RateCards/Services/RateCardService.cs` with rule-based activation logic
 
 ### 8.1 Performance
 - [ ] **Caching:** Exchange rates, Agency Settings
@@ -1586,7 +1660,8 @@ if (Request.Headers["HX-Target"] == "inventory-grid")
 |---------|------|--------|---------|
 | 1.0 | Nov 26, 2025 | Initial | First draft |
 | 2.0 | Nov 26, 2025 | Enhanced | Added architecture overview, ERD, expanded Quote Builder section, created QUOTE_BUILDER.md |
+| 3.0 | Nov 29, 2025 | Complete | Phase 7 (Auth) complete, Phase 8 partial (Rate Card Rules), modular architecture refactor |
 
 ---
 
-*Last Updated: November 26, 2025*
+*Last Updated: November 29, 2025*

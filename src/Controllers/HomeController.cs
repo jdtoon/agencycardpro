@@ -1,4 +1,5 @@
 using AgencyCardPro.Events;
+using AgencyCardPro.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swap.Htmx;
@@ -8,9 +9,17 @@ namespace AgencyCardPro.Controllers;
 [Authorize]
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    private readonly DashboardService _dashboardService;
+
+    public HomeController(DashboardService dashboardService)
     {
-        return this.SwapView();
+        _dashboardService = dashboardService;
+    }
+
+    public async Task<IActionResult> Index()
+    {
+        var model = await _dashboardService.GetDashboardDataAsync();
+        return this.SwapView(model);
     }
 
     [HttpPost]

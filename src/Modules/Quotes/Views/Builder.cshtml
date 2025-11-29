@@ -123,7 +123,7 @@
                 <h4 class="config-section-title">📄 Template Layout</h4>
                 
                 <div class="template-options">
-                    @foreach (var layout in new[] { ("grid", "📊", "Grid"), ("list", "📋", "List"), ("compact", "📝", "Compact") })
+                    @foreach (var layout in new[] { ("grid", "📊", "Grid"), ("list", "📋", "List"), ("compact", "📝", "Compact"), ("modern", "🎨", "Modern"), ("elegant", "✨", "Elegant") })
                     {
                         <label class="template-option @(Model.TemplateLayout == layout.Item1 ? "selected" : "")">
                             <input type="radio" name="templateLayoutInput" value="@layout.Item1" 

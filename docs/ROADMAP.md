@@ -96,6 +96,8 @@ Travel agencies managing hotel contracts face a daily nightmare:
 │ Agency Settings        │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
 │ User Management        │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
 │ Rate Card Rules        │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
+│ Dashboard              │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
+│ PDF Templates          │ ✅ 100% │ ✅ 100%    │ ✅ Working  │
 └────────────────────────┴─────────┴────────────┴─────────────┘
 ```
 
@@ -1214,11 +1216,20 @@ decimal sellingPrice = _pricing.ConvertAndMarkup(
 - [ ] **Database:** Add indexes on frequently queried columns
 - [ ] **Assets:** Minify CSS/JS, enable compression
 
-### 8.2 UX Polish
+### ✅ 8.2 UX Polish
+- [x] **Dashboard:** Comprehensive dashboard with stats, alerts, recent activity, quick actions
+- [x] **PDF Templates:** 5 templates (Grid, List, Compact, Modern, Elegant)
+- [x] **Template Settings:** PDF template defaults in Agency Settings (template, font, show options)
 - [ ] **Keyboard Navigation:** Tab through rate grid cells
 - [ ] **Loading States:** Skeleton screens during HTMX fetches
 - [ ] **Error Handling:** Friendly error pages, validation messages
-- [ ] **Responsive:** Tablet support (mobile is low priority for B2B)
+- [ ] **Responsive:** Already done - tablet/mobile support
+
+### 🔮 Future: Full PDF Template Editor
+- [ ] **Custom Template Builder:** Visual drag-and-drop template editor
+- [ ] **Template Components:** Reusable header, footer, rate table blocks
+- [ ] **CSS Customization:** Per-template styling overrides
+- [ ] **Template Preview:** Live preview while editing
 
 ### 8.3 Testing
 - [ ] **Unit Tests:** Pricing logic, currency conversion

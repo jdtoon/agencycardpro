@@ -114,14 +114,64 @@
         <!-- PDF Defaults -->
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title">📄 PDF Defaults</h3>
+                <h3 class="card-title">📄 PDF Template Settings</h3>
             </div>
             <div class="card-body">
-                <div class="form-group">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Default Template</label>
+                        <select name="DefaultPdfTemplate" class="form-input">
+                            <option value="grid" @(Model.DefaultPdfTemplate == "grid" ? "selected" : "")>📊 Grid Layout</option>
+                            <option value="list" @(Model.DefaultPdfTemplate == "list" ? "selected" : "")>📋 List Layout</option>
+                            <option value="compact" @(Model.DefaultPdfTemplate == "compact" ? "selected" : "")>📝 Compact Layout</option>
+                            <option value="modern" @(Model.DefaultPdfTemplate == "modern" ? "selected" : "")>✨ Modern Layout</option>
+                            <option value="elegant" @(Model.DefaultPdfTemplate == "elegant" ? "selected" : "")>🎨 Elegant Layout</option>
+                        </select>
+                        <small class="form-hint">Default layout used when generating PDF quotes</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">PDF Font</label>
+                        <select name="PdfFontFamily" class="form-input">
+                            <option value="default" @(Model.PdfFontFamily == "default" ? "selected" : "")>System Default</option>
+                            <option value="arial" @(Model.PdfFontFamily == "arial" ? "selected" : "")>Arial</option>
+                            <option value="georgia" @(Model.PdfFontFamily == "georgia" ? "selected" : "")>Georgia (Serif)</option>
+                            <option value="helvetica" @(Model.PdfFontFamily == "helvetica" ? "selected" : "")>Helvetica</option>
+                            <option value="times" @(Model.PdfFontFamily == "times" ? "selected" : "")>Times New Roman (Serif)</option>
+                        </select>
+                        <small class="form-hint">Font used in PDF documents</small>
+                    </div>
+                </div>
+                
+                <div class="form-grid" style="margin-top: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Show Options</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-option">
+                                <input type="checkbox" name="PdfShowLogo" value="true" @(Model.PdfShowLogo ? "checked" : "") />
+                                <span>🖼️ Show Agency Logo</span>
+                            </label>
+                            <label class="checkbox-option">
+                                <input type="checkbox" name="PdfShowImages" value="true" @(Model.PdfShowImages ? "checked" : "") />
+                                <span>📷 Show Hotel Images</span>
+                            </label>
+                            <label class="checkbox-option">
+                                <input type="checkbox" name="PdfShowMealPlan" value="true" @(Model.PdfShowMealPlan ? "checked" : "") />
+                                <span>🍽️ Show Meal Plans</span>
+                            </label>
+                            <label class="checkbox-option">
+                                <input type="checkbox" name="PdfShowFooter" value="true" @(Model.PdfShowFooter ? "checked" : "") />
+                                <span>📝 Show Footer Text</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group" style="margin-top: 1rem;">
                     <label class="form-label">Footer Text</label>
                     <textarea name="PdfFooterText" class="form-input" rows="3" 
                               placeholder="Terms & Conditions Apply. Rates are subject to availability.">@Model.PdfFooterText</textarea>
-                    <small class="form-hint">This text appears at the bottom of every PDF quote</small>
+                    <small class="form-hint">This text appears at the bottom of every PDF quote (when footer is enabled)</small>
                 </div>
             </div>
         </div>
@@ -395,6 +445,37 @@
     .radio-label small {
         color: var(--text-light);
         font-size: 0.8125rem;
+    }
+    
+    /* Checkbox group styles */
+    .checkbox-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .checkbox-option {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    
+    .checkbox-option:hover {
+        background: var(--bg-secondary);
+    }
+    
+    .checkbox-option:has(input:checked) {
+        border-color: var(--primary);
+        background: color-mix(in srgb, var(--primary) 5%, transparent);
+    }
+    
+    .checkbox-option input[type="checkbox"] {
+        accent-color: var(--primary);
     }
     
     @@media (max-width: 768px) {

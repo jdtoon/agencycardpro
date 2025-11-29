@@ -1,3 +1,723 @@
+@model DashboardViewModel
 @{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Dashboard";
 }
+
+<div class="dashboard">
+    <!-- Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-subtitle">Welcome back! Here's what's happening with your agency.</p>
+        </div>
+        <div class="header-actions">
+            <a hx-get="@Url.Action("Index", "RateCard")" 
+               hx-target=".main-content" 
+               hx-push-url="true"
+               class="btn btn-outline">
+                <span>📋</span> Rate Cards
+            </a>
+            <a hx-get="@Url.Action("Builder", "Quote")" 
+               hx-target=".main-content" 
+               hx-push-url="true"
+               class="btn btn-primary">
+                <span>➕</span> New Quote
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card stat-card-primary">
+            <div class="stat-icon">📋</div>
+            <div class="stat-content">
+                <div class="stat-value">@Model.ActiveRateCards</div>
+                <div class="stat-label">Active Rate Cards</div>
+                <div class="stat-detail">@Model.DraftRateCards draft, @Model.ArchivedRateCards archived</div>
+            </div>
+        </div>
+        
+        <div class="stat-card stat-card-success">
+            <div class="stat-icon">📄</div>
+            <div class="stat-content">
+                <div class="stat-value">@Model.TotalQuotes</div>
+                <div class="stat-label">Total Quotes</div>
+                <div class="stat-detail">@Model.AcceptedQuotes accepted, @Model.SentQuotes sent</div>
+            </div>
+        </div>
+        
+        <div class="stat-card stat-card-info">
+            <div class="stat-icon">📈</div>
+            <div class="stat-content">
+                <div class="stat-value">@Model.QuotesThisMonth</div>
+                <div class="stat-label">Quotes This Month</div>
+                <div class="stat-detail">
+                    @if (Model.QuoteTrendPercentage != 0)
+                    {
+                        <span class="trend trend-@Model.QuoteTrendDirection">
+                            @(Model.QuoteTrendDirection == "up" ? "↑" : "↓") @Math.Abs(Model.QuoteTrendPercentage).ToString("0")%
+                        </span>
+                        <text> vs last month</text>
+                    }
+                    else
+                    {
+                        <text>Same as last month</text>
+                    }
+                </div>
+            </div>
+        </div>
+        
+        <div class="stat-card stat-card-warning">
+            <div class="stat-icon">🏨</div>
+            <div class="stat-content">
+                <div class="stat-value">@Model.TotalInventory</div>
+                <div class="stat-label">Inventory Items</div>
+                <div class="stat-detail">@Model.TotalHotels hotels, @Model.TotalFlights flights, @(Model.TotalExcursions + Model.TotalTransfers + Model.TotalVisas) other</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerts Section -->
+    @if (Model.TotalAlerts > 0)
+    {
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2 class="section-title">⚠️ Needs Attention (@Model.TotalAlerts)</h2>
+            </div>
+            <div class="alerts-grid">
+                @foreach (var alert in Model.ExpiredActiveRateCards)
+                {
+                    <div class="alert-card alert-danger">
+                        <div class="alert-icon">⚠️</div>
+                        <div class="alert-content">
+                            <div class="alert-title">@alert.Name</div>
+                            <div class="alert-subtitle">@alert.InventoryName</div>
+                            <div class="alert-message">Expired @Math.Abs(alert.DaysUntilExpiry) days ago - still active!</div>
+                        </div>
+                        <a hx-get="@Url.Action("Edit", "RateCard", new { id = alert.Id })" 
+                           hx-target=".main-content" 
+                           hx-push-url="true"
+                           class="btn btn-sm btn-outline">View</a>
+                    </div>
+                }
+                @foreach (var alert in Model.ExpiringRateCards)
+                {
+                    <div class="alert-card @(alert.DaysUntilExpiry <= 7 ? "alert-warning" : "alert-info")">
+                        <div class="alert-icon">⏰</div>
+                        <div class="alert-content">
+                            <div class="alert-title">@alert.Name</div>
+                            <div class="alert-subtitle">@alert.InventoryName</div>
+                            <div class="alert-message">Expires in @alert.DaysUntilExpiry days (@alert.ValidTo?.ToString("dd MMM"))</div>
+                        </div>
+                        <a hx-get="@Url.Action("Edit", "RateCard", new { id = alert.Id })" 
+                           hx-target=".main-content" 
+                           hx-push-url="true"
+                           class="btn btn-sm btn-outline">View</a>
+                    </div>
+                }
+                @foreach (var alert in Model.DraftRateCardsNeedingAttention.Take(3))
+                {
+                    <div class="alert-card alert-secondary">
+                        <div class="alert-icon">📝</div>
+                        <div class="alert-content">
+                            <div class="alert-title">@alert.Name</div>
+                            <div class="alert-subtitle">@alert.InventoryName</div>
+                            <div class="alert-message">Draft - last updated @alert.UpdatedAt.ToString("dd MMM")</div>
+                        </div>
+                        <a hx-get="@Url.Action("Edit", "RateCard", new { id = alert.Id })" 
+                           hx-target=".main-content" 
+                           hx-push-url="true"
+                           class="btn btn-sm btn-outline">Edit</a>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <!-- Two Column Layout -->
+    <div class="dashboard-columns">
+        <!-- Left Column -->
+        <div class="dashboard-column">
+            <!-- Recent Rate Cards -->
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h2 class="section-title">Recent Rate Cards</h2>
+                    <a hx-get="@Url.Action("Index", "RateCard")" 
+                       hx-target=".main-content" 
+                       hx-push-url="true"
+                       class="section-link">View All →</a>
+                </div>
+                <div class="activity-list">
+                    @if (Model.RecentRateCards.Any())
+                    {
+                        @foreach (var rc in Model.RecentRateCards)
+                        {
+                            <a hx-get="@Url.Action("Edit", "RateCard", new { id = rc.Id })" 
+                               hx-target=".main-content" 
+                               hx-push-url="true"
+                               class="activity-item">
+                                <div class="activity-icon">@rc.TypeIcon</div>
+                                <div class="activity-content">
+                                    <div class="activity-title">@rc.Name</div>
+                                    <div class="activity-subtitle">@rc.InventoryName</div>
+                                </div>
+                                <div class="activity-meta">
+                                    <span class="badge @rc.StatusBadgeClass">@rc.Status</span>
+                                    <span class="activity-time">@rc.UpdatedAt.ToString("dd MMM")</span>
+                                </div>
+                            </a>
+                        }
+                    }
+                    else
+                    {
+                        <div class="empty-state-small">
+                            <p>No rate cards yet</p>
+                            <a hx-get="@Url.Action("Index", "RateCard")" 
+                               hx-target=".main-content" 
+                               hx-push-url="true"
+                               class="btn btn-sm btn-primary">Create Rate Card</a>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Top Hotels -->
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h2 class="section-title">Top Hotels</h2>
+                    <a hx-get="@Url.Action("Index", "Inventory", new { type = "Hotel" })" 
+                       hx-target=".main-content" 
+                       hx-push-url="true"
+                       class="section-link">View All →</a>
+                </div>
+                <div class="activity-list">
+                    @if (Model.TopHotels.Any())
+                    {
+                        @foreach (var hotel in Model.TopHotels)
+                        {
+                            <a hx-get="@Url.Action("Index", "RateCard", new { type = "Hotel", itemId = hotel.Id })" 
+                               hx-target=".main-content" 
+                               hx-push-url="true"
+                               class="activity-item">
+                                <div class="activity-icon">🏨</div>
+                                <div class="activity-content">
+                                    <div class="activity-title">
+                                        @hotel.Name
+                                        @if (!string.IsNullOrEmpty(hotel.StarsDisplay))
+                                        {
+                                            <span class="hotel-stars">@hotel.StarsDisplay</span>
+                                        }
+                                    </div>
+                                    <div class="activity-subtitle">@hotel.DestinationName</div>
+                                </div>
+                                <div class="activity-meta">
+                                    <span class="rate-card-count">@hotel.ActiveRateCards active</span>
+                                </div>
+                            </a>
+                        }
+                    }
+                    else
+                    {
+                        <div class="empty-state-small">
+                            <p>No hotels yet</p>
+                            <a hx-get="@Url.Action("Index", "Inventory")" 
+                               hx-target=".main-content" 
+                               hx-push-url="true"
+                               class="btn btn-sm btn-primary">Add Hotel</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="dashboard-column">
+            <!-- Recent Quotes -->
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h2 class="section-title">Recent Quotes</h2>
+                    <a hx-get="@Url.Action("Index", "Quote")" 
+                       hx-target=".main-content" 
+                       hx-push-url="true"
+                       class="section-link">View All →</a>
+                </div>
+                <div class="activity-list">
+                    @if (Model.RecentQuotes.Any())
+                    {
+                        @foreach (var quote in Model.RecentQuotes)
+                        {
+                            <a hx-get="@Url.Action("Builder", "Quote", new { id = quote.Id })" 
+                               hx-target=".main-content" 
+                               hx-push-url="true"
+                               class="activity-item">
+                                <div class="activity-icon">📄</div>
+                                <div class="activity-content">
+                                    <div class="activity-title">@quote.ReferenceNumber</div>
+                                    <div class="activity-subtitle">@quote.ClientName</div>
+                                </div>
+                                <div class="activity-meta">
+                                    <span class="badge @quote.StatusBadgeClass">@quote.Status</span>
+                                    <span class="activity-time">@quote.UpdatedAt.ToString("dd MMM")</span>
+                                </div>
+                            </a>
+                        }
+                    }
+                    else
+                    {
+                        <div class="empty-state-small">
+                            <p>No quotes yet</p>
+                            <a hx-get="@Url.Action("Builder", "Quote")" 
+                               hx-target=".main-content" 
+                               hx-push-url="true"
+                               class="btn btn-sm btn-primary">Create Quote</a>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h2 class="section-title">Quick Actions</h2>
+                </div>
+                <div class="quick-actions-grid">
+                    <a hx-get="@Url.Action("Index", "RateCard")" 
+                       hx-target=".main-content" 
+                       hx-push-url="true"
+                       class="quick-action">
+                        <div class="quick-action-icon">📋</div>
+                        <div class="quick-action-label">New Rate Card</div>
+                    </a>
+                    <a hx-get="@Url.Action("Builder", "Quote")" 
+                       hx-target=".main-content" 
+                       hx-push-url="true"
+                       class="quick-action">
+                        <div class="quick-action-icon">📄</div>
+                        <div class="quick-action-label">New Quote</div>
+                    </a>
+                    <a hx-get="@Url.Action("Index", "Inventory")" 
+                       hx-target=".main-content" 
+                       hx-push-url="true"
+                       class="quick-action">
+                        <div class="quick-action-icon">🏨</div>
+                        <div class="quick-action-label">Inventory</div>
+                    </a>
+                    <a hx-get="@Url.Action("Index", "Settings")" 
+                       hx-target=".main-content" 
+                       hx-push-url="true"
+                       class="quick-action">
+                        <div class="quick-action-icon">⚙️</div>
+                        <div class="quick-action-label">Settings</div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Stats Summary -->
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h2 class="section-title">Inventory Breakdown</h2>
+                </div>
+                <div class="inventory-breakdown">
+                    <div class="breakdown-item">
+                        <span class="breakdown-icon">🏨</span>
+                        <span class="breakdown-label">Hotels</span>
+                        <span class="breakdown-value">@Model.TotalHotels</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="breakdown-icon">✈️</span>
+                        <span class="breakdown-label">Flights</span>
+                        <span class="breakdown-value">@Model.TotalFlights</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="breakdown-icon">🎯</span>
+                        <span class="breakdown-label">Excursions</span>
+                        <span class="breakdown-value">@Model.TotalExcursions</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="breakdown-icon">🚐</span>
+                        <span class="breakdown-label">Transfers</span>
+                        <span class="breakdown-value">@Model.TotalTransfers</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="breakdown-icon">📄</span>
+                        <span class="breakdown-label">Visas</span>
+                        <span class="breakdown-value">@Model.TotalVisas</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .dashboard {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .page-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--gray-900);
+        margin: 0;
+    }
+
+    .page-subtitle {
+        color: var(--gray-500);
+        margin: 0.25rem 0 0 0;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.25rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        border-left: 4px solid var(--gray-300);
+    }
+
+    .stat-card-primary { border-left-color: var(--primary); }
+    .stat-card-success { border-left-color: var(--success); }
+    .stat-card-info { border-left-color: var(--info); }
+    .stat-card-warning { border-left-color: var(--warning); }
+
+    .stat-icon {
+        font-size: 2rem;
+        line-height: 1;
+    }
+
+    .stat-content {
+        flex: 1;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--gray-900);
+        line-height: 1;
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--gray-700);
+        margin-top: 0.25rem;
+    }
+
+    .stat-detail {
+        font-size: 0.75rem;
+        color: var(--gray-500);
+        margin-top: 0.25rem;
+    }
+
+    .trend {
+        font-weight: 600;
+    }
+
+    .trend-up { color: var(--success); }
+    .trend-down { color: var(--danger); }
+
+    /* Alerts */
+    .alerts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 0.75rem;
+    }
+
+    .alert-card {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.875rem 1rem;
+        border-radius: 8px;
+        background: white;
+        border: 1px solid var(--gray-200);
+    }
+
+    .alert-danger {
+        background: #FEF2F2;
+        border-color: #FECACA;
+    }
+
+    .alert-warning {
+        background: #FFFBEB;
+        border-color: #FDE68A;
+    }
+
+    .alert-info {
+        background: #EFF6FF;
+        border-color: #BFDBFE;
+    }
+
+    .alert-secondary {
+        background: #F9FAFB;
+        border-color: var(--gray-200);
+    }
+
+    .alert-icon {
+        font-size: 1.25rem;
+    }
+
+    .alert-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .alert-title {
+        font-weight: 600;
+        color: var(--gray-900);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .alert-subtitle {
+        font-size: 0.75rem;
+        color: var(--gray-500);
+    }
+
+    .alert-message {
+        font-size: 0.75rem;
+        color: var(--gray-600);
+        margin-top: 0.125rem;
+    }
+
+    /* Dashboard Sections */
+    .dashboard-section {
+        background: white;
+        border-radius: 12px;
+        padding: 1.25rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        margin-bottom: 1rem;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .section-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--gray-900);
+        margin: 0;
+    }
+
+    .section-link {
+        font-size: 0.875rem;
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .section-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Dashboard Columns */
+    .dashboard-columns {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+
+    @@media (max-width: 1024px) {
+        .dashboard-columns {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .dashboard-column {
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Activity List */
+    .activity-list {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .activity-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem;
+        border-radius: 8px;
+        text-decoration: none;
+        color: inherit;
+        transition: background-color 0.15s;
+    }
+
+    .activity-item:hover {
+        background: var(--gray-50);
+    }
+
+    .activity-icon {
+        font-size: 1.25rem;
+    }
+
+    .activity-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .activity-title {
+        font-weight: 500;
+        color: var(--gray-900);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .activity-subtitle {
+        font-size: 0.75rem;
+        color: var(--gray-500);
+    }
+
+    .activity-meta {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.25rem;
+    }
+
+    .activity-time {
+        font-size: 0.75rem;
+        color: var(--gray-400);
+    }
+
+    .hotel-stars {
+        color: #F59E0B;
+        font-size: 0.75rem;
+        margin-left: 0.25rem;
+    }
+
+    .rate-card-count {
+        font-size: 0.75rem;
+        color: var(--gray-500);
+    }
+
+    /* Quick Actions */
+    .quick-actions-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+    }
+
+    .quick-action {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 1rem;
+        border-radius: 8px;
+        background: var(--gray-50);
+        text-decoration: none;
+        color: var(--gray-700);
+        transition: all 0.15s;
+        border: 1px solid transparent;
+    }
+
+    .quick-action:hover {
+        background: var(--primary-light);
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+
+    .quick-action-icon {
+        font-size: 1.5rem;
+    }
+
+    .quick-action-label {
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    /* Inventory Breakdown */
+    .inventory-breakdown {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .breakdown-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--gray-100);
+    }
+
+    .breakdown-item:last-child {
+        border-bottom: none;
+    }
+
+    .breakdown-icon {
+        font-size: 1rem;
+    }
+
+    .breakdown-label {
+        flex: 1;
+        font-size: 0.875rem;
+        color: var(--gray-600);
+    }
+
+    .breakdown-value {
+        font-weight: 600;
+        color: var(--gray-900);
+    }
+
+    /* Empty State */
+    .empty-state-small {
+        text-align: center;
+        padding: 1.5rem 1rem;
+        color: var(--gray-500);
+    }
+
+    .empty-state-small p {
+        margin: 0 0 0.75rem 0;
+    }
+
+    /* Badge styles */
+    .badge {
+        display: inline-block;
+        padding: 0.125rem 0.5rem;
+        border-radius: 9999px;
+        font-size: 0.625rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .badge-success { background: #D1FAE5; color: #065F46; }
+    .badge-warning { background: #FEF3C7; color: #92400E; }
+    .badge-info { background: #DBEAFE; color: #1E40AF; }
+    .badge-secondary { background: #E5E7EB; color: #4B5563; }
+</style>

@@ -140,10 +140,18 @@ namespace AgencyCardPro.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("DefaultPdfTemplate")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Email")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("LogoUrl")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PdfFontFamily")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("PdfFooterText")
@@ -151,6 +159,18 @@ namespace AgencyCardPro.Migrations
 
                     b.Property<string>("PdfHeaderHtml")
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("PdfShowFooter")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("PdfShowImages")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("PdfShowLogo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("PdfShowMealPlan")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Phone")
                         .HasColumnType("TEXT");
@@ -191,7 +211,13 @@ namespace AgencyCardPro.Migrations
                             Id = 1,
                             AgencyName = "Travel Agency",
                             CreatedAt = new DateTime(2025, 11, 28, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DefaultPdfTemplate = "grid",
+                            PdfFontFamily = "default",
                             PdfFooterText = "Terms & Conditions Apply. Rates are subject to availability.",
+                            PdfShowFooter = true,
+                            PdfShowImages = true,
+                            PdfShowLogo = true,
+                            PdfShowMealPlan = true,
                             PrimaryColor = "#10B981",
                             RateCardActivationMode = 0,
                             RateCardAutoArchiveExpired = false,

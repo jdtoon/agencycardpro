@@ -24,6 +24,14 @@ public class AgencySettings
     public string? PdfFooterText { get; set; } = "Terms & Conditions Apply. Rates are subject to availability.";
     public string? PdfHeaderHtml { get; set; }  // Optional custom header HTML
     
+    // PDF Template Settings
+    public string DefaultPdfTemplate { get; set; } = "grid";  // grid, list, compact, modern, elegant
+    public string PdfFontFamily { get; set; } = "default";    // default, serif, modern
+    public bool PdfShowLogo { get; set; } = true;
+    public bool PdfShowImages { get; set; } = true;
+    public bool PdfShowMealPlan { get; set; } = true;
+    public bool PdfShowFooter { get; set; } = true;
+    
     // Rate Card Rules
     public RateCardActivationMode RateCardActivationMode { get; set; } = RateCardActivationMode.SingleActive;
     public bool RateCardRequireValidityDates { get; set; } = false;

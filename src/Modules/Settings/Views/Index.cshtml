@@ -81,7 +81,7 @@
                 case "agency":
                     <div id="agency-settings"
                          hx-get="@Url.Action("AgencySettings", "Branding")"
-                         hx-trigger="load, branding.agency.updated from:body"
+                         hx-trigger="load, @BrandingEvents.Agency.Updated from:body"
                          hx-swap="innerHTML">
                         <div class="loading-placeholder">Loading...</div>
                     </div>
@@ -100,7 +100,7 @@
                         </div>
                         <div id="room-types-list"
                              hx-get="@Url.Action("RoomTypes")"
-                             hx-trigger="load, settings.roomtype.created from:body, settings.roomtype.updated from:body, settings.roomtype.deleted from:body"
+                             hx-trigger="load, @SettingsEvents.Roomtype.Created from:body, @SettingsEvents.Roomtype.Updated from:body, @SettingsEvents.Roomtype.Deleted from:body"
                              hx-swap="innerHTML">
                             <div class="loading-placeholder">Loading...</div>
                         </div>
@@ -149,7 +149,7 @@
                         </div>
                         <div id="rate-categories-list"
                              hx-get="@Url.Action("RateCategories", new { type = currentCategoryType })"
-                             hx-trigger="load, settings.ratecategory.created from:body, settings.ratecategory.updated from:body, settings.ratecategory.deleted from:body"
+                             hx-trigger="load, @SettingsEvents.Ratecategory.Created from:body, @SettingsEvents.Ratecategory.Updated from:body, @SettingsEvents.Ratecategory.Deleted from:body"
                              hx-swap="innerHTML">
                             <div class="loading-placeholder">Loading...</div>
                         </div>
@@ -169,7 +169,7 @@
                         </div>
                         <div id="meal-plans-list"
                              hx-get="@Url.Action("MealPlans")"
-                             hx-trigger="load, settings.mealplan.created from:body, settings.mealplan.updated from:body, settings.mealplan.deleted from:body"
+                             hx-trigger="load, @SettingsEvents.Mealplan.Created from:body, @SettingsEvents.Mealplan.Updated from:body, @SettingsEvents.Mealplan.Deleted from:body"
                              hx-swap="innerHTML">
                             <div class="loading-placeholder">Loading...</div>
                         </div>
@@ -196,7 +196,7 @@
                         </div>
                         <div id="currencies-list"
                              hx-get="@Url.Action("Currencies")"
-                             hx-trigger="load, settings.currency.created from:body, settings.currency.updated from:body, settings.currency.deleted from:body"
+                             hx-trigger="load, @SettingsEvents.Currency.Created from:body, @SettingsEvents.Currency.Updated from:body, @SettingsEvents.Currency.Deleted from:body"
                              hx-swap="innerHTML">
                             <div class="loading-placeholder">Loading...</div>
                         </div>
@@ -216,7 +216,7 @@
                         </div>
                         <div id="destinations-list"
                              hx-get="@Url.Action("Destinations")"
-                             hx-trigger="load, settings.destination.created from:body, settings.destination.updated from:body, settings.destination.deleted from:body"
+                             hx-trigger="load, @SettingsEvents.Destination.Created from:body, @SettingsEvents.Destination.Updated from:body, @SettingsEvents.Destination.Deleted from:body"
                              hx-swap="innerHTML">
                             <div class="loading-placeholder">Loading...</div>
                         </div>
@@ -236,7 +236,7 @@
                         </div>
                         <div id="suppliers-list"
                              hx-get="@Url.Action("Suppliers")"
-                             hx-trigger="load, settings.supplier.created from:body, settings.supplier.updated from:body, settings.supplier.deleted from:body"
+                             hx-trigger="load, @SettingsEvents.Supplier.Created from:body, @SettingsEvents.Supplier.Updated from:body, @SettingsEvents.Supplier.Deleted from:body"
                              hx-swap="innerHTML">
                             <div class="loading-placeholder">Loading...</div>
                         </div>

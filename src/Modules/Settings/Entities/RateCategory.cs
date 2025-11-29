@@ -1,5 +1,5 @@
-using AgencyCardPro.Data.Entities;
-using InventoryType = AgencyCardPro.Modules.Inventory.Entities.InventoryType;
+using AgencyCardPro.Modules.Inventory.Entities;
+using AgencyCardPro.Modules.RateCards.Entities;
 
 namespace AgencyCardPro.Modules.Settings.Entities;
 

@@ -1,5 +1,6 @@
 using AgencyCardPro.Data.Entities;
 using AgencyCardPro.Modules.Inventory.Entities;
+using AgencyCardPro.Modules.RateCards.Entities;
 
 namespace AgencyCardPro.Domain.Quotes;
 

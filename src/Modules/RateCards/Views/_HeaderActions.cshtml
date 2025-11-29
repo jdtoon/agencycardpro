@@ -1,13 +1,13 @@
-@model AgencyCardPro.Data.Entities.RateCard
+@model RateCard
 
 <div id="header-actions" class="header-actions">
-    @if (Model.Status == AgencyCardPro.Data.Entities.RateCardStatus.Active)
+    @if (Model.Status == RateCardStatus.Active)
     {
         <a href="/Quote/Builder?rateCardIds=@Model.Id" class="btn btn-primary">
             📄 Generate Quote
         </a>
     }
-    @if (Model.Status == AgencyCardPro.Data.Entities.RateCardStatus.Draft)
+    @if (Model.Status == RateCardStatus.Draft)
     {
         <button class="btn btn-primary"
                 hx-post="/RateCard/Activate/@Model.Id"
@@ -15,7 +15,7 @@
             ✓ Activate
         </button>
     }
-    @if (Model.Status == AgencyCardPro.Data.Entities.RateCardStatus.Active)
+    @if (Model.Status == RateCardStatus.Active)
     {
         <button class="btn btn-outline"
                 hx-post="/RateCard/Archive/@Model.Id"
@@ -23,7 +23,7 @@
             📦 Archive
         </button>
     }
-    @if (Model.Status == AgencyCardPro.Data.Entities.RateCardStatus.Archived)
+    @if (Model.Status == RateCardStatus.Archived)
     {
         <button class="btn btn-outline"
                 hx-post="/RateCard/SetDraft/@Model.Id"

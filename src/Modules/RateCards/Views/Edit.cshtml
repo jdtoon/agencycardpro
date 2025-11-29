@@ -1,4 +1,4 @@
-@model AgencyCardPro.Data.Entities.RateCard
+@model RateCard
 @{
     ViewData["Title"] = $"Rate Card: {Model.Name}";
     var roomTypes = ViewData["RoomTypes"] as List<RoomType> ?? new();
@@ -147,11 +147,9 @@
         </div>
         <div id="rate-grid-container"
              hx-get="/RateCard/RateGrid/@Model.Id"
-             hx-trigger="load, @AppEvents.Ratecard.Season.Added from:body, @AppEvents.Ratecard.Season.Updated from:body, @AppEvents.Ratecard.Season.Deleted from:body">
+             hx-trigger="load, @RateCardEvents.Ratecard.Season.Added from:body, @RateCardEvents.Ratecard.Season.Updated from:body, @RateCardEvents.Ratecard.Season.Deleted from:body">
         </div>
     </div>
 </div>
 
 <div id="modal-container"></div>
-
-

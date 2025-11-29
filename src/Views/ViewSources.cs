@@ -3,13 +3,6 @@ using Swap.Htmx.Attributes;
 namespace AgencyCardPro.Views;
 
 /// <summary>
-/// Type-safe view path constants for RateCard views.
-/// Generated from Views/RateCard/*.cshtml files.
-/// </summary>
-[SwapViewSource("Views/RateCard")]
-public static partial class RateCardViews { }
-
-/// <summary>
 /// Type-safe view path constants for Quote views.
 /// Generated from Views/Quote/*.cshtml files.
 /// </summary>

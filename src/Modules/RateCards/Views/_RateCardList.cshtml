@@ -1,4 +1,4 @@
-@model List<AgencyCardPro.Data.Entities.RateCard>
+@model List<RateCard>
 @{
     var currentPage = ViewData["CurrentPage"] as int? ?? 1;
     var totalPages = ViewData["TotalPages"] as int? ?? 1;
@@ -6,7 +6,7 @@
     var searchTerm = ViewData["SearchTerm"] as string ?? "";
     var selectedType = ViewData["SelectedType"] as string ?? "";
     var selectedItemId = ViewData["SelectedItemId"] as int?;
-    var selectedStatus = ViewData["SelectedStatus"] as AgencyCardPro.Data.Entities.RateCardStatus?;
+    var selectedStatus = ViewData["SelectedStatus"] as RateCardStatus?;
     
     string GetTypeIcon(InventoryType? type) => type switch
     {
@@ -42,9 +42,9 @@ else
         {
             var statusClass = rateCard.Status switch
             {
-                AgencyCardPro.Data.Entities.RateCardStatus.Active => "status-active",
-                AgencyCardPro.Data.Entities.RateCardStatus.Draft => "status-draft",
-                AgencyCardPro.Data.Entities.RateCardStatus.Archived => "status-archived",
+                RateCardStatus.Active => "status-active",
+                RateCardStatus.Draft => "status-draft",
+                RateCardStatus.Archived => "status-archived",
                 _ => "status-draft"
             };
             var typeIcon = GetTypeIcon(rateCard.InventoryItem?.Type);
@@ -172,5 +172,3 @@ else
         }
     </div>
 }
-
-

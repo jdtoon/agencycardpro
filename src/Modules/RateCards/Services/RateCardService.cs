@@ -1,10 +1,10 @@
 using AgencyCardPro.Data;
-using AgencyCardPro.Data.Entities;
 using AgencyCardPro.Modules.Inventory.Entities;
+using AgencyCardPro.Modules.RateCards.Entities;
 using AgencyCardPro.Modules.Settings.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace AgencyCardPro.Domain.RateCards;
+namespace AgencyCardPro.Modules.RateCards.Services;
 
 public interface IRateCardService
 {

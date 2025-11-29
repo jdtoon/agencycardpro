@@ -1,5 +1,4 @@
-@model AgencyCardPro.Data.Entities.RateSeason
-@using InventoryType = AgencyCardPro.Modules.Inventory.Entities.InventoryType
+@model RateSeason
 @{
     var isEdit = Model.Id > 0;
     var inventoryType = ViewData["InventoryType"] as InventoryType? ?? InventoryType.Other;

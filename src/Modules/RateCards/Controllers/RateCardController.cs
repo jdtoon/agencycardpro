@@ -1,14 +1,12 @@
-using AgencyCardPro.Data;
-using AgencyCardPro.Data.Entities;
-using AgencyCardPro.Domain.RateCards;
-using AgencyCardPro.Events;
 using AgencyCardPro.Modules.Inventory.Entities;
-using AgencyCardPro.Views;
-using AgencyCardPro.Elements;
+using AgencyCardPro.Modules.RateCards.Entities;
+using AgencyCardPro.Modules.RateCards.Events;
+using AgencyCardPro.Modules.RateCards.Services;
+using AgencyCardPro.Modules.RateCards.Views;
 using Microsoft.AspNetCore.Mvc;
 using Swap.Htmx;
 
-namespace AgencyCardPro.Controllers;
+namespace AgencyCardPro.Modules.RateCards.Controllers;
 
 public class RateCardController : SwapController
 {
@@ -86,7 +84,7 @@ public class RateCardController : SwapController
         var rateCard = await _rateCardService.CreateAsync(model);
 
         return SwapResponse()
-            .WithTrigger(AppEvents.Ratecard.Created)
+            .WithTrigger(RateCardEvents.Ratecard.Created)
             .WithRedirect($"/RateCard/Edit/{rateCard.Id}")
             .Build();
     }
@@ -110,7 +108,7 @@ public class RateCardController : SwapController
     public async Task<IActionResult> UpdateDetails(int id, string name, string contractCurrency, int? defaultMealPlanId, DateOnly? validFrom, DateOnly? validTo, string? notes)
     {
         await _rateCardService.UpdateDetailsAsync(id, name, contractCurrency, defaultMealPlanId, validFrom, validTo, notes);
-        return SwapEvent(AppEvents.Ratecard.Updated).Build();
+        return SwapEvent(RateCardEvents.Ratecard.Updated).Build();
     }
 
     // ===== SEASONS =====
@@ -169,7 +167,7 @@ public class RateCardController : SwapController
         }
 
         await _rateCardService.CreateSeasonAsync(model);
-        return SwapEvent(AppEvents.Ratecard.Season.Added).Build();
+        return SwapEvent(RateCardEvents.Ratecard.Season.Added).Build();
     }
 
     [HttpGet]
@@ -205,14 +203,14 @@ public class RateCardController : SwapController
         }
 
         await _rateCardService.UpdateSeasonAsync(model);
-        return SwapEvent(AppEvents.Ratecard.Season.Updated).Build();
+        return SwapEvent(RateCardEvents.Ratecard.Season.Updated).Build();
     }
 
     [HttpPost]
     public async Task<IActionResult> DeleteSeason(int id)
     {
         await _rateCardService.DeleteSeasonAsync(id);
-        return SwapEvent(AppEvents.Ratecard.Season.Deleted).Build();
+        return SwapEvent(RateCardEvents.Ratecard.Season.Deleted).Build();
     }
 
     // ===== RATES (Cell Updates) =====
@@ -221,21 +219,21 @@ public class RateCardController : SwapController
     public async Task<IActionResult> ToggleRoomIncluded(int id, int roomTypeId)
     {
         await _rateCardService.ToggleRoomIncludedAsync(id, roomTypeId);
-        return SwapEvent(AppEvents.Ratecard.Season.Updated).Build();
+        return SwapEvent(RateCardEvents.Ratecard.Season.Updated).Build();
     }
 
     [HttpPost]
     public async Task<IActionResult> ToggleRateIncluded(int seasonId, int rateCategoryId)
     {
         await _rateCardService.ToggleRateIncludedAsync(seasonId, rateCategoryId);
-        return SwapEvent(AppEvents.Ratecard.Rate.Changed).Build();
+        return SwapEvent(RateCardEvents.Ratecard.Rate.Changed).Build();
     }
     
     [HttpPost]
     public async Task<IActionResult> UpdateRateField(int seasonId, int roomTypeId, string field, decimal? value)
     {
         await _rateCardService.UpdateRateFieldAsync(seasonId, roomTypeId, field, value);
-        return SwapEvent(AppEvents.Ratecard.Rate.Changed).Build();
+        return SwapEvent(RateCardEvents.Ratecard.Rate.Changed).Build();
     }
 
     [HttpPost]
@@ -244,7 +242,7 @@ public class RateCardController : SwapController
         try
         {
             await _rateCardService.UpdateSimpleRateAsync(seasonId, rateCategoryId, rate);
-            return SwapEvent(AppEvents.Ratecard.Rate.Changed).Build();
+            return SwapEvent(RateCardEvents.Ratecard.Rate.Changed).Build();
         }
         catch (InvalidOperationException ex)
         {
@@ -264,7 +262,7 @@ public class RateCardController : SwapController
             return SwapResponse()
                 .AlsoUpdate(RateCardElements.HeaderActions, RateCardViews.Partials.HeaderActions, rateCard)
                 .AlsoUpdate(RateCardElements.StatusBadge, RateCardViews.Partials.StatusBadge, rateCard)
-                .WithTrigger(AppEvents.Ratecard.Activated)
+                .WithTrigger(RateCardEvents.Ratecard.Activated)
                 .Build();
         }
         catch (InvalidOperationException ex)
@@ -281,7 +279,7 @@ public class RateCardController : SwapController
         return SwapResponse()
             .AlsoUpdate(RateCardElements.HeaderActions, RateCardViews.Partials.HeaderActions, rateCard)
             .AlsoUpdate(RateCardElements.StatusBadge, RateCardViews.Partials.StatusBadge, rateCard)
-            .WithTrigger(AppEvents.Ratecard.Archived)
+            .WithTrigger(RateCardEvents.Ratecard.Updated)
             .Build();
     }
 
@@ -293,7 +291,7 @@ public class RateCardController : SwapController
         return SwapResponse()
             .AlsoUpdate(RateCardElements.HeaderActions, RateCardViews.Partials.HeaderActions, rateCard)
             .AlsoUpdate(RateCardElements.StatusBadge, RateCardViews.Partials.StatusBadge, rateCard)
-            .WithTrigger(AppEvents.Ratecard.Updated)
+            .WithTrigger(RateCardEvents.Ratecard.Archived)
             .Build();
     }
 
@@ -305,7 +303,7 @@ public class RateCardController : SwapController
         await _rateCardService.DeleteAsync(id);
 
         return SwapResponse()
-            .WithTrigger(AppEvents.Ratecard.Deleted)
+            .WithTrigger(RateCardEvents.Ratecard.Deleted)
             .WithRedirect("/RateCard")
             .Build();
     }
@@ -318,7 +316,7 @@ public class RateCardController : SwapController
         await _rateCardService.DuplicateAsync(id);
 
         return SwapResponse()
-            .WithTrigger(AppEvents.Ratecard.Created)
+            .WithTrigger(RateCardEvents.Ratecard.Created)
             .WithSuccessToast("Rate card duplicated!")
             .Build();
     }

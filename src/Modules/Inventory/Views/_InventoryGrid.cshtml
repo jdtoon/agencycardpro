@@ -65,7 +65,13 @@
                     </div>
                     <div class="destination-info">
                         <div class="destination-title">@item.Name</div>
-                        <div class="destination-count">@item.Type</div>
+                        <div class="destination-count">
+                            @item.Type
+                            @if (item.Rating.HasValue)
+                            {
+                                <span style="margin-left: 0.5rem; color: #F59E0B;">@(new string('★', item.Rating.Value))@(new string('☆', 5 - item.Rating.Value))</span>
+                            }
+                        </div>
                         <div style="font-size: 0.75rem; color: #6B7280; margin-top: 0.5rem;">
                             @item.Supplier • @item.BaseCost.ToString("C")
                         </div>

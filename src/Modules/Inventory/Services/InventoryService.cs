@@ -54,7 +54,8 @@ public class InventoryService : IInventoryService
             Supplier = x.Supplier,
             BaseCost = x.BaseCost,
             ImageUrl = x.ImageUrl,
-            Type = x.Type.ToString()
+            Type = x.Type.ToString(),
+            Rating = x.Rating
         }).ToList();
 
         return new InventoryPaginationDto<InventoryItemDto>

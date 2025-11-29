@@ -3,11 +3,13 @@ using AgencyCardPro.Modules.RateCards.Entities;
 using AgencyCardPro.Modules.RateCards.Events;
 using AgencyCardPro.Modules.RateCards.Services;
 using AgencyCardPro.Modules.RateCards.Views;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swap.Htmx;
 
 namespace AgencyCardPro.Modules.RateCards.Controllers;
 
+[Authorize]
 public class RateCardController : SwapController
 {
     private readonly IRateCardService _rateCardService;
@@ -313,11 +315,12 @@ public class RateCardController : SwapController
     [HttpPost]
     public async Task<IActionResult> Duplicate(int id)
     {
-        await _rateCardService.DuplicateAsync(id);
+        var newRateCard = await _rateCardService.DuplicateAsync(id);
 
         return SwapResponse()
             .WithTrigger(RateCardEvents.Ratecard.Created)
             .WithSuccessToast("Rate card duplicated!")
+            .WithRedirect($"/RateCard/Edit/{newRateCard.Id}")
             .Build();
     }
 

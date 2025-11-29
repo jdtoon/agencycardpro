@@ -3,12 +3,14 @@ using AgencyCardPro.Modules.Quotes.Events;
 using AgencyCardPro.Modules.Quotes.Services;
 using AgencyCardPro.Modules.Quotes.Views;
 using AgencyCardPro.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swap.Htmx;
 using Swap.Htmx.State;
 
 namespace AgencyCardPro.Modules.Quotes.Controllers;
 
+[Authorize]
 public class QuoteController : SwapController
 {
     private readonly IQuoteService _quoteService;

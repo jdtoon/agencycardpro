@@ -1,0 +1,26 @@
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Access Denied";
+    var returnUrl = ViewData["ReturnUrl"]?.ToString();
+}
+
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-icon auth-icon-error">🚫</div>
+            <h1 class="auth-title">Access Denied</h1>
+            <p class="auth-subtitle">You don't have permission to access this page</p>
+        </div>
+
+        <div class="auth-actions">
+            <a href="/" class="btn btn-primary btn-block">
+                Go to Dashboard
+            </a>
+            <a href="@Url.Action("Logout", "Account")" 
+               hx-post="@Url.Action("Logout", "Account")"
+               class="btn btn-outline btn-block">
+                Sign Out
+            </a>
+        </div>
+    </div>
+</div>

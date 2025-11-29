@@ -1,6 +1,9 @@
+@inject IPermissionService Permissions
 @{
     ViewData["Title"] = "Settings";
-    var activeTab = ViewData["ActiveTab"]?.ToString() ?? "room-types";
+    var activeTab = ViewData["ActiveTab"]?.ToString() ?? "agency";
+    var canManageUsers = Permissions.CanManageUsers();
+    var canManageMasterData = Permissions.CanManageMasterData();
     
     // Rate category type variables
     var currentCategoryType = (InventoryType)(ViewData["RateCategoryType"] ?? InventoryType.Flight);
@@ -36,6 +39,15 @@
                hx-push-url="true">
                 🏢 Agency
             </a>
+            @if (canManageUsers)
+            {
+                <a class="settings-nav-item @(activeTab == "users" ? "active" : "")"
+                   hx-get="@Url.Action("Index", new { tab = "users" })"
+                   hx-target=".main-content"
+                   hx-push-url="true">
+                    👥 Users
+                </a>
+            }
             <a class="settings-nav-item @(activeTab == "room-types" ? "active" : "")"
                hx-get="@Url.Action("Index", new { tab = "room-types" })"
                hx-target=".main-content"
@@ -87,16 +99,42 @@
                     </div>
                     break;
 
+                case "users":
+                    @if (canManageUsers)
+                    {
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Users</h3>
+                                <button class="btn btn-primary"
+                                        hx-get="@Url.Action("CreateUser")"
+                                        hx-target="#@SettingsElements.ModalContainer"
+                                        hx-swap="innerHTML">
+                                    + Add User
+                                </button>
+                            </div>
+                            <div id="users-list"
+                                 hx-get="@Url.Action("Users")"
+                                 hx-trigger="load, @AuthEvents.Auth.User.Created from:body, @AuthEvents.Auth.User.Updated from:body, @AuthEvents.Auth.User.Passwordreset from:body"
+                                 hx-swap="innerHTML">
+                                <div class="loading-placeholder">Loading...</div>
+                            </div>
+                        </div>
+                    }
+                    break;
+
                 case "room-types":
                     <div class="card">
                         <div class="card-header">
                             <h3 class="card-title">Room Types</h3>
-                            <button class="btn btn-primary"
-                                    hx-get="@Url.Action("CreateRoomType")"
-                                    hx-target="#@SettingsElements.ModalContainer"
-                                    hx-swap="innerHTML">
-                                + Add Room Type
-                            </button>
+                            @if (canManageMasterData)
+                            {
+                                <button class="btn btn-primary"
+                                        hx-get="@Url.Action("CreateRoomType")"
+                                        hx-target="#@SettingsElements.ModalContainer"
+                                        hx-swap="innerHTML">
+                                    + Add Room Type
+                                </button>
+                            }
                         </div>
                         <div id="room-types-list"
                              hx-get="@Url.Action("RoomTypes")"
@@ -140,12 +178,15 @@
                         </div>
                         <div class="card-subheader">
                             <h4>@categoryTypeLabel</h4>
-                            <button class="btn btn-primary"
-                                    hx-get="@Url.Action("CreateRateCategory", new { type = currentCategoryType })"
-                                    hx-target="#@SettingsElements.ModalContainer"
-                                    hx-swap="innerHTML">
-                                + Add @categorySingular
-                            </button>
+                            @if (canManageMasterData)
+                            {
+                                <button class="btn btn-primary"
+                                        hx-get="@Url.Action("CreateRateCategory", new { type = currentCategoryType })"
+                                        hx-target="#@SettingsElements.ModalContainer"
+                                        hx-swap="innerHTML">
+                                    + Add @categorySingular
+                                </button>
+                            }
                         </div>
                         <div id="rate-categories-list"
                              hx-get="@Url.Action("RateCategories", new { type = currentCategoryType })"
@@ -160,12 +201,15 @@
                     <div class="card">
                         <div class="card-header">
                             <h3 class="card-title">Meal Plans</h3>
-                            <button class="btn btn-primary"
-                                    hx-get="@Url.Action("CreateMealPlan")"
-                                    hx-target="#@SettingsElements.ModalContainer"
-                                    hx-swap="innerHTML">
-                                + Add Meal Plan
-                            </button>
+                            @if (canManageMasterData)
+                            {
+                                <button class="btn btn-primary"
+                                        hx-get="@Url.Action("CreateMealPlan")"
+                                        hx-target="#@SettingsElements.ModalContainer"
+                                        hx-swap="innerHTML">
+                                    + Add Meal Plan
+                                </button>
+                            }
                         </div>
                         <div id="meal-plans-list"
                              hx-get="@Url.Action("MealPlans")"
@@ -181,17 +225,20 @@
                         <div class="card-header">
                             <h3 class="card-title">Currencies</h3>
                             <div class="header-actions">
-                                <button class="btn btn-outline"
-                                        hx-post="@Url.Action("FetchCurrencyRates")"
-                                        hx-swap="none">
-                                    🔄 Fetch Latest Rates
-                                </button>
-                                <button class="btn btn-primary"
-                                        hx-get="@Url.Action("CreateCurrency")"
-                                        hx-target="#@SettingsElements.ModalContainer"
-                                        hx-swap="innerHTML">
-                                    + Add Currency
-                                </button>
+                                @if (canManageMasterData)
+                                {
+                                    <button class="btn btn-outline"
+                                            hx-post="@Url.Action("FetchCurrencyRates")"
+                                            hx-swap="none">
+                                        🔄 Fetch Latest Rates
+                                    </button>
+                                    <button class="btn btn-primary"
+                                            hx-get="@Url.Action("CreateCurrency")"
+                                            hx-target="#@SettingsElements.ModalContainer"
+                                            hx-swap="innerHTML">
+                                        + Add Currency
+                                    </button>
+                                }
                             </div>
                         </div>
                         <div id="currencies-list"
@@ -207,12 +254,15 @@
                     <div class="card">
                         <div class="card-header">
                             <h3 class="card-title">Destinations</h3>
-                            <button class="btn btn-primary"
-                                    hx-get="@Url.Action("CreateDestination")"
-                                    hx-target="#@SettingsElements.ModalContainer"
-                                    hx-swap="innerHTML">
-                                + Add Destination
-                            </button>
+                            @if (canManageMasterData)
+                            {
+                                <button class="btn btn-primary"
+                                        hx-get="@Url.Action("CreateDestination")"
+                                        hx-target="#@SettingsElements.ModalContainer"
+                                        hx-swap="innerHTML">
+                                    + Add Destination
+                                </button>
+                            }
                         </div>
                         <div id="destinations-list"
                              hx-get="@Url.Action("Destinations")"
@@ -227,12 +277,15 @@
                     <div class="card">
                         <div class="card-header">
                             <h3 class="card-title">Suppliers</h3>
-                            <button class="btn btn-primary"
-                                    hx-get="@Url.Action("CreateSupplier")"
-                                    hx-target="#@SettingsElements.ModalContainer"
-                                    hx-swap="innerHTML">
-                                + Add Supplier
-                            </button>
+                            @if (canManageMasterData)
+                            {
+                                <button class="btn btn-primary"
+                                        hx-get="@Url.Action("CreateSupplier")"
+                                        hx-target="#@SettingsElements.ModalContainer"
+                                        hx-swap="innerHTML">
+                                    + Add Supplier
+                                </button>
+                            }
                         </div>
                         <div id="suppliers-list"
                              hx-get="@Url.Action("Suppliers")"

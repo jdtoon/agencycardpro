@@ -1,0 +1,122 @@
+@model IEnumerable<UserListItemDto>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>User</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Last Login</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!Model.Any())
+        {
+            <tr>
+                <td colspan="5" class="empty-state">No users found</td>
+            </tr>
+        }
+        else
+        {
+            @foreach (var user in Model)
+            {
+                <tr>
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">@user.FullName[0]</div>
+                            <div class="user-details">
+                                <div class="user-name">@user.FullName</div>
+                                <div class="user-email">@user.Email</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        @if (user.IsAdmin)
+                        {
+                            <span class="badge badge-primary">Admin</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-secondary">User</span>
+                        }
+                    </td>
+                    <td>
+                        @if (user.IsActive)
+                        {
+                            <span class="badge badge-success">Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-danger">Inactive</span>
+                        }
+                    </td>
+                    <td>
+                        @if (user.LastLoginAt.HasValue)
+                        {
+                            <span title="@user.LastLoginAt.Value.ToString("yyyy-MM-dd HH:mm")">
+                                @user.LastLoginAt.Value.ToString("MMM dd, yyyy")
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Never</span>
+                        }
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-sm btn-outline"
+                                    hx-get="@Url.Action("EditUser", "Settings", new { id = user.Id })"
+                                    hx-target="#@SettingsElements.ModalContainer"
+                                    hx-swap="innerHTML">
+                                ✏️ Edit
+                            </button>
+                            <button class="btn btn-sm btn-outline"
+                                    hx-get="@Url.Action("ResetUserPassword", "Settings", new { id = user.Id })"
+                                    hx-target="#@SettingsElements.ModalContainer"
+                                    hx-swap="innerHTML">
+                                🔑 Reset Password
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+<style>
+    .user-cell {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .user-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--primary-100);
+        color: var(--primary-700);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    .user-details {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .user-name {
+        font-weight: 500;
+        color: var(--gray-900);
+    }
+
+    .user-email {
+        font-size: 0.75rem;
+        color: var(--gray-500);
+    }
+</style>

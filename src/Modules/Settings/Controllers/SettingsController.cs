@@ -1,32 +1,49 @@
 using AgencyCardPro.Data;
+using AgencyCardPro.Infrastructure;
+using AgencyCardPro.Modules.Auth.Entities;
+using AgencyCardPro.Modules.Auth.Events;
+using AgencyCardPro.Modules.Auth.Services;
 using AgencyCardPro.Modules.Inventory.Entities;
 using AgencyCardPro.Modules.Settings.Entities;
 using AgencyCardPro.Modules.Settings.Events;
 using AgencyCardPro.Modules.Settings.Views;
 using AgencyCardPro.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Swap.Htmx;
 
 namespace AgencyCardPro.Modules.Settings.Controllers;
 
+[Authorize]
+[RequirePermission("CanAccessSettings")]
 public class SettingsController : SwapController
 {
     private readonly AppDbContext _context;
     private readonly ICurrencyService _currencyService;
     private readonly ICountryService _countryService;
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IAuthService _authService;
 
-    public SettingsController(AppDbContext context, ICurrencyService currencyService, ICountryService countryService)
+    public SettingsController(
+        AppDbContext context, 
+        ICurrencyService currencyService, 
+        ICountryService countryService,
+        UserManager<ApplicationUser> userManager,
+        IAuthService authService)
     {
         _context = context;
         _currencyService = currencyService;
         _countryService = countryService;
+        _userManager = userManager;
+        _authService = authService;
     }
 
     // ===== MAIN SETTINGS PAGE =====
     
     [HttpGet]
-    public IActionResult Index(string tab = "room-types", string? categoryType = null)
+    public IActionResult Index(string tab = "agency", string? categoryType = null)
     {
         ViewData["ActiveTab"] = tab;
         
@@ -45,6 +62,176 @@ public class SettingsController : SwapController
         }
         
         return SwapView();
+    }
+
+    // ===== USERS =====
+    
+    [HttpGet]
+    [RequirePermission("CanManageUsers")]
+    public async Task<IActionResult> Users()
+    {
+        var users = await _userManager.Users
+            .OrderByDescending(u => u.IsAdmin)
+            .ThenBy(u => u.FullName)
+            .Select(u => new UserListItemDto
+            {
+                Id = u.Id,
+                Email = u.Email ?? "",
+                FullName = u.FullName,
+                IsAdmin = u.IsAdmin,
+                IsActive = u.IsActive,
+                CreatedAt = u.CreatedAt,
+                LastLoginAt = u.LastLoginAt
+            })
+            .ToListAsync();
+            
+        return PartialView(SettingsViews.Partials.UsersList, users);
+    }
+    
+    [HttpGet]
+    [RequirePermission("CanManageUsers")]
+    public IActionResult CreateUser()
+    {
+        return PartialView(SettingsViews.Partials.UserModal, new UserDto { IsActive = true });
+    }
+    
+    [HttpPost]
+    [RequirePermission("CanManageUsers")]
+    public async Task<IActionResult> CreateUser(UserDto model)
+    {
+        if (string.IsNullOrWhiteSpace(model.Email))
+        {
+            return SwapResponse().WithErrorToast("Email is required").Build();
+        }
+        
+        if (string.IsNullOrWhiteSpace(model.FullName))
+        {
+            return SwapResponse().WithErrorToast("Full name is required").Build();
+        }
+        
+        if (string.IsNullOrWhiteSpace(model.Password))
+        {
+            return SwapResponse().WithErrorToast("Password is required").Build();
+        }
+        
+        var permissions = new UserPermissions
+        {
+            CanManageInventory = model.CanManageInventory,
+            CanManageAllRateCards = model.CanManageAllRateCards,
+            CanDeleteRateCards = model.CanDeleteRateCards,
+            CanManageAllQuotes = model.CanManageAllQuotes,
+            CanDeleteQuotes = model.CanDeleteQuotes,
+            CanAccessSettings = model.CanAccessSettings,
+            CanManageMasterData = model.CanManageMasterData,
+            CanManageUsers = model.CanManageUsers
+        };
+        
+        var result = await _authService.CreateUserAsync(model.Email, model.FullName, model.Password, model.IsAdmin, permissions);
+        
+        if (!result.Succeeded)
+        {
+            return SwapResponse().WithErrorToast(result.ErrorMessage ?? "Failed to create user").Build();
+        }
+        
+        return SwapEvent(AuthEvents.Auth.User.Created).Build();
+    }
+    
+    [HttpGet]
+    [RequirePermission("CanManageUsers")]
+    public async Task<IActionResult> EditUser(string id)
+    {
+        var user = await _userManager.FindByIdAsync(id);
+        if (user == null) return NotFound();
+        
+        var model = new UserDto
+        {
+            Id = user.Id,
+            Email = user.Email ?? "",
+            FullName = user.FullName,
+            IsAdmin = user.IsAdmin,
+            IsActive = user.IsActive,
+            CanManageInventory = user.CanManageInventory,
+            CanManageAllRateCards = user.CanManageAllRateCards,
+            CanDeleteRateCards = user.CanDeleteRateCards,
+            CanManageAllQuotes = user.CanManageAllQuotes,
+            CanDeleteQuotes = user.CanDeleteQuotes,
+            CanAccessSettings = user.CanAccessSettings,
+            CanManageMasterData = user.CanManageMasterData,
+            CanManageUsers = user.CanManageUsers
+        };
+        
+        return PartialView(SettingsViews.Partials.UserModal, model);
+    }
+    
+    [HttpPost]
+    [RequirePermission("CanManageUsers")]
+    public async Task<IActionResult> EditUser(UserDto model)
+    {
+        if (string.IsNullOrWhiteSpace(model.Id))
+        {
+            return SwapResponse().WithErrorToast("User not found").Build();
+        }
+        
+        var user = await _userManager.FindByIdAsync(model.Id);
+        if (user == null) return NotFound();
+        
+        user.FullName = model.FullName;
+        user.IsAdmin = model.IsAdmin;
+        user.IsActive = model.IsActive;
+        
+        // Update permissions (only if not admin)
+        if (!model.IsAdmin)
+        {
+            user.CanManageInventory = model.CanManageInventory;
+            user.CanManageAllRateCards = model.CanManageAllRateCards;
+            user.CanDeleteRateCards = model.CanDeleteRateCards;
+            user.CanManageAllQuotes = model.CanManageAllQuotes;
+            user.CanDeleteQuotes = model.CanDeleteQuotes;
+            user.CanAccessSettings = model.CanAccessSettings;
+            user.CanManageMasterData = model.CanManageMasterData;
+            user.CanManageUsers = model.CanManageUsers;
+        }
+        
+        var result = await _userManager.UpdateAsync(user);
+        
+        if (!result.Succeeded)
+        {
+            var error = result.Errors.FirstOrDefault()?.Description ?? "Failed to update user";
+            return SwapResponse().WithErrorToast(error).Build();
+        }
+        
+        return SwapEvent(AuthEvents.Auth.User.Updated).Build();
+    }
+    
+    [HttpGet]
+    [RequirePermission("CanManageUsers")]
+    public IActionResult ResetUserPassword(string id)
+    {
+        return PartialView(SettingsViews.Partials.ResetPasswordModal, new ResetPasswordDto { UserId = id });
+    }
+    
+    [HttpPost]
+    [RequirePermission("CanManageUsers")]
+    public async Task<IActionResult> ResetUserPassword(ResetPasswordDto model)
+    {
+        if (string.IsNullOrWhiteSpace(model.NewPassword))
+        {
+            return SwapResponse().WithErrorToast("New password is required").Build();
+        }
+        
+        if (model.NewPassword != model.ConfirmPassword)
+        {
+            return SwapResponse().WithErrorToast("Passwords do not match").Build();
+        }
+        
+        var result = await _authService.ResetPasswordAsync(model.UserId, model.NewPassword);
+        
+        if (!result.Succeeded)
+        {
+            return SwapResponse().WithErrorToast(result.ErrorMessage ?? "Failed to reset password").Build();
+        }
+        
+        return SwapEvent(AuthEvents.Auth.User.Passwordreset).Build();
     }
 
     // ===== ROOM TYPES =====

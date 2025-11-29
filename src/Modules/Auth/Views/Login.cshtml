@@ -1,0 +1,18 @@
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Login";
+    var returnUrl = ViewData["ReturnUrl"]?.ToString();
+}
+
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1 class="auth-title">Welcome Back</h1>
+            <p class="auth-subtitle">Sign in to your account</p>
+        </div>
+
+        <div id="@AuthElements.LoginForm">
+            @await Html.PartialAsync(AuthViews.Partials.LoginForm, new LoginDto())
+        </div>
+    </div>
+</div>

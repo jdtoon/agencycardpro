@@ -1,0 +1,56 @@
+@model LoginDto
+@{
+    var error = ViewData["Error"]?.ToString();
+    var returnUrl = ViewData["ReturnUrl"]?.ToString();
+}
+
+<form hx-post="@Url.Action("Login", "Account", new { returnUrl })"
+      hx-target="#@AuthElements.LoginForm"
+      hx-swap="innerHTML"
+      class="auth-form">
+    
+    @if (!string.IsNullOrEmpty(error))
+    {
+        <div class="alert alert-error">
+            <span class="alert-icon">⚠️</span>
+            @error
+        </div>
+    }
+
+    <div class="form-group">
+        <label for="email" class="form-label">Email</label>
+        <input type="email" 
+               id="email" 
+               name="Email" 
+               value="@Model.Email"
+               class="form-input" 
+               placeholder="you@example.com"
+               autocomplete="email"
+               autofocus
+               required />
+    </div>
+
+    <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <input type="password" 
+               id="password" 
+               name="Password" 
+               class="form-input" 
+               placeholder="••••••••"
+               autocomplete="current-password"
+               required />
+    </div>
+
+    <div class="form-group form-checkbox">
+        <input type="checkbox" 
+               id="rememberMe" 
+               name="RememberMe" 
+               value="true"
+               @(Model.RememberMe ? "checked" : "") />
+        <label for="rememberMe">Remember me for 14 days</label>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block">
+        Sign In
+    </button>
+</form>

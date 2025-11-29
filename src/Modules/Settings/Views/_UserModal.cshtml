@@ -1,0 +1,132 @@
+@model UserDto
+@{
+    var isEdit = !string.IsNullOrEmpty(Model.Id);
+    var title = isEdit ? "Edit User" : "Create User";
+}
+
+<div class="modal-overlay" style="display: flex;" id="user-modal">
+    <div class="modal" style="max-width: 500px;">
+        <div class="modal-header">
+            <h3 class="card-title">@title</h3>
+            <button class="btn btn-outline" style="border:none;" onclick="document.getElementById('user-modal').remove()">✕</button>
+        </div>
+        <div class="modal-body">
+            <form hx-post="@(isEdit ? Url.Action("EditUser", "Settings") : Url.Action("CreateUser", "Settings"))"
+                  hx-target="#@SettingsElements.ModalContainer"
+                  hx-on::after-request="if(event.detail.successful && event.detail.xhr.status === 200) document.getElementById('user-modal').remove()">
+                
+                @if (isEdit)
+                {
+                    <input type="hidden" name="Id" value="@Model.Id" />
+                }
+                
+                <div class="form-group">
+                    <label class="form-label">Email *</label>
+                    <input type="email" 
+                           name="Email" 
+                           value="@Model.Email" 
+                           class="form-input" 
+                           placeholder="user@example.com"
+                           @(isEdit ? "readonly" : "required") />
+                    @if (isEdit)
+                    {
+                        <small class="form-hint">Email cannot be changed</small>
+                    }
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Full Name *</label>
+                    <input type="text" 
+                           name="FullName" 
+                           value="@Model.FullName" 
+                           class="form-input" 
+                           placeholder="John Doe"
+                           required />
+                </div>
+                
+                @if (!isEdit)
+                {
+                    <div class="form-group">
+                        <label class="form-label">Password *</label>
+                        <input type="password" 
+                               name="Password" 
+                               class="form-input" 
+                               placeholder="••••••••"
+                               required
+                               minlength="8" />
+                        <small class="form-hint">At least 8 characters with 1 digit</small>
+                    </div>
+                }
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <input type="checkbox" name="IsAdmin" value="true" @(Model.IsAdmin ? "checked" : "") onchange="togglePermissions(this)" />
+                        Administrator (Full access to all features)
+                    </label>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <input type="checkbox" name="IsActive" value="true" @(Model.IsActive ? "checked" : "") />
+                        Active
+                    </label>
+                </div>
+                
+                <div id="permissions-section" class="@(Model.IsAdmin ? "hidden" : "")" style="border-top: 1px solid var(--gray-200); padding-top: 1rem; margin-top: 1rem;">
+                    <h4 style="font-size: 0.875rem; font-weight: 600; color: var(--gray-700); margin: 0 0 1rem 0;">Permissions</h4>
+                    
+                    <div style="display: grid; gap: 0.5rem;">
+                        <label class="form-label" style="font-weight: normal;">
+                            <input type="checkbox" name="CanManageInventory" value="true" @(Model.CanManageInventory ? "checked" : "") />
+                            Manage Inventory
+                        </label>
+                        <label class="form-label" style="font-weight: normal;">
+                            <input type="checkbox" name="CanManageAllRateCards" value="true" @(Model.CanManageAllRateCards ? "checked" : "") />
+                            Manage All Rate Cards
+                        </label>
+                        <label class="form-label" style="font-weight: normal;">
+                            <input type="checkbox" name="CanDeleteRateCards" value="true" @(Model.CanDeleteRateCards ? "checked" : "") />
+                            Delete Rate Cards
+                        </label>
+                        <label class="form-label" style="font-weight: normal;">
+                            <input type="checkbox" name="CanManageAllQuotes" value="true" @(Model.CanManageAllQuotes ? "checked" : "") />
+                            Manage All Quotes
+                        </label>
+                        <label class="form-label" style="font-weight: normal;">
+                            <input type="checkbox" name="CanDeleteQuotes" value="true" @(Model.CanDeleteQuotes ? "checked" : "") />
+                            Delete Quotes
+                        </label>
+                        <label class="form-label" style="font-weight: normal;">
+                            <input type="checkbox" name="CanAccessSettings" value="true" @(Model.CanAccessSettings ? "checked" : "") />
+                            Access Settings
+                        </label>
+                        <label class="form-label" style="font-weight: normal;">
+                            <input type="checkbox" name="CanManageMasterData" value="true" @(Model.CanManageMasterData ? "checked" : "") />
+                            Manage Master Data
+                        </label>
+                        <label class="form-label" style="font-weight: normal;">
+                            <input type="checkbox" name="CanManageUsers" value="true" @(Model.CanManageUsers ? "checked" : "") />
+                            Manage Users
+                        </label>
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <button type="button" class="btn btn-outline" onclick="document.getElementById('user-modal').remove()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">@(isEdit ? "Save Changes" : "Create User")</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePermissions(checkbox) {
+        const section = document.getElementById('permissions-section');
+        if (checkbox.checked) {
+            section.classList.add('hidden');
+        } else {
+            section.classList.remove('hidden');
+        }
+    }
+</script>

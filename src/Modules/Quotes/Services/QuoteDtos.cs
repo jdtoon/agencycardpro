@@ -1,8 +1,8 @@
-using AgencyCardPro.Data.Entities;
 using AgencyCardPro.Modules.Inventory.Entities;
+using AgencyCardPro.Modules.Quotes.Entities;
 using AgencyCardPro.Modules.RateCards.Entities;
 
-namespace AgencyCardPro.Domain.Quotes;
+namespace AgencyCardPro.Modules.Quotes.Services;
 
 /// <summary>
 /// DTO for filtering quotes in the list view.

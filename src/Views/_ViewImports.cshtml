@@ -1,10 +1,11 @@
 @using AgencyCardPro
-@using AgencyCardPro.Data.Entities
 @using AgencyCardPro.Events
-@using AgencyCardPro.Domain.Quotes
 @using AgencyCardPro.Modules.Branding.Entities
 @using AgencyCardPro.Modules.Inventory.Entities
 @using AgencyCardPro.Modules.Inventory.Services
+@using AgencyCardPro.Modules.Quotes.Entities
+@using AgencyCardPro.Modules.Quotes.Services
+@using AgencyCardPro.Modules.Quotes.Events
 @using AgencyCardPro.Modules.RateCards.Entities
 @using AgencyCardPro.Modules.RateCards.Services
 @using AgencyCardPro.Modules.Settings.Entities
@@ -13,6 +14,8 @@
 @using AgencyCardPro.Elements
 @using InventoryItem = AgencyCardPro.Modules.Inventory.Entities.InventoryItem
 @using InventoryType = AgencyCardPro.Modules.Inventory.Entities.InventoryType
+@using Quote = AgencyCardPro.Modules.Quotes.Entities.Quote
+@using QuoteStatus = AgencyCardPro.Modules.Quotes.Entities.QuoteStatus
 @using RateCard = AgencyCardPro.Modules.RateCards.Entities.RateCard
 @using RateSeason = AgencyCardPro.Modules.RateCards.Entities.RateSeason
 @using RateCardStatus = AgencyCardPro.Modules.RateCards.Entities.RateCardStatus

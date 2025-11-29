@@ -2,7 +2,7 @@
 
 <div id="quote-search"
      hx-get="@Url.Action("Search")"
-     hx-trigger="@AppEvents.Quote.State.Changed from:body"
+     hx-trigger="@QuoteEvents.Quote.State.Changed from:body"
      hx-include="#quote-status, #quote-search-value, #quote-page-size"
      hx-swap="outerHTML"
      style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">

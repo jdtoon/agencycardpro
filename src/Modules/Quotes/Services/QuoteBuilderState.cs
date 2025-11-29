@@ -1,6 +1,6 @@
 using Swap.Htmx.State;
 
-namespace AgencyCardPro.Domain.Quotes;
+namespace AgencyCardPro.Modules.Quotes.Services;
 
 /// <summary>
 /// SwapState for the Quote Builder form. Handles all configuration state

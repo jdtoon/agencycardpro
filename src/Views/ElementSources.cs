@@ -3,13 +3,6 @@ using Swap.Htmx.Attributes;
 namespace AgencyCardPro.Elements;
 
 /// <summary>
-/// Type-safe element ID constants for Quote views.
-/// Generated from id="..." attributes in Views/Quote/*.cshtml files.
-/// </summary>
-[SwapElementSource("Views/Quote")]
-public static partial class QuoteElements { }
-
-/// <summary>
 /// Type-safe element ID constants for Shared views (layout, etc).
 /// Generated from id="..." attributes in Views/Shared/*.cshtml files.
 /// </summary>

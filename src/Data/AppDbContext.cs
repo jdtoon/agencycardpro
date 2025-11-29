@@ -1,11 +1,15 @@
-using AgencyCardPro.Data.Entities;
 using AgencyCardPro.Modules.Branding.Entities;
 using AgencyCardPro.Modules.Inventory.Entities;
+using AgencyCardPro.Modules.Quotes.Entities;
 using AgencyCardPro.Modules.RateCards.Entities;
 using AgencyCardPro.Modules.Settings.Entities;
 using Microsoft.EntityFrameworkCore;
 using InventoryItem = AgencyCardPro.Modules.Inventory.Entities.InventoryItem;
 using InventoryType = AgencyCardPro.Modules.Inventory.Entities.InventoryType;
+using Quote = AgencyCardPro.Modules.Quotes.Entities.Quote;
+using QuoteLineItem = AgencyCardPro.Modules.Quotes.Entities.QuoteLineItem;
+using QuoteRateCard = AgencyCardPro.Modules.Quotes.Entities.QuoteRateCard;
+using QuoteStatus = AgencyCardPro.Modules.Quotes.Entities.QuoteStatus;
 using RateCard = AgencyCardPro.Modules.RateCards.Entities.RateCard;
 using RateSeason = AgencyCardPro.Modules.RateCards.Entities.RateSeason;
 using RoomRate = AgencyCardPro.Modules.RateCards.Entities.RoomRate;

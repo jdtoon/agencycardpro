@@ -1,13 +1,13 @@
-using AgencyCardPro.Data.Entities;
-using AgencyCardPro.Domain.Quotes;
-using AgencyCardPro.Events;
+using AgencyCardPro.Modules.Quotes.Entities;
+using AgencyCardPro.Modules.Quotes.Events;
+using AgencyCardPro.Modules.Quotes.Services;
+using AgencyCardPro.Modules.Quotes.Views;
 using AgencyCardPro.Services;
-using AgencyCardPro.Views;
 using Microsoft.AspNetCore.Mvc;
 using Swap.Htmx;
 using Swap.Htmx.State;
 
-namespace AgencyCardPro.Controllers;
+namespace AgencyCardPro.Modules.Quotes.Controllers;
 
 public class QuoteController : SwapController
 {
@@ -46,8 +46,8 @@ public class QuoteController : SwapController
         if (Request.Headers["HX-Target"].ToString() == "quote-list")
         {
             return SwapResponse()
-                .WithView("_QuoteList", pagination)
-                .WithTrigger(AppEvents.Quote.State.Changed)
+                .WithView(QuoteViews.Partials.QuoteList, pagination)
+                .WithTrigger(QuoteEvents.Quote.State.Changed)
                 .Build();
         }
         
@@ -66,7 +66,7 @@ public class QuoteController : SwapController
             Search = search,
             PageSize = pageSize
         };
-        return PartialView("_QuoteSearch", filter);
+        return PartialView(QuoteViews.Partials.QuoteSearch, filter);
     }
     
     [HttpGet]
@@ -81,7 +81,7 @@ public class QuoteController : SwapController
             Search = search,
             PageSize = pageSize
         };
-        return PartialView("_QuoteStatusTabs", filter);
+        return PartialView(QuoteViews.Partials.QuoteStatusTabs, filter);
     }
     
     [HttpGet]
@@ -98,7 +98,7 @@ public class QuoteController : SwapController
             PageSize = pageSize
         };
         var pagination = await _quoteService.GetPaginatedQuotesAsync(filter, page);
-        return PartialView("_QuotePagination", pagination);
+        return PartialView(QuoteViews.Partials.QuotePagination, pagination);
     }
 
     // ===== QUOTE BUILDER =====
@@ -195,7 +195,7 @@ public class QuoteController : SwapController
 
         // Return success toast without redirect - state is preserved
         return SwapResponse()
-            .WithTrigger(quoteId.HasValue ? AppEvents.Quote.Updated : AppEvents.Quote.Created)
+            .WithTrigger(quoteId.HasValue ? QuoteEvents.Quote.Updated : QuoteEvents.Quote.Created)
             .WithSuccessToast(quoteId.HasValue ? "Quote updated" : "Quote saved")
             .Build();
     }
@@ -285,8 +285,8 @@ public class QuoteController : SwapController
         ViewData["FilterModel"] = filter;
 
         return SwapResponse()
-            .WithView("_QuoteList", pagination)
-            .WithTrigger(AppEvents.Quote.Deleted)
+            .WithView(QuoteViews.Partials.QuoteList, pagination)
+            .WithTrigger(QuoteEvents.Quote.Deleted)
             .WithSuccessToast("Quote deleted")
             .Build();
     }

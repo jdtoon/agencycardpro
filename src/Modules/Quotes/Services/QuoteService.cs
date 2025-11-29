@@ -1,12 +1,12 @@
 using AgencyCardPro.Data;
-using AgencyCardPro.Data.Entities;
 using AgencyCardPro.Modules.Inventory.Entities;
+using AgencyCardPro.Modules.Quotes.Entities;
 using AgencyCardPro.Modules.RateCards.Entities;
 using AgencyCardPro.Modules.Settings.Entities;
 using AgencyCardPro.Services;
 using Microsoft.EntityFrameworkCore;
 
-namespace AgencyCardPro.Domain.Quotes;
+namespace AgencyCardPro.Modules.Quotes.Services;
 
 public interface IQuoteService
 {

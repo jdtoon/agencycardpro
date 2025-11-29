@@ -1,4 +1,5 @@
-@model AgencyCardPro.Data.Entities.QuoteLineItem
+@using AgencyCardPro.Modules.Inventory.Entities
+@model AgencyCardPro.Modules.Quotes.Entities.QuoteLineItem
 @{
     var index = Guid.NewGuid().ToString();
     var inventory = ViewBag.InventoryItems as List<InventoryItem>;

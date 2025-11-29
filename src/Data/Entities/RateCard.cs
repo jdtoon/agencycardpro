@@ -1,3 +1,5 @@
+using AgencyCardPro.Modules.Settings.Entities;
+
 namespace AgencyCardPro.Data.Entities;
 
 public enum RateCardStatus

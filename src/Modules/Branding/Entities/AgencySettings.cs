@@ -1,4 +1,4 @@
-namespace AgencyCardPro.Data.Entities;
+namespace AgencyCardPro.Modules.Branding.Entities;
 
 /// <summary>
 /// Singleton entity for agency branding and configuration.

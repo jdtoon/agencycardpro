@@ -1,14 +1,14 @@
 @model AgencyCardPro.Data.Entities.RateCard
 @{
-    var inventoryItems = ViewData["InventoryItems"] as List<AgencyCardPro.Data.Entities.InventoryItem> ?? new();
-    var mealPlans = ViewData["MealPlans"] as List<AgencyCardPro.Data.Entities.MealPlan> ?? new();
-    var currencies = ViewData["Currencies"] as List<AgencyCardPro.Data.Entities.Currency> ?? new();
+    var inventoryItems = ViewData["InventoryItems"] as List<InventoryItem> ?? new();
+    var mealPlans = ViewData["MealPlans"] as List<MealPlan> ?? new();
+    var currencies = ViewData["Currencies"] as List<Currency> ?? new();
     
     // Group items by type for cascading dropdown
     var itemsByType = inventoryItems.GroupBy(x => x.Type).ToDictionary(g => g.Key.ToString(), g => g.OrderBy(x => x.Name).ToList());
-    var hotels = itemsByType.ContainsKey("Hotel") ? itemsByType["Hotel"] : new List<AgencyCardPro.Data.Entities.InventoryItem>();
+    var hotels = itemsByType.ContainsKey("Hotel") ? itemsByType["Hotel"] : new List<InventoryItem>();
     
-    string GetTypeIcon(AgencyCardPro.Data.Entities.InventoryType type) => type switch
+    string GetTypeIcon(InventoryType type) => type switch
     {
         AgencyCardPro.Data.Entities.InventoryType.Hotel => "🏨",
         AgencyCardPro.Data.Entities.InventoryType.Flight => "✈️",

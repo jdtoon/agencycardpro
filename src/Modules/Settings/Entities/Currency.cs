@@ -1,4 +1,4 @@
-namespace AgencyCardPro.Data.Entities;
+namespace AgencyCardPro.Modules.Settings.Entities;
 
 public class Currency
 {

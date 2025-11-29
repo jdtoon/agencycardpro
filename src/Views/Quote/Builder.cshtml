@@ -3,9 +3,9 @@
 
 @{
     ViewData["Title"] = "Quote Builder";
-    var currencies = ViewData["Currencies"] as List<AgencyCardPro.Data.Entities.Currency> ?? new();
+    var currencies = ViewData["Currencies"] as List<Currency> ?? new();
     var quoteId = ViewData["QuoteId"] as int?;
-    var referenceNumber = ViewData["ReferenceNumber"] as string ?? AgencyCardPro.Data.Entities.Quote.GenerateReference();
+    var referenceNumber = ViewData["ReferenceNumber"] as string ?? Quote.GenerateReference();
 }
 
 <header>

@@ -1,16 +1,16 @@
-@model List<AgencyCardPro.Data.Entities.RateCategory>
+@model List<AgencyCardPro.Modules.Settings.Entities.RateCategory>
 
 @{
-    var currentType = (AgencyCardPro.Data.Entities.InventoryType)ViewData["CurrentType"]!;
+    var currentType = (InventoryType)ViewData["CurrentType"]!;
     var typeLabel = currentType switch
     {
-        AgencyCardPro.Data.Entities.InventoryType.Flight => "Fare Class",
-        AgencyCardPro.Data.Entities.InventoryType.Excursion => "Ticket Type",
-        AgencyCardPro.Data.Entities.InventoryType.Transfer => "Vehicle Type",
-        AgencyCardPro.Data.Entities.InventoryType.Visa => "Processing Type",
+        InventoryType.Flight => "Fare Class",
+        InventoryType.Excursion => "Ticket Type",
+        InventoryType.Transfer => "Vehicle Type",
+        InventoryType.Visa => "Processing Type",
         _ => "Category"
     };
-    var showCapacity = currentType == AgencyCardPro.Data.Entities.InventoryType.Transfer;
+    var showCapacity = currentType == InventoryType.Transfer;
 }
 
 @if (!Model.Any())

@@ -1,4 +1,6 @@
 using AgencyCardPro.Data.Entities;
+using AgencyCardPro.Modules.Branding.Entities;
+using AgencyCardPro.Modules.Settings.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace AgencyCardPro.Data;

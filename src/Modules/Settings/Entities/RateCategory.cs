@@ -1,4 +1,6 @@
-namespace AgencyCardPro.Data.Entities;
+using AgencyCardPro.Data.Entities;
+
+namespace AgencyCardPro.Modules.Settings.Entities;
 
 /// <summary>
 /// Unified rate category entity for non-hotel inventory types.

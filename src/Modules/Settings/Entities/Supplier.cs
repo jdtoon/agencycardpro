@@ -1,4 +1,6 @@
-namespace AgencyCardPro.Data.Entities;
+using AgencyCardPro.Data.Entities;
+
+namespace AgencyCardPro.Modules.Settings.Entities;
 
 public class Supplier
 {

@@ -1,18 +1,18 @@
 @model AgencyCardPro.Data.Entities.RateCard
 @{
     ViewData["Title"] = $"Rate Card: {Model.Name}";
-    var roomTypes = ViewData["RoomTypes"] as List<AgencyCardPro.Data.Entities.RoomType> ?? new();
-    var mealPlans = ViewData["MealPlans"] as List<AgencyCardPro.Data.Entities.MealPlan> ?? new();
-    var currencies = ViewData["Currencies"] as List<AgencyCardPro.Data.Entities.Currency> ?? new();
+    var roomTypes = ViewData["RoomTypes"] as List<RoomType> ?? new();
+    var mealPlans = ViewData["MealPlans"] as List<MealPlan> ?? new();
+    var currencies = ViewData["Currencies"] as List<Currency> ?? new();
     
-    var inventoryType = Model.InventoryItem?.Type ?? AgencyCardPro.Data.Entities.InventoryType.Other;
-    var isHotel = inventoryType == AgencyCardPro.Data.Entities.InventoryType.Hotel;
+    var inventoryType = Model.InventoryItem?.Type ?? InventoryType.Other;
+    var isHotel = inventoryType == InventoryType.Hotel;
     
     var statusClass = Model.Status switch
     {
-        AgencyCardPro.Data.Entities.RateCardStatus.Active => "status-active",
-        AgencyCardPro.Data.Entities.RateCardStatus.Draft => "status-draft",
-        AgencyCardPro.Data.Entities.RateCardStatus.Archived => "status-archived",
+        RateCardStatus.Active => "status-active",
+        RateCardStatus.Draft => "status-draft",
+        RateCardStatus.Archived => "status-archived",
         _ => "status-draft"
     };
     

@@ -1,6 +1,6 @@
 @model AgencyCardPro.Data.Entities.RateCard
 @{
-    var roomTypes = ViewData["RoomTypes"] as List<AgencyCardPro.Data.Entities.RoomType> ?? new();
+    var roomTypes = ViewData["RoomTypes"] as List<RoomType> ?? new();
     
     // Get all room rates to determine which rooms are included
     var allRates = Model.Seasons.SelectMany(s => s.Rates).ToList();

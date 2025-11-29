@@ -11,6 +11,7 @@
   <!-- Required for Swap.Htmx source generators to scan views -->
   <ItemGroup>
     <AdditionalFiles Include="Views\**\*.cshtml" />
+    <AdditionalFiles Include="Modules\**\Views\**\*.cshtml" />
   </ItemGroup>
 
   <!-- Exclude ALL generated files from being re-included (prevents duplicate definition errors) -->

@@ -24,13 +24,6 @@ public static partial class RateCardElements { }
 public static partial class QuoteElements { }
 
 /// <summary>
-/// Type-safe element ID constants for Settings views.
-/// Generated from id="..." attributes in Views/Settings/*.cshtml files.
-/// </summary>
-[SwapElementSource("Views/Settings")]
-public static partial class SettingsElements { }
-
-/// <summary>
 /// Type-safe element ID constants for Shared views (layout, etc).
 /// Generated from id="..." attributes in Views/Shared/*.cshtml files.
 /// </summary>

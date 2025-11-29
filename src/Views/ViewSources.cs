@@ -24,13 +24,6 @@ public static partial class RateCardViews { }
 public static partial class QuoteViews { }
 
 /// <summary>
-/// Type-safe view path constants for Settings views.
-/// Generated from Views/Settings/*.cshtml files.
-/// </summary>
-[SwapViewSource("Views/Settings")]
-public static partial class SettingsViews { }
-
-/// <summary>
 /// Type-safe view path constants for Home views.
 /// Generated from Views/Home/*.cshtml files.
 /// </summary>

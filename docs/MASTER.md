@@ -44,9 +44,25 @@
 ## Quick Reference
 
 ```
-Controllers → inherit SwapController
-Views → partials prefixed with _ (e.g., _Grid.cshtml)  
-Events → AppEvents.cs (generates AppEvents.Feature.Action)
-State → SwapState classes in Domain/[Feature]/
-CSS → wwwroot/css/ (base, layout, components, forms)
+Architecture  → Modular monolith (Modules/ folder)
+Controllers   → Modules/[Feature]/Controllers/ (inherit SwapController)
+Views         → Modules/[Feature]/Views/ (partials prefixed with _)
+Entities      → Modules/[Feature]/Entities/
+Services      → Modules/[Feature]/Services/
+Events        → Modules/[Feature]/Events/ ([Feature]Events.cs + [Feature]EventConfig.cs)
+Shared        → Views/Shared/, Services/, Infrastructure/
+CSS           → wwwroot/css/ (base, layout, components, forms)
+```
+
+### Module Structure
+Each module is self-contained:
+```
+Modules/[Feature]/
+├── Entities/           # EF Core entities
+├── Services/           # DTOs, services, SwapState
+├── Events/             # [Feature]Events.cs, [Feature]EventConfig.cs
+├── Controllers/        # Module controller(s)
+├── Views/              # Views, ViewSources.cs, ElementSources.cs
+├── [Feature]Module.cs  # DI registration
+└── [Feature]ViewLocationExpander.cs
 ```

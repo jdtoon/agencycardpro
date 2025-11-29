@@ -1,0 +1,293 @@
+@model QuotePdfViewModel
+
+<style>
+    .paper-elegant {
+        background: #FFFBF5 !important;
+        font-family: 'Georgia', 'Times New Roman', serif;
+    }
+    .paper-elegant .elegant-header {
+        text-align: center;
+        padding-bottom: 20px;
+        margin-bottom: 25px;
+        border-bottom: 1px solid #D4AF37;
+    }
+    .paper-elegant .elegant-agency {
+        font-size: 32px;
+        font-weight: 400;
+        color: #1a1a1a;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+    .paper-elegant .elegant-tagline {
+        font-size: 11px;
+        color: #D4AF37;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+    }
+    .paper-elegant .elegant-quote-box {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: linear-gradient(to right, #1a1a1a, #2d2d2d);
+        color: white;
+        padding: 20px 25px;
+        margin-bottom: 25px;
+    }
+    .paper-elegant .elegant-quote-title {
+        font-size: 14px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+    }
+    .paper-elegant .elegant-quote-ref {
+        font-size: 18px;
+        color: #D4AF37;
+        font-weight: 600;
+    }
+    .paper-elegant .elegant-client-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid #E8E0D5;
+        margin-bottom: 25px;
+        font-size: 12px;
+    }
+    .paper-elegant .elegant-client-label {
+        color: #8B7355;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    .paper-elegant .elegant-client-name {
+        font-weight: 600;
+        color: #1a1a1a;
+    }
+    .paper-elegant .elegant-property {
+        margin-bottom: 25px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #E8E0D5;
+    }
+    .paper-elegant .elegant-property:last-of-type {
+        border-bottom: none;
+    }
+    .paper-elegant .elegant-property-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 15px;
+    }
+    .paper-elegant .elegant-property-name {
+        font-size: 20px;
+        font-weight: 400;
+        color: #1a1a1a;
+        margin: 0 0 6px 0;
+        letter-spacing: 0.5px;
+    }
+    .paper-elegant .elegant-property-location {
+        font-size: 12px;
+        color: #8B7355;
+        font-style: italic;
+    }
+    .paper-elegant .elegant-stars {
+        color: #D4AF37;
+        font-size: 14px;
+        letter-spacing: 2px;
+    }
+    .paper-elegant .elegant-meta {
+        display: flex;
+        gap: 15px;
+        margin-top: 8px;
+        font-size: 11px;
+    }
+    .paper-elegant .elegant-meta-item {
+        color: #666;
+        padding: 4px 10px;
+        border: 1px solid #D4AF37;
+    }
+    .paper-elegant .elegant-rates-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 11px;
+    }
+    .paper-elegant .elegant-rates-table th {
+        background: #F5F0E8;
+        padding: 10px 12px;
+        text-align: center;
+        font-weight: 600;
+        color: #1a1a1a;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 10px;
+        border-bottom: 2px solid #D4AF37;
+    }
+    .paper-elegant .elegant-rates-table th:first-child {
+        text-align: left;
+    }
+    .paper-elegant .elegant-rates-table td {
+        padding: 12px;
+        border-bottom: 1px solid #E8E0D5;
+        text-align: center;
+    }
+    .paper-elegant .elegant-rates-table td:first-child {
+        text-align: left;
+    }
+    .paper-elegant .elegant-season-name {
+        font-weight: 600;
+        color: #1a1a1a;
+    }
+    .paper-elegant .elegant-season-dates {
+        font-size: 10px;
+        color: #8B7355;
+        font-style: italic;
+    }
+    .paper-elegant .elegant-rate-value {
+        font-weight: 600;
+        color: #1a1a1a;
+    }
+    .paper-elegant .elegant-notes {
+        background: #F5F0E8;
+        padding: 15px 20px;
+        margin-top: 20px;
+        border-left: 3px solid #D4AF37;
+        font-style: italic;
+        font-size: 11px;
+    }
+    .paper-elegant .elegant-footer {
+        margin-top: 30px;
+        text-align: center;
+        padding-top: 20px;
+        border-top: 1px solid #D4AF37;
+    }
+    .paper-elegant .elegant-footer-text {
+        font-size: 10px;
+        color: #8B7355;
+        letter-spacing: 1px;
+    }
+</style>
+
+<div class="elegant-header">
+    <div class="elegant-agency">@Model.AgencyName</div>
+    <div class="elegant-tagline">Travel Excellence</div>
+</div>
+
+<div class="elegant-quote-box">
+    <div class="elegant-quote-title">Rate Quotation</div>
+    <div class="elegant-quote-ref">@Model.ReferenceNumber</div>
+</div>
+
+<div class="elegant-client-row">
+    <span class="elegant-client-label">Prepared For</span>
+    <span class="elegant-client-name">@Model.ClientName</span>
+    <span class="elegant-client-label">Date</span>
+    <span>@Model.CreatedAt.ToString("dd MMMM yyyy")</span>
+</div>
+
+@foreach (var group in Model.InventoryGroups)
+{
+    @foreach (var item in group.Items)
+    {
+        <div class="elegant-property">
+            <div class="elegant-property-header">
+                <div>
+                    <h3 class="elegant-property-name">@item.Name</h3>
+                    @if (!string.IsNullOrEmpty(item.Destination))
+                    {
+                        <div class="elegant-property-location">@item.Destination</div>
+                    }
+                    <div class="elegant-meta">
+                        <span class="elegant-meta-item">@item.Type</span>
+                        @if (Model.ShowMealPlan && !string.IsNullOrEmpty(item.MealPlan))
+                        {
+                            <span class="elegant-meta-item">@item.MealPlan</span>
+                        }
+                    </div>
+                </div>
+                @if (item.Rating.HasValue)
+                {
+                    <div class="elegant-stars">@item.StarsDisplay</div>
+                }
+            </div>
+
+            @if (item.Type == InventoryType.Hotel && item.Seasons.Any() && item.RoomTypes.Any())
+            {
+                <table class="elegant-rates-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 35%;">Season</th>
+                            @foreach (var roomType in item.RoomTypes)
+                            {
+                                <th>@roomType.Code</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var season in item.Seasons)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="elegant-season-name">@season.Name</div>
+                                    <div class="elegant-season-dates">@season.DateRange</div>
+                                </td>
+                                @foreach (var roomType in item.RoomTypes)
+                                {
+                                    var rate = season.Rates.FirstOrDefault(r => r.RoomTypeId == roomType.Id);
+                                    <td class="elegant-rate-value">
+                                        @(rate != null ? Model.FormatPrice(rate.SellingPrice) : "—")
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else if (item.Categories.Any())
+            {
+                <table class="elegant-rates-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 40%;">Category</th>
+                            @foreach (var season in item.Seasons)
+                            {
+                                <th>@season.Name</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var category in item.Categories)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="elegant-season-name">@category.Name</div>
+                                </td>
+                                @foreach (var seasonRate in category.SeasonRates)
+                                {
+                                    <td class="elegant-rate-value">
+                                        @(seasonRate.SellingPrice > 0 ? Model.FormatPrice(seasonRate.SellingPrice) : "—")
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    }
+}
+
+@if (!string.IsNullOrEmpty(Model.Notes))
+{
+    <div class="elegant-notes">
+        <strong>Notes:</strong> @Model.Notes
+    </div>
+}
+
+<div class="elegant-footer">
+    <div class="elegant-footer-text">
+        All rates in @Model.CurrencyCode per room/person per night • @Model.MarkupPercentage% service fee included
+    </div>
+    @if (Model.ShowFooter)
+    {
+        <div class="elegant-footer-text" style="margin-top: 8px;">
+            @(Model.AgencyFooterText ?? "Terms & Conditions Apply. Rates are subject to availability.")
+        </div>
+    }
+</div>

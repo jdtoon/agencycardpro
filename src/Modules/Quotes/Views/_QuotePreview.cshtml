@@ -1,6 +1,13 @@
 @model QuotePdfViewModel
 
-<div class="paper">
+@{
+    var isModern = Model.TemplateLayout == "modern";
+    var isElegant = Model.TemplateLayout == "elegant";
+    var isExecutive = Model.TemplateLayout == "executive";
+    var isSpecialTemplate = isModern || isElegant || isExecutive;
+}
+
+<div class="paper @(isModern ? "paper-modern" : "") @(isElegant ? "paper-elegant" : "") @(isExecutive ? "paper-executive" : "")">
     @if (!Model.HasContent)
     {
         <div style="text-align: center; color: #999; padding: 4rem;">
@@ -8,6 +15,18 @@
             <h3 style="margin-bottom: 0.5rem; color: var(--text);">Select Rate Cards</h3>
             <p>Choose one or more rate cards from the left panel to generate a quote preview.</p>
         </div>
+    }
+    else if (isModern)
+    {
+        @await Html.PartialAsync("_QuotePreviewModern", Model)
+    }
+    else if (isElegant)
+    {
+        @await Html.PartialAsync("_QuotePreviewElegant", Model)
+    }
+    else if (isExecutive)
+    {
+        @await Html.PartialAsync("_QuotePreviewExecutive", Model)
     }
     else
     {
@@ -297,5 +316,3 @@
         }
     }
 </div>
-
-

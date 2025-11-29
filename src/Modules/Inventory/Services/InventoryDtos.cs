@@ -9,6 +9,7 @@ public class InventoryItemDto
     public decimal BaseCost { get; set; }
     public string? ImageUrl { get; set; }
     public string Type { get; set; } = string.Empty;
+    public int? Rating { get; set; }  // 1-5 stars for hotels
 }
 
 public class InventoryFilterDto

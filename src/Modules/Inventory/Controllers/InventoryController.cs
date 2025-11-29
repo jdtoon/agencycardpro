@@ -117,7 +117,8 @@ public class InventoryController : SwapController
             Supplier = item.Supplier,
             BaseCost = item.BaseCost,
             ImageUrl = item.ImageUrl,
-            Type = item.Type.ToString()
+            Type = item.Type.ToString(),
+            Rating = item.Rating
         };
 
         return SwapView(InventoryViews.Partials.EditModal, dto);

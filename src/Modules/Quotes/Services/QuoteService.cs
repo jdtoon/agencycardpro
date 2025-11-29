@@ -17,6 +17,7 @@ public interface IQuoteService
     Task<List<RateCardSelectorDto>> GetRateCardsForSelectorAsync(string? type = null, string? search = null);
     Task<QuotePdfViewModel> BuildPreviewViewModelAsync(QuoteConfigDto config);
     Task<Quote> SaveQuoteAsync(QuoteConfigDto config, int? quoteId = null, string? referenceNumber = null);
+    Task<Quote> UpdateStatusAsync(int id, QuoteStatus status);
     Task DeleteQuoteAsync(int id);
     Task<List<Currency>> GetActiveCurrenciesAsync();
 }
@@ -304,6 +305,18 @@ public class QuoteService : IQuoteService
         
         _db.Quotes.Remove(quote);
         await _db.SaveChangesAsync();
+    }
+
+    public async Task<Quote> UpdateStatusAsync(int id, QuoteStatus status)
+    {
+        var quote = await _db.Quotes.FindAsync(id)
+            ?? throw new InvalidOperationException($"Quote {id} not found");
+        
+        quote.Status = status;
+        quote.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+        
+        return quote;
     }
 
     public async Task<List<Currency>> GetActiveCurrenciesAsync()

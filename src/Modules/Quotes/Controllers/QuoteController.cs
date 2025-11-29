@@ -296,4 +296,40 @@ public class QuoteController : SwapController
             .WithSuccessToast("Quote deleted")
             .Build();
     }
+
+    // ===== UPDATE STATUS =====
+
+    [HttpPost]
+    public async Task<IActionResult> UpdateStatus(
+        int id,
+        [FromForm] string newStatus,
+        [FromQuery] string? status = null,
+        [FromQuery] string? search = null,
+        [FromQuery] int pageSize = 10,
+        [FromQuery] int page = 1)
+    {
+        if (!Enum.TryParse<QuoteStatus>(newStatus, out var parsedStatus))
+        {
+            return SwapResponse().WithErrorToast("Invalid status").Build();
+        }
+
+        await _quoteService.UpdateStatusAsync(id, parsedStatus);
+
+        // Refresh the list after status change
+        var filter = new QuoteFilterDto
+        {
+            Status = status,
+            Search = search,
+            PageSize = pageSize
+        };
+        
+        var pagination = await _quoteService.GetPaginatedQuotesAsync(filter, page);
+        ViewData["FilterModel"] = filter;
+
+        return SwapResponse()
+            .WithView(QuoteViews.Partials.QuoteList, pagination)
+            .WithTrigger(QuoteEvents.Quote.State.Changed)
+            .WithSuccessToast($"Quote status updated to {parsedStatus}")
+            .Build();
+    }
 }

@@ -1,5 +1,9 @@
 @model InventoryItemDto
 
+@{
+    var isHotel = Model.Type == "Hotel";
+}
+
 <div class="modal-overlay" style="display: flex;" id="edit-modal">
     <div class="modal">
         <div class="modal-header">
@@ -17,11 +21,24 @@
 
                 <div class="form-group">
                     <label class="form-label">Type</label>
-                    <select name="Type" class="form-input">
+                    <select name="Type" class="form-input"
+                            onchange="document.getElementById('edit-rating-group').style.display = this.value === 'Hotel' ? 'block' : 'none'">
                         @foreach (var type in Enum.GetValues<InventoryType>())
                         {
                             <option value="@type" selected="@(Model.Type == type.ToString())">@type</option>
                         }
+                    </select>
+                </div>
+
+                <div class="form-group" id="edit-rating-group" style="display: @(isHotel ? "block" : "none");">
+                    <label class="form-label">Star Rating</label>
+                    <select name="Rating" class="form-input">
+                        <option value="" selected="@(Model.Rating == null)">Not Rated</option>
+                        <option value="1" selected="@(Model.Rating == 1)">⭐ 1 Star</option>
+                        <option value="2" selected="@(Model.Rating == 2)">⭐⭐ 2 Stars</option>
+                        <option value="3" selected="@(Model.Rating == 3)">⭐⭐⭐ 3 Stars</option>
+                        <option value="4" selected="@(Model.Rating == 4)">⭐⭐⭐⭐ 4 Stars</option>
+                        <option value="5" selected="@(Model.Rating == 5)">⭐⭐⭐⭐⭐ 5 Stars</option>
                     </select>
                 </div>
 

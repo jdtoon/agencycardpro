@@ -86,6 +86,7 @@ public class InventoryService : IInventoryService
         item.Description = dto.Description;
         item.Supplier = dto.Supplier;
         item.BaseCost = dto.BaseCost;
+        item.Rating = dto.Rating;
         
         if (Enum.TryParse<InventoryType>(dto.Type, out var parsedType))
         {

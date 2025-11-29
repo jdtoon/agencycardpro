@@ -82,7 +82,18 @@
                             <div style="font-size: 0.75rem; color: #6B7280;">@quote.CreatedAt.ToString("HH:mm")</div>
                         </td>
                         <td>
-                            <span class="badge @quote.StatusBadgeClass">@quote.Status</span>
+                            <select class="form-input" 
+                                    style="width: auto; padding: 0.25rem 0.5rem; font-size: 0.75rem; min-width: 100px;"
+                                    hx-post="@Url.Action("UpdateStatus", new { id = quote.Id })"
+                                    hx-target="#quote-list"
+                                    hx-swap="outerHTML"
+                                    hx-include="#quote-status, #quote-search-value, #quote-page-size, #quote-page"
+                                    name="newStatus">
+                                @foreach (QuoteStatus statusOption in Enum.GetValues(typeof(QuoteStatus)))
+                                {
+                                    <option value="@statusOption" selected="@(quote.Status == statusOption)">@statusOption</option>
+                                }
+                            </select>
                         </td>
                         <td style="text-align: right;">
                             <a hx-get="@Url.Action("Builder", new { id = quote.Id })" 

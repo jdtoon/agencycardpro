@@ -315,11 +315,12 @@ public class RateCardController : SwapController
     [HttpPost]
     public async Task<IActionResult> Duplicate(int id)
     {
-        await _rateCardService.DuplicateAsync(id);
+        var newRateCard = await _rateCardService.DuplicateAsync(id);
 
         return SwapResponse()
             .WithTrigger(RateCardEvents.Ratecard.Created)
             .WithSuccessToast("Rate card duplicated!")
+            .WithRedirect($"/RateCard/Edit/{newRateCard.Id}")
             .Build();
     }
 

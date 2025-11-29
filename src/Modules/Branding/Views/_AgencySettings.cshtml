@@ -1,7 +1,7 @@
 @model AgencyCardPro.Modules.Branding.Entities.AgencySettings
 
 <div class="agency-settings-form">
-    <form hx-post="@Url.Action("SaveAgencySettings")"
+    <form hx-post="@Url.Action("SaveAgencySettings", "Branding")"
           hx-swap="none"
           hx-indicator=".save-indicator">
         
@@ -234,7 +234,7 @@
 
 <script>
     // Reload theme CSS when agency settings are saved (no page reload!)
-    document.body.addEventListener('settings.agency.updated', function() {
+    document.body.addEventListener('branding.agency.updated', function() {
         // Find and reload the theme stylesheet
         var themeLink = document.querySelector('link[href*="/branding/theme.css"]');
         if (themeLink) {

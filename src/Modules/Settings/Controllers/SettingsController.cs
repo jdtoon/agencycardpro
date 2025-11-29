@@ -1,6 +1,5 @@
 using AgencyCardPro.Data;
 using AgencyCardPro.Data.Entities;
-using AgencyCardPro.Modules.Branding.Entities;
 using AgencyCardPro.Modules.Settings.Entities;
 using AgencyCardPro.Modules.Settings.Events;
 using AgencyCardPro.Modules.Settings.Views;
@@ -686,59 +685,5 @@ public class SettingsController : SwapController
 
         await _context.SaveChangesAsync();
         return Ok();
-    }
-    
-    // ===== AGENCY SETTINGS =====
-    
-    [HttpGet]
-    public async Task<IActionResult> AgencySettings()
-    {
-        // Get or create the singleton agency settings
-        var settings = await _context.AgencySettings.FirstOrDefaultAsync();
-        if (settings == null)
-        {
-            settings = new AgencySettings();
-            _context.AgencySettings.Add(settings);
-            await _context.SaveChangesAsync();
-        }
-        
-        return PartialView(SettingsViews.Partials.AgencySettings, settings);
-    }
-    
-    [HttpPost]
-    public async Task<IActionResult> SaveAgencySettings(AgencySettings model)
-    {
-        if (string.IsNullOrWhiteSpace(model.AgencyName))
-        {
-            return SwapResponse()
-                .WithErrorToast("Agency name is required")
-                .Build();
-        }
-        
-        var settings = await _context.AgencySettings.FirstOrDefaultAsync();
-        if (settings == null)
-        {
-            settings = new AgencySettings();
-            _context.AgencySettings.Add(settings);
-        }
-        
-        // Update properties
-        settings.AgencyName = model.AgencyName;
-        settings.LogoUrl = model.LogoUrl;
-        settings.Address = model.Address;
-        settings.Phone = model.Phone;
-        settings.Email = model.Email;
-        settings.Website = model.Website;
-        settings.PrimaryColor = model.PrimaryColor ?? "#10B981";
-        settings.SecondaryColor = model.SecondaryColor ?? "#064E3B";
-        settings.PdfFooterText = model.PdfFooterText;
-        settings.UpdatedAt = DateTime.UtcNow;
-        
-        await _context.SaveChangesAsync();
-        
-        return SwapResponse()
-            .WithTrigger(SettingsEvents.Agency.Updated)
-            .WithSuccessToast("Agency settings saved")
-            .Build();
     }
 }

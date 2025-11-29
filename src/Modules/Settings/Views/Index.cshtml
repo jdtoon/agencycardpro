@@ -80,8 +80,8 @@
             {
                 case "agency":
                     <div id="agency-settings"
-                         hx-get="@Url.Action("AgencySettings")"
-                         hx-trigger="load, settings.agency.updated from:body"
+                         hx-get="@Url.Action("AgencySettings", "Branding")"
+                         hx-trigger="load, branding.agency.updated from:body"
                          hx-swap="innerHTML">
                         <div class="loading-placeholder">Loading...</div>
                     </div>

@@ -37,7 +37,4 @@ public static partial class SettingsEvents
     public const string Ratecategory_Created = "ratecategory.created";
     public const string Ratecategory_Updated = "ratecategory.updated";
     public const string Ratecategory_Deleted = "ratecategory.deleted";
-    
-    // Agency Settings
-    public const string Agency_Updated = "agency.updated";
 }

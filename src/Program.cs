@@ -104,6 +104,11 @@ builder.Services.AddControllersWithViews(options =>
     
     // === MODULE: Branding ===
     BrandingModule.ConfigureBrandingMvc(options);
+}).AddRazorOptions(options =>
+{
+    // === MODULE: Views ===
+    BrandingModule.ConfigureBrandingViews(options);
+    SettingsModule.ConfigureSettingsViews(options);
 });
 builder.Services.AddSwapHtmx(options =>
 {
@@ -111,6 +116,7 @@ builder.Services.AddSwapHtmx(options =>
     options.AddConfig<AgencyCardPro.Events.RateCardEventConfig>();
     options.AddConfig<AgencyCardPro.Events.QuoteEventConfig>();
     options.AddConfig<AgencyCardPro.Modules.Settings.Events.SettingsEventConfig>();
+    options.AddConfig<AgencyCardPro.Modules.Branding.Events.BrandingEventConfig>();
 });
 
 var app = builder.Build();

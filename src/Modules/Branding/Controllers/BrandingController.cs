@@ -1,13 +1,17 @@
 using AgencyCardPro.Data;
+using AgencyCardPro.Modules.Branding.Entities;
+using AgencyCardPro.Modules.Branding.Events;
+using AgencyCardPro.Modules.Branding.Views;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Swap.Htmx;
 
 namespace AgencyCardPro.Modules.Branding.Controllers;
 
 /// <summary>
-/// Controller for dynamic branding assets (CSS, logo, etc.)
+/// Controller for dynamic branding assets (CSS, logo, etc.) and agency settings management.
 /// </summary>
-public class BrandingController : Controller
+public class BrandingController : SwapController
 {
     private readonly AppDbContext _context;
     
@@ -15,6 +19,59 @@ public class BrandingController : Controller
     {
         _context = context;
     }
+    
+    // ===== AGENCY SETTINGS =====
+    
+    [HttpGet]
+    public async Task<IActionResult> AgencySettings()
+    {
+        // Get or create the singleton agency settings
+        var settings = await _context.AgencySettings.FirstOrDefaultAsync();
+        if (settings == null)
+        {
+            settings = new AgencySettings();
+            _context.AgencySettings.Add(settings);
+            await _context.SaveChangesAsync();
+        }
+        
+        return PartialView(BrandingViews.Partials.AgencySettings, settings);
+    }
+    
+    [HttpPost]
+    public async Task<IActionResult> SaveAgencySettings(AgencySettings model)
+    {
+        if (string.IsNullOrWhiteSpace(model.AgencyName))
+        {
+            return SwapResponse()
+                .WithErrorToast("Agency name is required")
+                .Build();
+        }
+        
+        var settings = await _context.AgencySettings.FirstOrDefaultAsync();
+        if (settings == null)
+        {
+            settings = new AgencySettings();
+            _context.AgencySettings.Add(settings);
+        }
+        
+        // Update properties
+        settings.AgencyName = model.AgencyName;
+        settings.LogoUrl = model.LogoUrl;
+        settings.Address = model.Address;
+        settings.Phone = model.Phone;
+        settings.Email = model.Email;
+        settings.Website = model.Website;
+        settings.PrimaryColor = model.PrimaryColor ?? "#10B981";
+        settings.SecondaryColor = model.SecondaryColor ?? "#064E3B";
+        settings.PdfFooterText = model.PdfFooterText;
+        settings.UpdatedAt = DateTime.UtcNow;
+        
+        await _context.SaveChangesAsync();
+        
+        return SwapEvent(BrandingEvents.Agency.Updated).Build();
+    }
+    
+    // ===== BRANDING ASSETS =====
     
     /// <summary>
     /// Returns dynamic CSS variables based on agency settings.

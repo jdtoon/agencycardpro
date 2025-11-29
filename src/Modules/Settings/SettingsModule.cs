@@ -6,7 +6,6 @@ namespace AgencyCardPro.Modules.Settings;
 /// <summary>
 /// Module registration for Settings (Master Data) functionality.
 /// Handles: Room Types, Meal Plans, Currencies, Destinations, Suppliers, Rate Categories.
-/// Also includes Agency Settings UI (though AgencySettings entity is in Branding module).
 /// </summary>
 public static class SettingsModule
 {
@@ -16,13 +15,14 @@ public static class SettingsModule
     public static IServiceCollection AddSettingsModule(this IServiceCollection services)
     {
         services.AddScoped<ISettingsService, SettingsService>();
-        
-        // Register view location expander for module views
-        services.Configure<RazorViewEngineOptions>(options =>
-        {
-            options.ViewLocationExpanders.Add(new SettingsViewLocationExpander());
-        });
-        
         return services;
+    }
+    
+    /// <summary>
+    /// Configures Razor view engine to find Settings module views.
+    /// </summary>
+    public static void ConfigureSettingsViews(RazorViewEngineOptions options)
+    {
+        options.ViewLocationExpanders.Add(new SettingsViewLocationExpander());
     }
 }

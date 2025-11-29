@@ -1,4 +1,3 @@
-@model DashboardViewModel
 @{
     ViewData["Title"] = "Dashboard";
 }
@@ -26,256 +25,58 @@
         </div>
     </div>
 
-    <!-- Main Stats Cards -->
-    <div class="stats-grid">
-        <div class="stat-card stat-card-primary">
-            <div class="stat-icon">📋</div>
-            <div class="stat-content">
-                <div class="stat-value">@Model.ActiveRateCards</div>
-                <div class="stat-label">Active Rate Cards</div>
-                <div class="stat-detail">@Model.DraftRateCards draft, @Model.ArchivedRateCards archived</div>
-            </div>
-        </div>
-        
-        <div class="stat-card stat-card-success">
-            <div class="stat-icon">📄</div>
-            <div class="stat-content">
-                <div class="stat-value">@Model.TotalQuotes</div>
-                <div class="stat-label">Total Quotes</div>
-                <div class="stat-detail">@Model.AcceptedQuotes accepted, @Model.SentQuotes sent</div>
-            </div>
-        </div>
-        
-        <div class="stat-card stat-card-info">
-            <div class="stat-icon">📈</div>
-            <div class="stat-content">
-                <div class="stat-value">@Model.QuotesThisMonth</div>
-                <div class="stat-label">Quotes This Month</div>
-                <div class="stat-detail">
-                    @if (Model.QuoteTrendPercentage != 0)
-                    {
-                        <span class="trend trend-@Model.QuoteTrendDirection">
-                            @(Model.QuoteTrendDirection == "up" ? "↑" : "↓") @Math.Abs(Model.QuoteTrendPercentage).ToString("0")%
-                        </span>
-                        <text> vs last month</text>
-                    }
-                    else
-                    {
-                        <text>Same as last month</text>
-                    }
-                </div>
-            </div>
-        </div>
-        
-        <div class="stat-card stat-card-warning">
-            <div class="stat-icon">🏨</div>
-            <div class="stat-content">
-                <div class="stat-value">@Model.TotalInventory</div>
-                <div class="stat-label">Inventory Items</div>
-                <div class="stat-detail">@Model.TotalHotels hotels, @Model.TotalFlights flights, @(Model.TotalExcursions + Model.TotalTransfers + Model.TotalVisas) other</div>
-            </div>
+    <!-- Stats Cards - loads independently -->
+    <div id="dashboard-stats"
+         hx-get="@Url.Action("Stats")"
+         hx-trigger="load"
+         hx-swap="innerHTML">
+        <div class="stats-grid">
+            <div class="stat-card skeleton"></div>
+            <div class="stat-card skeleton"></div>
+            <div class="stat-card skeleton"></div>
+            <div class="stat-card skeleton"></div>
         </div>
     </div>
 
-    <!-- Alerts Section -->
-    @if (Model.TotalAlerts > 0)
-    {
-        <div class="dashboard-section">
-            <div class="section-header">
-                <h2 class="section-title">⚠️ Needs Attention (@Model.TotalAlerts)</h2>
-            </div>
-            <div class="alerts-grid">
-                @foreach (var alert in Model.ExpiredActiveRateCards)
-                {
-                    <div class="alert-card alert-danger">
-                        <div class="alert-icon">⚠️</div>
-                        <div class="alert-content">
-                            <div class="alert-title">@alert.Name</div>
-                            <div class="alert-subtitle">@alert.InventoryName</div>
-                            <div class="alert-message">Expired @Math.Abs(alert.DaysUntilExpiry) days ago - still active!</div>
-                        </div>
-                        <a hx-get="@Url.Action("Edit", "RateCard", new { id = alert.Id })" 
-                           hx-target=".main-content" 
-                           hx-push-url="true"
-                           class="btn btn-sm btn-outline">View</a>
-                    </div>
-                }
-                @foreach (var alert in Model.ExpiringRateCards)
-                {
-                    <div class="alert-card @(alert.DaysUntilExpiry <= 7 ? "alert-warning" : "alert-info")">
-                        <div class="alert-icon">⏰</div>
-                        <div class="alert-content">
-                            <div class="alert-title">@alert.Name</div>
-                            <div class="alert-subtitle">@alert.InventoryName</div>
-                            <div class="alert-message">Expires in @alert.DaysUntilExpiry days (@alert.ValidTo?.ToString("dd MMM"))</div>
-                        </div>
-                        <a hx-get="@Url.Action("Edit", "RateCard", new { id = alert.Id })" 
-                           hx-target=".main-content" 
-                           hx-push-url="true"
-                           class="btn btn-sm btn-outline">View</a>
-                    </div>
-                }
-                @foreach (var alert in Model.DraftRateCardsNeedingAttention.Take(3))
-                {
-                    <div class="alert-card alert-secondary">
-                        <div class="alert-icon">📝</div>
-                        <div class="alert-content">
-                            <div class="alert-title">@alert.Name</div>
-                            <div class="alert-subtitle">@alert.InventoryName</div>
-                            <div class="alert-message">Draft - last updated @alert.UpdatedAt.ToString("dd MMM")</div>
-                        </div>
-                        <a hx-get="@Url.Action("Edit", "RateCard", new { id = alert.Id })" 
-                           hx-target=".main-content" 
-                           hx-push-url="true"
-                           class="btn btn-sm btn-outline">Edit</a>
-                    </div>
-                }
-            </div>
-        </div>
-    }
+    <!-- Alerts Section - loads independently -->
+    <div id="dashboard-alerts"
+         hx-get="@Url.Action("Alerts")"
+         hx-trigger="load"
+         hx-swap="innerHTML">
+    </div>
 
     <!-- Two Column Layout -->
     <div class="dashboard-columns">
         <!-- Left Column -->
         <div class="dashboard-column">
-            <!-- Recent Rate Cards -->
-            <div class="dashboard-section">
-                <div class="section-header">
-                    <h2 class="section-title">Recent Rate Cards</h2>
-                    <a hx-get="@Url.Action("Index", "RateCard")" 
-                       hx-target=".main-content" 
-                       hx-push-url="true"
-                       class="section-link">View All →</a>
-                </div>
-                <div class="activity-list">
-                    @if (Model.RecentRateCards.Any())
-                    {
-                        @foreach (var rc in Model.RecentRateCards)
-                        {
-                            <a hx-get="@Url.Action("Edit", "RateCard", new { id = rc.Id })" 
-                               hx-target=".main-content" 
-                               hx-push-url="true"
-                               class="activity-item">
-                                <div class="activity-icon">@rc.TypeIcon</div>
-                                <div class="activity-content">
-                                    <div class="activity-title">@rc.Name</div>
-                                    <div class="activity-subtitle">@rc.InventoryName</div>
-                                </div>
-                                <div class="activity-meta">
-                                    <span class="badge @rc.StatusBadgeClass">@rc.Status</span>
-                                    <span class="activity-time">@rc.UpdatedAt.ToString("dd MMM")</span>
-                                </div>
-                            </a>
-                        }
-                    }
-                    else
-                    {
-                        <div class="empty-state-small">
-                            <p>No rate cards yet</p>
-                            <a hx-get="@Url.Action("Index", "RateCard")" 
-                               hx-target=".main-content" 
-                               hx-push-url="true"
-                               class="btn btn-sm btn-primary">Create Rate Card</a>
-                        </div>
-                    }
-                </div>
+            <!-- Recent Rate Cards - loads independently -->
+            <div id="dashboard-recent-ratecards"
+                 hx-get="@Url.Action("RecentRateCards")"
+                 hx-trigger="load"
+                 hx-swap="innerHTML">
+                <div class="dashboard-section skeleton-section"></div>
             </div>
 
-            <!-- Top Hotels -->
-            <div class="dashboard-section">
-                <div class="section-header">
-                    <h2 class="section-title">Top Hotels</h2>
-                    <a hx-get="@Url.Action("Index", "Inventory", new { type = "Hotel" })" 
-                       hx-target=".main-content" 
-                       hx-push-url="true"
-                       class="section-link">View All →</a>
-                </div>
-                <div class="activity-list">
-                    @if (Model.TopHotels.Any())
-                    {
-                        @foreach (var hotel in Model.TopHotels)
-                        {
-                            <a hx-get="@Url.Action("Index", "RateCard", new { type = "Hotel", itemId = hotel.Id })" 
-                               hx-target=".main-content" 
-                               hx-push-url="true"
-                               class="activity-item">
-                                <div class="activity-icon">🏨</div>
-                                <div class="activity-content">
-                                    <div class="activity-title">
-                                        @hotel.Name
-                                        @if (!string.IsNullOrEmpty(hotel.StarsDisplay))
-                                        {
-                                            <span class="hotel-stars">@hotel.StarsDisplay</span>
-                                        }
-                                    </div>
-                                    <div class="activity-subtitle">@hotel.DestinationName</div>
-                                </div>
-                                <div class="activity-meta">
-                                    <span class="rate-card-count">@hotel.ActiveRateCards active</span>
-                                </div>
-                            </a>
-                        }
-                    }
-                    else
-                    {
-                        <div class="empty-state-small">
-                            <p>No hotels yet</p>
-                            <a hx-get="@Url.Action("Index", "Inventory")" 
-                               hx-target=".main-content" 
-                               hx-push-url="true"
-                               class="btn btn-sm btn-primary">Add Hotel</a>
-                        </div>
-                    }
-                </div>
+            <!-- Top Hotels - loads independently -->
+            <div id="dashboard-top-hotels"
+                 hx-get="@Url.Action("TopHotels")"
+                 hx-trigger="load"
+                 hx-swap="innerHTML">
+                <div class="dashboard-section skeleton-section"></div>
             </div>
         </div>
 
         <!-- Right Column -->
         <div class="dashboard-column">
-            <!-- Recent Quotes -->
-            <div class="dashboard-section">
-                <div class="section-header">
-                    <h2 class="section-title">Recent Quotes</h2>
-                    <a hx-get="@Url.Action("Index", "Quote")" 
-                       hx-target=".main-content" 
-                       hx-push-url="true"
-                       class="section-link">View All →</a>
-                </div>
-                <div class="activity-list">
-                    @if (Model.RecentQuotes.Any())
-                    {
-                        @foreach (var quote in Model.RecentQuotes)
-                        {
-                            <a hx-get="@Url.Action("Builder", "Quote", new { id = quote.Id })" 
-                               hx-target=".main-content" 
-                               hx-push-url="true"
-                               class="activity-item">
-                                <div class="activity-icon">📄</div>
-                                <div class="activity-content">
-                                    <div class="activity-title">@quote.ReferenceNumber</div>
-                                    <div class="activity-subtitle">@quote.ClientName</div>
-                                </div>
-                                <div class="activity-meta">
-                                    <span class="badge @quote.StatusBadgeClass">@quote.Status</span>
-                                    <span class="activity-time">@quote.UpdatedAt.ToString("dd MMM")</span>
-                                </div>
-                            </a>
-                        }
-                    }
-                    else
-                    {
-                        <div class="empty-state-small">
-                            <p>No quotes yet</p>
-                            <a hx-get="@Url.Action("Builder", "Quote")" 
-                               hx-target=".main-content" 
-                               hx-push-url="true"
-                               class="btn btn-sm btn-primary">Create Quote</a>
-                        </div>
-                    }
-                </div>
+            <!-- Recent Quotes - loads independently -->
+            <div id="dashboard-recent-quotes"
+                 hx-get="@Url.Action("RecentQuotes")"
+                 hx-trigger="load"
+                 hx-swap="innerHTML">
+                <div class="dashboard-section skeleton-section"></div>
             </div>
 
-            <!-- Quick Actions -->
+            <!-- Quick Actions (static, no loading needed) -->
             <div class="dashboard-section">
                 <div class="section-header">
                     <h2 class="section-title">Quick Actions</h2>
@@ -312,38 +113,12 @@
                 </div>
             </div>
 
-            <!-- Stats Summary -->
-            <div class="dashboard-section">
-                <div class="section-header">
-                    <h2 class="section-title">Inventory Breakdown</h2>
-                </div>
-                <div class="inventory-breakdown">
-                    <div class="breakdown-item">
-                        <span class="breakdown-icon">🏨</span>
-                        <span class="breakdown-label">Hotels</span>
-                        <span class="breakdown-value">@Model.TotalHotels</span>
-                    </div>
-                    <div class="breakdown-item">
-                        <span class="breakdown-icon">✈️</span>
-                        <span class="breakdown-label">Flights</span>
-                        <span class="breakdown-value">@Model.TotalFlights</span>
-                    </div>
-                    <div class="breakdown-item">
-                        <span class="breakdown-icon">🎯</span>
-                        <span class="breakdown-label">Excursions</span>
-                        <span class="breakdown-value">@Model.TotalExcursions</span>
-                    </div>
-                    <div class="breakdown-item">
-                        <span class="breakdown-icon">🚐</span>
-                        <span class="breakdown-label">Transfers</span>
-                        <span class="breakdown-value">@Model.TotalTransfers</span>
-                    </div>
-                    <div class="breakdown-item">
-                        <span class="breakdown-icon">📄</span>
-                        <span class="breakdown-label">Visas</span>
-                        <span class="breakdown-value">@Model.TotalVisas</span>
-                    </div>
-                </div>
+            <!-- Inventory Breakdown - loads independently -->
+            <div id="dashboard-inventory"
+                 hx-get="@Url.Action("InventoryBreakdown")"
+                 hx-trigger="load"
+                 hx-swap="innerHTML">
+                <div class="dashboard-section skeleton-section"></div>
             </div>
         </div>
     </div>
@@ -351,8 +126,7 @@
 
 <style>
     .dashboard {
-        max-width: 1400px;
-        margin: 0 auto;
+        width: 100%;
     }
 
     .page-header {
@@ -384,9 +158,21 @@
     /* Stats Grid */
     .stats-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        grid-template-columns: repeat(4, 1fr);
         gap: 1rem;
         margin-bottom: 1.5rem;
+    }
+
+    @@media (max-width: 1200px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @@media (max-width: 640px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
     }
 
     .stat-card {
@@ -398,6 +184,11 @@
         gap: 1rem;
         box-shadow: 0 1px 3px rgba(0,0,0,0.1);
         border-left: 4px solid var(--gray-300);
+        min-height: 100px;
+    }
+
+    .stat-card.skeleton {
+        animation: pulse 1.5s ease-in-out infinite;
     }
 
     .stat-card-primary { border-left-color: var(--primary); }
@@ -513,6 +304,11 @@
         padding: 1.25rem;
         box-shadow: 0 1px 3px rgba(0,0,0,0.1);
         margin-bottom: 1rem;
+    }
+
+    .skeleton-section {
+        min-height: 200px;
+        animation: pulse 1.5s ease-in-out infinite;
     }
 
     .section-header {
@@ -720,4 +516,14 @@
     .badge-warning { background: #FEF3C7; color: #92400E; }
     .badge-info { background: #DBEAFE; color: #1E40AF; }
     .badge-secondary { background: #E5E7EB; color: #4B5563; }
+
+    /* Skeleton pulse animation */
+    @@keyframes pulse {
+        0%, 100% {
+            opacity: 1;
+        }
+        50% {
+            opacity: 0.5;
+        }
+    }
 </style>

@@ -1,0 +1,57 @@
+@model List<RateCardAlertDto>
+
+@if (Model.Any())
+{
+    <div class="dashboard-section">
+        <div class="section-header">
+            <h2 class="section-title">⚠️ Needs Attention (@Model.Count)</h2>
+        </div>
+        <div class="alerts-grid">
+            @foreach (var alert in Model.Where(a => a.IsExpired))
+            {
+                <div class="alert-card alert-danger">
+                    <div class="alert-icon">⚠️</div>
+                    <div class="alert-content">
+                        <div class="alert-title">@alert.Name</div>
+                        <div class="alert-subtitle">@alert.InventoryName</div>
+                        <div class="alert-message">Expired @Math.Abs(alert.DaysUntilExpiry) days ago - still active!</div>
+                    </div>
+                    <a hx-get="@Url.Action("Edit", "RateCard", new { id = alert.Id })" 
+                       hx-target=".main-content" 
+                       hx-push-url="true"
+                       class="btn btn-sm btn-outline">View</a>
+                </div>
+            }
+            @foreach (var alert in Model.Where(a => !a.IsExpired && !a.IsDraft))
+            {
+                <div class="alert-card @(alert.DaysUntilExpiry <= 7 ? "alert-warning" : "alert-info")">
+                    <div class="alert-icon">⏰</div>
+                    <div class="alert-content">
+                        <div class="alert-title">@alert.Name</div>
+                        <div class="alert-subtitle">@alert.InventoryName</div>
+                        <div class="alert-message">Expires in @alert.DaysUntilExpiry days (@alert.ValidTo?.ToString("dd MMM"))</div>
+                    </div>
+                    <a hx-get="@Url.Action("Edit", "RateCard", new { id = alert.Id })" 
+                       hx-target=".main-content" 
+                       hx-push-url="true"
+                       class="btn btn-sm btn-outline">View</a>
+                </div>
+            }
+            @foreach (var alert in Model.Where(a => a.IsDraft).Take(3))
+            {
+                <div class="alert-card alert-secondary">
+                    <div class="alert-icon">📝</div>
+                    <div class="alert-content">
+                        <div class="alert-title">@alert.Name</div>
+                        <div class="alert-subtitle">@alert.InventoryName</div>
+                        <div class="alert-message">Draft - last updated @alert.UpdatedAt.ToString("dd MMM")</div>
+                    </div>
+                    <a hx-get="@Url.Action("Edit", "RateCard", new { id = alert.Id })" 
+                       hx-target=".main-content" 
+                       hx-push-url="true"
+                       class="btn btn-sm btn-outline">Edit</a>
+                </div>
+            }
+        </div>
+    </div>
+}

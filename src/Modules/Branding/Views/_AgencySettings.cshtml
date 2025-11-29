@@ -121,11 +121,11 @@
                     <div class="form-group">
                         <label class="form-label">Default Template</label>
                         <select name="DefaultPdfTemplate" class="form-input">
-                            <option value="grid" @(Model.DefaultPdfTemplate == "grid" ? "selected" : "")>📊 Grid Layout</option>
-                            <option value="list" @(Model.DefaultPdfTemplate == "list" ? "selected" : "")>📋 List Layout</option>
-                            <option value="compact" @(Model.DefaultPdfTemplate == "compact" ? "selected" : "")>📝 Compact Layout</option>
-                            <option value="modern" @(Model.DefaultPdfTemplate == "modern" ? "selected" : "")>✨ Modern Layout</option>
-                            <option value="elegant" @(Model.DefaultPdfTemplate == "elegant" ? "selected" : "")>🎨 Elegant Layout</option>
+                            @{ var templates = new[] { ("grid", "📊 Grid Layout"), ("list", "📋 List Layout"), ("compact", "📝 Compact Layout"), ("modern", "✨ Modern Layout"), ("elegant", "🎨 Elegant Layout") }; }
+                            @foreach (var t in templates)
+                            {
+                                <option value="@t.Item1" selected="@(Model.DefaultPdfTemplate == t.Item1)">@t.Item2</option>
+                            }
                         </select>
                         <small class="form-hint">Default layout used when generating PDF quotes</small>
                     </div>
@@ -133,11 +133,11 @@
                     <div class="form-group">
                         <label class="form-label">PDF Font</label>
                         <select name="PdfFontFamily" class="form-input">
-                            <option value="default" @(Model.PdfFontFamily == "default" ? "selected" : "")>System Default</option>
-                            <option value="arial" @(Model.PdfFontFamily == "arial" ? "selected" : "")>Arial</option>
-                            <option value="georgia" @(Model.PdfFontFamily == "georgia" ? "selected" : "")>Georgia (Serif)</option>
-                            <option value="helvetica" @(Model.PdfFontFamily == "helvetica" ? "selected" : "")>Helvetica</option>
-                            <option value="times" @(Model.PdfFontFamily == "times" ? "selected" : "")>Times New Roman (Serif)</option>
+                            @{ var fonts = new[] { ("default", "System Default"), ("arial", "Arial"), ("georgia", "Georgia (Serif)"), ("helvetica", "Helvetica"), ("times", "Times New Roman (Serif)") }; }
+                            @foreach (var f in fonts)
+                            {
+                                <option value="@f.Item1" selected="@(Model.PdfFontFamily == f.Item1)">@f.Item2</option>
+                            }
                         </select>
                         <small class="form-hint">Font used in PDF documents</small>
                     </div>

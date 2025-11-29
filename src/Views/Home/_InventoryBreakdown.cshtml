@@ -1,0 +1,34 @@
+@model DashboardInventoryDto
+
+<div class="dashboard-section">
+    <div class="section-header">
+        <h2 class="section-title">Inventory Breakdown</h2>
+    </div>
+    <div class="inventory-breakdown">
+        <div class="breakdown-item">
+            <span class="breakdown-icon">🏨</span>
+            <span class="breakdown-label">Hotels</span>
+            <span class="breakdown-value">@Model.TotalHotels</span>
+        </div>
+        <div class="breakdown-item">
+            <span class="breakdown-icon">✈️</span>
+            <span class="breakdown-label">Flights</span>
+            <span class="breakdown-value">@Model.TotalFlights</span>
+        </div>
+        <div class="breakdown-item">
+            <span class="breakdown-icon">🎯</span>
+            <span class="breakdown-label">Excursions</span>
+            <span class="breakdown-value">@Model.TotalExcursions</span>
+        </div>
+        <div class="breakdown-item">
+            <span class="breakdown-icon">🚐</span>
+            <span class="breakdown-label">Transfers</span>
+            <span class="breakdown-value">@Model.TotalTransfers</span>
+        </div>
+        <div class="breakdown-item">
+            <span class="breakdown-icon">📄</span>
+            <span class="breakdown-label">Visas</span>
+            <span class="breakdown-value">@Model.TotalVisas</span>
+        </div>
+    </div>
+</div>

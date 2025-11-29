@@ -15,10 +15,12 @@ public class DashboardService
         _db = db;
     }
 
-    public async Task<DashboardViewModel> GetDashboardDataAsync()
+    /// <summary>
+    /// Get stats for the main stats cards (rate cards, quotes, inventory counts)
+    /// </summary>
+    public async Task<DashboardStatsDto> GetStatsAsync()
     {
         var now = DateTime.UtcNow;
-        var today = DateOnly.FromDateTime(now);
         var startOfMonth = new DateTime(now.Year, now.Month, 1);
         var startOfLastMonth = startOfMonth.AddMonths(-1);
 
@@ -40,123 +42,20 @@ public class DashboardService
             .Select(g => new { Status = g.Key, Count = g.Count() })
             .ToListAsync();
 
-        // Quotes this month
+        // Quotes this month vs last month
         var quotesThisMonth = await _db.Quotes
             .CountAsync(q => q.CreatedAt >= startOfMonth);
 
         var quotesLastMonth = await _db.Quotes
             .CountAsync(q => q.CreatedAt >= startOfLastMonth && q.CreatedAt < startOfMonth);
 
-        // Rate cards expiring soon (within 30 days)
-        var expiringRateCards = await _db.RateCards
-            .Include(r => r.InventoryItem)
-            .Where(r => r.Status == RateCardStatus.Active && 
-                        r.ValidTo.HasValue && 
-                        r.ValidTo.Value <= today.AddDays(30) &&
-                        r.ValidTo.Value >= today)
-            .OrderBy(r => r.ValidTo)
-            .Take(5)
-            .Select(r => new RateCardAlertDto
-            {
-                Id = r.Id,
-                Name = r.Name,
-                InventoryName = r.InventoryItem!.Name,
-                ValidTo = r.ValidTo,
-                DaysUntilExpiry = r.ValidTo!.Value.DayNumber - today.DayNumber
-            })
-            .ToListAsync();
-
-        // Expired rate cards still active
-        var expiredActiveRateCards = await _db.RateCards
-            .Include(r => r.InventoryItem)
-            .Where(r => r.Status == RateCardStatus.Active && 
-                        r.ValidTo.HasValue && 
-                        r.ValidTo.Value < today)
-            .OrderBy(r => r.ValidTo)
-            .Take(5)
-            .Select(r => new RateCardAlertDto
-            {
-                Id = r.Id,
-                Name = r.Name,
-                InventoryName = r.InventoryItem!.Name,
-                ValidTo = r.ValidTo,
-                DaysUntilExpiry = r.ValidTo!.Value.DayNumber - today.DayNumber,
-                IsExpired = true
-            })
-            .ToListAsync();
-
-        // Draft rate cards (need attention)
-        var draftRateCards = await _db.RateCards
-            .Include(r => r.InventoryItem)
-            .Where(r => r.Status == RateCardStatus.Draft)
-            .OrderByDescending(r => r.UpdatedAt)
-            .Take(5)
-            .Select(r => new RateCardAlertDto
-            {
-                Id = r.Id,
-                Name = r.Name,
-                InventoryName = r.InventoryItem!.Name,
-                UpdatedAt = r.UpdatedAt,
-                IsDraft = true
-            })
-            .ToListAsync();
-
-        // Recent rate cards
-        var recentRateCards = await _db.RateCards
-            .Include(r => r.InventoryItem)
-            .OrderByDescending(r => r.UpdatedAt)
-            .Take(5)
-            .Select(r => new RecentRateCardDto
-            {
-                Id = r.Id,
-                Name = r.Name,
-                InventoryName = r.InventoryItem!.Name,
-                InventoryType = r.InventoryItem.Type,
-                Status = r.Status,
-                UpdatedAt = r.UpdatedAt
-            })
-            .ToListAsync();
-
-        // Recent quotes
-        var recentQuotes = await _db.Quotes
-            .OrderByDescending(q => q.UpdatedAt)
-            .Take(5)
-            .Select(q => new RecentQuoteDto
-            {
-                Id = q.Id,
-                ReferenceNumber = q.ReferenceNumber,
-                ClientName = q.ClientName,
-                Status = q.Status,
-                OutputCurrency = q.OutputCurrency,
-                UpdatedAt = q.UpdatedAt
-            })
-            .ToListAsync();
-
-        // Top hotels by rate cards
-        var topHotels = await _db.InventoryItems
-            .Where(i => i.Type == InventoryType.Hotel)
-            .Select(i => new TopInventoryDto
-            {
-                Id = i.Id,
-                Name = i.Name,
-                DestinationName = i.Destination != null ? i.Destination.Name : null,
-                Rating = i.Rating,
-                ActiveRateCards = i.RateCards.Count(r => r.Status == RateCardStatus.Active),
-                TotalRateCards = i.RateCards.Count
-            })
-            .OrderByDescending(i => i.ActiveRateCards)
-            .ThenByDescending(i => i.TotalRateCards)
-            .Take(5)
-            .ToListAsync();
-
-        // Calculate quote trend
+        // Calculate trend
         var quoteTrend = quotesLastMonth > 0 
             ? ((quotesThisMonth - quotesLastMonth) / (decimal)quotesLastMonth) * 100 
             : (quotesThisMonth > 0 ? 100 : 0);
 
-        return new DashboardViewModel
+        return new DashboardStatsDto
         {
-            // Stats
             TotalHotels = inventoryCounts.FirstOrDefault(x => x.Type == InventoryType.Hotel)?.Count ?? 0,
             TotalFlights = inventoryCounts.FirstOrDefault(x => x.Type == InventoryType.Flight)?.Count ?? 0,
             TotalExcursions = inventoryCounts.FirstOrDefault(x => x.Type == InventoryType.Excursion)?.Count ?? 0,
@@ -174,24 +73,167 @@ public class DashboardService
             
             QuotesThisMonth = quotesThisMonth,
             QuotesLastMonth = quotesLastMonth,
-            QuoteTrendPercentage = quoteTrend,
-            
-            // Alerts
-            ExpiringRateCards = expiringRateCards,
-            ExpiredActiveRateCards = expiredActiveRateCards,
-            DraftRateCardsNeedingAttention = draftRateCards,
-            
-            // Recent activity
-            RecentRateCards = recentRateCards,
-            RecentQuotes = recentQuotes,
-            TopHotels = topHotels
+            QuoteTrendPercentage = quoteTrend
+        };
+    }
+
+    /// <summary>
+    /// Get alerts for rate cards needing attention (expired, expiring, drafts)
+    /// </summary>
+    public async Task<List<RateCardAlertDto>> GetAlertsAsync()
+    {
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var alerts = new List<RateCardAlertDto>();
+
+        // Expired rate cards still active
+        var expiredActive = await _db.RateCards
+            .Include(r => r.InventoryItem)
+            .Where(r => r.Status == RateCardStatus.Active && 
+                        r.ValidTo.HasValue && 
+                        r.ValidTo.Value < today)
+            .OrderBy(r => r.ValidTo)
+            .Take(5)
+            .Select(r => new RateCardAlertDto
+            {
+                Id = r.Id,
+                Name = r.Name,
+                InventoryName = r.InventoryItem!.Name,
+                ValidTo = r.ValidTo,
+                DaysUntilExpiry = r.ValidTo!.Value.DayNumber - today.DayNumber,
+                IsExpired = true
+            })
+            .ToListAsync();
+        alerts.AddRange(expiredActive);
+
+        // Rate cards expiring soon (within 30 days)
+        var expiringSoon = await _db.RateCards
+            .Include(r => r.InventoryItem)
+            .Where(r => r.Status == RateCardStatus.Active && 
+                        r.ValidTo.HasValue && 
+                        r.ValidTo.Value <= today.AddDays(30) &&
+                        r.ValidTo.Value >= today)
+            .OrderBy(r => r.ValidTo)
+            .Take(5)
+            .Select(r => new RateCardAlertDto
+            {
+                Id = r.Id,
+                Name = r.Name,
+                InventoryName = r.InventoryItem!.Name,
+                ValidTo = r.ValidTo,
+                DaysUntilExpiry = r.ValidTo!.Value.DayNumber - today.DayNumber
+            })
+            .ToListAsync();
+        alerts.AddRange(expiringSoon);
+
+        // Draft rate cards (need attention)
+        var drafts = await _db.RateCards
+            .Include(r => r.InventoryItem)
+            .Where(r => r.Status == RateCardStatus.Draft)
+            .OrderByDescending(r => r.UpdatedAt)
+            .Take(5)
+            .Select(r => new RateCardAlertDto
+            {
+                Id = r.Id,
+                Name = r.Name,
+                InventoryName = r.InventoryItem!.Name,
+                UpdatedAt = r.UpdatedAt,
+                IsDraft = true
+            })
+            .ToListAsync();
+        alerts.AddRange(drafts);
+
+        return alerts;
+    }
+
+    /// <summary>
+    /// Get recent rate cards
+    /// </summary>
+    public async Task<List<RecentRateCardDto>> GetRecentRateCardsAsync(int count = 5)
+    {
+        return await _db.RateCards
+            .Include(r => r.InventoryItem)
+            .OrderByDescending(r => r.UpdatedAt)
+            .Take(count)
+            .Select(r => new RecentRateCardDto
+            {
+                Id = r.Id,
+                Name = r.Name,
+                InventoryName = r.InventoryItem!.Name,
+                InventoryType = r.InventoryItem.Type,
+                Status = r.Status,
+                UpdatedAt = r.UpdatedAt
+            })
+            .ToListAsync();
+    }
+
+    /// <summary>
+    /// Get recent quotes
+    /// </summary>
+    public async Task<List<RecentQuoteDto>> GetRecentQuotesAsync(int count = 5)
+    {
+        return await _db.Quotes
+            .OrderByDescending(q => q.UpdatedAt)
+            .Take(count)
+            .Select(q => new RecentQuoteDto
+            {
+                Id = q.Id,
+                ReferenceNumber = q.ReferenceNumber,
+                ClientName = q.ClientName,
+                Status = q.Status,
+                OutputCurrency = q.OutputCurrency,
+                UpdatedAt = q.UpdatedAt
+            })
+            .ToListAsync();
+    }
+
+    /// <summary>
+    /// Get top hotels by active rate cards
+    /// </summary>
+    public async Task<List<TopInventoryDto>> GetTopHotelsAsync(int count = 5)
+    {
+        return await _db.InventoryItems
+            .Where(i => i.Type == InventoryType.Hotel)
+            .Select(i => new TopInventoryDto
+            {
+                Id = i.Id,
+                Name = i.Name,
+                DestinationName = i.Destination != null ? i.Destination.Name : null,
+                Rating = i.Rating,
+                ActiveRateCards = i.RateCards.Count(r => r.Status == RateCardStatus.Active),
+                TotalRateCards = i.RateCards.Count
+            })
+            .OrderByDescending(i => i.ActiveRateCards)
+            .ThenByDescending(i => i.TotalRateCards)
+            .Take(count)
+            .ToListAsync();
+    }
+
+    /// <summary>
+    /// Get inventory breakdown counts
+    /// </summary>
+    public async Task<DashboardInventoryDto> GetInventoryBreakdownAsync()
+    {
+        var counts = await _db.InventoryItems
+            .GroupBy(i => i.Type)
+            .Select(g => new { Type = g.Key, Count = g.Count() })
+            .ToListAsync();
+
+        return new DashboardInventoryDto
+        {
+            TotalHotels = counts.FirstOrDefault(x => x.Type == InventoryType.Hotel)?.Count ?? 0,
+            TotalFlights = counts.FirstOrDefault(x => x.Type == InventoryType.Flight)?.Count ?? 0,
+            TotalExcursions = counts.FirstOrDefault(x => x.Type == InventoryType.Excursion)?.Count ?? 0,
+            TotalTransfers = counts.FirstOrDefault(x => x.Type == InventoryType.Transfer)?.Count ?? 0,
+            TotalVisas = counts.FirstOrDefault(x => x.Type == InventoryType.Visa)?.Count ?? 0
         };
     }
 }
 
-public class DashboardViewModel
+#region DTOs
+
+public class DashboardStatsDto
 {
-    // Inventory Stats
+    // Inventory
     public int TotalHotels { get; set; }
     public int TotalFlights { get; set; }
     public int TotalExcursions { get; set; }
@@ -199,13 +241,12 @@ public class DashboardViewModel
     public int TotalVisas { get; set; }
     public int TotalInventory => TotalHotels + TotalFlights + TotalExcursions + TotalTransfers + TotalVisas;
     
-    // Rate Card Stats
+    // Rate Cards
     public int ActiveRateCards { get; set; }
     public int DraftRateCards { get; set; }
     public int ArchivedRateCards { get; set; }
-    public int TotalRateCards => ActiveRateCards + DraftRateCards + ArchivedRateCards;
     
-    // Quote Stats
+    // Quotes
     public int TotalQuotes { get; set; }
     public int DraftQuotes { get; set; }
     public int SentQuotes { get; set; }
@@ -216,17 +257,15 @@ public class DashboardViewModel
     public int QuotesLastMonth { get; set; }
     public decimal QuoteTrendPercentage { get; set; }
     public string QuoteTrendDirection => QuoteTrendPercentage >= 0 ? "up" : "down";
-    
-    // Alerts
-    public List<RateCardAlertDto> ExpiringRateCards { get; set; } = new();
-    public List<RateCardAlertDto> ExpiredActiveRateCards { get; set; } = new();
-    public List<RateCardAlertDto> DraftRateCardsNeedingAttention { get; set; } = new();
-    public int TotalAlerts => ExpiringRateCards.Count + ExpiredActiveRateCards.Count + DraftRateCardsNeedingAttention.Count;
-    
-    // Recent Activity
-    public List<RecentRateCardDto> RecentRateCards { get; set; } = new();
-    public List<RecentQuoteDto> RecentQuotes { get; set; } = new();
-    public List<TopInventoryDto> TopHotels { get; set; } = new();
+}
+
+public class DashboardInventoryDto
+{
+    public int TotalHotels { get; set; }
+    public int TotalFlights { get; set; }
+    public int TotalExcursions { get; set; }
+    public int TotalTransfers { get; set; }
+    public int TotalVisas { get; set; }
 }
 
 public class RateCardAlertDto
@@ -239,9 +278,6 @@ public class RateCardAlertDto
     public int DaysUntilExpiry { get; set; }
     public bool IsExpired { get; set; }
     public bool IsDraft { get; set; }
-    
-    public string AlertClass => IsExpired ? "alert-danger" : (DaysUntilExpiry <= 7 ? "alert-warning" : "alert-info");
-    public string AlertIcon => IsExpired ? "⚠️" : (IsDraft ? "📝" : "⏰");
 }
 
 public class RecentRateCardDto
@@ -276,7 +312,7 @@ public class RecentQuoteDto
 {
     public int Id { get; set; }
     public string ReferenceNumber { get; set; } = "";
-    public string ClientName { get; set; } = "";
+    public string? ClientName { get; set; }
     public QuoteStatus Status { get; set; }
     public string OutputCurrency { get; set; } = "";
     public DateTime UpdatedAt { get; set; }
@@ -302,3 +338,5 @@ public class TopInventoryDto
     
     public string StarsDisplay => Rating.HasValue ? new string('★', Rating.Value) : "";
 }
+
+#endregion

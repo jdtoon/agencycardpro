@@ -1,0 +1,51 @@
+@model DashboardStatsDto
+
+<div class="stats-grid">
+    <div class="stat-card stat-card-primary">
+        <div class="stat-icon">📋</div>
+        <div class="stat-content">
+            <div class="stat-value">@Model.ActiveRateCards</div>
+            <div class="stat-label">Active Rate Cards</div>
+            <div class="stat-detail">@Model.DraftRateCards draft, @Model.ArchivedRateCards archived</div>
+        </div>
+    </div>
+    
+    <div class="stat-card stat-card-success">
+        <div class="stat-icon">📄</div>
+        <div class="stat-content">
+            <div class="stat-value">@Model.TotalQuotes</div>
+            <div class="stat-label">Total Quotes</div>
+            <div class="stat-detail">@Model.AcceptedQuotes accepted, @Model.SentQuotes sent</div>
+        </div>
+    </div>
+    
+    <div class="stat-card stat-card-info">
+        <div class="stat-icon">📈</div>
+        <div class="stat-content">
+            <div class="stat-value">@Model.QuotesThisMonth</div>
+            <div class="stat-label">Quotes This Month</div>
+            <div class="stat-detail">
+                @if (Model.QuoteTrendPercentage != 0)
+                {
+                    <span class="trend trend-@Model.QuoteTrendDirection">
+                        @(Model.QuoteTrendDirection == "up" ? "↑" : "↓") @Math.Abs(Model.QuoteTrendPercentage).ToString("0")%
+                    </span>
+                    <text> vs last month</text>
+                }
+                else
+                {
+                    <text>Same as last month</text>
+                }
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card stat-card-warning">
+        <div class="stat-icon">🏨</div>
+        <div class="stat-content">
+            <div class="stat-value">@Model.TotalInventory</div>
+            <div class="stat-label">Inventory Items</div>
+            <div class="stat-detail">@Model.TotalHotels hotels, @Model.TotalFlights flights, @(Model.TotalExcursions + Model.TotalTransfers + Model.TotalVisas) other</div>
+        </div>
+    </div>
+</div>

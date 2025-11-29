@@ -1,0 +1,43 @@
+@model List<RecentQuoteDto>
+
+<div class="dashboard-section">
+    <div class="section-header">
+        <h2 class="section-title">Recent Quotes</h2>
+        <a hx-get="@Url.Action("Index", "Quote")" 
+           hx-target=".main-content" 
+           hx-push-url="true"
+           class="section-link">View All →</a>
+    </div>
+    <div class="activity-list">
+        @if (Model.Any())
+        {
+            @foreach (var quote in Model)
+            {
+                <a hx-get="@Url.Action("Builder", "Quote", new { id = quote.Id })" 
+                   hx-target=".main-content" 
+                   hx-push-url="true"
+                   class="activity-item">
+                    <div class="activity-icon">📄</div>
+                    <div class="activity-content">
+                        <div class="activity-title">@quote.ReferenceNumber</div>
+                        <div class="activity-subtitle">@quote.ClientName</div>
+                    </div>
+                    <div class="activity-meta">
+                        <span class="badge @quote.StatusBadgeClass">@quote.Status</span>
+                        <span class="activity-time">@quote.UpdatedAt.ToString("dd MMM")</span>
+                    </div>
+                </a>
+            }
+        }
+        else
+        {
+            <div class="empty-state-small">
+                <p>No quotes yet</p>
+                <a hx-get="@Url.Action("Builder", "Quote")" 
+                   hx-target=".main-content" 
+                   hx-push-url="true"
+                   class="btn btn-sm btn-primary">Create Quote</a>
+            </div>
+        }
+    </div>
+</div>

@@ -11,10 +11,18 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
+@inject AgencyCardPro.Modules.Auth.Services.IPermissionService Permissions
 @{
     var agencyName = ViewData["AgencyName"]?.ToString() ?? "Travel Agency";
     var agencyLogoUrl = ViewData["AgencyLogoUrl"]?.ToString();
     var hasLogo = !string.IsNullOrEmpty(agencyLogoUrl);
+    
+    // User info from claims
+    var isAuthenticated = User.Identity?.IsAuthenticated ?? false;
+    var userName = User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "User";
+    var userInitials = string.Join("", userName.Split(' ').Take(2).Select(n => n.Length > 0 ? n[0].ToString().ToUpper() : ""));
+    var isAdmin = User.FindFirst("IsAdmin")?.Value == "true";
+    var canAccessSettings = Permissions.CanAccessSettings();
 }
 <body hx-boost="false">
 
@@ -89,20 +97,29 @@
                class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Quote" ? "active" : "")">
                 <span class="nav-icon">⚡</span> Quotes
             </a>
-            <a hx-get="@Url.Action("Index", "Settings")" 
-               hx-target=".main-content" 
-               hx-swap="innerHTML"
-               hx-push-url="true"
-               class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Settings" ? "active" : "")">
-                <span class="nav-icon">⚙️</span> Settings
-            </a>
+            @if (canAccessSettings)
+            {
+                <a hx-get="@Url.Action("Index", "Settings")" 
+                   hx-target=".main-content" 
+                   hx-swap="innerHTML"
+                   hx-push-url="true"
+                   class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Settings" ? "active" : "")">
+                    <span class="nav-icon">⚙️</span> Settings
+                </a>
+            }
         </nav>
         <div class="user-profile">
-            <div class="avatar">JD</div>
+            <div class="avatar">@userInitials</div>
             <div class="user-info">
-                <div style="font-weight: 600; font-size: 0.875rem;">John Doe</div>
-                <div style="font-size: 0.75rem; color: #9CA3AF;">Admin</div>
+                <div style="font-weight: 600; font-size: 0.875rem;">@userName</div>
+                <div style="font-size: 0.75rem; color: #9CA3AF;">@(isAdmin ? "Admin" : "User")</div>
             </div>
+            <button class="logout-btn" 
+                    hx-post="@Url.Action("Logout", "Account")" 
+                    hx-swap="none"
+                    title="Log out">
+                🚪
+            </button>
         </div>
     </aside>
 

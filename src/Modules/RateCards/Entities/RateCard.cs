@@ -1,3 +1,5 @@
+using AgencyCardPro.Data;
+using AgencyCardPro.Modules.Auth.Entities;
 using AgencyCardPro.Modules.Inventory.Entities;
 using AgencyCardPro.Modules.Settings.Entities;
 
@@ -10,7 +12,7 @@ public enum RateCardStatus
     Archived
 }
 
-public class RateCard
+public class RateCard : IAuditableEntity
 {
     public int Id { get; set; }
     public required string Name { get; set; }
@@ -30,9 +32,15 @@ public class RateCard
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
     public string? Notes { get; set; }  // Contract remarks, terms, etc.
     
+    // Audit
+    public string? CreatedByUserId { get; set; }
+    public string? ModifiedByUserId { get; set; }
+    
     // Navigation properties
     public InventoryItem? InventoryItem { get; set; }
     public MealPlan? DefaultMealPlan { get; set; }
+    public ApplicationUser? CreatedBy { get; set; }
+    public ApplicationUser? ModifiedBy { get; set; }
     public ICollection<RateSeason> Seasons { get; set; } = new List<RateSeason>();
 }
 

@@ -17,7 +17,114 @@ namespace AgencyCardPro.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "9.0.11");
 
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.AgencySettings", b =>
+            modelBuilder.Entity("AgencyCardPro.Modules.Auth.Entities.ApplicationUser", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("AccessFailedCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("CanAccessSettings")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("CanDeleteQuotes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("CanDeleteRateCards")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("CanManageAllQuotes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("CanManageAllRateCards")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("CanManageInventory")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("CanManageMasterData")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("CanManageUsers")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("EmailConfirmed")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsAdmin")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("LastLoginAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("LockoutEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset?>("LockoutEnd")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("MustChangePassword")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("NormalizedEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NormalizedUserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PasswordHash")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("PhoneNumberConfirmed")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("SecurityStamp")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("TwoFactorEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("UserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedEmail")
+                        .HasDatabaseName("EmailIndex");
+
+                    b.HasIndex("NormalizedUserName")
+                        .IsUnique()
+                        .HasDatabaseName("UserNameIndex");
+
+                    b.ToTable("AspNetUsers", (string)null);
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Modules.Branding.Entities.AgencySettings", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -79,7 +186,346 @@ namespace AgencyCardPro.Migrations
                         });
                 });
 
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.Currency", b =>
+            modelBuilder.Entity("AgencyCardPro.Modules.Inventory.Entities.InventoryItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Address")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("BaseCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("DestinationId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("Rating")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Supplier")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("SupplierId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DestinationId");
+
+                    b.HasIndex("SupplierId");
+
+                    b.ToTable("InventoryItems");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Modules.Quotes.Entities.Quote", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ClientEmail")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ClientName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ClientPhone")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CreatedById")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CreatedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("InternalNotes")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("MarkupPercentage")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ModifiedById")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ModifiedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OutputCurrency")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ReferenceNumber")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("ShowFooter")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("ShowImages")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("ShowMealPlan")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("ShowRoomDescriptions")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TemplateLayout")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("ValidUntil")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
+
+                    b.HasIndex("ReferenceNumber")
+                        .IsUnique();
+
+                    b.ToTable("Quotes");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Modules.Quotes.Entities.QuoteLineItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("EndDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("InventoryItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("QuoteId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly?>("StartDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("UnitCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InventoryItemId");
+
+                    b.HasIndex("QuoteId");
+
+                    b.ToTable("QuoteLineItems");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Modules.Quotes.Entities.QuoteRateCard", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("QuoteId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("RateCardId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuoteId");
+
+                    b.HasIndex("RateCardId");
+
+                    b.ToTable("QuoteRateCards");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Modules.RateCards.Entities.RateCard", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ContractCurrency")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CreatedById")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CreatedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("DefaultMealPlanId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("InventoryItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ModifiedById")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ModifiedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("ValidFrom")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("ValidTo")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("DefaultMealPlanId");
+
+                    b.HasIndex("InventoryItemId");
+
+                    b.HasIndex("ModifiedById");
+
+                    b.ToTable("RateCards");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Modules.RateCards.Entities.RateSeason", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("EndDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsBlackout")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("RateCardId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RateCardId");
+
+                    b.ToTable("RateSeasons");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Modules.RateCards.Entities.RoomRate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsIncluded")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MealPlanId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("RateCategoryId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("RateSeasonId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("RoomTypeId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("WeekdayRate")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal?>("WeekendRate")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MealPlanId");
+
+                    b.HasIndex("RateCategoryId");
+
+                    b.HasIndex("RateSeasonId");
+
+                    b.HasIndex("RoomTypeId");
+
+                    b.ToTable("RoomRates");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Modules.Settings.Entities.Currency", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -237,7 +683,7 @@ namespace AgencyCardPro.Migrations
                         });
                 });
 
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.Destination", b =>
+            modelBuilder.Entity("AgencyCardPro.Modules.Settings.Entities.Destination", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -272,54 +718,7 @@ namespace AgencyCardPro.Migrations
                     b.ToTable("Destinations");
                 });
 
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.InventoryItem", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Address")
-                        .HasColumnType("TEXT");
-
-                    b.Property<decimal>("BaseCost")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Description")
-                        .HasColumnType("TEXT");
-
-                    b.Property<int?>("DestinationId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("ImageUrl")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<int?>("Rating")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Supplier")
-                        .HasColumnType("TEXT");
-
-                    b.Property<int?>("SupplierId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("Type")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("DestinationId");
-
-                    b.HasIndex("SupplierId");
-
-                    b.ToTable("InventoryItems");
-                });
-
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.MealPlan", b =>
+            modelBuilder.Entity("AgencyCardPro.Modules.Settings.Entities.MealPlan", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -397,190 +796,7 @@ namespace AgencyCardPro.Migrations
                         });
                 });
 
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.Quote", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("ClientEmail")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("ClientName")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("ClientPhone")
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("InternalNotes")
-                        .HasColumnType("TEXT");
-
-                    b.Property<decimal>("MarkupPercentage")
-                        .HasPrecision(5, 2)
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Notes")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("OutputCurrency")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("ReferenceNumber")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<bool>("ShowFooter")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("ShowImages")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("ShowMealPlan")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("ShowRoomDescriptions")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("TemplateLayout")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateOnly?>("ValidUntil")
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ReferenceNumber")
-                        .IsUnique();
-
-                    b.ToTable("Quotes");
-                });
-
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.QuoteLineItem", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateOnly?>("EndDate")
-                        .HasColumnType("TEXT");
-
-                    b.Property<int?>("InventoryItemId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<decimal>("Price")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("Quantity")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("QuoteId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<DateOnly?>("StartDate")
-                        .HasColumnType("TEXT");
-
-                    b.Property<decimal>("UnitCost")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("InventoryItemId");
-
-                    b.HasIndex("QuoteId");
-
-                    b.ToTable("QuoteLineItems");
-                });
-
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.QuoteRateCard", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("QuoteId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("RateCardId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("SortOrder")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("QuoteId");
-
-                    b.HasIndex("RateCardId");
-
-                    b.ToTable("QuoteRateCards");
-                });
-
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.RateCard", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("ContractCurrency")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("TEXT");
-
-                    b.Property<int?>("DefaultMealPlanId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("InventoryItemId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Notes")
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateOnly?>("ValidFrom")
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateOnly?>("ValidTo")
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("DefaultMealPlanId");
-
-                    b.HasIndex("InventoryItemId");
-
-                    b.ToTable("RateCards");
-                });
-
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.RateCategory", b =>
+            modelBuilder.Entity("AgencyCardPro.Modules.Settings.Entities.RateCategory", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -811,84 +1027,7 @@ namespace AgencyCardPro.Migrations
                         });
                 });
 
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.RateSeason", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<DateOnly>("EndDate")
-                        .HasColumnType("TEXT");
-
-                    b.Property<bool>("IsBlackout")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Notes")
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("RateCardId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("SortOrder")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<DateOnly>("StartDate")
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("RateCardId");
-
-                    b.ToTable("RateSeasons");
-                });
-
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.RoomRate", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("IsIncluded")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int?>("MealPlanId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int?>("RateCategoryId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("RateSeasonId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("RoomTypeId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<decimal>("WeekdayRate")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("TEXT");
-
-                    b.Property<decimal?>("WeekendRate")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("MealPlanId");
-
-                    b.HasIndex("RateCategoryId");
-
-                    b.HasIndex("RateSeasonId");
-
-                    b.HasIndex("RoomTypeId");
-
-                    b.ToTable("RoomRates");
-                });
-
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.RoomType", b =>
+            modelBuilder.Entity("AgencyCardPro.Modules.Settings.Entities.RoomType", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -977,7 +1116,7 @@ namespace AgencyCardPro.Migrations
                         });
                 });
 
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.Supplier", b =>
+            modelBuilder.Entity("AgencyCardPro.Modules.Settings.Entities.Supplier", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1009,14 +1148,142 @@ namespace AgencyCardPro.Migrations
                     b.ToTable("Suppliers");
                 });
 
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.InventoryItem", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
-                    b.HasOne("AgencyCardPro.Data.Entities.Destination", "Destination")
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NormalizedName")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("RoleNameIndex");
+
+                    b.ToTable("AspNetRoles", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ClaimType")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ClaimValue")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RoleId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("AspNetRoleClaims", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ClaimType")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ClaimValue")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AspNetUserClaims", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
+                {
+                    b.Property<string>("LoginProvider")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ProviderKey")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ProviderDisplayName")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("LoginProvider", "ProviderKey");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AspNetUserLogins", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RoleId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("UserId", "RoleId");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("AspNetUserRoles", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LoginProvider")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Value")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("UserId", "LoginProvider", "Name");
+
+                    b.ToTable("AspNetUserTokens", (string)null);
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Modules.Inventory.Entities.InventoryItem", b =>
+                {
+                    b.HasOne("AgencyCardPro.Modules.Settings.Entities.Destination", "Destination")
                         .WithMany("InventoryItems")
                         .HasForeignKey("DestinationId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("AgencyCardPro.Data.Entities.Supplier", "SupplierEntity")
+                    b.HasOne("AgencyCardPro.Modules.Settings.Entities.Supplier", "SupplierEntity")
                         .WithMany("InventoryItems")
                         .HasForeignKey("SupplierId")
                         .OnDelete(DeleteBehavior.SetNull);
@@ -1026,13 +1293,28 @@ namespace AgencyCardPro.Migrations
                     b.Navigation("SupplierEntity");
                 });
 
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.QuoteLineItem", b =>
+            modelBuilder.Entity("AgencyCardPro.Modules.Quotes.Entities.Quote", b =>
                 {
-                    b.HasOne("AgencyCardPro.Data.Entities.InventoryItem", "InventoryItem")
+                    b.HasOne("AgencyCardPro.Modules.Auth.Entities.ApplicationUser", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById");
+
+                    b.HasOne("AgencyCardPro.Modules.Auth.Entities.ApplicationUser", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById");
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Modules.Quotes.Entities.QuoteLineItem", b =>
+                {
+                    b.HasOne("AgencyCardPro.Modules.Inventory.Entities.InventoryItem", "InventoryItem")
                         .WithMany()
                         .HasForeignKey("InventoryItemId");
 
-                    b.HasOne("AgencyCardPro.Data.Entities.Quote", "Quote")
+                    b.HasOne("AgencyCardPro.Modules.Quotes.Entities.Quote", "Quote")
                         .WithMany("LineItems")
                         .HasForeignKey("QuoteId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1043,15 +1325,15 @@ namespace AgencyCardPro.Migrations
                     b.Navigation("Quote");
                 });
 
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.QuoteRateCard", b =>
+            modelBuilder.Entity("AgencyCardPro.Modules.Quotes.Entities.QuoteRateCard", b =>
                 {
-                    b.HasOne("AgencyCardPro.Data.Entities.Quote", "Quote")
+                    b.HasOne("AgencyCardPro.Modules.Quotes.Entities.Quote", "Quote")
                         .WithMany("QuoteRateCards")
                         .HasForeignKey("QuoteId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("AgencyCardPro.Data.Entities.RateCard", "RateCard")
+                    b.HasOne("AgencyCardPro.Modules.RateCards.Entities.RateCard", "RateCard")
                         .WithMany()
                         .HasForeignKey("RateCardId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1062,27 +1344,39 @@ namespace AgencyCardPro.Migrations
                     b.Navigation("RateCard");
                 });
 
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.RateCard", b =>
+            modelBuilder.Entity("AgencyCardPro.Modules.RateCards.Entities.RateCard", b =>
                 {
-                    b.HasOne("AgencyCardPro.Data.Entities.MealPlan", "DefaultMealPlan")
+                    b.HasOne("AgencyCardPro.Modules.Auth.Entities.ApplicationUser", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById");
+
+                    b.HasOne("AgencyCardPro.Modules.Settings.Entities.MealPlan", "DefaultMealPlan")
                         .WithMany("RateCards")
                         .HasForeignKey("DefaultMealPlanId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("AgencyCardPro.Data.Entities.InventoryItem", "InventoryItem")
+                    b.HasOne("AgencyCardPro.Modules.Inventory.Entities.InventoryItem", "InventoryItem")
                         .WithMany("RateCards")
                         .HasForeignKey("InventoryItemId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("AgencyCardPro.Modules.Auth.Entities.ApplicationUser", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById");
+
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("DefaultMealPlan");
 
                     b.Navigation("InventoryItem");
+
+                    b.Navigation("ModifiedBy");
                 });
 
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.RateSeason", b =>
+            modelBuilder.Entity("AgencyCardPro.Modules.RateCards.Entities.RateSeason", b =>
                 {
-                    b.HasOne("AgencyCardPro.Data.Entities.RateCard", "RateCard")
+                    b.HasOne("AgencyCardPro.Modules.RateCards.Entities.RateCard", "RateCard")
                         .WithMany("Seasons")
                         .HasForeignKey("RateCardId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1091,25 +1385,25 @@ namespace AgencyCardPro.Migrations
                     b.Navigation("RateCard");
                 });
 
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.RoomRate", b =>
+            modelBuilder.Entity("AgencyCardPro.Modules.RateCards.Entities.RoomRate", b =>
                 {
-                    b.HasOne("AgencyCardPro.Data.Entities.MealPlan", "MealPlan")
+                    b.HasOne("AgencyCardPro.Modules.Settings.Entities.MealPlan", "MealPlan")
                         .WithMany("RoomRates")
                         .HasForeignKey("MealPlanId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("AgencyCardPro.Data.Entities.RateCategory", "RateCategory")
+                    b.HasOne("AgencyCardPro.Modules.Settings.Entities.RateCategory", "RateCategory")
                         .WithMany("RoomRates")
                         .HasForeignKey("RateCategoryId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("AgencyCardPro.Data.Entities.RateSeason", "Season")
+                    b.HasOne("AgencyCardPro.Modules.RateCards.Entities.RateSeason", "Season")
                         .WithMany("Rates")
                         .HasForeignKey("RateSeasonId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("AgencyCardPro.Data.Entities.RoomType", "RoomType")
+                    b.HasOne("AgencyCardPro.Modules.Settings.Entities.RoomType", "RoomType")
                         .WithMany("RoomRates")
                         .HasForeignKey("RoomTypeId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1124,51 +1418,102 @@ namespace AgencyCardPro.Migrations
                     b.Navigation("Season");
                 });
 
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.Destination", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
-                    b.Navigation("InventoryItems");
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.InventoryItem", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
+                {
+                    b.HasOne("AgencyCardPro.Modules.Auth.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
+                {
+                    b.HasOne("AgencyCardPro.Modules.Auth.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AgencyCardPro.Modules.Auth.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
+                {
+                    b.HasOne("AgencyCardPro.Modules.Auth.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Modules.Inventory.Entities.InventoryItem", b =>
                 {
                     b.Navigation("RateCards");
                 });
 
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.MealPlan", b =>
-                {
-                    b.Navigation("RateCards");
-
-                    b.Navigation("RoomRates");
-                });
-
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.Quote", b =>
+            modelBuilder.Entity("AgencyCardPro.Modules.Quotes.Entities.Quote", b =>
                 {
                     b.Navigation("LineItems");
 
                     b.Navigation("QuoteRateCards");
                 });
 
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.RateCard", b =>
+            modelBuilder.Entity("AgencyCardPro.Modules.RateCards.Entities.RateCard", b =>
                 {
                     b.Navigation("Seasons");
                 });
 
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.RateCategory", b =>
-                {
-                    b.Navigation("RoomRates");
-                });
-
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.RateSeason", b =>
+            modelBuilder.Entity("AgencyCardPro.Modules.RateCards.Entities.RateSeason", b =>
                 {
                     b.Navigation("Rates");
                 });
 
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.RoomType", b =>
+            modelBuilder.Entity("AgencyCardPro.Modules.Settings.Entities.Destination", b =>
+                {
+                    b.Navigation("InventoryItems");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Modules.Settings.Entities.MealPlan", b =>
+                {
+                    b.Navigation("RateCards");
+
+                    b.Navigation("RoomRates");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Modules.Settings.Entities.RateCategory", b =>
                 {
                     b.Navigation("RoomRates");
                 });
 
-            modelBuilder.Entity("AgencyCardPro.Data.Entities.Supplier", b =>
+            modelBuilder.Entity("AgencyCardPro.Modules.Settings.Entities.RoomType", b =>
+                {
+                    b.Navigation("RoomRates");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Modules.Settings.Entities.Supplier", b =>
                 {
                     b.Navigation("InventoryItems");
                 });

@@ -1,12 +1,16 @@
+using AgencyCardPro.Infrastructure;
 using AgencyCardPro.Modules.Inventory.Entities;
 using AgencyCardPro.Modules.Inventory.Events;
 using AgencyCardPro.Modules.Inventory.Services;
 using AgencyCardPro.Modules.Inventory.Views;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swap.Htmx;
 
 namespace AgencyCardPro.Modules.Inventory.Controllers;
 
+[Authorize]
+[RequirePermission("CanManageInventory")]
 public class InventoryController : SwapController
 {
     private readonly IInventoryService _inventoryService;

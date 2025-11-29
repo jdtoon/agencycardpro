@@ -1,8 +1,10 @@
+using AgencyCardPro.Modules.Auth.Entities;
 using AgencyCardPro.Modules.Branding.Entities;
 using AgencyCardPro.Modules.Inventory.Entities;
 using AgencyCardPro.Modules.Quotes.Entities;
 using AgencyCardPro.Modules.RateCards.Entities;
 using AgencyCardPro.Modules.Settings.Entities;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using InventoryItem = AgencyCardPro.Modules.Inventory.Entities.InventoryItem;
 using InventoryType = AgencyCardPro.Modules.Inventory.Entities.InventoryType;
@@ -16,10 +18,41 @@ using RoomRate = AgencyCardPro.Modules.RateCards.Entities.RoomRate;
 
 namespace AgencyCardPro.Data;
 
-public class AppDbContext : DbContext
+public class AppDbContext : IdentityDbContext<ApplicationUser>
 {
+    private readonly IHttpContextAccessor? _httpContextAccessor;
+
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
+    }
+    
+    public AppDbContext(DbContextOptions<AppDbContext> options, IHttpContextAccessor httpContextAccessor) : base(options)
+    {
+        _httpContextAccessor = httpContextAccessor;
+    }
+    
+    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        var userId = _httpContextAccessor?.HttpContext?.User?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        var now = DateTime.UtcNow;
+
+        foreach (var entry in ChangeTracker.Entries<IAuditableEntity>())
+        {
+            switch (entry.State)
+            {
+                case EntityState.Added:
+                    entry.Entity.CreatedByUserId = userId;
+                    entry.Entity.CreatedAt = now;
+                    break;
+
+                case EntityState.Modified:
+                    entry.Entity.ModifiedByUserId = userId;
+                    entry.Entity.UpdatedAt = now;
+                    break;
+            }
+        }
+
+        return await base.SaveChangesAsync(cancellationToken);
     }
 
     // Master Data

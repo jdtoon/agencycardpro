@@ -1,3 +1,5 @@
+using AgencyCardPro.Data;
+using AgencyCardPro.Modules.Auth.Entities;
 using AgencyCardPro.Modules.Inventory.Entities;
 using AgencyCardPro.Modules.RateCards.Entities;
 
@@ -11,7 +13,7 @@ public enum QuoteStatus
     Expired
 }
 
-public class Quote
+public class Quote : IAuditableEntity
 {
     public int Id { get; set; }
     
@@ -43,12 +45,20 @@ public class Quote
     // Metadata
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    
+    // Audit
+    public string? CreatedByUserId { get; set; }
+    public string? ModifiedByUserId { get; set; }
 
     // Navigation properties - Rate Cards (new approach)
     public ICollection<QuoteRateCard> QuoteRateCards { get; set; } = new List<QuoteRateCard>();
     
     // Legacy line items (kept for backward compatibility)
     public ICollection<QuoteLineItem> LineItems { get; set; } = new List<QuoteLineItem>();
+    
+    // Audit navigation
+    public ApplicationUser? CreatedBy { get; set; }
+    public ApplicationUser? ModifiedBy { get; set; }
     
     public decimal TotalAmount => LineItems.Sum(x => x.Price);
     

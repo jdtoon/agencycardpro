@@ -2,6 +2,7 @@ using AgencyCardPro.Data;
 using AgencyCardPro.Modules.Branding.Entities;
 using AgencyCardPro.Modules.Branding.Events;
 using AgencyCardPro.Modules.Branding.Views;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Swap.Htmx;
@@ -11,6 +12,7 @@ namespace AgencyCardPro.Modules.Branding.Controllers;
 /// <summary>
 /// Controller for dynamic branding assets (CSS, logo, etc.) and agency settings management.
 /// </summary>
+[Authorize]
 public class BrandingController : SwapController
 {
     private readonly AppDbContext _context;
@@ -77,6 +79,7 @@ public class BrandingController : SwapController
     /// Returns dynamic CSS variables based on agency settings.
     /// No caching - always fresh for immediate theme updates.
     /// </summary>
+    [AllowAnonymous]
     [HttpGet("/branding/theme.css")]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> ThemeCss()

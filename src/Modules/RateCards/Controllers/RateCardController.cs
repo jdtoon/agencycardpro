@@ -3,11 +3,13 @@ using AgencyCardPro.Modules.RateCards.Entities;
 using AgencyCardPro.Modules.RateCards.Events;
 using AgencyCardPro.Modules.RateCards.Services;
 using AgencyCardPro.Modules.RateCards.Views;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swap.Htmx;
 
 namespace AgencyCardPro.Modules.RateCards.Controllers;
 
+[Authorize]
 public class RateCardController : SwapController
 {
     private readonly IRateCardService _rateCardService;

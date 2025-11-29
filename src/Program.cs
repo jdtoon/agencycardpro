@@ -8,11 +8,14 @@ using AgencyCardPro.Settings;
 using AgencyCardPro.Services;
 using AgencyCardPro.Services.Storage;
 using AgencyCardPro.Services.Backup;
+using AgencyCardPro.Modules.Auth;
+using AgencyCardPro.Modules.Auth.Entities;
 using AgencyCardPro.Modules.Inventory;
 using AgencyCardPro.Modules.RateCards;
 using AgencyCardPro.Modules.Quotes;
 using AgencyCardPro.Modules.Branding;
 using AgencyCardPro.Modules.Settings;
+using Microsoft.AspNetCore.Identity;
 using WebOptimizer;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -66,8 +69,12 @@ if (r2Settings != null && !string.IsNullOrEmpty(r2Settings.AccessKey) && !string
 }
 
 // Add services to the container.
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// === MODULE: Auth (Authentication & Authorization) ===
+builder.Services.AddAuthModule(builder.Configuration);
 
 builder.Services.AddSingleton<BrowserService>();
 builder.Services.AddScoped<ViewRenderService>();
@@ -107,6 +114,7 @@ builder.Services.AddControllersWithViews(options =>
 }).AddRazorOptions(options =>
 {
     // === MODULE: Views ===
+    AuthModule.ConfigureAuthViews(options);
     BrandingModule.ConfigureBrandingViews(options);
     SettingsModule.ConfigureSettingsViews(options);
     InventoryModule.ConfigureInventoryViews(options);
@@ -115,6 +123,7 @@ builder.Services.AddControllersWithViews(options =>
 });
 builder.Services.AddSwapHtmx(options =>
 {
+    options.AddConfig<AgencyCardPro.Modules.Auth.Events.AuthEventConfig>();
     options.AddConfig<AgencyCardPro.Modules.Inventory.Events.InventoryEventConfig>();
     options.AddConfig<AgencyCardPro.Modules.RateCards.Events.RateCardEventConfig>();
     options.AddConfig<AgencyCardPro.Modules.Quotes.Events.QuoteEventConfig>();
@@ -134,6 +143,9 @@ using (var scope = app.Services.CreateScope())
     {
         db.Database.Migrate();
     }
+    
+    // Seed default admin user if no users exist
+    await SeedDefaultAdminAsync(scope.ServiceProvider, app.Configuration, app.Logger);
     
     // Seed demo data if enabled (for development/testing only)
     if (app.Configuration.GetValue<bool>("SeedDemoData"))
@@ -156,9 +168,10 @@ app.UseWebOptimizer();
 app.UseStaticFiles();
 app.UseRouting();
 
-app.UseSwapHtmx();
-
+app.UseAuthentication();
 app.UseAuthorization();
+
+app.UseSwapHtmx();
 
 // app.MapStaticAssets();
 
@@ -168,3 +181,53 @@ app.MapControllerRoute(
     // .WithStaticAssets();
 
 app.Run();
+
+// === Helper: Seed default admin user ===
+static async Task SeedDefaultAdminAsync(IServiceProvider services, IConfiguration config, ILogger logger)
+{
+    var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+    
+    // Check if any users exist
+    if (userManager.Users.Any())
+    {
+        return;
+    }
+    
+    // Get admin config
+    var adminEmail = config["DefaultAdmin:Email"] ?? "admin@agency.local";
+    var adminName = config["DefaultAdmin:FullName"] ?? "Administrator";
+    
+    // Generate random password
+    var random = new Random();
+    const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+    var password = new string(Enumerable.Range(0, 12).Select(_ => chars[random.Next(chars.Length)]).ToArray());
+    // Ensure at least one digit
+    password = password[..8] + random.Next(10, 99).ToString() + password[10..];
+    
+    var admin = new ApplicationUser
+    {
+        UserName = adminEmail,
+        Email = adminEmail,
+        FullName = adminName,
+        IsAdmin = true,
+        IsActive = true,
+        MustChangePassword = true
+    };
+    
+    var result = await userManager.CreateAsync(admin, password);
+    
+    if (result.Succeeded)
+    {
+        logger.LogWarning("========================================");
+        logger.LogWarning("DEFAULT ADMIN USER CREATED");
+        logger.LogWarning("Email: {Email}", adminEmail);
+        logger.LogWarning("Password: {Password}", password);
+        logger.LogWarning("Please change this password on first login!");
+        logger.LogWarning("========================================");
+    }
+    else
+    {
+        var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+        logger.LogError("Failed to create default admin user: {Errors}", errors);
+    }
+};

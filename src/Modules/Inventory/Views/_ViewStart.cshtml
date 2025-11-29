@@ -1,0 +1,7 @@
+@{
+    // Only use layout for full page requests (not HTMX partial requests)
+    if (!Context.Request.Headers.ContainsKey("HX-Request"))
+    {
+        Layout = "_Layout";
+    }
+}

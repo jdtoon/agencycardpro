@@ -1,0 +1,117 @@
+@using AgencyCardPro.Modules.RateCards.Entities
+@model List<RateCardSelectorDto>
+@{
+    var selectedIds = ViewData["SelectedIds"] as List<int> ?? new List<int>();
+    var searchTerm = ViewData["SearchTerm"] as string ?? "";
+    var totalCount = Model.Count;
+    var activeCount = Model.Count(x => x.Status == RateCardStatus.Active);
+}
+
+@if (!Model.Any())
+{
+    <div class="empty-state" style="padding: 2rem; text-align: center; color: var(--text-light);">
+        <div style="font-size: 2rem; margin-bottom: 0.5rem;">📋</div>
+        @if (!string.IsNullOrEmpty(searchTerm))
+        {
+            <p>No rate cards found matching "<strong>@searchTerm</strong>"</p>
+        }
+        else
+        {
+            <p>No rate cards available.</p>
+            <p style="font-size: 0.875rem;">Create rate cards in the Rate Cards section first.</p>
+        }
+    </div>
+}
+else
+{
+    <!-- Header with counts -->
+    <div class="rate-card-selector-header-bar">
+        <span class="available-count">@totalCount available</span>
+        @if (totalCount > activeCount)
+        {
+            <span class="active-hint">(@activeCount active)</span>
+        }
+    </div>
+    
+    <!-- Scrollable list -->
+    <div class="rate-card-selector-list">
+        @foreach (var item in Model.OrderByDescending(x => x.Status == RateCardStatus.Active).ThenBy(x => x.InventoryName))
+        {
+            var isSelected = selectedIds.Contains(item.Id);
+            var isInactive = item.Status != RateCardStatus.Active;
+            <label class="rate-card-selector-item @(isSelected ? "selected" : "") @(isInactive ? "inactive" : "")" @(isInactive ? "title=This rate card is not active" : "")>
+                <input type="checkbox" 
+                       name="rateCard" 
+                       value="@item.Id" 
+                       @(isSelected && !isInactive ? "checked" : "")
+                       @(isInactive ? "disabled" : "") />
+                <div class="rate-card-selector-content">
+                    <div class="rate-card-selector-header">
+                        <span class="type-icon">@item.TypeIcon</span>
+                        <span class="inventory-name">@item.InventoryName</span>
+                        @if (item.Rating.HasValue)
+                        {
+                            <span class="rating">@(new string('★', item.Rating.Value))</span>
+                        }
+                        @if (isInactive)
+                        {
+                            <span class="badge badge-secondary" style="font-size: 0.6rem; padding: 0.1rem 0.3rem;">@item.Status</span>
+                        }
+                    </div>
+                    <div class="rate-card-selector-details">
+                        <span class="rate-card-name">@item.Name</span>
+                        @if (!string.IsNullOrEmpty(item.DestinationName))
+                        {
+                            <span class="destination">• @item.DestinationName</span>
+                        }
+                    </div>
+                    <div class="rate-card-selector-meta">
+                        <span class="badge badge-outline">@item.ContractCurrency</span>
+                        <span class="meta-text">@item.SeasonCount season@(item.SeasonCount != 1 ? "s" : "")</span>
+                        @if (!string.IsNullOrEmpty(item.MealPlanName))
+                        {
+                            <span class="meta-text">• @item.MealPlanName</span>
+                        }
+                    </div>
+                </div>
+            </label>
+        }
+    </div>
+    
+    <!-- Footer with selection count -->
+    <div class="rate-card-selector-footer">
+        <span class="selected-count">
+            <strong id="selected-count">@selectedIds.Count</strong> selected
+        </span>
+        @if (totalCount > 5)
+        {
+            <span class="scroll-hint">↑↓ scroll for more</span>
+        }
+    </div>
+}
+
+<script>
+(function() {
+    var list = document.querySelector('.rate-card-selector-list');
+    if (!list) return;
+    
+    list.addEventListener('change', function(e) {
+        if (e.target.type !== 'checkbox') return;
+        
+        // Update count display
+        var count = list.querySelectorAll('input[type="checkbox"]:checked').length;
+        var countSpan = document.getElementById('@QuoteElements.SelectedCount');
+        if (countSpan) countSpan.textContent = count;
+        
+        // Update visual selection state on the item
+        var item = e.target.closest('.rate-card-selector-item');
+        if (item) {
+            if (e.target.checked) {
+                item.classList.add('selected');
+            } else {
+                item.classList.remove('selected');
+            }
+        }
+    });
+})();
+</script>

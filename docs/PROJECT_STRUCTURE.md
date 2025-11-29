@@ -19,6 +19,8 @@
 
 ## Directory Structure
 
+The application uses a **modular monolith** architecture. Each feature module is self-contained with its own Entities, Services, Events, Controllers, and Views.
+
 ```
 src/
 ├── Program.cs                    # Application entry point, DI configuration
@@ -27,120 +29,163 @@ src/
 ├── appsettings.Development.json  # Development overrides
 ├── agencycardpro.db              # SQLite database file (gitignored)
 │
-├── Controllers/                  # MVC Controllers (inherit SwapController)
-│   ├── HomeController.cs         # Dashboard
-│   ├── InventoryController.cs    # Hotels, Flights, Excursions CRUD
-│   ├── RateCardController.cs     # Rate cards, seasons, rate grid
-│   ├── QuoteController.cs        # Quote builder, preview, PDF generation
-│   └── SettingsController.cs     # Master data management
+├── Controllers/                  # Shared/non-module controllers
+│   └── HomeController.cs         # Dashboard
 │
 ├── Data/                         # Database layer
-│   ├── AppDbContext.cs           # EF Core DbContext with entity configurations
-│   ├── PaginatedList.cs          # Pagination helper
-│   └── Entities/                 # EF Core entity classes
-│       ├── InventoryItem.cs      # Hotels, Flights, Excursions (polymorphic)
-│       ├── RateCard.cs           # Contract rate cards with seasons
-│       ├── Quote.cs              # Generated quotes
-│       ├── Currency.cs           # Currency master data
-│       ├── Destination.cs        # Location master data
-│       ├── Supplier.cs           # Vendor master data
-│       ├── RoomType.cs           # Hotel room types
-│       ├── MealPlan.cs           # Meal plan options
-│       └── RateCategory.cs       # Non-hotel rate categories (Adult, Child, etc.)
+│   ├── AppDbContext.cs           # EF Core DbContext (references module entities)
+│   └── PaginatedList.cs          # Pagination helper
 │
-├── Domain/                       # Business logic layer (by feature)
-│   ├── Inventory/
-│   │   ├── InventoryDtos.cs      # Data transfer objects
-│   │   └── InventoryService.cs   # Business logic
-│   ├── RateCards/
-│   │   ├── RateCardDtos.cs
-│   │   └── RateCardService.cs
-│   ├── Quotes/
-│   │   ├── QuoteDtos.cs          # QuoteConfigDto, QuotePdfViewModel
-│   │   ├── QuoteService.cs       # Quote generation logic
-│   │   └── QuoteBuilderState.cs  # SwapState for builder form
-│   └── Settings/
-│       ├── SettingsDtos.cs
-│       └── SettingsService.cs
+├── Modules/                      # Feature modules (self-contained)
+│   │
+│   ├── Branding/                 # Agency branding & white-label
+│   │   ├── Entities/
+│   │   │   └── AgencySettings.cs
+│   │   ├── Services/
+│   │   │   └── AgencySettingsService.cs
+│   │   ├── Events/
+│   │   │   ├── BrandingEvents.cs
+│   │   │   └── BrandingEventConfig.cs
+│   │   ├── Controllers/
+│   │   │   └── BrandingController.cs
+│   │   ├── Views/
+│   │   │   ├── ViewSources.cs
+│   │   │   ├── ElementSources.cs
+│   │   │   ├── Index.cshtml
+│   │   │   └── _*.cshtml         # Partials
+│   │   ├── BrandingModule.cs     # DI registration
+│   │   └── BrandingViewLocationExpander.cs
+│   │
+│   ├── Inventory/                # Hotels, Flights, Excursions
+│   │   ├── Entities/
+│   │   │   └── InventoryItem.cs
+│   │   ├── Services/
+│   │   │   ├── InventoryDtos.cs
+│   │   │   └── InventoryService.cs
+│   │   ├── Events/
+│   │   │   ├── InventoryEvents.cs
+│   │   │   └── InventoryEventConfig.cs
+│   │   ├── Controllers/
+│   │   │   └── InventoryController.cs
+│   │   ├── Views/
+│   │   │   ├── ViewSources.cs
+│   │   │   ├── ElementSources.cs
+│   │   │   ├── Index.cshtml
+│   │   │   └── _*.cshtml         # Partials
+│   │   ├── InventoryModule.cs
+│   │   └── InventoryViewLocationExpander.cs
+│   │
+│   ├── RateCards/                # Contract rate cards
+│   │   ├── Entities/
+│   │   │   ├── RateCard.cs
+│   │   │   ├── RateSeason.cs
+│   │   │   └── RoomRate.cs
+│   │   ├── Services/
+│   │   │   ├── RateCardDtos.cs
+│   │   │   └── RateCardService.cs
+│   │   ├── Events/
+│   │   │   ├── RateCardEvents.cs
+│   │   │   └── RateCardEventConfig.cs
+│   │   ├── Controllers/
+│   │   │   └── RateCardController.cs
+│   │   ├── Views/
+│   │   │   ├── ViewSources.cs
+│   │   │   ├── ElementSources.cs
+│   │   │   ├── Index.cshtml
+│   │   │   ├── Edit.cshtml
+│   │   │   └── _*.cshtml         # Partials
+│   │   ├── RateCardsModule.cs
+│   │   └── RateCardsViewLocationExpander.cs
+│   │
+│   ├── Quotes/                   # Quote builder & PDF generation
+│   │   ├── Entities/
+│   │   │   └── Quote.cs          # Quote, QuoteRateCard, QuoteLineItem
+│   │   ├── Services/
+│   │   │   ├── QuoteDtos.cs
+│   │   │   ├── QuoteBuilderState.cs
+│   │   │   └── QuoteService.cs
+│   │   ├── Events/
+│   │   │   ├── QuoteEvents.cs
+│   │   │   └── QuoteEventConfig.cs
+│   │   ├── Controllers/
+│   │   │   └── QuoteController.cs
+│   │   ├── Views/
+│   │   │   ├── ViewSources.cs
+│   │   │   ├── ElementSources.cs
+│   │   │   ├── Index.cshtml
+│   │   │   ├── Builder.cshtml
+│   │   │   ├── PdfTemplate*.cshtml
+│   │   │   └── _*.cshtml         # Partials
+│   │   ├── QuotesModule.cs
+│   │   └── QuotesViewLocationExpander.cs
+│   │
+│   └── Settings/                 # Master data management
+│       ├── Entities/
+│       │   ├── Currency.cs
+│       │   ├── Destination.cs
+│       │   ├── Supplier.cs
+│       │   ├── RoomType.cs
+│       │   ├── MealPlan.cs
+│       │   └── RateCategory.cs
+│       ├── Services/
+│       │   └── SettingsService.cs
+│       ├── Events/
+│       │   ├── SettingsEvents.cs
+│       │   └── SettingsEventConfig.cs
+│       ├── Controllers/
+│       │   └── SettingsController.cs
+│       ├── Views/
+│       │   ├── ViewSources.cs
+│       │   ├── ElementSources.cs
+│       │   ├── Index.cshtml
+│       │   └── _*.cshtml         # Partials
+│       ├── SettingsModule.cs
+│       └── SettingsViewLocationExpander.cs
 │
-├── Events/                       # Swap.Htmx event system
-│   ├── AppEvents.cs              # Centralized event constants (source-generated)
-│   ├── InventoryEventConfig.cs   # Event → handler mappings
-│   ├── RateCardEventConfig.cs
-│   ├── QuoteEventConfig.cs
-│   └── SettingsEventConfig.cs
+├── Events/                       # Shared events (non-module)
+│   └── AppEvents.cs              # Global events only
 │
 ├── Services/                     # Infrastructure services
 │   ├── BrowserService.cs         # Puppeteer PDF generation
-│   ├── ViewRenderService.cs      # Render Razor views to string (for PDF)
+│   ├── ViewRenderService.cs      # Render Razor views to string
 │   ├── CurrencyService.cs        # Currency conversion logic
 │   ├── CountryService.cs         # Country data helper
+│   ├── PricingService.cs         # Pricing calculations
 │   └── DemoDataSeeder.cs         # Development seed data
 │
 ├── Infrastructure/               # Cross-cutting concerns
-│   └── InvariantDecimalModelBinder.cs  # Decimal parsing for invariant culture
+│   ├── InvariantDecimalModelBinder.cs
+│   └── AgencyBrandingFilter.cs   # Injects branding into ViewData
 │
-├── Views/                        # Razor views
-│   ├── _ViewImports.cshtml       # Global using statements, tag helpers
+├── Views/                        # Shared views only
+│   ├── _ViewImports.cshtml       # Global using statements
 │   ├── _ViewStart.cshtml         # Default layout
-│   ├── ViewSources.cs            # View path constants (type-safe)
-│   ├── ElementSources.cs         # HTML element ID constants (type-safe)
-│   │
+│   ├── ViewSources.cs            # Shared view constants
+│   ├── ElementSources.cs         # Shared element constants
 │   ├── Shared/
-│   │   ├── _Layout.cshtml        # Main layout (sidebar, header)
-│   │   └── _Toast.cshtml         # Toast notification partial
-│   │
-│   ├── Home/
-│   │   └── Index.cshtml          # Dashboard
-│   │
-│   ├── Inventory/
-│   │   ├── Index.cshtml          # Inventory list with tabs
-│   │   ├── _InventoryGrid.cshtml # Grid partial (HTMX-swapped)
-│   │   ├── _InventoryCard.cshtml # Single item card
-│   │   └── _InventoryModal.cshtml# Create/Edit modal
-│   │
-│   ├── RateCard/
-│   │   ├── Index.cshtml          # Rate card list
-│   │   ├── Edit.cshtml           # Full-page rate card editor
-│   │   ├── _RateGrid.cshtml      # Season × Room rate grid
-│   │   ├── _SeasonCard.cshtml    # Individual season display
-│   │   └── _SeasonModal.cshtml   # Season create/edit modal
-│   │
-│   ├── Quote/
-│   │   ├── Index.cshtml          # Quote list
-│   │   ├── Builder.cshtml        # Split-view quote builder
-│   │   ├── _QuotePreview.cshtml  # Live preview partial
-│   │   ├── _RateCardSelector.cshtml # Multi-select rate card list
-│   │   ├── PdfTemplateGrid.cshtml   # PDF template: grid layout
-│   │   ├── PdfTemplateList.cshtml   # PDF template: list layout
-│   │   └── PdfTemplateCompact.cshtml# PDF template: compact layout
-│   │
-│   └── Settings/
-│       ├── Index.cshtml          # Settings with side navigation
-│       ├── _RoomTypes.cshtml     # Room types management
-│       ├── _MealPlans.cshtml     # Meal plans management
-│       ├── _Currencies.cshtml    # Currencies management
-│       ├── _Destinations.cshtml  # Destinations management
-│       ├── _Suppliers.cshtml     # Suppliers management
-│       └── _RateCategories.cshtml# Rate categories management
+│   │   ├── _Layout.cshtml        # Main layout
+│   │   └── _Toast.cshtml         # Toast notification
+│   └── Home/
+│       └── Index.cshtml          # Dashboard
 │
 ├── wwwroot/                      # Static files
 │   ├── css/
-│   │   ├── base.css              # CSS variables, reset, typography
-│   │   ├── layout.css            # Sidebar, header, split-view, paper
-│   │   ├── components.css        # Buttons, badges, cards, tables
-│   │   ├── forms.css             # Form inputs, selects, toggles
-│   │   ├── quote-builder.css     # Quote-specific styles
-│   │   └── responsive.css        # Mobile breakpoints
-│   └── lib/                      # Third-party libraries (via libman)
+│   │   ├── base.css
+│   │   ├── layout.css
+│   │   ├── components.css
+│   │   ├── forms.css
+│   │   ├── quote-builder.css
+│   │   └── responsive.css
+│   └── lib/                      # Third-party (via libman)
 │
 ├── Migrations/                   # EF Core migrations
-│   ├── [timestamp]_InitialCreate.cs
-│   ├── [timestamp]_AddMasterData.cs
-│   └── ...
 │
 └── Generated/                    # Source-generated files (auto)
-    └── AppEvents.g.cs            # Generated event classes from AppEvents.cs
+    ├── Swap.Htmx.Generators/
+    │   ├── *Events.g.cs          # Generated event classes
+    │   ├── *Views.g.cs           # Generated view constants
+    │   └── *Elements.g.cs        # Generated element constants
+    └── Microsoft.CodeAnalysis.Razor.Compiler/
 ```
 
 ---
@@ -172,27 +217,28 @@ public class InventoryController : SwapController
 
 ### 2. Event System
 
-Events are defined as constants in `AppEvents.cs` and auto-generate nested classes:
+Each module defines its own events with prefixed naming. Events auto-generate nested classes:
 
 ```csharp
-// Events/AppEvents.cs
+// Modules/Inventory/Events/InventoryEvents.cs
 [SwapEventSource]
-public static partial class AppEvents
+public static partial class InventoryEvents
 {
     public const string Inventory_Item_Created = "inventory.item.created";
-    // Generates: AppEvents.Inventory.Item.Created
+    // Generates: InventoryEvents.Inventory.Item.Created
 }
 
-// Events/InventoryEventConfig.cs
+// Modules/Inventory/Events/InventoryEventConfig.cs
 public class InventoryEventConfig : ISwapEventConfig
 {
     public void Configure(SwapEvents events)
     {
-        events.When(AppEvents.Inventory.Item.Created)
+        events.When(InventoryEvents.Inventory.Item.Created)
             .RefreshPartial(InventoryElements.Grid, InventoryViews.Grid)
             .SuccessToast("Item created!");
     }
 }
+```
 ```
 
 ### 3. SwapState (Form State Management)
@@ -200,7 +246,7 @@ public class InventoryEventConfig : ISwapEventConfig
 Complex forms use `SwapState` for automatic hidden field serialization:
 
 ```csharp
-// Domain/Quotes/QuoteBuilderState.cs
+// Modules/Quotes/Services/QuoteBuilderState.cs
 public class QuoteBuilderState : SwapState
 {
     public string RateCardIds { get; set; } = "";
@@ -218,30 +264,44 @@ public IActionResult Preview([FromSwapState] QuoteBuilderState state)
 
 ### 4. View/Element Constants
 
-Type-safe constants for view paths and element IDs:
+Each module defines type-safe constants for view paths and element IDs:
 
 ```csharp
-// Views/ViewSources.cs
-public static class InventoryViews
+// Modules/Inventory/Views/ViewSources.cs
+[SwapViewSource]
+public static partial class InventoryViews
 {
-    public const string Grid = "_InventoryGrid";
-    public const string Card = "_InventoryCard";
+    public const string Index = "Index";
+    
+    public static class Partials
+    {
+        public const string Grid = "_InventoryGrid";
+        public const string Card = "_InventoryCard";
+    }
 }
 
-// Views/ElementSources.cs
-public static class InventoryElements
+// Modules/Inventory/Views/ElementSources.cs
+[SwapElementSource]
+public static partial class InventoryElements
 {
     public const string Grid = "inventory-grid";
     public const string Modal = "inventory-modal";
 }
 ```
 
-### 5. Domain Organization
+### 5. Module Organization
 
-Each feature has its own folder in `Domain/` containing:
-- `*Dtos.cs` — Data transfer objects (input/output)
-- `*Service.cs` — Business logic (injected into controllers)
-- `*State.cs` — SwapState classes (if needed)
+Each feature module in `Modules/` is self-contained with:
+
+| Folder | Contents |
+|--------|----------|
+| `Entities/` | EF Core entity classes |
+| `Services/` | DTOs, business logic services, SwapState classes |
+| `Events/` | Module events + event config |
+| `Controllers/` | Module controller(s) |
+| `Views/` | Razor views, ViewSources.cs, ElementSources.cs |
+| `*Module.cs` | DI registration (`Add[Module]Module()`) |
+| `*ViewLocationExpander.cs` | View discovery for module views |
 
 ### 6. CSS Organization
 
@@ -296,27 +356,38 @@ CSS is split by concern, bundled by WebOptimizer:
 
 ## Adding New Features
 
-### New Entity
-1. Create entity in `Data/Entities/`
-2. Add `DbSet<>` to `AppDbContext.cs`
-3. Run `dotnet ef migrations add MigrationName`
-4. Create DTOs in `Domain/[Feature]/`
-5. Create service in `Domain/[Feature]/`
+### New Module
+1. Create folder `Modules/[Feature]/` with subfolders: `Entities/`, `Services/`, `Events/`, `Controllers/`, `Views/`
+2. Create entities in `Entities/`
+3. Create `[Feature]Events.cs` with `[SwapEventSource]` attribute
+4. Create `[Feature]EventConfig.cs` implementing `ISwapEventConfig`
+5. Create `ViewSources.cs` and `ElementSources.cs` in `Views/` with source generator attributes
+6. Create `[Feature]Module.cs` with `Add[Feature]Module()` extension method
+7. Create `[Feature]ViewLocationExpander.cs` for view discovery
+8. Add `builder.Services.Add[Feature]Module()` in `Program.cs`
+9. Add view location expander in `Program.cs` MVC options
+10. Add event config in `Program.cs` Swap.Htmx options
+11. Add `<AdditionalFiles Include="Modules\[Feature]\Views\**\*.cshtml" />` if not using wildcard
 
-### New Page/Feature
-1. Add controller in `Controllers/`
-2. Add views in `Views/[Feature]/`
-3. Add constants to `ViewSources.cs` and `ElementSources.cs`
-4. Add events to `AppEvents.cs`
-5. Add event config in `Events/[Feature]EventConfig.cs`
-6. Register service in `Program.cs`
+### New Entity in Existing Module
+1. Create entity in `Modules/[Feature]/Entities/`
+2. Add `DbSet<>` to `AppDbContext.cs` with using alias if needed
+3. Run `dotnet ef migrations add MigrationName`
+4. Create DTOs in `Modules/[Feature]/Services/`
+
+### New Page in Existing Module
+1. Add action to module's controller
+2. Add view in `Modules/[Feature]/Views/`
+3. Add constants to module's `ViewSources.cs` and `ElementSources.cs`
+4. Add events to module's `[Feature]Events.cs` if needed
+5. Update module's `[Feature]EventConfig.cs` if needed
 
 ### New Master Data
-1. Create entity in `Data/Entities/`
-2. Add partial view in `Views/Settings/_[Entity].cshtml`
-3. Add tab to `Views/Settings/Index.cshtml`
-4. Add CRUD methods to `SettingsController.cs`
-5. Add events to `AppEvents.cs`
+1. Create entity in `Modules/Settings/Entities/`
+2. Add partial view in `Modules/Settings/Views/_[Entity].cshtml`
+3. Add tab to `Modules/Settings/Views/Index.cshtml`
+4. Add CRUD methods to `Modules/Settings/Controllers/SettingsController.cs`
+5. Add events to `Modules/Settings/Events/SettingsEvents.cs`
 
 ---
 

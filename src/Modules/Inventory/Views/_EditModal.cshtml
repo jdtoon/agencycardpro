@@ -1,0 +1,50 @@
+@model InventoryItemDto
+
+<div class="modal-overlay" style="display: flex;" id="edit-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="card-title">Edit Inventory Item</h3>
+            <button class="btn btn-outline" style="border:none;" onclick="document.getElementById('@InventoryElements.EditModal').remove()">✕</button>
+        </div>
+        <div class="modal-body">
+            <form hx-post="@Url.Action("Edit")" hx-target="#@InventoryElements.ModalContainer">
+                <input type="hidden" name="Id" value="@Model.Id" />
+                
+                <div class="form-group">
+                    <label class="form-label">Name</label>
+                    <input name="Name" class="form-input" value="@Model.Name" placeholder="e.g. Grand Hotel" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Type</label>
+                    <select name="Type" class="form-input">
+                        @foreach (var type in Enum.GetValues<InventoryType>())
+                        {
+                            <option value="@type" selected="@(Model.Type == type.ToString())">@type</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Supplier</label>
+                    <input name="Supplier" class="form-input" value="@Model.Supplier" placeholder="e.g. Expedia">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Base Cost</label>
+                    <input name="BaseCost" class="form-input" type="number" step="0.01" value="@Model.BaseCost">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea name="Description" class="form-input" rows="3" placeholder="Optional description">@Model.Description</textarea>
+                </div>
+
+                <div class="action-bar">
+                    <button type="button" class="btn btn-outline" onclick="document.getElementById('@InventoryElements.EditModal').remove()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,39 @@
+@model RateCard
+
+<div id="header-actions" class="header-actions">
+    @if (Model.Status == RateCardStatus.Active)
+    {
+        <a href="/Quote/Builder?rateCardIds=@Model.Id" class="btn btn-primary">
+            📄 Generate Quote
+        </a>
+    }
+    @if (Model.Status == RateCardStatus.Draft)
+    {
+        <button class="btn btn-primary"
+                hx-post="/RateCard/Activate/@Model.Id"
+                hx-swap="none">
+            ✓ Activate
+        </button>
+    }
+    @if (Model.Status == RateCardStatus.Active)
+    {
+        <button class="btn btn-outline"
+                hx-post="/RateCard/Archive/@Model.Id"
+                hx-swap="none">
+            📦 Archive
+        </button>
+    }
+    @if (Model.Status == RateCardStatus.Archived)
+    {
+        <button class="btn btn-outline"
+                hx-post="/RateCard/SetDraft/@Model.Id"
+                hx-swap="none">
+            📝 Set to Draft
+        </button>
+    }
+    <button class="btn btn-outline"
+            hx-post="/RateCard/Duplicate/@Model.Id"
+            hx-swap="none">
+        📋 Duplicate
+    </button>
+</div>

@@ -1,0 +1,11 @@
+@model RateCard
+@{
+    var statusClass = Model.Status switch
+    {
+        RateCardStatus.Active => "status-active",
+        RateCardStatus.Draft => "status-draft",
+        RateCardStatus.Archived => "status-archived",
+        _ => "status-draft"
+    };
+}
+<span id="status-badge" class="status-badge @statusClass">@Model.Status</span>

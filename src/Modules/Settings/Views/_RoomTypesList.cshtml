@@ -1,0 +1,60 @@
+@model List<AgencyCardPro.Modules.Settings.Entities.RoomType>
+
+@if (!Model.Any())
+{
+    <div class="empty-state-small">
+        <p>No room types defined yet. Add your first room type to get started.</p>
+    </div>
+}
+else
+{
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 40px;">#</th>
+                <th style="width: 80px;">Code</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th style="width: 80px;">Status</th>
+                <th style="width: 120px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.SortOrder</td>
+                    <td><strong>@item.Code</strong></td>
+                    <td>@item.Name</td>
+                    <td class="text-muted">@(item.Description ?? "—")</td>
+                    <td>
+                        @if (item.IsActive)
+                        {
+                            <span class="status-badge status-active">Active</span>
+                        }
+                        else
+                        {
+                            <span class="status-badge status-draft">Inactive</span>
+                        }
+                    </td>
+                    <td>
+                        <div class="table-actions">
+                            <button class="btn-icon" title="Edit"
+                                    hx-get="@Url.Action("EditRoomType", new { id = item.Id })"
+                                    hx-target="#@SettingsElements.ModalContainer"
+                                    hx-swap="innerHTML">
+                                ✏️
+                            </button>
+                            <button class="btn-icon btn-icon-danger" title="Delete"
+                                    hx-post="@Url.Action("DeleteRoomType", new { id = item.Id })"
+                                    hx-confirm="Are you sure you want to delete this room type?"
+                                    hx-swap="none">
+                                🗑️
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,314 @@
+@model QuotePdfViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Quote @Model.ReferenceNumber</title>
+    <style>
+        @@page {
+            size: A4;
+            margin: 15mm 15mm 20mm 15mm;
+            
+            @@bottom-center {
+                content: "Page " counter(page) " of " counter(pages);
+                font-size: 9px;
+                color: #9CA3AF;
+            }
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 11px;
+            color: #1F2937;
+            line-height: 1.4;
+        }
+        
+        .pdf-page {
+            width: 100%;
+            max-width: 180mm;
+            margin: 0 auto;
+        }
+        
+        .pdf-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid @Model.PrimaryColor;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .agency-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: @Model.PrimaryColor;
+        }
+        
+        .agency-logo {
+            max-height: 40px;
+            max-width: 120px;
+        }
+        
+        .quote-info {
+            text-align: right;
+            font-size: 10px;
+        }
+        
+        .quote-ref {
+            font-size: 12px;
+            font-weight: 600;
+            color: @Model.PrimaryColor;
+        }
+        
+        .client-info {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #F9FAFB;
+            border-radius: 4px;
+        }
+        
+        .client-info strong {
+            font-size: 12px;
+        }
+        
+        /* Compact Item Row */
+        .compact-item {
+            border-bottom: 1px solid #E5E7EB;
+            padding: 10px 0;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        
+        .compact-item:last-child {
+            border-bottom: none;
+        }
+        
+        .compact-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 5px;
+        }
+        
+        .compact-item-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1F2937;
+        }
+        
+        .compact-item-meta {
+            font-size: 10px;
+            color: #6B7280;
+        }
+        
+        .compact-item-rating {
+            color: #F59E0B;
+            font-size: 10px;
+        }
+        
+        .compact-rates {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 5px;
+        }
+        
+        .compact-rate {
+            font-size: 10px;
+            padding: 3px 6px;
+            background: #F3F4F6;
+            border-radius: 3px;
+        }
+        
+        .compact-rate strong {
+            color: @Model.PrimaryColor;
+        }
+        
+        /* Notes */
+        .quote-notes {
+            margin-top: 15px;
+            padding: 10px;
+            background: #ECFDF5;
+            border-radius: 4px;
+            font-size: 10px;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        
+        /* Rate Info */
+        .rate-info {
+            margin-top: 10px;
+            font-size: 9px;
+            color: #9CA3AF;
+        }
+        
+        /* Footer */
+        .pdf-footer {
+            margin-top: 20px;
+            padding-top: 10px;
+            border-top: 1px solid #E5E7EB;
+            text-align: center;
+            font-size: 9px;
+            color: #9CA3AF;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        
+        /* Page break utilities */
+        .page-break {
+            page-break-after: always;
+            break-after: page;
+        }
+        
+        .avoid-break {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+    </style>
+</head>
+<body>
+    <div class="pdf-page">
+        <!-- Header -->
+        <div class="pdf-header">
+            <div>
+                @if (!string.IsNullOrEmpty(Model.AgencyLogoUrl))
+                {
+                    <img src="@Model.AgencyLogoUrl" alt="@Model.AgencyName" class="agency-logo" />
+                }
+                else
+                {
+                    <div class="agency-name">@Model.AgencyName</div>
+                }
+            </div>
+            <div class="quote-info">
+                <div class="quote-ref">@Model.ReferenceNumber</div>
+                <div>@Model.CreatedAt.ToString("dd MMM yyyy")</div>
+            </div>
+        </div>
+
+        <!-- Client Info -->
+        <div class="client-info">
+            <strong>Prepared for: @Model.ClientName</strong>
+            @if (!string.IsNullOrEmpty(Model.ClientEmail))
+            {
+                <span style="margin-left: 15px; color: #6B7280;">@Model.ClientEmail</span>
+            }
+        </div>
+
+        <!-- Compact Rate Summary -->
+        @foreach (var group in Model.InventoryGroups)
+        {
+            @foreach (var item in group.Items)
+            {
+                <div class="compact-item">
+                    <div class="compact-item-header">
+                        <div>
+                            <span class="compact-item-name">@item.Name</span>
+                            @if (item.Rating.HasValue)
+                            {
+                                <span class="compact-item-rating">@item.StarsDisplay</span>
+                            }
+                            <div class="compact-item-meta">
+                                @if (!string.IsNullOrEmpty(item.Destination))
+                                {
+                                    @item.Destination
+                                }
+                                @if (Model.ShowMealPlan && !string.IsNullOrEmpty(item.MealPlanCode))
+                                {
+                                    <text> • @item.MealPlanCode</text>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="compact-rates">
+                        @if (item.Type == InventoryType.Hotel)
+                        {
+                            @foreach (var roomType in item.RoomTypes)
+                            {
+                                var rates = item.Seasons.SelectMany(s => s.Rates).Where(r => r.RoomTypeId == roomType.Id && r.IsIncluded).ToList();
+                                @if (rates.Any())
+                                {
+                                    var minRate = rates.Select(r => r.SellingPrice).Min();
+                                    var maxRate = rates.Select(r => r.SellingPrice).Max();
+                                    <span class="compact-rate">
+                                        <strong>@roomType.Code:</strong>
+                                        @if (minRate == maxRate)
+                                        {
+                                            @Model.FormatPrice(minRate)
+                                        }
+                                        else
+                                        {
+                                            <text>@Model.FormatPrice(minRate) - @Model.FormatPrice(maxRate)</text>
+                                        }
+                                    </span>
+                                }
+                            }
+                        }
+                        else
+                        {
+                            @foreach (var category in item.Categories)
+                            {
+                                var rates = category.SeasonRates.Where(sr => sr.SellingPrice > 0).ToList();
+                                @if (rates.Any())
+                                {
+                                    var minRate = rates.Select(sr => sr.SellingPrice).Min();
+                                    var maxRate = rates.Select(sr => sr.SellingPrice).Max();
+                                    <span class="compact-rate">
+                                        <strong>@category.Code:</strong>
+                                        @if (minRate == maxRate)
+                                        {
+                                            @Model.FormatPrice(minRate)
+                                        }
+                                        else
+                                        {
+                                            <text>@Model.FormatPrice(minRate) - @Model.FormatPrice(maxRate)</text>
+                                        }
+                                    </span>
+                                }
+                            }
+                        }
+                    </div>
+                </div>
+            }
+        }
+
+        <!-- Quote Notes -->
+        @if (!string.IsNullOrEmpty(Model.Notes))
+        {
+            <div class="quote-notes">
+                <strong>Notes:</strong> @Model.Notes
+            </div>
+        }
+
+        <!-- Rate Info -->
+        <div class="rate-info">
+            * Rates per room/night in @Model.CurrencyCode (incl. @Model.MarkupPercentage% fee). Subject to availability.
+        </div>
+
+        <!-- Footer -->
+        @if (Model.ShowFooter)
+        {
+            <div class="pdf-footer">
+                @if (!string.IsNullOrEmpty(Model.AgencyFooterText))
+                {
+                    @Model.AgencyFooterText
+                }
+                else
+                {
+                    <text>Terms & Conditions Apply.</text>
+                }
+            </div>
+        }
+    </div>
+</body>
+</html>

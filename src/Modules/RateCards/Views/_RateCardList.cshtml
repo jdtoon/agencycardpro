@@ -1,0 +1,174 @@
+@model List<RateCard>
+@{
+    var currentPage = ViewData["CurrentPage"] as int? ?? 1;
+    var totalPages = ViewData["TotalPages"] as int? ?? 1;
+    var totalCount = ViewData["TotalCount"] as int? ?? Model.Count;
+    var searchTerm = ViewData["SearchTerm"] as string ?? "";
+    var selectedType = ViewData["SelectedType"] as string ?? "";
+    var selectedItemId = ViewData["SelectedItemId"] as int?;
+    var selectedStatus = ViewData["SelectedStatus"] as RateCardStatus?;
+    
+    string GetTypeIcon(InventoryType? type) => type switch
+    {
+        InventoryType.Hotel => "🏨",
+        InventoryType.Flight => "✈️",
+        InventoryType.Excursion => "🎯",
+        InventoryType.Transfer => "🚐",
+        InventoryType.Visa => "📄",
+        _ => "📦"
+    };
+}
+
+@if (!Model.Any())
+{
+    <div class="card">
+        <div style="text-align: center; padding: 3rem;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">📋</div>
+            <h3 style="color: var(--text-light); margin-bottom: 0.5rem;">No rate cards found</h3>
+            <p style="color: var(--text-light); margin-bottom: 1.5rem;">Create a rate card to start entering contract rates.</p>
+            <button class="btn btn-primary"
+                    hx-get="/RateCard/Create"
+                    hx-target="#@RateCardElements.ModalContainer"
+                    hx-swap="innerHTML">
+                + Create First Rate Card
+            </button>
+        </div>
+    </div>
+}
+else
+{
+    <div class="inventory-grid">
+        @foreach (var rateCard in Model)
+        {
+            var statusClass = rateCard.Status switch
+            {
+                RateCardStatus.Active => "status-active",
+                RateCardStatus.Draft => "status-draft",
+                RateCardStatus.Archived => "status-archived",
+                _ => "status-draft"
+            };
+            var typeIcon = GetTypeIcon(rateCard.InventoryItem?.Type);
+
+            <div class="destination-card">
+                <div class="destination-img" style="height: 80px; background: linear-gradient(135deg, var(--secondary) 0%, var(--primary-dark) 100%);">
+                    <span style="color: white; font-size: 1.5rem;">@typeIcon</span>
+                </div>
+                <div class="destination-info">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+                        <a href="/RateCard/Edit/@rateCard.Id" class="destination-title" style="text-decoration: none; color: inherit;">
+                            @rateCard.Name
+                        </a>
+                        <span class="status-badge @statusClass">@rateCard.Status</span>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--text-light); margin-bottom: 0.5rem;">
+                        @typeIcon @rateCard.InventoryItem?.Name
+                    </div>
+                    <div style="display: flex; gap: 0.75rem; font-size: 0.75rem; color: var(--text-light); margin-bottom: 0.75rem;">
+                        <span>💰 @rateCard.ContractCurrency</span>
+                        <span>📅 @rateCard.Seasons.Count seasons</span>
+                        @if (rateCard.DefaultMealPlan != null)
+                        {
+                            <span>🍽️ @rateCard.DefaultMealPlan.Code</span>
+                        }
+                    </div>
+                    @if (rateCard.ValidFrom.HasValue || rateCard.ValidTo.HasValue)
+                    {
+                        <div style="font-size: 0.75rem; color: var(--text-light); margin-bottom: 0.75rem;">
+                            📆 @(rateCard.ValidFrom?.ToString("d MMM yy") ?? "—") → @(rateCard.ValidTo?.ToString("d MMM yy") ?? "—")
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(rateCard.Notes))
+                    {
+                        <div style="font-size: 0.75rem; color: var(--text-light); margin-bottom: 0.75rem; font-style: italic;">
+                            📝 @(rateCard.Notes.Length > 50 ? rateCard.Notes.Substring(0, 50) + "..." : rateCard.Notes)
+                        </div>
+                    }
+                    <div style="display: flex; gap: 0.5rem; border-top: 1px solid var(--border); padding-top: 0.75rem; margin-top: 0.5rem;">
+                        <a href="/RateCard/Edit/@rateCard.Id" class="btn btn-primary" style="flex: 1; justify-content: center;">
+                            ✏️ Edit
+                        </a>
+                        <button class="btn btn-outline"
+                                hx-post="/RateCard/Duplicate/@rateCard.Id"
+                                hx-swap="none"
+                                title="Duplicate">
+                            📋
+                        </button>
+                        <button class="btn btn-outline"
+                                hx-post="/RateCard/Delete/@rateCard.Id"
+                                hx-confirm="Delete '@rateCard.Name'? This cannot be undone."
+                                style="color: #EF4444;"
+                                title="Delete">
+                            🗑️
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@if (totalPages > 1 || totalCount > 0)
+{
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; padding: 1rem; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border);">
+        <div style="font-size: 0.875rem; color: var(--text-light);">
+            Showing @Model.Count of @totalCount rate cards
+            @if (!string.IsNullOrEmpty(searchTerm))
+            {
+                <span> for "<strong>@searchTerm</strong>"</span>
+            }
+        </div>
+        
+        @if (totalPages > 1)
+        {
+            <div class="pagination" style="display: flex; gap: 0.25rem;">
+                @if (currentPage > 1)
+                {
+                    <button class="btn btn-outline" onclick="setPage(@(currentPage - 1))" style="padding: 0.375rem 0.75rem;">
+                        &larr;
+                    </button>
+                }
+                
+                @{
+                    // Show max 7 page buttons with ellipsis
+                    var startPage = Math.Max(1, currentPage - 3);
+                    var endPage = Math.Min(totalPages, currentPage + 3);
+                    
+                    if (startPage > 1)
+                    {
+                        <button class="btn @(1 == currentPage ? "btn-primary" : "btn-outline")" onclick="setPage(1)" style="padding: 0.375rem 0.75rem;">1</button>
+                        if (startPage > 2)
+                        {
+                            <span style="padding: 0.375rem 0.5rem; color: var(--text-light);">...</span>
+                        }
+                    }
+                    
+                    for (int i = startPage; i <= endPage; i++)
+                    {
+                        var pageNum = i;
+                        <button class="btn @(pageNum == currentPage ? "btn-primary" : "btn-outline")" 
+                                onclick="setPage(@pageNum)" 
+                                style="padding: 0.375rem 0.75rem;">
+                            @pageNum
+                        </button>
+                    }
+                    
+                    if (endPage < totalPages)
+                    {
+                        if (endPage < totalPages - 1)
+                        {
+                            <span style="padding: 0.375rem 0.5rem; color: var(--text-light);">...</span>
+                        }
+                        <button class="btn @(totalPages == currentPage ? "btn-primary" : "btn-outline")" onclick="setPage(@totalPages)" style="padding: 0.375rem 0.75rem;">@totalPages</button>
+                    }
+                }
+                
+                @if (currentPage < totalPages)
+                {
+                    <button class="btn btn-outline" onclick="setPage(@(currentPage + 1))" style="padding: 0.375rem 0.75rem;">
+                        &rarr;
+                    </button>
+                }
+            </div>
+        }
+    </div>
+}

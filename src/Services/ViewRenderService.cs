@@ -38,6 +38,17 @@ public class ViewRenderService
                 viewResult = _viewEngine.GetView(null, viewName, false);
             }
 
+            // Try module paths (e.g., "Quote/PdfTemplate" -> "Modules/Quotes/Views/PdfTemplate")
+            if (viewResult.View == null && viewName.Contains('/'))
+            {
+                var parts = viewName.Split('/');
+                if (parts.Length == 2)
+                {
+                    var modulePath = $"~/Modules/{parts[0]}s/Views/{parts[1]}.cshtml";
+                    viewResult = _viewEngine.GetView(null, modulePath, false);
+                }
+            }
+
             if (viewResult.View == null)
             {
                 throw new ArgumentNullException($"{viewName} does not match any available view");

@@ -109,6 +109,7 @@ public class QuoteController : SwapController
     public async Task<IActionResult> Builder(int? id = null)
     {
         ViewData["Currencies"] = await _quoteService.GetActiveCurrenciesAsync();
+        ViewData["Destinations"] = await _quoteService.GetDistinctDestinationsAsync();
         
         QuoteBuilderState state;
         
@@ -162,9 +163,9 @@ public class QuoteController : SwapController
     // ===== RATE CARD SELECTOR =====
 
     [HttpGet]
-    public async Task<IActionResult> RateCardSelector(string? type = null, string? search = null, string? selectedIds = null)
+    public async Task<IActionResult> RateCardSelector(string? type = null, string? destination = null, string? search = null, string? selectedIds = null)
     {
-        var items = await _quoteService.GetRateCardsForSelectorAsync(type, search);
+        var items = await _quoteService.GetRateCardsForSelectorAsync(type, destination, search);
         
         var selectedIdList = string.IsNullOrEmpty(selectedIds) 
             ? new List<int>() 
@@ -172,6 +173,7 @@ public class QuoteController : SwapController
         
         ViewData["SelectedIds"] = selectedIdList;
         ViewData["SelectedType"] = type;
+        ViewData["SelectedDestination"] = destination;
         ViewData["SearchTerm"] = search;
 
         return PartialView(QuoteViews.Partials.RateCardSelector, items);
@@ -235,6 +237,33 @@ public class QuoteController : SwapController
             .WithTrigger(quoteId.HasValue ? QuoteEvents.Quote.Updated : QuoteEvents.Quote.Created)
             .WithSuccessToast(quoteId.HasValue ? "Quote updated" : "Quote saved")
             .Build();
+    }
+
+    // ===== AUTO-SAVE DRAFT (Sprint 5) =====
+
+    [HttpPost]
+    public async Task<IActionResult> AutoSave(
+        [FromSwapState] QuoteBuilderState state,
+        [FromForm] int? quoteId,
+        [FromForm] string? referenceNumber)
+    {
+        // Don't auto-save without client name
+        if (string.IsNullOrWhiteSpace(state.ClientName))
+        {
+            return Json(new { success = false, message = "Client name required" });
+        }
+
+        try
+        {
+            var config = state.ToConfigDto();
+            var quote = await _quoteService.SaveQuoteAsync(config, quoteId, referenceNumber);
+            
+            return Json(new { success = true, quoteId = quote.Id, referenceNumber = quote.ReferenceNumber });
+        }
+        catch (Exception ex)
+        {
+            return Json(new { success = false, message = ex.Message });
+        }
     }
 
     // ===== PDF DOWNLOAD =====

@@ -14,13 +14,14 @@ public interface IQuoteService
     Task<QuotePaginationDto> GetPaginatedQuotesAsync(QuoteFilterDto filter, int page = 1);
     Task<Quote?> GetQuoteByIdAsync(int id);
     Task<Quote?> GetQuoteWithDetailsAsync(int id);
-    Task<List<RateCardSelectorDto>> GetRateCardsForSelectorAsync(string? type = null, string? search = null);
+    Task<List<RateCardSelectorDto>> GetRateCardsForSelectorAsync(string? type = null, string? destination = null, string? search = null);
     Task<SelectedRateCardsViewModel> GetSelectedRateCardsAsync(List<int> rateCardIds, string groupBy, string? itemOverridesJson = null);
     Task<QuotePdfViewModel> BuildPreviewViewModelAsync(QuoteConfigDto config);
     Task<Quote> SaveQuoteAsync(QuoteConfigDto config, int? quoteId = null, string? referenceNumber = null);
     Task<Quote> UpdateStatusAsync(int id, QuoteStatus status);
     Task DeleteQuoteAsync(int id);
     Task<List<Currency>> GetActiveCurrenciesAsync();
+    Task<List<string>> GetDistinctDestinationsAsync();
 }
 
 public class QuoteService : IQuoteService
@@ -134,7 +135,7 @@ public class QuoteService : IQuoteService
             .FirstOrDefaultAsync(q => q.Id == id);
     }
 
-    public async Task<List<RateCardSelectorDto>> GetRateCardsForSelectorAsync(string? type = null, string? search = null)
+    public async Task<List<RateCardSelectorDto>> GetRateCardsForSelectorAsync(string? type = null, string? destination = null, string? search = null)
     {
         var query = _db.RateCards
             .Include(r => r.InventoryItem)
@@ -147,6 +148,14 @@ public class QuoteService : IQuoteService
         if (!string.IsNullOrEmpty(type) && Enum.TryParse<InventoryType>(type, out var inventoryType))
         {
             query = query.Where(r => r.InventoryItem != null && r.InventoryItem.Type == inventoryType);
+        }
+
+        // Filter by destination
+        if (!string.IsNullOrEmpty(destination))
+        {
+            query = query.Where(r => r.InventoryItem != null && 
+                                     r.InventoryItem.Destination != null && 
+                                     r.InventoryItem.Destination.Name == destination);
         }
 
         // Search filter
@@ -389,6 +398,20 @@ public class QuoteService : IQuoteService
         return await _db.Currencies
             .Where(c => c.IsActive)
             .OrderBy(c => c.Code)
+            .ToListAsync();
+    }
+
+    public async Task<List<string>> GetDistinctDestinationsAsync()
+    {
+        return await _db.RateCards
+            .Include(r => r.InventoryItem)
+                .ThenInclude(i => i!.Destination)
+            .Where(r => r.InventoryItem != null && 
+                       r.InventoryItem.Destination != null &&
+                       !string.IsNullOrEmpty(r.InventoryItem.Destination.Name))
+            .Select(r => r.InventoryItem!.Destination!.Name)
+            .Distinct()
+            .OrderBy(d => d)
             .ToListAsync();
     }
 

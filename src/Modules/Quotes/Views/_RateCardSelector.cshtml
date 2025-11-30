@@ -3,17 +3,26 @@
 @{
     var selectedIds = ViewData["SelectedIds"] as List<int> ?? new List<int>();
     var searchTerm = ViewData["SearchTerm"] as string ?? "";
+    var selectedType = ViewData["SelectedType"] as string ?? "";
+    var selectedDestination = ViewData["SelectedDestination"] as string ?? "";
     var totalCount = Model.Count;
     var activeCount = Model.Count(x => x.Status == RateCardStatus.Active);
+    
+    // Group counts for bulk select
+    var hotelCount = Model.Count(x => x.InventoryType == InventoryType.Hotel && x.Status == RateCardStatus.Active);
+    var flightCount = Model.Count(x => x.InventoryType == InventoryType.Flight && x.Status == RateCardStatus.Active);
+    var excursionCount = Model.Count(x => x.InventoryType == InventoryType.Excursion && x.Status == RateCardStatus.Active);
+    var transferCount = Model.Count(x => x.InventoryType == InventoryType.Transfer && x.Status == RateCardStatus.Active);
 }
 
 @if (!Model.Any())
 {
     <div class="empty-state" style="padding: 2rem; text-align: center; color: var(--text-light);">
         <div style="font-size: 2rem; margin-bottom: 0.5rem;">📋</div>
-        @if (!string.IsNullOrEmpty(searchTerm))
+        @if (!string.IsNullOrEmpty(searchTerm) || !string.IsNullOrEmpty(selectedType) || !string.IsNullOrEmpty(selectedDestination))
         {
-            <p>No rate cards found matching "<strong>@searchTerm</strong>"</p>
+            <p>No rate cards found matching your filters</p>
+            <p style="font-size: 0.75rem; color: #9CA3AF;">Try adjusting your search or filters</p>
         }
         else
         {
@@ -33,13 +42,47 @@ else
         }
     </div>
     
+    <!-- Bulk Select Buttons -->
+    @if (activeCount > 0)
+    {
+        <div class="rate-card-bulk-actions">
+            @if (hotelCount > 0)
+            {
+                <button type="button" class="bulk-action-btn" onclick="bulkSelectType('Hotel')" title="Select all @hotelCount hotels">
+                    🏨 Hotels (@hotelCount)
+                </button>
+            }
+            @if (flightCount > 0)
+            {
+                <button type="button" class="bulk-action-btn" onclick="bulkSelectType('Flight')" title="Select all @flightCount flights">
+                    ✈️ Flights (@flightCount)
+                </button>
+            }
+            @if (excursionCount > 0)
+            {
+                <button type="button" class="bulk-action-btn" onclick="bulkSelectType('Excursion')" title="Select all @excursionCount excursions">
+                    🎯 Excursions (@excursionCount)
+                </button>
+            }
+            @if (transferCount > 0)
+            {
+                <button type="button" class="bulk-action-btn" onclick="bulkSelectType('Transfer')" title="Select all @transferCount transfers">
+                    🚐 Transfers (@transferCount)
+                </button>
+            }
+        </div>
+    }
+    
     <!-- Scrollable list -->
     <div class="rate-card-selector-list">
         @foreach (var item in Model.OrderByDescending(x => x.Status == RateCardStatus.Active).ThenBy(x => x.InventoryName))
         {
             var isSelected = selectedIds.Contains(item.Id);
             var isInactive = item.Status != RateCardStatus.Active;
-            <label class="rate-card-selector-item @(isSelected ? "selected" : "") @(isInactive ? "inactive" : "")" @(isInactive ? "title=This rate card is not active" : "")>
+            <label class="rate-card-selector-item @(isSelected ? "selected" : "") @(isInactive ? "inactive" : "")" 
+                   data-type="@item.InventoryType"
+                   data-destination="@item.DestinationName"
+                   @(isInactive ? "title=This rate card is not active" : "")>
                 <input type="checkbox" 
                        name="rateCard" 
                        value="@item.Id" 
@@ -114,4 +157,33 @@ else
         }
     });
 })();
+
+// Bulk select by inventory type
+function bulkSelectType(type) {
+    var list = document.querySelector('.rate-card-selector-list');
+    if (!list) return;
+    
+    var items = list.querySelectorAll('.rate-card-selector-item[data-type="' + type + '"]:not(.inactive)');
+    var checkboxes = [];
+    var anyUnchecked = false;
+    
+    items.forEach(function(item) {
+        var checkbox = item.querySelector('input[type="checkbox"]');
+        if (checkbox && !checkbox.disabled) {
+            checkboxes.push(checkbox);
+            if (!checkbox.checked) anyUnchecked = true;
+        }
+    });
+    
+    // If any unchecked, check all. Otherwise uncheck all (toggle behavior)
+    var newState = anyUnchecked;
+    
+    checkboxes.forEach(function(checkbox) {
+        if (checkbox.checked !== newState) {
+            checkbox.checked = newState;
+            // Trigger change event
+            checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    });
+}
 </script>

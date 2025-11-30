@@ -15,6 +15,10 @@
         </a>
         <h1 class="page-title">Quote Builder</h1>
         <span class="badge badge-secondary clickable-copy copy-tooltip" style="font-family: monospace;" onclick="copyToClipboard('@referenceNumber', this)" title="Click to copy">@referenceNumber <span class="copy-icon">📋</span></span>
+        <span id="autosave-indicator" class="autosave-indicator" style="display: none;">
+            <span class="autosave-saving">💾 Saving...</span>
+            <span class="autosave-saved" style="display: none;">✓ Saved</span>
+        </span>
     </div>
     <div class="header-actions">
         <button type="button" 
@@ -57,23 +61,45 @@
             <input type="hidden" name="ItemOverrides" value="@Model.ItemOverrides" />
 
             <!-- Section: Rate Card Selection -->
-            <div class="config-section">
-                <h4 class="config-section-title">📋 Select Rate Cards</h4>
+            <div class="config-section collapsible">
+                <h4 class="config-section-title" onclick="toggleSection(this)">
+                    <span class="collapse-icon">▼</span>
+                    📋 Select Rate Cards
+                </h4>
                 
+                <div class="config-section-content">
                 <div class="form-group" style="margin-bottom: 0.75rem;">
-                    <select id="rate-card-type-filter" class="form-input" 
-                            hx-get="@Url.Action("RateCardSelector")"
-                            hx-target="#@QuoteElements.RateCardList"
-                            hx-swap="innerHTML"
-                            hx-trigger="change"
-                            hx-include="#@QuoteElements.RateCardSearch, [name='RateCardIds']"
-                            name="type">
-                        <option value="">All Types</option>
-                        @foreach (InventoryType type in Enum.GetValues(typeof(InventoryType)))
-                        {
-                            <option value="@type">@GetTypeIcon(type) @type</option>
-                        }
-                    </select>
+                    <div class="rate-card-filters">
+                        <select id="rate-card-type-filter" class="form-input" 
+                                hx-get="@Url.Action("RateCardSelector")"
+                                hx-target="#@QuoteElements.RateCardList"
+                                hx-swap="innerHTML"
+                                hx-trigger="change"
+                                hx-include="#@QuoteElements.RateCardSearch, #rate-card-destination-filter, [name='RateCardIds']"
+                                name="type">
+                            <option value="">All Types</option>
+                            @foreach (InventoryType type in Enum.GetValues(typeof(InventoryType)))
+                            {
+                                <option value="@type">@GetTypeIcon(type) @type</option>
+                            }
+                        </select>
+                        <select id="rate-card-destination-filter" class="form-input" 
+                                hx-get="@Url.Action("RateCardSelector")"
+                                hx-target="#@QuoteElements.RateCardList"
+                                hx-swap="innerHTML"
+                                hx-trigger="change"
+                                hx-include="#@QuoteElements.RateCardSearch, #@QuoteElements.RateCardTypeFilter, [name='RateCardIds']"
+                                name="destination">
+                            <option value="">All Destinations</option>
+                            @if (ViewData["Destinations"] is List<string> destinations)
+                            {
+                                @foreach (var dest in destinations)
+                                {
+                                    <option value="@dest">🌍 @dest</option>
+                                }
+                            }
+                        </select>
+                    </div>
                 </div>
                 
                 <div class="form-group" style="margin-bottom: 0.75rem;">
@@ -93,6 +119,7 @@
                      hx-vals='{"selectedIds": "@Model.RateCardIds"}'>
                     <div class="loading-placeholder">Loading rate cards...</div>
                 </div>
+                </div><!-- End config-section-content -->
             </div>
 
             <!-- Selected Items Panel -->
@@ -107,8 +134,12 @@
             <hr class="config-divider" />
 
             <!-- Section: Currency & Pricing -->
-            <div class="config-section">
-                <h4 class="config-section-title">💱 Currency & Pricing</h4>
+            <div class="config-section collapsible">
+                <h4 class="config-section-title" onclick="toggleSection(this)">
+                    <span class="collapse-icon">▼</span>
+                    💱 Currency & Pricing
+                </h4>
+                <div class="config-section-content">
                 
                 <div class="form-group">
                     <label class="form-label">Output Currency</label>
@@ -135,13 +166,18 @@
                         <span id="markup-display" style="min-width: 50px; font-weight: 600;">@Model.MarkupPercentage%</span>
                     </div>
                 </div>
+                </div><!-- End config-section-content -->
             </div>
 
             <hr class="config-divider" />
 
             <!-- Section: Template & Display -->
-            <div class="config-section">
-                <h4 class="config-section-title">📄 Template Layout</h4>
+            <div class="config-section collapsible">
+                <h4 class="config-section-title" onclick="toggleSection(this)">
+                    <span class="collapse-icon">▼</span>
+                    📄 Template Layout
+                </h4>
+                <div class="config-section-content">
                 
                 <div class="template-options">
                     @foreach (var layout in new[] { ("grid", "📊", "Grid"), ("list", "📋", "List"), ("compact", "📝", "Compact"), ("modern", "🎨", "Modern"), ("elegant", "✨", "Elegant"), ("executive", "💼", "Executive") })
@@ -157,13 +193,18 @@
                         </label>
                     }
                 </div>
+                </div><!-- End config-section-content -->
             </div>
 
             <hr class="config-divider" />
 
             <!-- Section: Display Options -->
-            <div class="config-section">
-                <h4 class="config-section-title">🎛️ Display Options</h4>
+            <div class="config-section collapsible">
+                <h4 class="config-section-title" onclick="toggleSection(this)">
+                    <span class="collapse-icon">▼</span>
+                    🎛️ Display Options
+                </h4>
+                <div class="config-section-content">
                 
                 <div class="toggle-row">
                     <span>Show Images</span>
@@ -204,13 +245,18 @@
                         <span class="slider"></span>
                     </label>
                 </div>
+                </div><!-- End config-section-content -->
             </div>
 
             <hr class="config-divider" />
 
             <!-- Section: Client Details -->
-            <div class="config-section">
-                <h4 class="config-section-title">👤 Client Details</h4>
+            <div class="config-section collapsible">
+                <h4 class="config-section-title" onclick="toggleSection(this)">
+                    <span class="collapse-icon">▼</span>
+                    👤 Client Details
+                </h4>
+                <div class="config-section-content">
                 
                 <div class="form-group">
                     <label class="form-label">Client Name <span class="text-danger">*</span></label>
@@ -237,13 +283,18 @@
                                hx-on:change="document.querySelector('[name=ClientPhone]').value = this.value; htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
                     </div>
                 </div>
+                </div><!-- End config-section-content -->
             </div>
 
             <hr class="config-divider" />
 
             <!-- Section: Quote Validity -->
-            <div class="config-section">
-                <h4 class="config-section-title">⏰ Quote Validity</h4>
+            <div class="config-section collapsible collapsed">
+                <h4 class="config-section-title" onclick="toggleSection(this)">
+                    <span class="collapse-icon">▼</span>
+                    ⏰ Quote Validity
+                </h4>
+                <div class="config-section-content">
                 
                 <div class="form-group">
                     <label class="form-label">Valid Until</label>
@@ -281,13 +332,18 @@
                         }
                     </div>
                 </div>
+                </div><!-- End config-section-content -->
             </div>
 
             <hr class="config-divider" />
 
             <!-- Section: Travel Date Filtering (Sprint 3) -->
-            <div class="config-section">
-                <h4 class="config-section-title">📅 Travel Dates</h4>
+            <div class="config-section collapsible collapsed">
+                <h4 class="config-section-title" onclick="toggleSection(this)">
+                    <span class="collapse-icon">▼</span>
+                    📅 Travel Dates
+                </h4>
+                <div class="config-section-content">
                 
                 <div class="toggle-row" style="margin-bottom: 0.75rem;">
                     <span>Filter by Travel Dates</span>
@@ -325,13 +381,18 @@
                         }
                     </div>
                 </div>
+                </div><!-- End config-section-content -->
             </div>
 
             <hr class="config-divider" />
 
             <!-- Section: Notes -->
-            <div class="config-section">
-                <h4 class="config-section-title">📝 Notes</h4>
+            <div class="config-section collapsible">
+                <h4 class="config-section-title" onclick="toggleSection(this)">
+                    <span class="collapse-icon">▼</span>
+                    📝 Notes
+                </h4>
+                <div class="config-section-content">
                 
                 <div class="form-group">
                     <label class="form-label">
@@ -354,6 +415,7 @@
                               hx-on:change="document.querySelector('[name=InternalNotes]').value = this.value"
                               hx-on:keyup="clearTimeout(window._internalNotesDebounce); window._internalNotesDebounce = setTimeout(() => { document.querySelector('[name=InternalNotes]').value = this.value; }, 500)">@Model.InternalNotes</textarea>
                 </div>
+                </div><!-- End config-section-content -->
             </div>
             </form>
         </div>
@@ -678,6 +740,208 @@ document.addEventListener('keydown', function(e) {
         }
     }
 });
+
+// ===== COLLAPSIBLE SECTIONS (Sprint 5) =====
+
+function toggleSection(titleElement) {
+    var section = titleElement.closest('.config-section');
+    if (!section) return;
+    
+    section.classList.toggle('collapsed');
+    
+    // Save collapse state to localStorage
+    saveCollapseState();
+}
+
+// Save/restore collapse state to localStorage
+function saveCollapseState() {
+    var sections = document.querySelectorAll('.config-section.collapsible');
+    var state = {};
+    sections.forEach(function(section, index) {
+        var title = section.querySelector('.config-section-title');
+        var key = title ? title.textContent.trim() : 'section-' + index;
+        state[key] = section.classList.contains('collapsed');
+    });
+    localStorage.setItem('quoteBuilderCollapseState', JSON.stringify(state));
+}
+
+function restoreCollapseState() {
+    var savedState = localStorage.getItem('quoteBuilderCollapseState');
+    if (!savedState) return;
+    
+    try {
+        var state = JSON.parse(savedState);
+        var sections = document.querySelectorAll('.config-section.collapsible');
+        sections.forEach(function(section, index) {
+            var title = section.querySelector('.config-section-title');
+            var key = title ? title.textContent.trim() : 'section-' + index;
+            if (state[key] !== undefined) {
+                if (state[key]) {
+                    section.classList.add('collapsed');
+                } else {
+                    section.classList.remove('collapsed');
+                }
+            }
+        });
+    } catch (e) {
+        // Ignore parse errors
+    }
+}
+
+// Restore collapse state on load
+restoreCollapseState();
+
+// ===== AUTO-SAVE DRAFT (Sprint 5) =====
+
+var autoSaveInterval = null;
+var lastStateHash = '';
+var autoSaveDelay = 60000; // 60 seconds
+var quoteId = @(ViewData["QuoteId"] ?? "null");
+
+function getStateHash() {
+    var swapState = document.getElementById('@QuoteElements.QuoteBuilderState');
+    if (!swapState) return '';
+    
+    var inputs = swapState.querySelectorAll('input[type="hidden"]');
+    var values = [];
+    inputs.forEach(function(input) {
+        values.push(input.name + '=' + input.value);
+    });
+    return values.sort().join('&');
+}
+
+function showAutoSaveIndicator(saving) {
+    var indicator = document.getElementById('autosave-indicator');
+    if (!indicator) return;
+    
+    indicator.style.display = 'inline-flex';
+    indicator.querySelector('.autosave-saving').style.display = saving ? 'inline' : 'none';
+    indicator.querySelector('.autosave-saved').style.display = saving ? 'none' : 'inline';
+    
+    if (!saving) {
+        // Hide after 3 seconds
+        setTimeout(function() {
+            indicator.style.display = 'none';
+        }, 3000);
+    }
+}
+
+function performAutoSave() {
+    var currentHash = getStateHash();
+    
+    // Only save if state has changed
+    if (currentHash === lastStateHash) return;
+    
+    // Don't auto-save if no client name
+    var clientName = document.getElementById('input-client-name');
+    if (!clientName || !clientName.value.trim()) return;
+    
+    lastStateHash = currentHash;
+    showAutoSaveIndicator(true);
+    
+    var swapState = document.getElementById('@QuoteElements.QuoteBuilderState');
+    var referenceNumber = document.getElementById('pdf-reference-number').value;
+    
+    // Build form data
+    var formData = new URLSearchParams();
+    formData.append('quoteId', quoteId || '');
+    formData.append('referenceNumber', referenceNumber);
+    
+    var inputs = swapState.querySelectorAll('input[type="hidden"]');
+    inputs.forEach(function(input) {
+        formData.append(input.name, input.value);
+    });
+    
+    // Silent POST to AutoSave endpoint
+    fetch('@Url.Action("AutoSave")', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'HX-Request': 'true'
+        },
+        body: formData.toString()
+    })
+    .then(function(response) {
+        if (response.ok) {
+            return response.json();
+        }
+        throw new Error('Auto-save failed');
+    })
+    .then(function(data) {
+        showAutoSaveIndicator(false);
+        // Update quoteId if this was a new quote
+        if (data.quoteId && !quoteId) {
+            quoteId = data.quoteId;
+        }
+    })
+    .catch(function(error) {
+        console.warn('Auto-save error:', error);
+        // Hide indicator on error
+        document.getElementById('autosave-indicator').style.display = 'none';
+    });
+}
+
+// Start auto-save interval
+function startAutoSave() {
+    if (autoSaveInterval) clearInterval(autoSaveInterval);
+    
+    // Initialize hash
+    lastStateHash = getStateHash();
+    
+    autoSaveInterval = setInterval(performAutoSave, autoSaveDelay);
+}
+
+// Start auto-save on page load
+startAutoSave();
+
+// ===== PAGE BREAK INDICATORS (Sprint 5) =====
+
+var A4_HEIGHT_PX = 1122; // ~297mm at 96dpi (A4 height)
+var A4_MARGIN_PX = 76; // ~20mm margins top+bottom
+var EFFECTIVE_PAGE_HEIGHT = A4_HEIGHT_PX - A4_MARGIN_PX;
+
+function updatePageBreakIndicators() {
+    var previewContainer = document.getElementById('quote-preview');
+    var paper = previewContainer ? previewContainer.querySelector('.paper') : null;
+    
+    if (!paper) return;
+    
+    // Remove existing indicators
+    var existingIndicators = paper.querySelectorAll('.page-break-indicator');
+    existingIndicators.forEach(function(el) { el.remove(); });
+    
+    // Get paper height
+    var paperHeight = paper.scrollHeight;
+    
+    // Calculate number of pages
+    var numPages = Math.ceil(paperHeight / EFFECTIVE_PAGE_HEIGHT);
+    
+    if (numPages <= 1) return; // No page breaks needed
+    
+    // Add page break indicators
+    for (var i = 1; i < numPages; i++) {
+        var indicator = document.createElement('div');
+        indicator.className = 'page-break-indicator';
+        indicator.setAttribute('data-page', (i + 1).toString());
+        indicator.style.top = (i * EFFECTIVE_PAGE_HEIGHT) + 'px';
+        paper.appendChild(indicator);
+    }
+}
+
+// Update page breaks after preview loads
+document.body.addEventListener('htmx:afterSwap', function(e) {
+    if (e.detail.target.id === '@QuoteElements.QuotePreview') {
+        // Delay to allow content to render
+        setTimeout(updatePageBreakIndicators, 100);
+    }
+});
+
+// Also update on zoom changes
+var originalSetPreviewZoom = setPreviewZoom;
+setPreviewZoom = function(value) {
+    originalSetPreviewZoom(value);
+    setTimeout(updatePageBreakIndicators, 100);
+};
 </script>
 
 @functions {

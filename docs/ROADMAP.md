@@ -710,10 +710,10 @@ setInterval(() => {
 | Preview zoom | Low | ✅ Done |
 | 3-panel layout redesign | Medium | ✅ Done |
 | Hide sidebar in builder | Low | ✅ Done |
-| Collapsible sections | Low | 🔲 Pending |
-| Page break indicators | Medium | 🔲 Pending |
-| Auto-save draft | Low | 🔲 Pending |
-| Rate card selector improvements | Medium | 🔲 Pending |
+| Collapsible sections | Low | ✅ Done |
+| Page break indicators | Medium | ✅ Done |
+| Auto-save draft | Low | ✅ Done |
+| Rate card selector improvements | Medium | ✅ Done |
 
 **What was implemented (3-Panel Layout & Preview Zoom):**
 
@@ -743,6 +743,45 @@ setInterval(() => {
 - Dark preview canvas with dot-grid background
 - All panels have consistent headers
 - Preview scrolls independently with both scrollbars visible
+
+**What was implemented (Sprint 5 Polish - Final):**
+
+**Collapsible Sections:**
+- All config sections are now collapsible with smooth animations
+- Click section headers to expand/collapse
+- Collapse state persists in localStorage
+- Some sections start collapsed (Quote Validity, Travel Dates) for cleaner initial view
+- Collapse icon rotates to indicate state
+
+**Page Break Indicators:**
+- Visual dashed red lines show where PDF page breaks will occur
+- Labels show "✂️ Page X" at each break point
+- Calculated based on A4 page height (~1122px)
+- Auto-updates when preview content changes or zoom changes
+- Hidden at very small zoom levels
+
+**Auto-Save Draft:**
+- Automatically saves quote every 60 seconds if changes detected
+- Visual indicator in header shows "💾 Saving..." / "✓ Saved"
+- Only saves if client name is filled in
+- Silent background POST to `/Quote/AutoSave`
+- Returns JSON with quoteId for newly created quotes
+- No page navigation or toast interruption
+
+**Rate Card Selector Improvements:**
+- **Destination Filter:** New dropdown to filter by destination
+- **Bulk Select Buttons:** Quick buttons to select all items by type (🏨 Hotels, ✈️ Flights, etc.)
+- Toggle behavior: click to select all, click again to deselect all
+- Shows count in button labels (e.g., "Hotels (5)")
+- Items have `data-type` and `data-destination` attributes for filtering
+- Improved empty state message when filters return no results
+
+**Files Changed:**
+- `Builder.cshtml` - Collapsible sections, auto-save JS, page break JS, destination filter
+- `_RateCardSelector.cshtml` - Bulk select buttons, data attributes, improved empty state
+- `QuoteController.cs` - `AutoSave` endpoint, destination filter in `RateCardSelector`
+- `QuoteService.cs` - `GetDistinctDestinationsAsync()`, destination filter in selector query
+- `quote-builder.css` - Styles for collapsible, auto-save indicator, page breaks, bulk buttons
 
 ---
 
@@ -820,3 +859,19 @@ setInterval(() => {
 ---
 
 *Last Updated: November 30, 2025*
+
+---
+
+## ✅ SPRINT 5 COMPLETED - Quote Builder Enhancement Complete!
+
+All planned features for the Quote Builder enhancement have been implemented:
+
+| Sprint | Focus | Status |
+|--------|-------|--------|
+| Sprint 1 | Item Ordering & Selected Items Panel | ✅ Complete |
+| Sprint 2 | Business Fields (ValidUntil, InternalNotes, etc.) | ✅ Complete |
+| Sprint 3 | Travel Date Filtering | ✅ Complete |
+| Sprint 4 | Per-Item Customization | ✅ Complete |
+| Sprint 5 | Polish (Collapsible, Page Breaks, Auto-Save, Selector) | ✅ Complete |
+
+The Quote Builder is now a fully-featured, polished tool for travel agents!

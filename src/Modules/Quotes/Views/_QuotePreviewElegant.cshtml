@@ -173,10 +173,13 @@
             </div>
         }
     </div>
+    
     @if (Model.ValidUntil.HasValue)
     {
-        <div style="text-align: center; font-size: 11px; color: @primaryColor; margin-bottom: 20px; font-style: italic;">
-            Valid until @Model.ValidUntil.Value.ToString("dd MMMM yyyy")
+        <div style="text-align: center; margin-bottom: 25px;">
+            <div style="display: inline-block; background: #1a1a1a; color: @primaryColor; padding: 10px 30px; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; border: 1px solid @primaryColor;">
+                ⏰ VALID UNTIL @Model.ValidUntil.Value.ToString("dd MMMM yyyy").ToUpper()
+            </div>
         </div>
     }
 
@@ -230,6 +233,13 @@
                         }
                     }
                 </div>
+                
+                @if (!string.IsNullOrEmpty(item.ItemNotes))
+                {
+                    <div style="margin-top: 15px; padding: 12px 15px; background: #f9f7f3; border-left: 2px solid @primaryColor; font-size: 11px; color: #4a4a4a; font-style: italic;">
+                        @item.ItemNotes
+                    </div>
+                }
             </div>
         }
     }

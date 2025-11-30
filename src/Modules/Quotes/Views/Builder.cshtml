@@ -37,6 +37,12 @@
             <!-- ========== SWAP STATE ========== -->
             <!-- Uses Swap.Htmx tag helper for proper state management -->
             <swap-state state="Model" id="quote-builder-state" />
+            
+            <!-- Explicit hidden inputs for fields that may not render when null/false -->
+            <input type="hidden" name="FilterByTravelDates" value="@Model.FilterByTravelDates.ToString().ToLower()" />
+            <input type="hidden" name="TravelStartDate" value="@Model.TravelStartDate?.ToString("yyyy-MM-dd")" />
+            <input type="hidden" name="TravelEndDate" value="@Model.TravelEndDate?.ToString("yyyy-MM-dd")" />
+            <input type="hidden" name="ItemOverrides" value="@Model.ItemOverrides" />
 
             <!-- Section: Rate Card Selection -->
             <div class="config-section">
@@ -276,7 +282,7 @@
                     <label class="toggle-switch">
                         <input type="checkbox" id="input-filter-dates"
                                @(Model.FilterByTravelDates ? "checked" : "")
-                               hx-on:change="document.querySelector('#@QuoteElements.QuoteBuilderState [name=FilterByTravelDates]').value = this.checked; toggleTravelDateInputs(this.checked); htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
+                               hx-on:change="document.querySelector('input[name=FilterByTravelDates]').value = this.checked; toggleTravelDateInputs(this.checked); htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
                         <span class="slider"></span>
                     </label>
                 </div>
@@ -290,13 +296,13 @@
                             <label class="form-label">From</label>
                             <input type="date" id="input-travel-start" class="form-input"
                                    value="@Model.TravelStartDate?.ToString("yyyy-MM-dd")"
-                                   hx-on:change="document.querySelector('#@QuoteElements.QuoteBuilderState [name=TravelStartDate]').value = this.value; updateTravelDateHint(); htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
+                                   hx-on:change="document.querySelector('input[name=TravelStartDate]').value = this.value; updateTravelDateHint(); htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
                         </div>
                         <div class="form-group" style="flex: 1;">
                             <label class="form-label">To</label>
                             <input type="date" id="input-travel-end" class="form-input"
                                    value="@Model.TravelEndDate?.ToString("yyyy-MM-dd")"
-                                   hx-on:change="document.querySelector('#@QuoteElements.QuoteBuilderState [name=TravelEndDate]').value = this.value; updateTravelDateHint(); htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
+                                   hx-on:change="document.querySelector('input[name=TravelEndDate]').value = this.value; updateTravelDateHint(); htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
                         </div>
                     </div>
                     <div class="travel-date-summary" id="travel-date-summary">

@@ -232,7 +232,7 @@
                     <div class="validity-input-group">
                         <input type="date" id="input-valid-until" class="form-input validity-date-input"
                                value="@Model.ValidUntil?.ToString("yyyy-MM-dd")"
-                               hx-on:change="document.querySelector('[name=ValidUntil]').value = this.value; htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
+                               hx-on:change="var hi = document.querySelector('#@QuoteElements.QuoteBuilderState [name=ValidUntil]'); if(hi) hi.value = this.value; htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
                         <div class="validity-presets">
                             <button type="button" class="validity-preset-btn" onclick="setValidityDays(7)" title="7 days from now">7d</button>
                             <button type="button" class="validity-preset-btn" onclick="setValidityDays(14)" title="14 days from now">14d</button>
@@ -451,24 +451,26 @@ function setValidityDays(days) {
     var dateStr = date.toISOString().split('T')[0];
     
     document.getElementById('input-valid-until').value = dateStr;
-    document.querySelector('[name=ValidUntil]').value = dateStr;
+    var hiddenInput = document.querySelector('#@QuoteElements.QuoteBuilderState [name="ValidUntil"]');
+    if (hiddenInput) hiddenInput.value = dateStr;
     
     // Update hint
     updateValidityHint(days);
     
     // Trigger preview refresh
-    htmx.trigger('#quote-preview', 'configChanged');
+    htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged');
 }
 
 function clearValidity() {
     document.getElementById('input-valid-until').value = '';
-    document.querySelector('[name=ValidUntil]').value = '';
+    var hiddenInput = document.querySelector('#@QuoteElements.QuoteBuilderState [name="ValidUntil"]');
+    if (hiddenInput) hiddenInput.value = '';
     
     // Update hint
     document.getElementById('validity-hint').innerHTML = '<span class="hint-none">No expiration set</span>';
     
     // Trigger preview refresh
-    htmx.trigger('#quote-preview', 'configChanged');
+    htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged');
 }
 
 function updateValidityHint(daysLeft) {

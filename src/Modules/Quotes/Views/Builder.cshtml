@@ -22,14 +22,8 @@
     </div>
 </header>
 
-<!-- Hidden form for PDF preview (submits via JavaScript to new tab) -->
-<form id="pdf-preview-form" 
-      method="post" 
-      action="@Url.Action("PreviewPdf")"
-      target="_blank">
-    <input type="hidden" name="referenceNumber" value="@referenceNumber" />
-    <!-- State fields are copied via JavaScript before submit -->
-</form>
+<!-- Store reference number for PDF preview -->
+<input type="hidden" id="pdf-reference-number" value="@referenceNumber" />
 
 <div class="split-view">
     <!-- Configuration Panel (Left Side) -->
@@ -240,10 +234,14 @@
 <script>
 (function() {
     // Use getter functions to always get fresh DOM references
+    // IMPORTANT: Always scope queries to the swap-state container to avoid conflicts with pdf-preview-form
     function getRateCardList() { return document.getElementById('@QuoteElements.RateCardList'); }
-    function getStateRateCards() { return document.querySelector('[name="RateCardIds"]'); }
+    function getSwapState() { return document.getElementById('@QuoteElements.QuoteBuilderState'); }
+    function getStateRateCards() { 
+        var state = getSwapState();
+        return state ? state.querySelector('[name="RateCardIds"]') : null;
+    }
     function getPreviewContainer() { return document.getElementById('@QuoteElements.QuotePreview'); }
-    function getSwapState() { return document.querySelector('[data-swap-state]'); }
     
     // Update hidden state when rate card checkboxes change
     document.addEventListener('change', function(e) {
@@ -295,23 +293,39 @@
     document.getElementById('preview-pdf-btn').addEventListener('click', function(e) {
         e.preventDefault();
         
-        var pdfForm = document.getElementById('pdf-preview-form');
         var swapState = getSwapState();
-        if (!pdfForm || !swapState) return;
+        if (!swapState) return;
         
+        // Create a temporary form in a new window to avoid affecting the current page
         var stateInputs = swapState.querySelectorAll('input[type="hidden"]');
         
-        // Remove old state inputs (except referenceNumber)
-        pdfForm.querySelectorAll('input:not([name="referenceNumber"])').forEach(function(i) { i.remove(); });
-        
-        // Copy current state to form
+        // Build form data
+        var formData = new FormData();
+        formData.append('referenceNumber', document.getElementById('pdf-reference-number').value);
         stateInputs.forEach(function(input) {
-            var clone = input.cloneNode();
-            pdfForm.appendChild(clone);
+            formData.append(input.name, input.value);
         });
         
-        // Submit form to new tab
-        pdfForm.submit();
+        // Create a hidden iframe form submission to avoid page state issues
+        var tempForm = document.createElement('form');
+        tempForm.method = 'POST';
+        tempForm.action = '@Url.Action("PreviewPdf")';
+        tempForm.target = '_blank';
+        tempForm.style.display = 'none';
+        
+        // Add all form data as hidden inputs
+        formData.forEach(function(value, key) {
+            var input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = key;
+            input.value = value;
+            tempForm.appendChild(input);
+        });
+        
+        // Append to body, submit, then remove
+        document.body.appendChild(tempForm);
+        tempForm.submit();
+        document.body.removeChild(tempForm);
     });
 })();
 </script>

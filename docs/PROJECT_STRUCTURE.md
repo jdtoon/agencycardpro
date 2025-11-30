@@ -12,8 +12,8 @@
 | Database | SQLite with Entity Framework Core |
 | UI Library | [Swap.Htmx](https://github.com/jdtoon/swap) — HTMX orchestration for ASP.NET Core |
 | PDF Generation | PuppeteerSharp (headless Chrome) |
-| CSS | Custom CSS (no framework), organized by concern |
-| JavaScript | Minimal — HTMX handles most interactivity |
+| CSS | Custom CSS (no framework), external files only |
+| JavaScript | Avoided — HTMX handles interactivity; external files when unavoidable |
 
 ---
 
@@ -169,13 +169,24 @@ src/
 │       └── Index.cshtml          # Dashboard
 │
 ├── wwwroot/                      # Static files
-│   ├── css/
-│   │   ├── base.css
-│   │   ├── layout.css
-│   │   ├── components.css
-│   │   ├── forms.css
-│   │   ├── quote-builder.css
-│   │   └── responsive.css
+│   ├── css/                      # All CSS in external files (no inline <style>)
+│   │   ├── base.css              # Variables, reset, typography
+│   │   ├── layout.css            # Page structure, sidebar, split-view
+│   │   ├── components.css        # Buttons, badges, cards, tables, modals
+│   │   ├── forms.css             # Inputs, toggles, validation
+│   │   ├── quote-builder.css     # Quote-specific styles
+│   │   ├── responsive.css        # Mobile breakpoints
+│   │   ├── auth.css              # Auth page styles
+│   │   ├── dashboard.css         # Dashboard styles
+│   │   ├── shortcuts.css         # Keyboard shortcuts modal
+│   │   ├── users.css             # User management styles
+│   │   └── branding.css          # Agency settings form
+│   ├── js/                       # JavaScript (only when HTMX can't handle it)
+│   │   ├── layout.js             # Sidebar toggle, keyboard shortcuts
+│   │   ├── rate-cards.js         # Filter dropdowns, modal handlers
+│   │   ├── settings.js           # Country search, permissions toggle
+│   │   ├── quote-builder.js      # Drag/drop, zoom, auto-save
+│   │   └── branding.js           # Theme reload on save
 │   └── lib/                      # Third-party (via libman)
 │
 ├── Migrations/                   # EF Core migrations
@@ -303,9 +314,28 @@ Each feature module in `Modules/` is self-contained with:
 | `*Module.cs` | DI registration (`Add[Module]Module()`) |
 | `*ViewLocationExpander.cs` | View discovery for module views |
 
-### 6. CSS Organization
+### 6. Lean Views — No Inline Scripts or Styles
 
-CSS is split by concern, bundled by WebOptimizer:
+We follow an **HTMX-first** philosophy: views should be lean HTML with HTMX attributes. JavaScript is avoided whenever possible because HTMX handles most interactivity declaratively.
+
+**Rules:**
+
+1. **No `<script>` tags in `.cshtml` files** — If JS is truly needed, create a `.js` file in `wwwroot/js/`
+2. **No `<style>` tags in `.cshtml` files** — All CSS goes in `wwwroot/css/` files
+3. **Prefer HTMX attributes** over JavaScript for: loading content, form submission, event handling, DOM updates
+4. **Minimal initialization scripts** — If Razor IDs must be passed to JS, use a tiny inline `<script>` that calls external functions
+
+**When JavaScript IS acceptable:**
+- Complex drag-and-drop interactions
+- Client-side calculations (zoom, date math)
+- Third-party library initialization
+- Features that require DOM manipulation beyond HTMX's scope
+
+**Exception:** PDF template views (`Views/Quotes/Templates/*.cshtml`) may contain inline `<style>` because they're rendered standalone by PuppeteerSharp and don't load external bundles.
+
+### 7. CSS Organization
+
+All CSS lives in `wwwroot/css/` as separate files, bundled by WebOptimizer:
 
 | File | Purpose |
 |------|---------|
@@ -315,6 +345,36 @@ CSS is split by concern, bundled by WebOptimizer:
 | `forms.css` | Inputs, selects, checkboxes, toggles, validation |
 | `quote-builder.css` | Quote-specific: rate cards, PDF preview styles |
 | `responsive.css` | Mobile breakpoints |
+| `auth.css` | Login/register page styles |
+| `dashboard.css` | Dashboard widgets and stats |
+| `shortcuts.css` | Keyboard shortcuts modal |
+| `users.css` | User list and management |
+| `branding.css` | Agency settings form |
+
+### 8. JavaScript Organization
+
+JavaScript is a **last resort**. When needed, create focused files in `wwwroot/js/`:
+
+| File | Purpose |
+|------|---------|  
+| `layout.js` | Sidebar toggle, keyboard shortcuts, clipboard copy |
+| `rate-cards.js` | Cascading filter dropdowns, modal escape handlers |
+| `settings.js` | Country search autocomplete, permissions toggle |
+| `quote-builder.js` | Drag/drop sorting, zoom controls, auto-save, page breaks |
+| `branding.js` | Theme CSS reload after settings save |
+
+**Bundling:** Both CSS and JS are bundled via WebOptimizer in `Program.cs`:
+
+```csharp
+// CSS bundle
+app.UseWebOptimizer(pipeline => {
+    pipeline.AddCssBundle("/css/bundle.css",
+        "css/base.css", "css/layout.css", "css/components.css", /* ... */);
+    
+    pipeline.AddJavaScriptBundle("/js/bundle.js",
+        "js/layout.js", "js/rate-cards.js", "js/settings.js", /* ... */);
+});
+```
 
 ---
 

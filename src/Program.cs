@@ -16,6 +16,7 @@ using AgencyCardPro.Modules.Quotes;
 using AgencyCardPro.Modules.Branding;
 using AgencyCardPro.Modules.Settings;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using WebOptimizer;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -72,6 +73,10 @@ if (r2Settings != null && !string.IsNullOrEmpty(r2Settings.AccessKey) && !string
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Health Checks
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<AppDbContext>("database");
 
 // === MODULE: Auth (Authentication & Authorization) ===
 builder.Services.AddAuthModule(builder.Configuration);
@@ -173,6 +178,26 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.UseSwapHtmx();
+
+// Health check endpoint (no auth required)
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    ResponseWriter = async (context, report) =>
+    {
+        context.Response.ContentType = "application/json";
+        var result = new
+        {
+            status = report.Status.ToString(),
+            checks = report.Entries.Select(e => new
+            {
+                name = e.Key,
+                status = e.Value.Status.ToString(),
+                duration = e.Value.Duration.TotalMilliseconds
+            })
+        };
+        await context.Response.WriteAsJsonAsync(result);
+    }
+});
 
 // app.MapStaticAssets();
 

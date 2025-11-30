@@ -26,7 +26,7 @@
             <button class="btn btn-outline" style="border:none;" onclick="document.getElementById('@RateCardElements.CreateRateCardModal').remove()">✕</button>
         </div>
         <div class="modal-body">
-            <form hx-post="/RateCard/Create" hx-swap="none">
+            <form hx-post="/RateCard/Create" hx-swap="none" hx-disabled-elt="find button[type='submit']">
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                     <div class="form-group">
                         <label class="form-label">Rate Card Name *</label>

@@ -13,7 +13,7 @@
             <button class="btn btn-outline" style="border:none;" onclick="document.getElementById('@SettingsElements.SupplierModal').remove()">✕</button>
         </div>
         <div class="modal-body">
-            <form hx-post="@Url.Action(action)" hx-target="#@SettingsElements.ModalContainer">
+            <form hx-post="@Url.Action(action)" hx-target="#@SettingsElements.ModalContainer" hx-disabled-elt="find button[type='submit']">
                 @if (isEdit)
                 {
                     <input type="hidden" name="Id" value="@Model.Id" />

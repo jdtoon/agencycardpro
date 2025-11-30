@@ -39,6 +39,7 @@ public static class AuthModule
         // Cookie configuration
         services.ConfigureApplicationCookie(options =>
         {
+            options.Cookie.Name = ".AgencyCardPro.Auth";
             options.LoginPath = "/Account/Login";
             options.LogoutPath = "/Account/Logout";
             options.AccessDeniedPath = "/Account/AccessDenied";
@@ -46,6 +47,7 @@ public static class AuthModule
             options.SlidingExpiration = true;
             options.Cookie.HttpOnly = true;
             options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+            options.Cookie.SameSite = SameSiteMode.Lax;
         });
 
         // Auth services

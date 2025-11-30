@@ -7,6 +7,7 @@
 <form hx-post="@Url.Action("Login", "Account", new { returnUrl })"
       hx-target="#@AuthElements.LoginForm"
       hx-swap="innerHTML"
+      hx-disabled-elt="find button[type='submit']"
       class="auth-form">
     
     @if (!string.IsNullOrEmpty(error))
@@ -32,13 +33,16 @@
 
     <div class="form-group">
         <label for="password" class="form-label">Password</label>
-        <input type="password" 
-               id="password" 
-               name="Password" 
-               class="form-input" 
-               placeholder="••••••••"
-               autocomplete="current-password"
-               required />
+        <div class="password-wrapper">
+            <input type="password" 
+                   id="password" 
+                   name="Password" 
+                   class="form-input" 
+                   placeholder="••••••••"
+                   autocomplete="current-password"
+                   required />
+            <button type="button" class="password-toggle" onclick="togglePassword('password', this)" aria-label="Show password">👁</button>
+        </div>
     </div>
 
     <div class="form-group form-checkbox">

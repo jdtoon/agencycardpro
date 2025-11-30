@@ -327,6 +327,14 @@
                 <div class="quote-client">
                     Prepared for:<br />
                     <strong>@Model.ClientName</strong>
+                    @if (!string.IsNullOrEmpty(Model.ClientEmail))
+                    {
+                        <br /><span style="font-size: 11px; color: #6B7280;">@Model.ClientEmail</span>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.ClientPhone))
+                    {
+                        <br /><span style="font-size: 11px; color: #6B7280;">Tel: @Model.ClientPhone</span>
+                    }
                 </div>
             </div>
         </div>

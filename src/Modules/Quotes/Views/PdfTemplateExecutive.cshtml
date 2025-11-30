@@ -242,6 +242,14 @@
             <div class="client-block">
                 <div class="client-label">Prepared For</div>
                 <div class="client-value">@Model.ClientName</div>
+                @if (!string.IsNullOrEmpty(Model.ClientEmail) || !string.IsNullOrEmpty(Model.ClientPhone))
+                {
+                    <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">
+                        @if (!string.IsNullOrEmpty(Model.ClientEmail)) { @Model.ClientEmail }
+                        @if (!string.IsNullOrEmpty(Model.ClientEmail) && !string.IsNullOrEmpty(Model.ClientPhone)) { <text> • </text> }
+                        @if (!string.IsNullOrEmpty(Model.ClientPhone)) { <text>Tel: @Model.ClientPhone</text> }
+                    </div>
+                }
             </div>
             @if (Model.ValidUntil.HasValue)
             {

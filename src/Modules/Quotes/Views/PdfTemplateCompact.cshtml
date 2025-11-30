@@ -202,6 +202,14 @@
             {
                 <span style="margin-left: 15px; color: #6B7280;">@Model.ClientEmail</span>
             }
+            @if (!string.IsNullOrEmpty(Model.ClientPhone))
+            {
+                <span style="margin-left: 15px; color: #6B7280;">Tel: @Model.ClientPhone</span>
+            }
+            @if (Model.ValidUntil.HasValue)
+            {
+                <span style="margin-left: 15px; color: #059669; font-weight: 500;">Valid Until: @Model.ValidUntil.Value.ToString("dd MMM yyyy")</span>
+            }
         </div>
 
         <!-- Compact Rate Summary -->

@@ -55,9 +55,13 @@
                     <div class="quote-valid-until">Valid Until: @Model.ValidUntil.Value.ToString("dd MMM yyyy")</div>
                 }
                 <div class="quote-client">Prepared for: <strong>@Model.ClientName</strong></div>
+                @if (!string.IsNullOrEmpty(Model.ClientEmail))
+                {
+                    <div class="quote-client-email" style="font-size: 11px; color: #6B7280;">@Model.ClientEmail</div>
+                }
                 @if (!string.IsNullOrEmpty(Model.ClientPhone))
                 {
-                    <div class="quote-client-phone">Tel: @Model.ClientPhone</div>
+                    <div class="quote-client-phone" style="font-size: 11px; color: #6B7280;">Tel: @Model.ClientPhone</div>
                 }
             </div>
         </div>

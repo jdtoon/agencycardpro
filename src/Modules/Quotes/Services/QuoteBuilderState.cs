@@ -8,8 +8,11 @@ namespace AgencyCardPro.Modules.Quotes.Services;
 /// </summary>
 public class QuoteBuilderState : SwapState
 {
-    // Rate Card Selection (comma-separated IDs)
+    // Rate Card Selection (comma-separated IDs - ORDER MATTERS!)
     public string RateCardIds { get; set; } = "";
+    
+    // Grouping & Ordering
+    public string GroupBy { get; set; } = "type";  // "type", "destination", "none"
     
     // Client Info
     public string? ClientName { get; set; }
@@ -52,6 +55,7 @@ public class QuoteBuilderState : SwapState
         return new QuoteConfigDto
         {
             RateCardIds = GetRateCardIdList(),
+            GroupBy = GroupBy,
             ClientName = ClientName,
             ClientEmail = ClientEmail,
             OutputCurrency = OutputCurrency,
@@ -73,6 +77,7 @@ public class QuoteBuilderState : SwapState
         return new QuoteBuilderState
         {
             RateCardIds = string.Join(",", config.RateCardIds),
+            GroupBy = config.GroupBy,
             ClientName = config.ClientName,
             ClientEmail = config.ClientEmail,
             OutputCurrency = config.OutputCurrency,
@@ -84,5 +89,28 @@ public class QuoteBuilderState : SwapState
             ShowRoomDescriptions = config.ShowRoomDescriptions,
             Notes = config.Notes
         };
+    }
+    
+    /// <summary>
+    /// Adds a rate card ID to the selection (maintains order).
+    /// </summary>
+    public void AddRateCardId(int id)
+    {
+        var ids = GetRateCardIdList();
+        if (!ids.Contains(id))
+        {
+            ids.Add(id);
+            RateCardIds = string.Join(",", ids);
+        }
+    }
+    
+    /// <summary>
+    /// Removes a rate card ID from the selection.
+    /// </summary>
+    public void RemoveRateCardId(int id)
+    {
+        var ids = GetRateCardIdList();
+        ids.Remove(id);
+        RateCardIds = string.Join(",", ids);
     }
 }

@@ -20,11 +20,14 @@
 | PDF generation via Puppeteer | ✅ Working |
 | Save/Edit quote functionality | ✅ Working |
 | SwapState pattern for form management | ✅ Working |
+| **Item ordering with drag-drop** | ✅ NEW |
+| **Grouping options (Type/Destination/Custom)** | ✅ NEW |
+| **Selected items panel with remove** | ✅ NEW |
 
-### 🔴 Critical Gaps
+### 🔴 Critical Gaps (Remaining)
 | Gap | Impact | User Pain |
 |-----|--------|-----------|
-| **No item ordering** | Can't control presentation order on PDF | High — affects professionalism |
+| ~~**No item ordering**~~ | ~~Can't control presentation order on PDF~~ | ~~High~~ ✅ FIXED |
 | **No per-item customization** | Same markup/options for all items | High — limits pricing flexibility |
 | **No date filtering** | Shows all seasons, not just relevant ones | High — confusing output |
 | **ValidUntil not in UI** | Can't set quote expiration | Medium — missing business need |
@@ -34,168 +37,53 @@
 
 ## Implementation Phases
 
-### Phase 1: Item Ordering & Selected Items Panel ⭐ PRIORITY
+### Phase 1: Item Ordering & Selected Items Panel ✅ COMPLETED
 
 **Goal:** Let users control the exact order items appear on the PDF.
 
-#### 1.1 Selected Items Panel
+#### 1.1 Selected Items Panel ✅
 
-Add a new section showing selected rate cards with drag-drop reordering.
+Added a new section showing selected rate cards with drag-drop reordering.
+
+**What was implemented:**
+- `_SelectedRateCards.cshtml` - Beautiful animated panel showing selected items
+- Drag-drop reordering with smooth animations and visual feedback
+- Touch support for mobile devices
+- Remove button per item with hover effects
+- Sexy gradient header with sparkle animation
+- Custom scrollbar styling
 
 **State Changes:**
 ```csharp
-// QuoteBuilderState.cs
-public class QuoteBuilderState : SwapState
-{
-    // Change from comma-separated IDs to ordered list with sort order
-    public string RateCardIds { get; set; } = "";  // Keep as "1,5,3" but order matters
-    
-    // New: Track custom sort order (persisted in QuoteRateCard.SortOrder)
-    // The order in RateCardIds string IS the sort order
-}
-```
-
-**New Partial:** `_SelectedRateCards.cshtml`
-```html
-<!-- Shows selected items in order with drag handles -->
-<div id="selected-rate-cards" class="selected-items-panel">
-    @foreach (var item in Model.SelectedItems)
-    {
-        <div class="selected-item" data-id="@item.Id" draggable="true">
-            <span class="drag-handle">⋮⋮</span>
-            <span class="item-icon">@item.TypeIcon</span>
-            <span class="item-name">@item.Name</span>
-            <button class="btn-remove" 
-                    hx-post="@Url.Action("RemoveRateCard")"
-                    hx-vals='{"id": "@item.Id"}'
-                    hx-include="#quote-builder-state"
-                    hx-target="#selected-rate-cards"
-                    hx-swap="outerHTML">✕</button>
-        </div>
-    }
-</div>
-```
-
-**Drag-Drop Implementation (Minimal JS):**
-```javascript
-// Required: Sync order to hidden field before any HTMX request
-// This is unavoidable JS - HTMX doesn't handle drag-drop natively
-document.addEventListener('dragend', function(e) {
-    if (!e.target.classList.contains('selected-item')) return;
-    
-    // Read DOM order, update hidden field
-    var items = document.querySelectorAll('.selected-item');
-    var ids = Array.from(items).map(el => el.dataset.id);
-    document.querySelector('[name="RateCardIds"]').value = ids.join(',');
-    
-    // Trigger preview refresh
-    htmx.trigger('#quote-preview', 'rateCardsChanged');
-});
+// QuoteBuilderState.cs - ORDER NOW MATTERS
+public string RateCardIds { get; set; } = "";  // Order preserved
+public string GroupBy { get; set; } = "type";  // "type", "destination", "none"
 ```
 
 **Controller Endpoints:**
-```csharp
-// QuoteController.cs
+- `GET /Quote/SelectedRateCards` - Returns selected items panel
+- `POST /Quote/RemoveRateCard` - Removes item and triggers refresh
 
-[HttpGet]
-public async Task<IActionResult> SelectedRateCards([FromSwapState] QuoteBuilderState state)
-{
-    var ids = state.GetRateCardIdList();
-    var items = await _quoteService.GetRateCardsByIdsOrderedAsync(ids);
-    return PartialView(QuoteViews.Partials.SelectedRateCards, items);
-}
+**Events Added:**
+- `quote.selection.changed` - Triggers panel refresh
+- `quote.ratecards.reordered` - For future use
 
-[HttpPost]
-public async Task<IActionResult> ReorderRateCards(
-    [FromSwapState] QuoteBuilderState state,
-    [FromForm] string newOrder)
-{
-    // newOrder is comma-separated IDs in new order
-    state.RateCardIds = newOrder;
-    
-    return SwapResponse()
-        .WithView(QuoteViews.Partials.SelectedRateCards, await GetSelectedItems(state))
-        .WithTrigger(QuoteEvents.Quote.Config.Changed)
-        .Build();
-}
+#### 1.2 Grouping Options ✅
 
-[HttpPost]
-public async Task<IActionResult> RemoveRateCard(
-    [FromSwapState] QuoteBuilderState state,
-    [FromForm] int id)
-{
-    var ids = state.GetRateCardIdList();
-    ids.Remove(id);
-    state.RateCardIds = string.Join(",", ids);
-    
-    return SwapResponse()
-        .AlsoUpdate(QuoteElements.RateCardList, QuoteViews.Partials.RateCardSelector, ...)
-        .WithView(QuoteViews.Partials.SelectedRateCards, await GetSelectedItems(state))
-        .WithTrigger(QuoteEvents.Quote.Config.Changed)
-        .Build();
-}
-```
+Added "Group By" selector in the selected items panel footer.
 
-**Events:**
-```csharp
-// QuoteEvents.cs
-public static class Quote
-{
-    public static class Config
-    {
-        public const string Quote_Config_Changed = "quote.config.changed";
-        public const string Quote_Config_Reordered = "quote.config.reordered";
-    }
-}
-```
-
-#### 1.2 Grouping Options
-
-Add a "Group By" selector in the configuration panel.
-
-**State Changes:**
-```csharp
-public class QuoteBuilderState : SwapState
-{
-    // Existing fields...
-    
-    // New: Grouping option
-    public string GroupBy { get; set; } = "type";  // "type", "destination", "none"
-}
-```
-
-**UI (in Builder.cshtml):**
-```html
-<div class="form-group">
-    <label class="form-label">Group Items By</label>
-    <select id="input-group-by" class="form-input"
-            hx-on:change="document.querySelector('[name=GroupBy]').value = this.value; 
-                          htmx.trigger('#quote-preview', 'configChanged')">
-        <option value="type" selected>Inventory Type (Hotels, Flights...)</option>
-        <option value="destination">Destination</option>
-        <option value="none">Custom Order (No Grouping)</option>
-    </select>
-</div>
-```
+**Options:**
+- 📊 **Type** - Group by inventory type (Hotels, Flights, etc.)
+- 🌍 **Destination** - Group by location
+- ✋ **Custom Order** - No grouping, user's drag order
 
 **Service Changes:**
-```csharp
-// QuoteService.cs - BuildPreviewViewModelAsync
-public async Task<QuotePdfViewModel> BuildPreviewViewModelAsync(QuoteConfigDto config)
-{
-    var rateCards = await LoadRateCardsInOrder(config.RateCardIds);
-    
-    List<QuoteInventoryGroupDto> groups = config.GroupBy switch
-    {
-        "type" => GroupByType(rateCards),
-        "destination" => GroupByDestination(rateCards),
-        "none" => NoGrouping(rateCards),  // Single group, custom order
-        _ => GroupByType(rateCards)
-    };
-    
-    // ... rest of method
-}
-```
+- `GroupByType()` - Default grouping by inventory type
+- `GroupByDestination()` - Groups by destination with custom headers
+- `NoGrouping()` - Single group preserving user's sort order
+
+**Database Migration:**
+- `AddQuoteGroupBy` - Adds `GroupBy` column to Quote table
 
 ---
 
@@ -728,15 +616,15 @@ setInterval(() => {
 
 ## Implementation Priority
 
-### Sprint 1 (Week 1-2): Core Ordering
-| Task | Effort | Files to Create/Modify |
-|------|--------|----------------------|
-| Selected Items Panel | Medium | `_SelectedRateCards.cshtml`, `QuoteController.cs` |
-| Drag-drop reordering | Medium | JS in `Builder.cshtml`, CSS |
-| Group By option | Low | `QuoteBuilderState.cs`, `QuoteService.cs` |
-| Remove item from selection | Low | Controller endpoint |
+### Sprint 1 (Week 1-2): Core Ordering ✅ COMPLETED
+| Task | Effort | Status |
+|------|--------|--------|
+| Selected Items Panel | Medium | ✅ Done |
+| Drag-drop reordering | Medium | ✅ Done |
+| Group By option | Low | ✅ Done |
+| Remove item from selection | Low | ✅ Done |
 
-### Sprint 2 (Week 3-4): Business Fields
+### Sprint 2 (Week 3-4): Business Fields ⭐ NEXT
 | Task | Effort | Files to Create/Modify |
 |------|--------|----------------------|
 | ValidUntil in UI | Low | `Builder.cshtml`, state |

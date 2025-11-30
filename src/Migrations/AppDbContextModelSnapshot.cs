@@ -300,6 +300,10 @@ namespace AgencyCardPro.Migrations
                     b.Property<string>("CreatedByUserId")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("GroupBy")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("InternalNotes")
                         .HasColumnType("TEXT");
 

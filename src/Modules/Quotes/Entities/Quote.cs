@@ -32,6 +32,7 @@ public class Quote : IAuditableEntity
     
     // Display Options
     public string TemplateLayout { get; set; } = "grid";  // "grid", "list", "compact"
+    public string GroupBy { get; set; } = "type";  // "type", "destination", "none"
     public bool ShowImages { get; set; } = true;
     public bool ShowMealPlan { get; set; } = true;
     public bool ShowFooter { get; set; } = true;

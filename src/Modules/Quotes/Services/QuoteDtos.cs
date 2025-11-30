@@ -57,8 +57,11 @@ public class QuoteListItemDto
 /// </summary>
 public class QuoteConfigDto
 {
-    // Rate Card Selection
+    // Rate Card Selection (order matters!)
     public List<int> RateCardIds { get; set; } = new();
+    
+    // Grouping & Ordering
+    public string GroupBy { get; set; } = "type";  // "type", "destination", "none"
     
     // Client Info
     public string? ClientName { get; set; }
@@ -121,6 +124,38 @@ public class RateCardSelectorDto
 }
 
 /// <summary>
+/// View model for the selected rate cards panel.
+/// </summary>
+public class SelectedRateCardsViewModel
+{
+    public List<SelectedRateCardItemDto> Items { get; set; } = new();
+    public string GroupBy { get; set; } = "type";
+}
+
+/// <summary>
+/// Simplified DTO for displaying a selected rate card in the panel.
+/// </summary>
+public class SelectedRateCardItemDto
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    public InventoryType Type { get; set; }
+    public string? Destination { get; set; }
+    public string ContractCurrency { get; set; } = "";
+    public int SortOrder { get; set; }
+    
+    public string TypeIcon => Type switch
+    {
+        InventoryType.Hotel => "🏨",
+        InventoryType.Flight => "✈️",
+        InventoryType.Excursion => "🎯",
+        InventoryType.Transfer => "🚐",
+        InventoryType.Visa => "📄",
+        _ => "📦"
+    };
+}
+
+/// <summary>
 /// View model for rendering PDF templates and live preview.
 /// Contains all data needed to render a complete quote.
 /// </summary>
@@ -175,8 +210,10 @@ public class QuotePdfViewModel
 public class QuoteInventoryGroupDto
 {
     public InventoryType Type { get; set; }
-    public string TypeName => Type.ToString();
-    public string TypeIcon => Type switch
+    public string? GroupTitle { get; set; }  // Custom title (overrides TypeName when set)
+    
+    public string TypeName => GroupTitle ?? Type.ToString();
+    public string TypeIcon => GroupTitle != null ? "" : Type switch
     {
         InventoryType.Hotel => "🏨",
         InventoryType.Flight => "✈️",

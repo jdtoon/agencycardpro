@@ -15,6 +15,7 @@ public interface IQuoteService
     Task<Quote?> GetQuoteByIdAsync(int id);
     Task<Quote?> GetQuoteWithDetailsAsync(int id);
     Task<List<RateCardSelectorDto>> GetRateCardsForSelectorAsync(string? type = null, string? search = null);
+    Task<SelectedRateCardsViewModel> GetSelectedRateCardsAsync(List<int> rateCardIds, string groupBy);
     Task<QuotePdfViewModel> BuildPreviewViewModelAsync(QuoteConfigDto config);
     Task<Quote> SaveQuoteAsync(QuoteConfigDto config, int? quoteId = null, string? referenceNumber = null);
     Task<Quote> UpdateStatusAsync(int id, QuoteStatus status);
@@ -180,6 +181,41 @@ public class QuoteService : IQuoteService
         }).ToList();
     }
 
+    public async Task<SelectedRateCardsViewModel> GetSelectedRateCardsAsync(List<int> rateCardIds, string groupBy)
+    {
+        if (!rateCardIds.Any())
+        {
+            return new SelectedRateCardsViewModel { GroupBy = groupBy };
+        }
+
+        var rateCards = await _db.RateCards
+            .Include(r => r.InventoryItem)
+                .ThenInclude(i => i!.Destination)
+            .Where(r => rateCardIds.Contains(r.Id))
+            .ToListAsync();
+
+        // Order by the list order (user's sort order)
+        var orderedItems = rateCardIds
+            .Select((id, index) => new { Id = id, SortOrder = index })
+            .Join(rateCards, x => x.Id, rc => rc.Id, (x, rc) => new SelectedRateCardItemDto
+            {
+                Id = rc.Id,
+                Name = rc.InventoryItem?.Name ?? rc.Name,
+                Type = rc.InventoryItem?.Type ?? InventoryType.Hotel,
+                Destination = rc.InventoryItem?.Destination?.Name,
+                ContractCurrency = rc.ContractCurrency,
+                SortOrder = x.SortOrder
+            })
+            .OrderBy(x => x.SortOrder)
+            .ToList();
+
+        return new SelectedRateCardsViewModel
+        {
+            Items = orderedItems,
+            GroupBy = groupBy
+        };
+    }
+
     public async Task<QuotePdfViewModel> BuildPreviewViewModelAsync(QuoteConfigDto config)
     {
         // Load selected rate cards with all related data
@@ -205,16 +241,21 @@ public class QuoteService : IQuoteService
         // Load agency settings for branding
         var agencySettings = await _db.AgencySettings.FirstOrDefaultAsync();
 
-        // Group rate cards by inventory type
-        var inventoryGroups = rateCards
-            .GroupBy(rc => rc.InventoryItem?.Type ?? InventoryType.Hotel)
-            .Select(g => new QuoteInventoryGroupDto
-            {
-                Type = g.Key,
-                Items = g.Select(rc => MapToQuoteItem(rc, config, outputCurrency, baseCurrency)).ToList()
-            })
-            .OrderBy(g => g.Type)
-            .ToList();
+        // Build inventory groups based on GroupBy setting
+        List<QuoteInventoryGroupDto> inventoryGroups;
+        
+        switch (config.GroupBy)
+        {
+            case "destination":
+                inventoryGroups = GroupByDestination(rateCards, config, outputCurrency, baseCurrency);
+                break;
+            case "none":
+                inventoryGroups = NoGrouping(rateCards, config, outputCurrency, baseCurrency);
+                break;
+            default: // "type"
+                inventoryGroups = GroupByType(rateCards, config, outputCurrency, baseCurrency);
+                break;
+        }
 
         return new QuotePdfViewModel
         {
@@ -276,6 +317,7 @@ public class QuoteService : IQuoteService
         quote.OutputCurrency = config.OutputCurrency;
         quote.MarkupPercentage = config.MarkupPercentage;
         quote.TemplateLayout = config.TemplateLayout;
+        quote.GroupBy = config.GroupBy;
         quote.ShowImages = config.ShowImages;
         quote.ShowMealPlan = config.ShowMealPlan;
         quote.ShowFooter = config.ShowFooter;
@@ -452,5 +494,81 @@ public class QuoteService : IQuoteService
             IsBlackout = s.IsBlackout,
             Notes = s.Notes
         }).ToList();
+    }
+
+    // ===== GROUPING HELPERS =====
+
+    private List<QuoteInventoryGroupDto> GroupByType(
+        List<RateCard> rateCards, 
+        QuoteConfigDto config, 
+        Currency? outputCurrency, 
+        Currency? baseCurrency)
+    {
+        return rateCards
+            .GroupBy(rc => rc.InventoryItem?.Type ?? InventoryType.Hotel)
+            .Select(g => new QuoteInventoryGroupDto
+            {
+                Type = g.Key,
+                Items = g.Select(rc => MapToQuoteItem(rc, config, outputCurrency, baseCurrency)).ToList()
+            })
+            .OrderBy(g => g.Type)
+            .ToList();
+    }
+
+    private List<QuoteInventoryGroupDto> GroupByDestination(
+        List<RateCard> rateCards, 
+        QuoteConfigDto config, 
+        Currency? outputCurrency, 
+        Currency? baseCurrency)
+    {
+        // Group by destination, but still use InventoryType for the group header
+        // This creates a "virtual" grouping where destination is the primary sort
+        var byDestination = rateCards
+            .GroupBy(rc => rc.InventoryItem?.Destination?.Name ?? "Other")
+            .SelectMany((g, groupIndex) => g.Select(rc => new 
+            { 
+                RateCard = rc, 
+                Destination = g.Key,
+                DestinationOrder = groupIndex
+            }))
+            .OrderBy(x => x.DestinationOrder)
+            .ThenBy(x => x.RateCard.InventoryItem?.Type)
+            .ToList();
+
+        // Create groups by destination with a custom type label
+        return byDestination
+            .GroupBy(x => x.Destination)
+            .Select(g => new QuoteInventoryGroupDto
+            {
+                Type = InventoryType.Hotel, // Fallback type
+                GroupTitle = $"🌍 {g.Key}", // Custom title with destination
+                Items = g.Select(x => MapToQuoteItem(x.RateCard, config, outputCurrency, baseCurrency)).ToList()
+            })
+            .ToList();
+    }
+
+    private List<QuoteInventoryGroupDto> NoGrouping(
+        List<RateCard> rateCards, 
+        QuoteConfigDto config, 
+        Currency? outputCurrency, 
+        Currency? baseCurrency)
+    {
+        // Preserve user's sort order - maintain the order from config.RateCardIds
+        var orderedRateCards = config.RateCardIds
+            .Select(id => rateCards.FirstOrDefault(rc => rc.Id == id))
+            .Where(rc => rc != null)
+            .Select(rc => rc!)
+            .ToList();
+
+        // Single group with all items in user order
+        return new List<QuoteInventoryGroupDto>
+        {
+            new QuoteInventoryGroupDto
+            {
+                Type = InventoryType.Hotel, // Doesn't matter for "none"
+                GroupTitle = "✨ Your Selection",
+                Items = orderedRateCards.Select(rc => MapToQuoteItem(rc, config, outputCurrency, baseCurrency)).ToList()
+            }
+        };
     }
 }

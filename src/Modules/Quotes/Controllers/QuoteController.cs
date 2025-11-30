@@ -119,7 +119,8 @@ public class QuoteController : SwapController
             
             var config = new QuoteConfigDto
             {
-                RateCardIds = quote.QuoteRateCards.Select(qrc => qrc.RateCardId).ToList(),
+                RateCardIds = quote.QuoteRateCards.OrderBy(qrc => qrc.SortOrder).Select(qrc => qrc.RateCardId).ToList(),
+                GroupBy = quote.GroupBy,
                 ClientName = quote.ClientName,
                 ClientEmail = quote.ClientEmail,
                 OutputCurrency = quote.OutputCurrency,
@@ -167,6 +168,33 @@ public class QuoteController : SwapController
         ViewData["SearchTerm"] = search;
 
         return PartialView(QuoteViews.Partials.RateCardSelector, items);
+    }
+
+    // ===== SELECTED RATE CARDS PANEL =====
+
+    [HttpGet]
+    public async Task<IActionResult> SelectedRateCards([FromSwapState] QuoteBuilderState state)
+    {
+        var ids = state.GetRateCardIdList();
+        var model = await _quoteService.GetSelectedRateCardsAsync(ids, state.GroupBy);
+        return PartialView(QuoteViews.Partials.SelectedRateCards, model);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> RemoveRateCard(
+        [FromSwapState] QuoteBuilderState state,
+        [FromForm] int rateCardId)
+    {
+        state.RemoveRateCardId(rateCardId);
+        
+        var model = await _quoteService.GetSelectedRateCardsAsync(state.GetRateCardIdList(), state.GroupBy);
+        
+        // Return the updated selected items panel
+        // The client will handle updating the checkbox state via the event trigger
+        return SwapResponse()
+            .WithView(QuoteViews.Partials.SelectedRateCards, model)
+            .WithTrigger(QuoteEvents.Quote.Selection.Changed)
+            .Build();
     }
 
     // ===== LIVE PREVIEW =====

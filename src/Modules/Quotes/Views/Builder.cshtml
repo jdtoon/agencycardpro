@@ -2,15 +2,21 @@
 
 @{
     ViewData["Title"] = "Quote Builder";
+    ViewData["HideSidebar"] = true;  // Maximize screen real estate
     var currencies = ViewData["Currencies"] as List<Currency> ?? new();
     var quoteId = ViewData["QuoteId"] as int?;
     var referenceNumber = ViewData["ReferenceNumber"] as string ?? Quote.GenerateReference();
 }
 
-<header>
-    <h1 class="page-title">Quote Builder</h1>
+<header class="quote-builder-header">
+    <div class="header-left">
+        <a href="@Url.Action("Index")" class="back-link" title="Back to Quotes">
+            <span>←</span>
+        </a>
+        <h1 class="page-title">Quote Builder</h1>
+        <span class="badge badge-secondary clickable-copy copy-tooltip" style="font-family: monospace;" onclick="copyToClipboard('@referenceNumber', this)" title="Click to copy">@referenceNumber <span class="copy-icon">📋</span></span>
+    </div>
     <div class="header-actions">
-        <span class="badge badge-secondary clickable-copy copy-tooltip" style="margin-right: 1rem; font-family: monospace;" onclick="copyToClipboard('@referenceNumber', this)" title="Click to copy">@referenceNumber <span class="copy-icon">📋</span></span>
         <button type="button" 
                 id="preview-pdf-btn"
                 class="btn btn-outline">
@@ -27,12 +33,18 @@
 
 <div class="split-view">
     <!-- Configuration Panel (Left Side) -->
-    <div class="settings-panel" style="width: 400px;">
-        <form id="quote-config-form" 
-              hx-post="@Url.Action("Save")" 
-              hx-vals='{"quoteId": "@quoteId", "referenceNumber": "@referenceNumber"}'
-              hx-include="#quote-builder-state"
-              hx-swap="none">
+    <div class="settings-panel">
+        <!-- Panel Header -->
+        <div class="panel-header">
+            <h4 class="panel-title">⚙️ Configuration</h4>
+        </div>
+        
+        <div class="panel-content">
+            <form id="quote-config-form" 
+                  hx-post="@Url.Action("Save")" 
+                  hx-vals='{"quoteId": "@quoteId", "referenceNumber": "@referenceNumber"}'
+                  hx-include="#quote-builder-state"
+                  hx-swap="none">
             
             <!-- ========== SWAP STATE ========== -->
             <!-- Uses Swap.Htmx tag helper for proper state management -->
@@ -343,22 +355,40 @@
                               hx-on:keyup="clearTimeout(window._internalNotesDebounce); window._internalNotesDebounce = setTimeout(() => { document.querySelector('[name=InternalNotes]').value = this.value; }, 500)">@Model.InternalNotes</textarea>
                 </div>
             </div>
-        </form>
+            </form>
+        </div>
     </div>
 
-    <!-- Preview Pane (Right Side) -->
-    <div class="preview-pane">
-        <div id="quote-preview" class="paper-container"
-             hx-get="@Url.Action("Preview")"
-             hx-trigger="load, configChanged, rateCardsChanged"
-             hx-include="#quote-builder-state"
-             hx-swap="innerHTML">
-            <div class="paper">
-                <div style="text-align: center; color: #999; padding: 4rem;">
-                    <div style="font-size: 2rem; margin-bottom: 1rem;">📋</div>
-                    Loading preview...
+    <!-- Preview Panel (Middle) -->
+    <div class="preview-panel">
+        <div class="panel-header">
+            <h4 class="panel-title">📄 Live Preview</h4>
+        </div>
+        <div class="preview-canvas" id="preview-scroll-area">
+            <div id="quote-preview" class="paper-container" data-zoom="1"
+                 hx-get="@Url.Action("Preview")"
+                 hx-trigger="load, configChanged, rateCardsChanged"
+                 hx-include="#quote-builder-state"
+                 hx-swap="innerHTML">
+                <div class="paper">
+                    <div style="text-align: center; color: #999; padding: 4rem;">
+                        <div style="font-size: 2rem; margin-bottom: 1rem;">📋</div>
+                        Loading preview...
+                    </div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Zoom Toolbar (Right edge) -->
+    <div class="zoom-toolbar">
+        <div class="zoom-toolbar-content">
+            <button type="button" class="zoom-btn" onclick="adjustZoom(0.25)" title="Zoom In (Ctrl++)">+</button>
+            <span class="zoom-value" id="zoom-display">100%</span>
+            <button type="button" class="zoom-btn" onclick="adjustZoom(-0.25)" title="Zoom Out (Ctrl+-)">−</button>
+            <div class="zoom-divider"></div>
+            <button type="button" class="zoom-btn" onclick="setPreviewZoom('fit')" title="Fit Width">↔</button>
+            <button type="button" class="zoom-btn" onclick="setPreviewZoom(1)" title="Reset to 100% (Ctrl+0)">⟲</button>
         </div>
     </div>
 </div>
@@ -583,6 +613,71 @@ function updateTravelDateHint() {
         summaryEl.innerHTML = '';
     }
 }
+
+// ===== PREVIEW ZOOM FUNCTIONS (Sprint 5) =====
+
+var currentZoom = 1;
+var zoomLevels = [0.5, 0.75, 1, 1.25, 1.5, 2];
+
+function setPreviewZoom(value) {
+    var container = document.getElementById('quote-preview');
+    var scrollArea = document.getElementById('preview-scroll-area');
+    var display = document.getElementById('zoom-display');
+    
+    if (!container || !scrollArea) return;
+    
+    if (value === 'fit') {
+        // Calculate zoom to fit width within the preview canvas
+        var paperWidth = 210; // A4 width in mm
+        var paperWidthPx = paperWidth * 3.7795275591; // mm to px (96dpi)
+        var availableWidth = scrollArea.clientWidth - 48; // Account for padding
+        var fitZoom = availableWidth / paperWidthPx;
+        fitZoom = Math.round(fitZoom * 100) / 100;
+        value = Math.max(0.25, Math.min(fitZoom, 2));
+    } else {
+        value = parseFloat(value);
+    }
+    
+    // Clamp zoom between 0.25 and 2
+    value = Math.max(0.25, Math.min(2, value));
+    currentZoom = value;
+    
+    // Apply transform - contained by preview-canvas overflow:auto
+    container.style.transform = 'scale(' + value + ')';
+    container.dataset.zoom = value;
+    
+    // Update zoom display
+    if (display) {
+        display.textContent = Math.round(value * 100) + '%';
+    }
+}
+
+function adjustZoom(delta) {
+    var newZoom = currentZoom + delta;
+    setPreviewZoom(newZoom);
+}
+
+// Handle keyboard zoom shortcuts
+document.addEventListener('keydown', function(e) {
+    // Only work when not focused on inputs
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') {
+        return;
+    }
+    
+    // Ctrl/Cmd + Plus/Minus for zoom
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) {
+        if (e.key === '=' || e.key === '+') {
+            e.preventDefault();
+            adjustZoom(0.25);
+        } else if (e.key === '-') {
+            e.preventDefault();
+            adjustZoom(-0.25);
+        } else if (e.key === '0') {
+            e.preventDefault();
+            setPreviewZoom(1);
+        }
+    }
+});
 </script>
 
 @functions {

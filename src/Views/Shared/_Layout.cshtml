@@ -24,7 +24,7 @@
     var isAdmin = User.FindFirst("IsAdmin")?.Value == "true";
     var canAccessSettings = Permissions.CanAccessSettings();
 }
-<body hx-boost="false">
+<body hx-boost="false" class="@(ViewData["HideSidebar"] as bool? == true ? "hide-sidebar" : "")">
 
     <!-- Collapsed header bar (visible on desktop when sidebar is collapsed) -->
     <div class="collapsed-header" id="collapsed-header">

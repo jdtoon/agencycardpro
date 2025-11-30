@@ -46,13 +46,33 @@
     
     .split-view .settings-panel {
         width: 100%;
-        max-height: 50vh;
+        max-height: 40vh;
         border-right: none;
         border-bottom: 1px solid var(--border);
     }
     
-    .split-view .preview-pane {
-        min-height: 50vh;
+    .split-view .settings-panel .panel-content {
+        max-height: calc(40vh - 50px);
+    }
+    
+    .split-view .preview-panel {
+        flex: 1;
+        min-height: 40vh;
+        border-left: none;
+    }
+    
+    /* Hide zoom toolbar on tablet - controls in header or gestures */
+    .split-view .zoom-toolbar {
+        display: none;
+    }
+    
+    /* Hide sidebar on quote builder mobile too */
+    body.hide-sidebar .mobile-header {
+        display: none;
+    }
+    
+    body.hide-sidebar .main-content {
+        padding-top: 0;
     }
 }
 

@@ -705,13 +705,44 @@ setInterval(() => {
 - JSON state persisted in hidden field for server sync
 
 ### Sprint 5 (Week 9-10): Polish
-| Task | Effort | Files to Create/Modify |
-|------|--------|----------------------|
-| Preview zoom | Low | CSS + JS |
-| Collapsible sections | Low | CSS + JS |
-| Page break indicators | Medium | CSS |
-| Auto-save draft | Low | JS |
-| Rate card selector improvements | Medium | `_RateCardSelector.cshtml` |
+| Task | Effort | Status |
+|------|--------|--------|
+| Preview zoom | Low | ✅ Done |
+| 3-panel layout redesign | Medium | ✅ Done |
+| Hide sidebar in builder | Low | ✅ Done |
+| Collapsible sections | Low | 🔲 Pending |
+| Page break indicators | Medium | 🔲 Pending |
+| Auto-save draft | Low | 🔲 Pending |
+| Rate card selector improvements | Medium | 🔲 Pending |
+
+**What was implemented (3-Panel Layout & Preview Zoom):**
+
+**Layout Structure:**
+- **Left Panel (380px):** Settings/Configuration with header + scrollable form
+- **Middle Panel (flex):** Preview canvas with dark background and dot-grid pattern
+- **Right Panel (180px):** Zoom controls panel
+
+**Files Changed:**
+- `Builder.cshtml` - 3-panel structure with separate zoom panel
+- `quote-builder.css` - Complete rewrite for 3-panel layout
+- `layout.css` - Settings panel flex structure, hide-sidebar support
+- `responsive.css` - Mobile/tablet responsive handling (zoom panel hidden on small screens)
+- `_Layout.cshtml` - Added `hide-sidebar` body class support
+
+**Zoom Features:**
+- Zoom levels: 50%, 75%, 100%, 125%, 150%, 200%
+- "Fit Width" calculates optimal zoom for preview panel
+- "Reset 100%" quick action
+- Keyboard shortcuts displayed in panel
+- Zoom applies only to preview canvas (doesn't overflow other panels)
+- Preview canvas has independent horizontal/vertical scrolling
+
+**UX Improvements:**
+- Sidebar hidden in Quote Builder for maximum screen real estate
+- Back button (←) returns to Quotes list
+- Dark preview canvas with dot-grid background
+- All panels have consistent headers
+- Preview scrolls independently with both scrollbars visible
 
 ---
 

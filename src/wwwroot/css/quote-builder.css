@@ -1,5 +1,143 @@
 /* ===== QUOTE BUILDER STYLES ===== */
-/* Rate card selector, quote preview, config sections */
+/* 3-panel layout: Settings | Preview | Zoom Controls */
+
+/* ===== QUOTE BUILDER HEADER ===== */
+.quote-builder-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.5rem !important;
+}
+
+.quote-builder-header .header-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.quote-builder-header .back-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius);
+    background: var(--bg-light);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 1.25rem;
+    transition: all 0.15s ease;
+}
+
+.quote-builder-header .back-link:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+/* ===== PREVIEW PANEL (Middle) ===== */
+.preview-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-light);
+    border-left: 1px solid var(--border);
+    min-width: 0;
+    overflow: hidden;
+}
+
+.preview-panel .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--white);
+    flex-shrink: 0;
+}
+
+.preview-panel .panel-title {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin: 0;
+}
+
+/* Preview Canvas - MUST contain the zoom transform */
+.preview-canvas {
+    flex: 1;
+    overflow: auto;
+    padding: 1.5rem;
+    background: #374151;
+    position: relative;
+}
+
+/* Paper Container - zoom happens here, contained by parent overflow */
+.paper-container {
+    transform-origin: top left;
+    transition: transform 0.15s ease;
+}
+
+/* ===== ZOOM TOOLBAR (Right edge) ===== */
+.zoom-toolbar {
+    display: flex;
+    flex-direction: column;
+    background: var(--white);
+    border-left: 1px solid var(--border);
+    width: 44px;
+    flex-shrink: 0;
+}
+
+.zoom-toolbar-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.5rem 0;
+    gap: 0.25rem;
+}
+
+/* Zoom buttons - icon style matching app theme */
+.zoom-toolbar .zoom-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: var(--radius);
+    transition: all 0.15s ease;
+}
+
+.zoom-toolbar .zoom-btn:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.zoom-toolbar .zoom-btn:active {
+    transform: scale(0.95);
+}
+
+/* Zoom percentage display */
+.zoom-toolbar .zoom-value {
+    font-size: 0.625rem;
+    font-weight: 600;
+    color: var(--text-light);
+    padding: 0.25rem 0;
+    text-align: center;
+    min-width: 32px;
+}
+
+/* Divider */
+.zoom-toolbar .zoom-divider {
+    width: 24px;
+    height: 1px;
+    background: var(--border);
+    margin: 0.25rem 0;
+}
 
 /* Config Sections */
 .config-section {

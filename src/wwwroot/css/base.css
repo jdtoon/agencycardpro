@@ -103,6 +103,41 @@ a:hover {
     color: var(--text);
 }
 
+/* Clickable badge with copy functionality */
+.badge-copy {
+    cursor: pointer;
+    transition: all 0.15s ease;
+    position: relative;
+}
+
+.badge-copy:hover {
+    background-color: var(--bg-light);
+}
+
+.badge-copy:active {
+    transform: scale(0.95);
+}
+
+.badge-copy::after {
+    content: 'Copied!';
+    position: absolute;
+    top: -2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--text-dark);
+    color: white;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+.badge-copy.copied::after {
+    opacity: 1;
+}
+
 .badge-success {
     background: var(--primary-light);
     color: var(--primary-dark);
@@ -148,4 +183,47 @@ a:hover {
     padding: 2rem;
     text-align: center;
     color: var(--text-light);
+}
+
+/* Skeleton loading animation */
+.skeleton {
+    background: linear-gradient(90deg, var(--bg-light) 25%, var(--bg) 50%, var(--bg-light) 75%);
+    background-size: 200% 100%;
+    animation: skeleton-loading 1.5s ease-in-out infinite;
+}
+
+@keyframes skeleton-loading {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.skeleton-text {
+    height: 1em;
+    border-radius: 4px;
+    margin-bottom: 0.5rem;
+}
+
+.skeleton-text:last-child {
+    width: 60%;
+}
+
+/* HTMX loading indicator */
+.htmx-indicator {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.htmx-request .htmx-indicator,
+.htmx-request.htmx-indicator {
+    opacity: 1;
+}
+
+/* Content fade-in after load */
+[hx-target] > *:not(.htmx-indicator) {
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }

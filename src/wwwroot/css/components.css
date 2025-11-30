@@ -89,9 +89,33 @@
     background-color: #FEE2E2;
 }
 
+/* Button focus states for accessibility */
+.btn:focus-visible,
+.btn-icon:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
 .btn-sm {
     padding: 0.25rem 0.5rem;
     font-size: 0.75rem;
+}
+
+/* Loading state for buttons during HTMX requests */
+.btn.htmx-request::after {
+    content: '';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-left: 0.5rem;
+    border: 2px solid transparent;
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
 }
 
 /* Cards */
@@ -101,6 +125,11 @@
     box-shadow: var(--shadow-sm);
     border: 1px solid var(--border);
     overflow: hidden;
+    transition: box-shadow 0.2s ease;
+}
+
+.card:focus-within {
+    box-shadow: var(--shadow);
 }
 
 .card-header {
@@ -183,6 +212,14 @@ td {
     font-size: 0.875rem;
 }
 
+tbody tr {
+    transition: background-color 0.15s ease;
+}
+
+tbody tr:hover {
+    background-color: var(--bg-light);
+}
+
 .table-actions {
     display: flex;
     gap: 0.25rem;
@@ -257,6 +294,12 @@ td {
     align-items: center;
     justify-content: center;
     z-index: 50;
+    animation: fadeIn 0.15s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 .modal {
@@ -264,7 +307,13 @@ td {
     border-radius: 0.5rem;
     width: 100%;
     max-width: 500px;
-    box-shadow: var(--shadow);
+    box-shadow: var(--shadow-lg);
+    animation: slideUp 0.2s ease;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 .modal-header {
@@ -298,6 +347,12 @@ td {
 .tab.active {
     color: var(--primary);
     border-bottom-color: var(--primary);
+}
+
+.tab:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+    border-radius: 4px;
 }
 
 .sub-tabs {

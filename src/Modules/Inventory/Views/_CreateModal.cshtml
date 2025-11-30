@@ -10,7 +10,7 @@
             <form hx-post="@Url.Action("Create")" hx-target="#@InventoryElements.ModalContainer" hx-disabled-elt="find button[type='submit']">
                 <div class="form-group">
                     <label asp-for="Name" class="form-label">Name</label>
-                    <input asp-for="Name" class="form-input" placeholder="e.g. Grand Hotel">
+                    <input asp-for="Name" class="form-input" placeholder="e.g. Grand Hotel" autofocus>
                     <span asp-validation-for="Name" class="text-danger"></span>
                 </div>
 

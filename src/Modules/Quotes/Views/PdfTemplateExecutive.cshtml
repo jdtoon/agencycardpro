@@ -172,6 +172,20 @@
         
         .notes-icon { color: @Model.PrimaryColor; }
         
+        /* Per-item custom notes */
+        .item-custom-notes {
+            padding: 14px 18px;
+            background: #1e1b4b;
+            border-top: 1px solid #4c1d95;
+            font-size: 10px;
+            color: #c4b5fd;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        
+        .custom-notes-icon { color: #a78bfa; }
+        
         /* Quote Notes */
         .notes-card {
             background: #1e293b;
@@ -384,6 +398,14 @@
                         <div class="property-notes">
                             <span class="notes-icon">💡</span>
                             <span>@item.Notes</span>
+                        </div>
+                    }
+                    
+                    @if (!string.IsNullOrEmpty(item.ItemNotes))
+                    {
+                        <div class="item-custom-notes">
+                            <span class="custom-notes-icon">📝</span>
+                            <span>@item.ItemNotes</span>
                         </div>
                     }
                 </div>

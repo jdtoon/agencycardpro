@@ -172,6 +172,20 @@
         
         .property-notes::before { content: "💡"; }
         
+        /* Per-item custom notes */
+        .item-custom-notes {
+            padding: 12px 16px;
+            background: linear-gradient(135deg, #EDE9FE 0%, #F5F3FF 100%);
+            border-top: 1px solid #c4b5fd;
+            font-size: 10px;
+            color: #5B21B6;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        
+        .item-custom-notes::before { content: "📝"; }
+        
         /* Quote Notes Card */
         .notes-card {
             background: linear-gradient(135deg, @(Model.PrimaryColor)11 0%, @(Model.PrimaryColor)05 100%);
@@ -362,6 +376,11 @@
                     @if (!string.IsNullOrEmpty(item.Notes))
                     {
                         <div class="property-notes">@item.Notes</div>
+                    }
+                    
+                    @if (!string.IsNullOrEmpty(item.ItemNotes))
+                    {
+                        <div class="item-custom-notes">@item.ItemNotes</div>
                     }
                 </div>
             }

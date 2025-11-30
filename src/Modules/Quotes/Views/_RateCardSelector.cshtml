@@ -134,56 +134,6 @@ else
 }
 
 <script>
-(function() {
-    var list = document.querySelector('.rate-card-selector-list');
-    if (!list) return;
-    
-    list.addEventListener('change', function(e) {
-        if (e.target.type !== 'checkbox') return;
-        
-        // Update count display
-        var count = list.querySelectorAll('input[type="checkbox"]:checked').length;
-        var countSpan = document.getElementById('@QuoteElements.SelectedCount');
-        if (countSpan) countSpan.textContent = count;
-        
-        // Update visual selection state on the item
-        var item = e.target.closest('.rate-card-selector-item');
-        if (item) {
-            if (e.target.checked) {
-                item.classList.add('selected');
-            } else {
-                item.classList.remove('selected');
-            }
-        }
-    });
-})();
-
-// Bulk select by inventory type
-function bulkSelectType(type) {
-    var list = document.querySelector('.rate-card-selector-list');
-    if (!list) return;
-    
-    var items = list.querySelectorAll('.rate-card-selector-item[data-type="' + type + '"]:not(.inactive)');
-    var checkboxes = [];
-    var anyUnchecked = false;
-    
-    items.forEach(function(item) {
-        var checkbox = item.querySelector('input[type="checkbox"]');
-        if (checkbox && !checkbox.disabled) {
-            checkboxes.push(checkbox);
-            if (!checkbox.checked) anyUnchecked = true;
-        }
-    });
-    
-    // If any unchecked, check all. Otherwise uncheck all (toggle behavior)
-    var newState = anyUnchecked;
-    
-    checkboxes.forEach(function(checkbox) {
-        if (checkbox.checked !== newState) {
-            checkbox.checked = newState;
-            // Trigger change event
-            checkbox.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-    });
-}
+    // Initialize rate card selector (external JS handles the logic)
+    initRateCardSelector();
 </script>

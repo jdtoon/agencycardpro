@@ -63,86 +63,8 @@
 </div>
 
 <script>
+// Initialize country search for this modal instance
 (function() {
-    const searchInput = document.getElementById('@SettingsElements.CountrySearch');
-    const resultsDiv = document.getElementById('@SettingsElements.CountryResults');
-    const codeInput = document.getElementById('@SettingsElements.CountryCode');
-    const nameInput = document.getElementById('@SettingsElements.CountryName');
-    const regionInput = document.getElementById('@SettingsElements.CountryRegion');
-    let debounceTimer;
-
-    searchInput.addEventListener('input', function() {
-        clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(() => searchCountries(this.value), 200);
-    });
-
-    searchInput.addEventListener('focus', function() {
-        if (this.value.length === 0) {
-            searchCountries(''); // Show popular countries
-        }
-    });
-
-    document.addEventListener('click', function(e) {
-        if (!e.target.closest('.country-search-container')) {
-            resultsDiv.style.display = 'none';
-        }
-    });
-
-    async function searchCountries(query) {
-        try {
-            const response = await fetch(`/Settings/SearchCountries?q=${encodeURIComponent(query)}`);
-            const countries = await response.json();
-            
-            if (countries.length === 0) {
-                resultsDiv.innerHTML = '<div class="country-item" style="color: #6b7280;">No countries found</div>';
-            } else {
-                resultsDiv.innerHTML = countries.map(c => `
-                    <div class="country-item" onclick="selectCountry('${c.code}', '${escapeHtml(c.name)}', '${escapeHtml(c.region)}', '${c.flagEmoji}')">
-                        <span class="country-flag">${c.flagEmoji}</span>
-                        <div class="country-details">
-                            <div class="country-name">${escapeHtml(c.name)}</div>
-                            <div class="country-region">${escapeHtml(c.region)} ${c.subregion ? '• ' + escapeHtml(c.subregion) : ''}</div>
-                        </div>
-                        <span class="country-code">${c.code}</span>
-                    </div>
-                `).join('');
-            }
-            resultsDiv.style.display = 'block';
-        } catch (err) {
-            console.error('Error searching countries:', err);
-        }
-    }
-
-    window.selectCountry = function(code, name, region, flag) {
-        searchInput.value = name;
-        codeInput.value = code;
-        nameInput.value = name;
-        regionInput.value = region;
-        resultsDiv.style.display = 'none';
-        
-        // Update the info display
-        const infoEl = document.getElementById('@SettingsElements.SelectedCountryInfo');
-        if (infoEl) {
-            infoEl.textContent = `${region} • ${code}`;
-        } else {
-            const parent = searchInput.closest('.form-group');
-            const existingMuted = parent.querySelector('.text-muted');
-            if (existingMuted) {
-                existingMuted.innerHTML = `<span id="selected-country-info">${region} • ${code}</span>`;
-            } else {
-                const muted = document.createElement('div');
-                muted.className = 'text-muted';
-                muted.style.cssText = 'font-size: 0.85em; margin-top: 4px;';
-                muted.innerHTML = `<span id="selected-country-info">${flag} ${region} • ${code}</span>`;
-                parent.appendChild(muted);
-            }
-        }
-    };
-
-    function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text || '';
-        return div.innerHTML;
-    }
+    initCountrySearch();
 })();
 </script>

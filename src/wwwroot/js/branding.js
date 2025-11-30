@@ -1,0 +1,32 @@
+/**
+ * Branding Module JavaScript
+ * Extracted from Branding views inline scripts
+ */
+
+// ===== AGENCY SETTINGS =====
+
+// Reload theme CSS when agency settings are saved (no page reload!)
+document.body.addEventListener('agency-updated', function() {
+    var themeLink = document.querySelector('link[href*="/branding/theme.css"]');
+    if (themeLink) {
+        var href = themeLink.href.split('?')[0];
+        themeLink.href = href + '?v=' + Date.now();
+    }
+});
+
+// Toggle overlap section visibility based on activation mode
+function initRateCardActivationMode() {
+    document.querySelectorAll('input[name="RateCardActivationMode"]').forEach(function(radio) {
+        radio.addEventListener('change', function() {
+            var overlapSection = document.getElementById('overlap-section');
+            if (overlapSection) {
+                overlapSection.style.display = this.value === 'MultipleActive' ? 'block' : 'none';
+            }
+        });
+    });
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    initRateCardActivationMode();
+});

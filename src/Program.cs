@@ -96,7 +96,7 @@ builder.Services.AddQuotesModule();
 // === MODULE: Settings (Master Data) ===
 builder.Services.AddSettingsModule();
 
-// WebOptimizer - CSS bundling and minification
+// WebOptimizer - CSS and JS bundling and minification
 builder.Services.AddWebOptimizer(pipeline =>
 {
     // Bundle all CSS files into a single minified file
@@ -106,7 +106,25 @@ builder.Services.AddWebOptimizer(pipeline =>
         "css/components.css",
         "css/forms.css",
         "css/quote-builder.css",
-        "css/responsive.css"
+        "css/responsive.css",
+        "css/shortcuts.css",
+        "css/dashboard.css",
+        "css/users.css",
+        "css/branding.css"
+    ).MinifyCss();
+    
+    // Bundle all JS files into a single minified file
+    pipeline.AddJavaScriptBundle("/js/bundle.js",
+        "js/layout.js",
+        "js/rate-cards.js",
+        "js/settings.js",
+        "js/quote-builder.js",
+        "js/branding.js"
+    ).MinifyJavaScript();
+    
+    // Separate auth CSS bundle (used only on auth pages)
+    pipeline.AddCssBundle("/css/auth.css",
+        "css/auth.css"
     ).MinifyCss();
 });
 

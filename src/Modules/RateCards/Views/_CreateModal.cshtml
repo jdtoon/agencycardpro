@@ -120,53 +120,12 @@
 </div>
 
 <script>
-    // Items data grouped by type for cascading dropdown
-    const createItemsByType = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(itemsByType.ToDictionary(
+    // Initialize items data for cascading dropdown (server-side data)
+    window.createItemsByType = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(itemsByType.ToDictionary(
         kvp => kvp.Key, 
         kvp => kvp.Value.Select(i => new { i.Id, i.Name }).ToList()
     )));
     
-    const typeLabels = {
-        'Hotel': '🏨 Hotel',
-        'Flight': '✈️ Flight', 
-        'Excursion': '🎯 Excursion',
-        'Transfer': '🚐 Transfer',
-        'Visa': '📄 Visa',
-        'Other': '📦 Other'
-    };
-    
-    function updateCreateItems(type) {
-        const itemSelect = document.getElementById('@RateCardElements.CreateItemSelect');
-        const itemLabel = itemSelect.previousElementSibling;
-        const mealPlanSelect = document.getElementById('@RateCardElements.CreateMealplanSelect');
-        const items = createItemsByType[type] || [];
-        
-        // Update the label to match selected type
-        itemLabel.textContent = (typeLabels[type] || type) + ' *';
-        
-        // Clear and rebuild options
-        const typeName = type.toLowerCase();
-        itemSelect.innerHTML = '<option value="">Select ' + (type === 'Other' ? 'an item' : 'a ' + typeName) + '...</option>';
-        items.forEach(item => {
-            const option = document.createElement('option');
-            option.value = item.Id;
-            option.textContent = item.Name;
-            itemSelect.appendChild(option);
-        });
-        
-        // Show/hide meal plan for hotels only
-        if (type === 'Hotel') {
-            mealPlanSelect.closest('.form-group').style.display = '';
-        } else {
-            mealPlanSelect.closest('.form-group').style.display = 'none';
-            mealPlanSelect.value = ''; // Clear selection
-        }
-    }
-    
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') {
-            var modal = document.getElementById('@RateCardElements.CreateRateCardModal');
-            if (modal) modal.remove();
-        }
-    });
+    // Set up escape key handler for this modal
+    setupModalEscapeHandler('@RateCardElements.CreateRateCardModal');
 </script>

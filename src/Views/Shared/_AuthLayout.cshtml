@@ -5,151 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - AgencyCardPro</title>
     <link rel="stylesheet" href="~/css/bundle.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
     <link rel="stylesheet" href="/branding/theme.css?v=@DateTime.UtcNow.Ticks" />
     <link rel="stylesheet" href="~/_content/Swap.Htmx/css/swap.css" asp-append-version="true" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        /* Auth-specific styles */
-        body {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(135deg, var(--primary-50) 0%, var(--gray-100) 100%);
-            padding: 1rem;
-        }
-
-        .auth-container {
-            width: 100%;
-            max-width: 420px;
-        }
-
-        .auth-card {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            padding: 2rem;
-        }
-
-        .auth-header {
-            text-align: center;
-            margin-bottom: 2rem;
-        }
-
-        .auth-icon {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-        }
-
-        .auth-icon-error {
-            color: var(--red-500);
-        }
-
-        .auth-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--gray-900);
-            margin: 0 0 0.5rem 0;
-        }
-
-        .auth-subtitle {
-            font-size: 0.875rem;
-            color: var(--gray-600);
-            margin: 0;
-        }
-
-        .auth-form {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-
-        .auth-form .form-group {
-            margin-bottom: 0;
-        }
-
-        .auth-form .form-checkbox {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .auth-form .form-checkbox input {
-            width: auto;
-            margin: 0;
-        }
-
-        .auth-form .form-checkbox label {
-            font-size: 0.875rem;
-            color: var(--gray-600);
-            cursor: pointer;
-        }
-
-        .auth-form .form-hint {
-            font-size: 0.75rem;
-            color: var(--gray-500);
-            margin-top: 0.25rem;
-        }
-
-        .btn-block {
-            width: 100%;
-            justify-content: center;
-        }
-
-        .auth-actions {
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-        }
-
-        .alert {
-            padding: 0.75rem 1rem;
-            border-radius: 8px;
-            font-size: 0.875rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .alert-error {
-            background: var(--red-50);
-            color: var(--red-700);
-            border: 1px solid var(--red-200);
-        }
-
-        .alert-icon {
-            flex-shrink: 0;
-        }
-
-        /* Logo in auth pages */
-        .auth-logo {
-            max-height: 60px;
-            max-width: 200px;
-            margin-bottom: 1rem;
-        }
-    </style>
 </head>
-<body hx-boost="false">
+<body hx-boost="false" class="auth-page">
     @RenderBody()
 
     <script src="~/lib/htmx/dist/htmx.min.js" asp-append-version="true"></script>
     <script src="~/_content/Swap.Htmx/js/swap.client.js" asp-append-version="true"></script>
-    <script>
-        // Password visibility toggle
-        function togglePassword(inputId, button) {
-            const input = document.getElementById(inputId);
-            if (input.type === 'password') {
-                input.type = 'text';
-                button.textContent = '🙈';
-                button.setAttribute('aria-label', 'Hide password');
-            } else {
-                input.type = 'password';
-                button.textContent = '👁';
-                button.setAttribute('aria-label', 'Show password');
-            }
-        }
-    </script>
+    <script src="~/js/bundle.js" asp-append-version="true"></script>
 </body>
 </html>

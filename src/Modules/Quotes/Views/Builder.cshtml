@@ -455,561 +455,96 @@
     </div>
 </div>
 
-<!-- Minimal script for rate card checkbox handling -->
+<!-- Minimal script for initialization with Razor IDs -->
 <script>
 (function() {
-    // Use getter functions to always get fresh DOM references
-    // IMPORTANT: Always scope queries to the swap-state container to avoid conflicts with pdf-preview-form
-    function getRateCardList() { return document.getElementById('@QuoteElements.RateCardList'); }
-    function getSwapState() { return document.getElementById('@QuoteElements.QuoteBuilderState'); }
-    function getStateRateCards() { 
-        var state = getSwapState();
-        return state ? state.querySelector('[name="RateCardIds"]') : null;
-    }
-    function getPreviewContainer() { return document.getElementById('@QuoteElements.QuotePreview'); }
+    // Set quote ID for auto-save (external JS uses window.quoteId)
+    window.quoteId = @(ViewData["QuoteId"] ?? "null");
     
-    // Sync checkbox state with hidden field (call this to update checkboxes from state)
-    function syncCheckboxState() {
-        var rateCardList = getRateCardList();
-        var stateRateCards = getStateRateCards();
-        if (!rateCardList || !stateRateCards) return;
-        
-        var selectedIds = stateRateCards.value.split(',').filter(function(id) { return id; });
-        var checkboxes = rateCardList.querySelectorAll('input[name="rateCard"]');
-        
-        checkboxes.forEach(function(checkbox) {
-            var isSelected = selectedIds.indexOf(checkbox.value) !== -1;
-            checkbox.checked = isSelected && !checkbox.disabled;
-            
-            var item = checkbox.closest('.rate-card-selector-item');
-            if (item) {
-                if (isSelected) {
-                    item.classList.add('selected');
-                } else {
-                    item.classList.remove('selected');
-                }
-            }
-        });
-        
-        // Update count
-        var countSpan = document.getElementById('@QuoteElements.SelectedCount');
-        if (countSpan) countSpan.textContent = selectedIds.length;
+    // Initialize quote builder with Razor-generated IDs
+    var ids = {
+        rateCardList: '@QuoteElements.RateCardList',
+        quoteBuilderState: '@QuoteElements.QuoteBuilderState',
+        quotePreview: '@QuoteElements.QuotePreview',
+        selectedCount: '@QuoteElements.SelectedCount',
+        pdfReferenceNumber: '@QuoteElements.PdfReferenceNumber',
+        validityHint: '@QuoteElements.ValidityHint',
+        inputValidUntil: '@QuoteElements.InputValidUntil',
+        travelDateInputs: '@QuoteElements.TravelDateInputs',
+        inputTravelStart: '@QuoteElements.InputTravelStart',
+        inputTravelEnd: '@QuoteElements.InputTravelEnd',
+        travelDateSummary: '@QuoteElements.TravelDateSummary',
+        zoomDisplay: '@QuoteElements.ZoomDisplay',
+        previewScrollArea: '@QuoteElements.PreviewScrollArea',
+        autosaveIndicator: '@QuoteElements.AutosaveIndicator',
+        markupDisplay: '@QuoteElements.MarkupDisplay'
+    };
+    
+    // Initialize external quote builder JS
+    if (typeof initQuoteBuilderWithIds === 'function') {
+        initQuoteBuilderWithIds(ids);
     }
     
     // Update hidden state when rate card checkboxes change
     document.addEventListener('change', function(e) {
-        var rateCardList = getRateCardList();
+        var rateCardList = document.getElementById(ids.rateCardList);
         if (!rateCardList || !rateCardList.contains(e.target)) return;
         if (e.target.type !== 'checkbox' || e.target.name !== 'rateCard') return;
         
         // Get current IDs from state to maintain order
-        var stateRateCards = getStateRateCards();
+        var swapState = document.getElementById(ids.quoteBuilderState);
+        var stateRateCards = swapState ? swapState.querySelector('[name="RateCardIds"]') : null;
         var currentIds = stateRateCards ? stateRateCards.value.split(',').filter(Boolean) : [];
         var changedId = e.target.value;
         
         if (e.target.checked) {
-            // Add to the end (append)
             if (currentIds.indexOf(changedId) === -1) {
                 currentIds.push(changedId);
             }
         } else {
-            // Remove from list
             currentIds = currentIds.filter(function(id) { return id !== changedId; });
         }
         
         if (stateRateCards) stateRateCards.value = currentIds.join(',');
         
-        // Update the footer count display
-        var countSpan = document.getElementById('@QuoteElements.SelectedCount');
+        var countSpan = document.getElementById(ids.selectedCount);
         if (countSpan) countSpan.textContent = currentIds.length;
         
-        // Trigger preview refresh
-        var previewContainer = getPreviewContainer();
+        var previewContainer = document.getElementById(ids.quotePreview);
         if (previewContainer) htmx.trigger(previewContainer, 'rateCardsChanged');
         
-        // Trigger selected items panel refresh
         htmx.trigger(document.body, '@QuoteEvents.Quote.Selection.Changed');
     });
     
     // After rate card list loads, restore selections from state
     document.body.addEventListener('htmx:afterSwap', function(e) {
-        if (e.detail.target.id === '@QuoteElements.RateCardList') {
-            syncCheckboxState();
+        if (e.detail.target.id === ids.rateCardList) {
+            syncCheckboxStateWithIds(ids);
         }
         
-        // When selected items panel updates, sync checkbox state too
         if (e.detail.target.id === 'selected-rate-cards-container' || e.detail.target.id === 'selected-rate-cards') {
-            syncCheckboxState();
-            // Also trigger preview refresh
-            var previewContainer = getPreviewContainer();
+            syncCheckboxStateWithIds(ids);
+            initSortableItems();
+            var previewContainer = document.getElementById(ids.quotePreview);
             if (previewContainer) htmx.trigger(previewContainer, 'configChanged');
+        }
+        
+        if (e.detail.target.id === ids.quotePreview) {
+            setTimeout(updatePageBreakIndicators, 150);
         }
     });
     
-    // Handle PDF preview button click - opens PDF in new tab without disrupting HTMX
-    document.getElementById('preview-pdf-btn').addEventListener('click', function(e) {
-        e.preventDefault();
-        
-        var swapState = getSwapState();
-        if (!swapState) return;
-        
-        // Create a temporary form in a new window to avoid affecting the current page
-        var stateInputs = swapState.querySelectorAll('input[type="hidden"]');
-        
-        // Build form data
-        var formData = new FormData();
-        formData.append('referenceNumber', document.getElementById('pdf-reference-number').value);
-        stateInputs.forEach(function(input) {
-            formData.append(input.name, input.value);
-        });
-        
-        // Create a hidden iframe form submission to avoid page state issues
-        var tempForm = document.createElement('form');
-        tempForm.method = 'POST';
-        tempForm.action = '@Url.Action("PreviewPdf")';
-        tempForm.target = '_blank';
-        tempForm.style.display = 'none';
-        
-        // Add all form data as hidden inputs
-        formData.forEach(function(value, key) {
-            var input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = key;
-            input.value = value;
-            tempForm.appendChild(input);
-        });
-        
-        // Append to body, submit, then remove
-        document.body.appendChild(tempForm);
-        tempForm.submit();
-        document.body.removeChild(tempForm);
+    // Handle PDF preview button click
+    document.getElementById('@QuoteElements.PreviewPdfBtn').addEventListener('click', function(e) {
+        handlePdfPreviewClick(e, '@Url.Action("PreviewPdf")', ids);
     });
 })();
 
-// Validity preset functions (global scope for onclick handlers)
-function setValidityDays(days) {
-    var date = new Date();
-    date.setDate(date.getDate() + days);
-    var dateStr = date.toISOString().split('T')[0];
-    
-    document.getElementById('input-valid-until').value = dateStr;
-    var hiddenInput = document.querySelector('#@QuoteElements.QuoteBuilderState [name="ValidUntil"]');
-    if (hiddenInput) hiddenInput.value = dateStr;
-    
-    // Update hint
-    updateValidityHint(days);
-    
-    // Trigger preview refresh
-    htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged');
-}
-
-function clearValidity() {
-    document.getElementById('input-valid-until').value = '';
-    var hiddenInput = document.querySelector('#@QuoteElements.QuoteBuilderState [name="ValidUntil"]');
-    if (hiddenInput) hiddenInput.value = '';
-    
-    // Update hint
-    document.getElementById('validity-hint').innerHTML = '<span class="hint-none">No expiration set</span>';
-    
-    // Trigger preview refresh
-    htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged');
-}
-
-function updateValidityHint(daysLeft) {
-    var hintEl = document.getElementById('validity-hint');
-    if (daysLeft > 0) {
-        hintEl.innerHTML = '<span class="hint-valid">✓ Valid for ' + daysLeft + ' day' + (daysLeft !== 1 ? 's' : '') + '</span>';
-    } else if (daysLeft === 0) {
-        hintEl.innerHTML = '<span class="hint-expiring">⚠ Expires today!</span>';
-    } else {
-        hintEl.innerHTML = '<span class="hint-expired">✗ Expired ' + Math.abs(daysLeft) + ' day' + (Math.abs(daysLeft) !== 1 ? 's' : '') + ' ago</span>';
-    }
-}
-
-// Update hint when date input changes manually
-document.getElementById('input-valid-until')?.addEventListener('change', function() {
-    var dateStr = this.value;
-    if (!dateStr) {
-        document.getElementById('validity-hint').innerHTML = '<span class="hint-none">No expiration set</span>';
-        return;
-    }
-    
-    var selectedDate = new Date(dateStr);
-    var today = new Date();
-    today.setHours(0, 0, 0, 0);
-    selectedDate.setHours(0, 0, 0, 0);
-    
-    var daysLeft = Math.round((selectedDate - today) / (1000 * 60 * 60 * 24));
-    updateValidityHint(daysLeft);
+// Initialize auto-save and restore collapse state
+document.addEventListener('DOMContentLoaded', function() {
+    restoreCollapseState();
+    startAutoSave();
 });
-
-// ===== TRAVEL DATE FUNCTIONS (Sprint 3) =====
-
-function toggleTravelDateInputs(enabled) {
-    var container = document.getElementById('travel-date-inputs');
-    if (container) {
-        if (enabled) {
-            container.classList.remove('collapsed');
-        } else {
-            container.classList.add('collapsed');
-        }
-    }
-}
-
-function updateTravelDateHint() {
-    var startInput = document.getElementById('input-travel-start');
-    var endInput = document.getElementById('input-travel-end');
-    var summaryEl = document.getElementById('travel-date-summary');
-    
-    if (!startInput || !endInput || !summaryEl) return;
-    
-    var startDate = startInput.value ? new Date(startInput.value) : null;
-    var endDate = endInput.value ? new Date(endInput.value) : null;
-    
-    if (startDate && endDate && startDate < endDate) {
-        var nights = Math.round((endDate - startDate) / (1000 * 60 * 60 * 24));
-        summaryEl.innerHTML = '<span class="travel-nights">🌙 ' + nights + ' night' + (nights !== 1 ? 's' : '') + '</span>';
-    } else if (startDate && endDate && startDate >= endDate) {
-        summaryEl.innerHTML = '<span class="travel-error">⚠ End date must be after start date</span>';
-    } else {
-        summaryEl.innerHTML = '';
-    }
-}
-
-// ===== PREVIEW ZOOM FUNCTIONS (Sprint 5) =====
-
-var currentZoom = 1;
-var zoomLevels = [0.5, 0.75, 1, 1.25, 1.5, 2];
-
-function setPreviewZoom(value) {
-    var container = document.getElementById('quote-preview');
-    var scrollArea = document.getElementById('preview-scroll-area');
-    var display = document.getElementById('zoom-display');
-    
-    if (!container || !scrollArea) return;
-    
-    if (value === 'fit') {
-        // Calculate zoom to fit width within the preview canvas
-        var paperWidth = 210; // A4 width in mm
-        var paperWidthPx = paperWidth * 3.7795275591; // mm to px (96dpi)
-        var availableWidth = scrollArea.clientWidth - 48; // Account for padding
-        var fitZoom = availableWidth / paperWidthPx;
-        fitZoom = Math.round(fitZoom * 100) / 100;
-        value = Math.max(0.25, Math.min(fitZoom, 2));
-    } else {
-        value = parseFloat(value);
-    }
-    
-    // Clamp zoom between 0.25 and 2
-    value = Math.max(0.25, Math.min(2, value));
-    currentZoom = value;
-    
-    // Apply transform - contained by preview-canvas overflow:auto
-    container.style.transform = 'scale(' + value + ')';
-    container.dataset.zoom = value;
-    
-    // Update zoom display
-    if (display) {
-        display.textContent = Math.round(value * 100) + '%';
-    }
-}
-
-function adjustZoom(delta) {
-    var newZoom = currentZoom + delta;
-    setPreviewZoom(newZoom);
-}
-
-// Handle keyboard zoom shortcuts
-document.addEventListener('keydown', function(e) {
-    // Only work when not focused on inputs
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') {
-        return;
-    }
-    
-    // Ctrl/Cmd + Plus/Minus for zoom
-    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) {
-        if (e.key === '=' || e.key === '+') {
-            e.preventDefault();
-            adjustZoom(0.25);
-        } else if (e.key === '-') {
-            e.preventDefault();
-            adjustZoom(-0.25);
-        } else if (e.key === '0') {
-            e.preventDefault();
-            setPreviewZoom(1);
-        }
-    }
-});
-
-// ===== COLLAPSIBLE SECTIONS (Sprint 5) =====
-
-function toggleSection(titleElement) {
-    var section = titleElement.closest('.config-section');
-    if (!section) return;
-    
-    section.classList.toggle('collapsed');
-    
-    // Save collapse state to localStorage
-    saveCollapseState();
-}
-
-// Save/restore collapse state to localStorage
-function saveCollapseState() {
-    var sections = document.querySelectorAll('.config-section.collapsible');
-    var state = {};
-    sections.forEach(function(section, index) {
-        var title = section.querySelector('.config-section-title');
-        var key = title ? title.textContent.trim() : 'section-' + index;
-        state[key] = section.classList.contains('collapsed');
-    });
-    localStorage.setItem('quoteBuilderCollapseState', JSON.stringify(state));
-}
-
-function restoreCollapseState() {
-    var savedState = localStorage.getItem('quoteBuilderCollapseState');
-    if (!savedState) return;
-    
-    try {
-        var state = JSON.parse(savedState);
-        var sections = document.querySelectorAll('.config-section.collapsible');
-        sections.forEach(function(section, index) {
-            var title = section.querySelector('.config-section-title');
-            var key = title ? title.textContent.trim() : 'section-' + index;
-            if (state[key] !== undefined) {
-                if (state[key]) {
-                    section.classList.add('collapsed');
-                } else {
-                    section.classList.remove('collapsed');
-                }
-            }
-        });
-    } catch (e) {
-        // Ignore parse errors
-    }
-}
-
-// Restore collapse state on load
-restoreCollapseState();
-
-// ===== AUTO-SAVE DRAFT (Sprint 5) =====
-
-var autoSaveInterval = null;
-var lastStateHash = '';
-var autoSaveDelay = 60000; // 60 seconds
-var quoteId = @(ViewData["QuoteId"] ?? "null");
-
-function getStateHash() {
-    var swapState = document.getElementById('@QuoteElements.QuoteBuilderState');
-    if (!swapState) return '';
-    
-    var inputs = swapState.querySelectorAll('input[type="hidden"]');
-    var values = [];
-    inputs.forEach(function(input) {
-        values.push(input.name + '=' + input.value);
-    });
-    return values.sort().join('&');
-}
-
-function showAutoSaveIndicator(saving) {
-    var indicator = document.getElementById('autosave-indicator');
-    if (!indicator) return;
-    
-    indicator.style.display = 'inline-flex';
-    indicator.querySelector('.autosave-saving').style.display = saving ? 'inline' : 'none';
-    indicator.querySelector('.autosave-saved').style.display = saving ? 'none' : 'inline';
-    
-    if (!saving) {
-        // Hide after 3 seconds
-        setTimeout(function() {
-            indicator.style.display = 'none';
-        }, 3000);
-    }
-}
-
-function performAutoSave() {
-    var currentHash = getStateHash();
-    
-    // Only save if state has changed
-    if (currentHash === lastStateHash) return;
-    
-    // Don't auto-save if no client name
-    var clientName = document.getElementById('input-client-name');
-    if (!clientName || !clientName.value.trim()) return;
-    
-    lastStateHash = currentHash;
-    showAutoSaveIndicator(true);
-    
-    var swapState = document.getElementById('@QuoteElements.QuoteBuilderState');
-    var referenceNumber = document.getElementById('pdf-reference-number').value;
-    
-    // Build form data
-    var formData = new URLSearchParams();
-    formData.append('quoteId', quoteId || '');
-    formData.append('referenceNumber', referenceNumber);
-    
-    var inputs = swapState.querySelectorAll('input[type="hidden"]');
-    inputs.forEach(function(input) {
-        formData.append(input.name, input.value);
-    });
-    
-    // Silent POST to AutoSave endpoint
-    fetch('@Url.Action("AutoSave")', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            'HX-Request': 'true'
-        },
-        body: formData.toString()
-    })
-    .then(function(response) {
-        if (response.ok) {
-            return response.json();
-        }
-        throw new Error('Auto-save failed');
-    })
-    .then(function(data) {
-        showAutoSaveIndicator(false);
-        // Update quoteId if this was a new quote
-        if (data.quoteId && !quoteId) {
-            quoteId = data.quoteId;
-        }
-    })
-    .catch(function(error) {
-        console.warn('Auto-save error:', error);
-        // Hide indicator on error
-        document.getElementById('autosave-indicator').style.display = 'none';
-    });
-}
-
-// Start auto-save interval
-function startAutoSave() {
-    if (autoSaveInterval) clearInterval(autoSaveInterval);
-    
-    // Initialize hash
-    lastStateHash = getStateHash();
-    
-    autoSaveInterval = setInterval(performAutoSave, autoSaveDelay);
-}
-
-// Start auto-save on page load
-startAutoSave();
-
-// ===== PAGE BREAK INDICATORS (Sprint 5) =====
-// A4: 297mm height, with 15mm top + 20mm bottom margins = 262mm content area
-// At 96 DPI: 1mm = 3.7795px, so 262mm ≈ 990px effective content height per page
-// BUT: PDF renderer uses `page-break-inside: avoid` which pushes entire sections to next page
-
-var A4_CONTENT_HEIGHT_PX = 990; // ~262mm at 96dpi (A4 minus margins)
-
-function updatePageBreakIndicators() {
-    var previewContainer = document.getElementById('quote-preview');
-    var paper = previewContainer ? previewContainer.querySelector('.paper') : null;
-    
-    if (!paper) return;
-    
-    // Remove existing indicators
-    var existingIndicators = paper.querySelectorAll('.page-break-indicator');
-    existingIndicators.forEach(function(el) { el.remove(); });
-    
-    // Get all "avoid-break" sections (inventory-section, quote-notes, pdf-footer)
-    var sections = paper.querySelectorAll('.inventory-section, .quote-notes, .pdf-footer, .rate-info');
-    if (sections.length === 0) return;
-    
-    var pageBreaks = [];
-    var currentPageEnd = A4_CONTENT_HEIGHT_PX;
-    var pageNumber = 1;
-    
-    // Walk through content and calculate where page breaks actually occur
-    sections.forEach(function(section) {
-        var rect = section.getBoundingClientRect();
-        var paperRect = paper.getBoundingClientRect();
-        
-        // Position relative to paper top
-        var sectionTop = rect.top - paperRect.top;
-        var sectionBottom = sectionTop + rect.height;
-        
-        // If section starts after current page end, it means content before it 
-        // filled the page and this section was pushed to next page
-        if (sectionTop >= currentPageEnd) {
-            // Find the actual break point (where content ends on current page)
-            pageBreaks.push({
-                position: currentPageEnd,
-                pageNumber: pageNumber + 1
-            });
-            pageNumber++;
-            // Move to next page boundary
-            currentPageEnd += A4_CONTENT_HEIGHT_PX;
-        }
-        
-        // If section would overflow current page and is "avoid-break", 
-        // it gets pushed to next page
-        if (sectionBottom > currentPageEnd && rect.height < A4_CONTENT_HEIGHT_PX * 0.8) {
-            // Section will be pushed to next page - break happens before it
-            pageBreaks.push({
-                position: sectionTop,
-                pageNumber: pageNumber + 1
-            });
-            pageNumber++;
-            currentPageEnd = sectionTop + A4_CONTENT_HEIGHT_PX;
-        }
-        
-        // If section itself is taller than a page, it spans multiple pages
-        while (sectionBottom > currentPageEnd) {
-            pageBreaks.push({
-                position: currentPageEnd,
-                pageNumber: pageNumber + 1
-            });
-            pageNumber++;
-            currentPageEnd += A4_CONTENT_HEIGHT_PX;
-        }
-    });
-    
-    // Also check total paper height for any remaining breaks
-    var paperHeight = paper.scrollHeight;
-    while (currentPageEnd < paperHeight) {
-        pageBreaks.push({
-            position: currentPageEnd,
-            pageNumber: pageNumber + 1
-        });
-        pageNumber++;
-        currentPageEnd += A4_CONTENT_HEIGHT_PX;
-    }
-    
-    // Deduplicate breaks that are too close together
-    var filteredBreaks = [];
-    pageBreaks.forEach(function(brk) {
-        var isDuplicate = filteredBreaks.some(function(existing) {
-            return Math.abs(existing.position - brk.position) < 50;
-        });
-        if (!isDuplicate) {
-            filteredBreaks.push(brk);
-        }
-    });
-    
-    // Create indicator elements
-    filteredBreaks.forEach(function(brk, index) {
-        var indicator = document.createElement('div');
-        indicator.className = 'page-break-indicator';
-        indicator.setAttribute('data-page', brk.pageNumber.toString());
-        indicator.style.top = brk.position + 'px';
-        paper.appendChild(indicator);
-    });
-}
-
-// Update page breaks after preview loads
-document.body.addEventListener('htmx:afterSwap', function(e) {
-    if (e.detail.target.id === '@QuoteElements.QuotePreview') {
-        // Delay to allow content to render
-        setTimeout(updatePageBreakIndicators, 150);
-    }
-});
-
-// Also update on zoom changes
-var originalSetPreviewZoom = setPreviewZoom;
-setPreviewZoom = function(value) {
-    originalSetPreviewZoom(value);
-    setTimeout(updatePageBreakIndicators, 150);
-};
 </script>
 
 @functions {

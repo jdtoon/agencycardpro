@@ -116,42 +116,9 @@
 <div id="modal-container"></div>
 
 <script>
-    // Items data grouped by type for cascading dropdown
-    const itemsByType = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(itemsByType.ToDictionary(
+    // Initialize items data for cascading dropdown (server-side data)
+    window.itemsByType = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(itemsByType.ToDictionary(
         kvp => kvp.Key, 
         kvp => kvp.Value.Select(i => new { i.Id, i.Name }).ToList()
     )));
-    
-    function updateFilterItems(type) {
-        const itemSelect = document.getElementById('@RateCardElements.FilterItemSelect');
-        const items = itemsByType[type] || [];
-        
-        // If "All Types" selected, disable the item dropdown
-        if (!type) {
-            itemSelect.disabled = true;
-            itemSelect.innerHTML = '<option value="">Select a type first</option>';
-        } else {
-            itemSelect.disabled = false;
-            // Clear and rebuild options
-            itemSelect.innerHTML = '<option value="">All ' + type + '</option>';
-            items.forEach(item => {
-                const option = document.createElement('option');
-                option.value = item.Id;
-                option.textContent = item.Name;
-                itemSelect.appendChild(option);
-            });
-        }
-        
-        // Trigger the form to filter by new type
-        htmx.trigger(itemSelect.closest('form'), 'submit');
-    }
-    
-    function resetPage() {
-        document.getElementById('@RateCardElements.RateCardPage').value = '1';
-    }
-    
-    function setPage(pageNum) {
-        document.getElementById('@RateCardElements.RateCardPage').value = pageNum;
-        htmx.trigger(document.getElementById('@RateCardElements.RateCardFilterForm'), 'submit');
-    }
 </script>

@@ -150,8 +150,24 @@
     </div>
 
     <div class="exec-subheader">
-        <div class="exec-client">Client: @Model.ClientName</div>
-        <div class="exec-date">@Model.CreatedAt.ToString("dd MMM yyyy")</div>
+        <div class="exec-client">
+            Client: @Model.ClientName
+            @if (!string.IsNullOrEmpty(Model.ClientEmail) || !string.IsNullOrEmpty(Model.ClientPhone))
+            {
+                <span style="font-size: 11px; color: #64748b; margin-left: 10px;">
+                    @if (!string.IsNullOrEmpty(Model.ClientEmail)) { @Model.ClientEmail }
+                    @if (!string.IsNullOrEmpty(Model.ClientEmail) && !string.IsNullOrEmpty(Model.ClientPhone)) { <text> • </text> }
+                    @if (!string.IsNullOrEmpty(Model.ClientPhone)) { @Model.ClientPhone }
+                </span>
+            }
+        </div>
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <div class="exec-date">@Model.CreatedAt.ToString("dd MMM yyyy")</div>
+            @if (Model.ValidUntil.HasValue)
+            {
+                <div style="font-size: 11px; color: #059669; font-weight: 500;">Valid until @Model.ValidUntil.Value.ToString("dd MMM yyyy")</div>
+            }
+        </div>
     </div>
 
     <div class="exec-body">

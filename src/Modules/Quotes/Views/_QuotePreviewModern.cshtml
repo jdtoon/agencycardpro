@@ -146,7 +146,21 @@
 
     <div class="modern-client">
         👤 Prepared for @Model.ClientName
+        @if (!string.IsNullOrEmpty(Model.ClientEmail) || !string.IsNullOrEmpty(Model.ClientPhone))
+        {
+            <div style="font-size: 11px; opacity: 0.9; margin-top: 4px;">
+                @if (!string.IsNullOrEmpty(Model.ClientEmail)) { @Model.ClientEmail }
+                @if (!string.IsNullOrEmpty(Model.ClientEmail) && !string.IsNullOrEmpty(Model.ClientPhone)) { <text> • </text> }
+                @if (!string.IsNullOrEmpty(Model.ClientPhone)) { @Model.ClientPhone }
+            </div>
+        }
     </div>
+    @if (Model.ValidUntil.HasValue)
+    {
+        <div style="display: inline-block; background: #f0fdf4; color: #166534; padding: 8px 16px; border-radius: 20px; font-size: 12px; margin-bottom: 20px;">
+            ⏰ Valid until @Model.ValidUntil.Value.ToString("dd MMM yyyy")
+        </div>
+    }
 
     @foreach (var group in Model.InventoryGroups)
     {

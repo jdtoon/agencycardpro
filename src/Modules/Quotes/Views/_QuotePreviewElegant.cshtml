@@ -162,7 +162,23 @@
         <div style="font-size: 11px; color: #6b6b6b;">@Model.CreatedAt.ToString("dd MMMM yyyy")</div>
     </div>
 
-    <div class="elegant-client">Prepared exclusively for @Model.ClientName</div>
+    <div class="elegant-client">
+        Prepared exclusively for @Model.ClientName
+        @if (!string.IsNullOrEmpty(Model.ClientEmail) || !string.IsNullOrEmpty(Model.ClientPhone))
+        {
+            <div style="font-size: 10px; color: #6b6b6b; margin-top: 4px; font-style: normal;">
+                @if (!string.IsNullOrEmpty(Model.ClientEmail)) { @Model.ClientEmail }
+                @if (!string.IsNullOrEmpty(Model.ClientEmail) && !string.IsNullOrEmpty(Model.ClientPhone)) { <text> • </text> }
+                @if (!string.IsNullOrEmpty(Model.ClientPhone)) { @Model.ClientPhone }
+            </div>
+        }
+    </div>
+    @if (Model.ValidUntil.HasValue)
+    {
+        <div style="text-align: center; font-size: 11px; color: @primaryColor; margin-bottom: 20px; font-style: italic;">
+            Valid until @Model.ValidUntil.Value.ToString("dd MMMM yyyy")
+        </div>
+    }
 
     @foreach (var group in Model.InventoryGroups)
     {

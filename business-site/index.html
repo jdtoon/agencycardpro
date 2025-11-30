@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AgencyCardPro - Professional Rate Management for Travel Agencies</title>
+    <title>AgencyCardPro - Rate Management for Travel Agencies | Stop Wrestling with Spreadsheets</title>
+    <meta name="description" content="Digitize your hotel contracts, manage complex inventory, and generate professional PDF quotes in seconds. Built for South African travel agencies.">
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -16,16 +17,27 @@
         <div class="container">
             <a href="#" class="logo">AgencyCard<span>Pro</span></a>
             <ul class="nav-links">
+                <li><a href="#problem">The Problem</a></li>
                 <li><a href="#features">Features</a></li>
-                <li><a href="#how-it-works">How It Works</a></li>
-                <li><a href="#benefits">Benefits</a></li>
-                <li><a href="#contact" class="btn-primary">Get Started</a></li>
+                <li><a href="#pricing">Pricing</a></li>
+                <li><a href="#roadmap">Roadmap</a></li>
+                <li><a href="#faq">FAQ</a></li>
+                <li><a href="#cta" class="btn-primary">Start Free Trial</a></li>
             </ul>
-            <div class="hamburger">
+            <div class="hamburger" onclick="toggleMenu()">
                 <span></span>
                 <span></span>
                 <span></span>
             </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="#problem" onclick="toggleMenu()">The Problem</a>
+            <a href="#features" onclick="toggleMenu()">Features</a>
+            <a href="#pricing" onclick="toggleMenu()">Pricing</a>
+            <a href="#roadmap" onclick="toggleMenu()">Roadmap</a>
+            <a href="#faq" onclick="toggleMenu()">FAQ</a>
+            <a href="#cta" class="btn-primary" onclick="toggleMenu()">Start Free Trial</a>
         </div>
     </nav>
 
@@ -33,39 +45,122 @@
     <header class="hero">
         <div class="container">
             <div class="hero-content">
-                <h1>Stop Wrestling with Spreadsheets. <br>Start Closing Deals.</h1>
-                <p>The all-in-one rate management system for modern travel agencies. Digitize your hotel contracts, manage complex inventory, and generate branded PDF quotes in seconds.</p>
+                <div class="hero-badge">🚀 Now in South Africa</div>
+                <h1>Still Managing Hotel Rates in <span class="highlight-strike">Excel</span>?</h1>
+                <p class="hero-subtitle">You're losing time, making errors, and sending ugly quotes to clients.</p>
+                <p class="hero-text">AgencyCardPro digitizes your rate cards and generates beautiful PDF quotes in seconds. No spreadsheets. No formulas. No formatting nightmares.</p>
                 <div class="hero-btns">
-                    <a href="#contact" class="btn-primary">Request Demo</a>
-                    <a href="#features" class="btn-secondary">Learn More</a>
+                    <a href="#cta" class="btn-primary btn-large">
+                        Start 30-Day Free Trial
+                        <span class="btn-sub">No credit card required</span>
+                    </a>
+                    <a href="https://wa.me/27836616366?text=Hi!%20I'm%20interested%20in%20AgencyCardPro" class="btn-whatsapp" target="_blank">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                        Chat on WhatsApp
+                    </a>
+                </div>
+                <!-- Trust Badges -->
+                <div class="trust-badges">
+                    <div class="trust-badge">
+                        <span class="badge-icon">☁️</span>
+                        <div class="badge-text">
+                            <strong>100%</strong>
+                            <span>Cloud-Based</span>
+                        </div>
+                    </div>
+                    <div class="trust-badge">
+                        <span class="badge-icon">🔒</span>
+                        <div class="badge-text">
+                            <strong>100%</strong>
+                            <span>POPIA Compliant</span>
+                        </div>
+                    </div>
+                    <div class="trust-badge">
+                        <span class="badge-icon">💳</span>
+                        <div class="badge-text">
+                            <strong>Zero</strong>
+                            <span>Setup Fees</span>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <div class="hero-image">
-                <!-- Placeholder for a screenshot of the app -->
-                <div class="mockup-window">
+            <div class="hero-mockup">
+                <!-- App Mockup - Quote Builder -->
+                <div class="mockup-browser">
                     <div class="mockup-header">
-                        <span class="dot red"></span>
-                        <span class="dot yellow"></span>
-                        <span class="dot green"></span>
+                        <div class="mockup-dots">
+                            <span class="dot red"></span>
+                            <span class="dot yellow"></span>
+                            <span class="dot green"></span>
+                        </div>
+                        <div class="mockup-url">app.agencycardpro.co.za/quotes/builder</div>
                     </div>
                     <div class="mockup-body">
-                        <div class="grid-preview">
-                            <div class="grid-header">Rate Card: Summer 2025</div>
-                            <div class="grid-row">
-                                <span>01 Jun - 15 Jun</span>
-                                <span class="price">$120</span>
-                                <span class="price">$150</span>
-                                <span class="price">$200</span>
+                        <!-- Simulated App UI -->
+                        <div class="app-sidebar">
+                            <div class="sidebar-item">📊 Dashboard</div>
+                            <div class="sidebar-item">🏨 Inventory</div>
+                            <div class="sidebar-item selected">📋 Quotes</div>
+                            <div class="sidebar-item">💰 Rate Cards</div>
+                            <div class="sidebar-item">⚙️ Settings</div>
+                        </div>
+                        <div class="app-main">
+                            <div class="app-header-bar">
+                                <h3>Quote Builder</h3>
+                                <span class="quote-ref">QT-2025-0042</span>
                             </div>
-                            <div class="grid-row">
-                                <span>16 Jun - 30 Jun</span>
-                                <span class="price">$130</span>
-                                <span class="price">$160</span>
-                                <span class="price">$210</span>
+                            <div class="app-content">
+                                <div class="quote-config">
+                                    <div class="config-row">
+                                        <label>Client</label>
+                                        <div class="fake-input">Safari Adventures Ltd</div>
+                                    </div>
+                                    <div class="config-row">
+                                        <label>Currency</label>
+                                        <div class="fake-select">USD - US Dollar</div>
+                                    </div>
+                                    <div class="config-row">
+                                        <label>Markup</label>
+                                        <div class="fake-input small">15%</div>
+                                    </div>
+                                </div>
+                                <div class="selected-items">
+                                    <div class="item-card">
+                                        <span class="item-icon">🏨</span>
+                                        <div class="item-info">
+                                            <strong>Kruger Safari Lodge</strong>
+                                            <span>5★ • Mpumalanga</span>
+                                        </div>
+                                        <span class="item-price">$245/night</span>
+                                    </div>
+                                    <div class="item-card">
+                                        <span class="item-icon">🏨</span>
+                                        <div class="item-info">
+                                            <strong>Cape Grace Hotel</strong>
+                                            <span>5★ • Cape Town</span>
+                                        </div>
+                                        <span class="item-price">$320/night</span>
+                                    </div>
+                                </div>
+                                <button class="mock-btn-primary">📄 Generate PDF</button>
                             </div>
-                            <div class="grid-row highlight">
-                                <span>Generate PDF Quote &rarr;</span>
-                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Floating PDF Preview -->
+                <div class="floating-pdf">
+                    <div class="pdf-header-mock">
+                        <div class="pdf-logo">Your Agency</div>
+                        <div class="pdf-title">RATE QUOTE</div>
+                    </div>
+                    <div class="pdf-body-mock">
+                        <div class="pdf-row">
+                            <span>Kruger Safari Lodge</span>
+                            <span>$245</span>
+                        </div>
+                        <div class="pdf-row">
+                            <span>Cape Grace Hotel</span>
+                            <span>$320</span>
                         </div>
                     </div>
                 </div>
@@ -73,81 +168,457 @@
         </div>
     </header>
 
+    <!-- Problem Section -->
+    <section id="problem" class="problem-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>The Spreadsheet Nightmare</h2>
+                <p>Every travel agency knows these problems all too well</p>
+            </div>
+            <div class="problem-grid">
+                <div class="problem-card">
+                    <div class="problem-icon">😤</div>
+                    <h3>Hours of Formatting</h3>
+                    <p>You spend more time making Excel look presentable than actually selling travel.</p>
+                </div>
+                <div class="problem-card">
+                    <div class="problem-icon">🔢</div>
+                    <h3>Formula Errors</h3>
+                    <p>One wrong cell reference and you've quoted the wrong price. Goodbye profit margin.</p>
+                </div>
+                <div class="problem-card">
+                    <div class="problem-icon">📧</div>
+                    <h3>Version Chaos</h3>
+                    <p>"Rates_Final_v3_UPDATED_USE_THIS.xlsx" — Sound familiar?</p>
+                </div>
+                <div class="problem-card">
+                    <div class="problem-icon">😬</div>
+                    <h3>Unprofessional Quotes</h3>
+                    <p>Clients receive messy spreadsheets while competitors send polished PDFs.</p>
+                </div>
+            </div>
+            <div class="solution-intro">
+                <div class="arrow-down">↓</div>
+                <h3>There's a better way</h3>
+            </div>
+        </div>
+    </section>
+
     <!-- Features Section -->
     <section id="features" class="features">
         <div class="container">
             <div class="section-header">
-                <h2>Built for Contracting Teams</h2>
-                <p>Everything you need to manage direct contracts without the headache.</p>
+                <h2>Everything You Need. Nothing You Don't.</h2>
+                <p>Built specifically for travel agencies managing direct supplier contracts</p>
             </div>
-            <div class="feature-grid">
-                <div class="feature-card">
-                    <div class="icon">📅</div>
-                    <h3>Dynamic Rate Engine</h3>
-                    <p>Handle complex seasonality, weekend/weekday splits, and blackout dates with ease. No more copy-pasting rows in Excel.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="icon">📄</div>
-                    <h3>Instant PDF Quotes</h3>
-                    <p>Generate professional, branded rate sheets in one click. Your logo, your colors, your terms.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="icon">💱</div>
-                    <h3>Multi-Currency</h3>
-                    <p>Input net rates in supplier currency (e.g., EUR) and output selling rates in client currency (e.g., USD) automatically.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="icon">🎨</div>
-                    <h3>White-Label Ready</h3>
-                    <p>Make it yours. Customize the interface and outputs to reflect your agency's brand identity completely.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- How It Works -->
-    <section id="how-it-works" class="how-it-works">
-        <div class="container">
-            <div class="section-header">
-                <h2>From Contract to Quote in 3 Steps</h2>
-            </div>
-            <div class="steps">
-                <div class="step">
-                    <div class="step-number">1</div>
-                    <h3>Input Contracts</h3>
-                    <p>Enter your hotel rates into our structured grid. Define seasons, room types, and meal plans once.</p>
-                </div>
-                <div class="step">
-                    <div class="step-number">2</div>
-                    <h3>Configure Quote</h3>
-                    <p>Select the markup, currency, and template style you want for this specific client.</p>
-                </div>
-                <div class="step">
-                    <div class="step-number">3</div>
-                    <h3>Export & Send</h3>
-                    <p>Download a polished PDF rate sheet ready for distribution. Accurate, beautiful, and fast.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Benefits / Comparison -->
-    <section id="benefits" class="benefits">
-        <div class="container">
-            <div class="benefit-layout">
-                <div class="benefit-text">
-                    <h2>Why AgencyCardPro?</h2>
-                    <ul class="check-list">
-                        <li><strong>Eliminate Errors:</strong> Centralized data means no more formula errors or outdated prices.</li>
-                        <li><strong>Save Time:</strong> What used to take hours of formatting now takes minutes.</li>
-                        <li><strong>Own Your Data:</strong> Self-hosted solution means your contract data stays on your servers.</li>
-                        <li><strong>Look Professional:</strong> Standardize your output across your entire team.</li>
+            
+            <!-- Feature 1: Rate Cards -->
+            <div class="feature-showcase">
+                <div class="feature-text">
+                    <div class="feature-tag">Core Feature</div>
+                    <h3>Smart Rate Card Management</h3>
+                    <p>Enter your hotel contracts once. Define seasons, room types, meal plans, and let the system handle the complexity.</p>
+                    <ul class="feature-list">
+                        <li>✓ Hotels, Flights, Excursions, Transfers, Visas</li>
+                        <li>✓ Unlimited seasons and room types</li>
+                        <li>✓ Meal plan management (BB, HB, FB, AI)</li>
+                        <li>✓ Duplicate rate cards for next year</li>
                     </ul>
                 </div>
-                <div class="benefit-visual">
-                    <div class="card-stack">
-                        <div class="card card-back">Excel Spreadsheet</div>
-                        <div class="card card-front">AgencyCardPro Dashboard</div>
+                <div class="feature-mockup">
+                    <div class="mockup-window-small">
+                        <div class="mockup-chrome">
+                            <span class="dot red"></span>
+                            <span class="dot yellow"></span>
+                            <span class="dot green"></span>
+                        </div>
+                        <div class="mockup-content rate-card-mock">
+                            <div class="rc-header">
+                                <span>🏨 Kruger Safari Lodge</span>
+                                <span class="rc-status active">Active</span>
+                            </div>
+                            <div class="rc-table">
+                                <div class="rc-row header">
+                                    <span>Season</span>
+                                    <span>STD</span>
+                                    <span>DLX</span>
+                                    <span>STE</span>
+                                </div>
+                                <div class="rc-row">
+                                    <span>Peak (Dec-Jan)</span>
+                                    <span>R4,500</span>
+                                    <span>R5,800</span>
+                                    <span>R8,200</span>
+                                </div>
+                                <div class="rc-row">
+                                    <span>High (Jun-Aug)</span>
+                                    <span>R3,800</span>
+                                    <span>R4,900</span>
+                                    <span>R7,100</span>
+                                </div>
+                                <div class="rc-row">
+                                    <span>Low (Feb-May)</span>
+                                    <span>R2,900</span>
+                                    <span>R3,800</span>
+                                    <span>R5,500</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature 2: Quote Builder -->
+            <div class="feature-showcase reverse">
+                <div class="feature-text">
+                    <div class="feature-tag">Time Saver</div>
+                    <h3>Quote Builder with Live Preview</h3>
+                    <p>Select properties, set your markup, and watch the quote build in real-time. What used to take hours now takes minutes.</p>
+                    <ul class="feature-list">
+                        <li>✓ Drag-and-drop to reorder items</li>
+                        <li>✓ Per-item custom notes and markup</li>
+                        <li>✓ Filter rates by travel dates</li>
+                        <li>✓ Auto-save drafts every 60 seconds</li>
+                    </ul>
+                </div>
+                <div class="feature-mockup">
+                    <div class="mockup-window-small">
+                        <div class="mockup-chrome">
+                            <span class="dot red"></span>
+                            <span class="dot yellow"></span>
+                            <span class="dot green"></span>
+                        </div>
+                        <div class="mockup-content quote-builder-mock">
+                            <div class="qb-sidebar">
+                                <div class="qb-section">
+                                    <span class="qb-label">📋 Client Details</span>
+                                    <div class="qb-collapsed"></div>
+                                </div>
+                                <div class="qb-section expanded">
+                                    <span class="qb-label">🏨 Selected (3)</span>
+                                    <div class="qb-items">
+                                        <div class="qb-item">Kruger Lodge</div>
+                                        <div class="qb-item">Cape Grace</div>
+                                        <div class="qb-item">Sun City</div>
+                                    </div>
+                                </div>
+                                <div class="qb-section">
+                                    <span class="qb-label">⚙️ Settings</span>
+                                    <div class="qb-collapsed"></div>
+                                </div>
+                            </div>
+                            <div class="qb-preview">
+                                <div class="qb-preview-header">Live Preview</div>
+                                <div class="qb-preview-content">
+                                    <div class="preview-card">
+                                        <strong>Kruger Safari Lodge ★★★★★</strong>
+                                        <span>Peak: $245 | High: $198</span>
+                                    </div>
+                                    <div class="preview-card">
+                                        <strong>Cape Grace Hotel ★★★★★</strong>
+                                        <span>Peak: $320 | High: $275</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature 3: PDF Templates -->
+            <div class="feature-showcase">
+                <div class="feature-text">
+                    <div class="feature-tag">Professional Output</div>
+                    <h3>6 Beautiful PDF Templates</h3>
+                    <p>Choose from professionally designed templates. Your logo, your colors, your brand. Impress clients with every quote.</p>
+                    <ul class="feature-list">
+                        <li>✓ Grid, List, Compact, Modern, Elegant, Executive</li>
+                        <li>✓ Custom agency branding</li>
+                        <li>✓ Automatic page breaks</li>
+                        <li>✓ Print-ready A4 format</li>
+                    </ul>
+                </div>
+                <div class="feature-mockup">
+                    <div class="template-showcase">
+                        <div class="template-card t1">
+                            <div class="t-header">Grid</div>
+                            <div class="t-body">
+                                <div class="t-grid"></div>
+                            </div>
+                        </div>
+                        <div class="template-card t2 elevated">
+                            <div class="t-header modern">Modern</div>
+                            <div class="t-body">
+                                <div class="t-modern"></div>
+                            </div>
+                        </div>
+                        <div class="template-card t3">
+                            <div class="t-header elegant">Elegant</div>
+                            <div class="t-body">
+                                <div class="t-elegant"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature 4: Multi-Currency -->
+            <div class="feature-showcase reverse">
+                <div class="feature-text">
+                    <div class="feature-tag">Global Ready</div>
+                    <h3>Multi-Currency Conversion</h3>
+                    <p>Input rates in supplier currency (EUR, USD, GBP) and output in client currency. Automatic conversion with per-currency rounding rules.</p>
+                    <ul class="feature-list">
+                        <li>✓ Live exchange rates</li>
+                        <li>✓ Per-currency rounding rules</li>
+                        <li>✓ Contract vs selling currency</li>
+                        <li>✓ ZAR, USD, EUR, GBP, and more</li>
+                    </ul>
+                </div>
+                <div class="feature-mockup">
+                    <div class="currency-demo">
+                        <div class="currency-card from">
+                            <span class="currency-flag">🇪🇺</span>
+                            <span class="currency-code">EUR</span>
+                            <span class="currency-amount">€150</span>
+                            <span class="currency-label">Contract Rate</span>
+                        </div>
+                        <div class="currency-arrow">
+                            <span>→</span>
+                            <small>+15% markup</small>
+                        </div>
+                        <div class="currency-card to">
+                            <span class="currency-flag">🇿🇦</span>
+                            <span class="currency-code">ZAR</span>
+                            <span class="currency-amount">R3,250</span>
+                            <span class="currency-label">Selling Rate</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- More Features Grid -->
+            <div class="features-grid">
+                <div class="feature-card-small">
+                    <div class="icon">👥</div>
+                    <h4>Team Permissions</h4>
+                    <p>Admin and Agent roles with granular access control</p>
+                </div>
+                <div class="feature-card-small">
+                    <div class="icon">🎨</div>
+                    <h4>Agency Branding</h4>
+                    <p>Your logo and colors on every quote</p>
+                </div>
+                <div class="feature-card-small">
+                    <div class="icon">📅</div>
+                    <h4>Date Filtering</h4>
+                    <p>Show only rates valid for travel dates</p>
+                </div>
+                <div class="feature-card-small">
+                    <div class="icon">💾</div>
+                    <h4>Auto-Save</h4>
+                    <p>Never lose work with automatic draft saving</p>
+                </div>
+                <div class="feature-card-small">
+                    <div class="icon">📊</div>
+                    <h4>Status Tracking</h4>
+                    <p>Draft, Sent, Accepted, Expired — track it all</p>
+                </div>
+                <div class="feature-card-small">
+                    <div class="icon">🔄</div>
+                    <h4>Duplicate Cards</h4>
+                    <p>Copy last year's rates as a starting point</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="pricing">
+        <div class="container">
+            <div class="section-header">
+                <h2>Simple, Transparent Pricing</h2>
+                <p>One plan. Everything included. No surprises.</p>
+            </div>
+            <div class="pricing-card">
+                <div class="pricing-badge">Most Popular</div>
+                <div class="pricing-header">
+                    <h3>Agency Plan</h3>
+                    <div class="price">
+                        <span class="currency">R</span>
+                        <span class="amount">999</span>
+                        <span class="period">/month</span>
+                    </div>
+                    <p class="price-note">Billed monthly • Cancel anytime</p>
+                </div>
+                <div class="pricing-features">
+                    <div class="pricing-feature">
+                        <span class="check">✓</span>
+                        <span><strong>Unlimited Users</strong> — Your whole team</span>
+                    </div>
+                    <div class="pricing-feature">
+                        <span class="check">✓</span>
+                        <span><strong>Unlimited Rate Cards</strong> — No limits</span>
+                    </div>
+                    <div class="pricing-feature">
+                        <span class="check">✓</span>
+                        <span><strong>Unlimited Quotes</strong> — Generate as many as you need</span>
+                    </div>
+                    <div class="pricing-feature">
+                        <span class="check">✓</span>
+                        <span><strong>All 6 PDF Templates</strong> — Professional output</span>
+                    </div>
+                    <div class="pricing-feature">
+                        <span class="check">✓</span>
+                        <span><strong>Multi-Currency</strong> — Global ready</span>
+                    </div>
+                    <div class="pricing-feature">
+                        <span class="check">✓</span>
+                        <span><strong>Agency Branding</strong> — Your logo & colors</span>
+                    </div>
+                    <div class="pricing-feature">
+                        <span class="check">✓</span>
+                        <span><strong>WhatsApp Support</strong> — Real humans, fast response</span>
+                    </div>
+                    <div class="pricing-feature">
+                        <span class="check">✓</span>
+                        <span><strong>Daily Backups</strong> — Your data is safe</span>
+                    </div>
+                </div>
+                <a href="#cta" class="btn-primary btn-large btn-full">Start 30-Day Free Trial</a>
+                <p class="pricing-guarantee">No credit card required • Full access for 30 days</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Roadmap Section -->
+    <section id="roadmap" class="roadmap">
+        <div class="container">
+            <div class="section-header">
+                <h2>What's Coming Next</h2>
+                <p>We're constantly improving. Here's what's on the horizon.</p>
+            </div>
+            <div class="roadmap-timeline">
+                <div class="roadmap-item">
+                    <div class="roadmap-dot"></div>
+                    <div class="roadmap-content">
+                        <span class="roadmap-tag coming-soon">Coming Soon</span>
+                        <h4>📧 Email Quotes Directly</h4>
+                        <p>Send PDF quotes to clients directly from the app with one click.</p>
+                    </div>
+                </div>
+                <div class="roadmap-item">
+                    <div class="roadmap-dot"></div>
+                    <div class="roadmap-content">
+                        <span class="roadmap-tag coming-soon">Coming Soon</span>
+                        <h4>👥 Client Database</h4>
+                        <p>Store client details and view their complete quote history.</p>
+                    </div>
+                </div>
+                <div class="roadmap-item">
+                    <div class="roadmap-dot"></div>
+                    <div class="roadmap-content">
+                        <span class="roadmap-tag planned">Planned</span>
+                        <h4>📥 Bulk Import from Excel</h4>
+                        <p>Upload your existing rate sheets and we'll convert them automatically.</p>
+                    </div>
+                </div>
+                <div class="roadmap-item">
+                    <div class="roadmap-dot"></div>
+                    <div class="roadmap-content">
+                        <span class="roadmap-tag planned">Planned</span>
+                        <h4>📝 Quote Versioning</h4>
+                        <p>Track changes, compare versions, and restore previous quotes.</p>
+                    </div>
+                </div>
+                <div class="roadmap-item">
+                    <div class="roadmap-dot"></div>
+                    <div class="roadmap-content">
+                        <span class="roadmap-tag planned">Planned</span>
+                        <h4>📊 Dashboard & Analytics</h4>
+                        <p>See your most quoted properties, conversion rates, and more.</p>
+                    </div>
+                </div>
+                <div class="roadmap-item">
+                    <div class="roadmap-dot"></div>
+                    <div class="roadmap-content">
+                        <span class="roadmap-tag future">Future</span>
+                        <h4>🎨 Custom Template Builder</h4>
+                        <p>Design your own PDF templates with drag-and-drop.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="faq">
+        <div class="container">
+            <div class="section-header">
+                <h2>Frequently Asked Questions</h2>
+            </div>
+            <div class="faq-list">
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>Who is AgencyCardPro for?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>AgencyCardPro is built for travel agencies that manage direct contracts with hotels, lodges, and other suppliers. If you're currently using Excel to store rates and create quotes, this is for you.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>Is my data safe?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Absolutely. We're 100% POPIA compliant. Your data is encrypted, backed up daily, and stored securely in the cloud. We never share your data with third parties.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>Can I cancel anytime?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Yes! There are no long-term contracts. Cancel anytime and you won't be charged for the next month. We'll even help you export your data.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>How many users can I add?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Unlimited! Your R999/month includes your entire team. Add as many agents as you need with role-based permissions (Admin or Agent).</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>Can I import my existing rates from Excel?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Bulk CSV import is coming soon! For now, our intuitive interface makes entering rates quick and easy. Many agencies find they can digitize a rate card in under 10 minutes.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>Do you offer support?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Yes! WhatsApp support is included. Chat with us anytime and get help from real humans who understand the travel industry.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>What currencies do you support?</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>We support ZAR, USD, EUR, GBP, and many more. You can input rates in supplier currency and output quotes in client currency with automatic conversion.</p>
                     </div>
                 </div>
             </div>
@@ -155,14 +626,25 @@
     </section>
 
     <!-- CTA Section -->
-    <section id="contact" class="cta">
+    <section id="cta" class="cta">
         <div class="container">
-            <h2>Ready to modernize your agency?</h2>
-            <p>Get a license for your team today. Simple deployment, lifetime value.</p>
-            <form class="contact-form" onsubmit="event.preventDefault(); alert('Thank you for your interest! This is a demo site.');">
-                <input type="email" placeholder="Enter your work email" required>
-                <button type="submit" class="btn-primary">Get Early Access</button>
-            </form>
+            <div class="cta-content">
+                <h2>Ready to Ditch the Spreadsheets?</h2>
+                <p>Join travel agencies across South Africa who are saving hours every week.</p>
+                <div class="cta-buttons">
+                    <a href="#" class="btn-primary btn-large btn-white">
+                        Start 30-Day Free Trial
+                        <span class="btn-sub">Coming Soon — Join Waitlist</span>
+                    </a>
+                </div>
+                <div class="cta-whatsapp">
+                    <p>Questions? Chat with us:</p>
+                    <a href="https://wa.me/27836616366?text=Hi!%20I'm%20interested%20in%20AgencyCardPro" class="whatsapp-link" target="_blank">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                        +27 83 661 6366
+                    </a>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -170,18 +652,39 @@
     <footer>
         <div class="container">
             <div class="footer-content">
-                <div class="footer-logo">AgencyCard<span>Pro</span></div>
+                <div class="footer-brand">
+                    <div class="footer-logo">AgencyCard<span>Pro</span></div>
+                    <p>Professional rate management for modern travel agencies.</p>
+                </div>
                 <div class="footer-links">
-                    <a href="#">Privacy Policy</a>
-                    <a href="#">Terms of Service</a>
-                    <a href="#">Support</a>
+                    <div class="footer-col">
+                        <h4>Product</h4>
+                        <a href="#features">Features</a>
+                        <a href="#pricing">Pricing</a>
+                        <a href="#roadmap">Roadmap</a>
+                    </div>
+                    <div class="footer-col">
+                        <h4>Support</h4>
+                        <a href="#faq">FAQ</a>
+                        <a href="https://wa.me/27836616366" target="_blank">WhatsApp</a>
+                    </div>
+                    <div class="footer-col">
+                        <h4>Legal</h4>
+                        <a href="#">Privacy Policy</a>
+                        <a href="#">Terms of Service</a>
+                    </div>
                 </div>
-                <div class="copyright">
-                    &copy; 2025 AgencyCardPro. All rights reserved.
-                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 AgencyCardPro. All rights reserved. Built in South Africa 🇿🇦</p>
             </div>
         </div>
     </footer>
+
+    <!-- Floating WhatsApp Button -->
+    <a href="https://wa.me/27836616366?text=Hi!%20I'm%20interested%20in%20AgencyCardPro" class="whatsapp-float" target="_blank" title="Chat on WhatsApp">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    </a>
 
     <script src="script.js"></script>
 </body>

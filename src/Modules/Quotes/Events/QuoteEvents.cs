@@ -18,5 +18,7 @@ public static partial class QuoteEvents
     // Builder events
     public const string Quote_Preview_Updated = "quote.preview.updated";
     public const string Quote_Ratecards_Changed = "quote.ratecards.changed";
+    public const string Quote_Ratecards_Reordered = "quote.ratecards.reordered";
     public const string Quote_State_Changed = "quote.state.changed";
+    public const string Quote_Selection_Changed = "quote.selection.changed";
 }

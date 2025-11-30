@@ -25,6 +25,11 @@ public class ViewRenderService
 
     public async Task<string> RenderToStringAsync(string viewName, object model)
     {
+        return await RenderToStringAsync(viewName, model, null);
+    }
+
+    public async Task<string> RenderToStringAsync(string viewName, object model, ViewDataDictionary? viewData)
+    {
         var httpContext = new DefaultHttpContext { RequestServices = _serviceProvider };
         var actionContext = new ActionContext(httpContext, new RouteData(), new ActionDescriptor());
 
@@ -58,6 +63,15 @@ public class ViewRenderService
             {
                 Model = model
             };
+            
+            // Copy ViewData values if provided
+            if (viewData != null)
+            {
+                foreach (var kvp in viewData)
+                {
+                    viewDictionary[kvp.Key] = kvp.Value;
+                }
+            }
 
             var viewContext = new ViewContext(
                 actionContext,

@@ -1,0 +1,443 @@
+@model SelectedRateCardsViewModel
+@{
+    var hasItems = Model.Items.Any();
+    var itemCount = Model.Items.Count;
+}
+
+<div id="selected-rate-cards" class="selected-items-panel @(hasItems ? "" : "empty")">
+    @if (!hasItems)
+    {
+        <div class="selected-items-empty">
+            <div class="empty-icon">📋</div>
+            <div class="empty-text">No items selected</div>
+            <div class="empty-hint">Check rate cards above to add them to your quote</div>
+        </div>
+    }
+    else
+    {
+        <div class="selected-items-header">
+            <span class="header-title">
+                <span class="header-icon">✨</span>
+                Quote Items
+            </span>
+            <span class="header-count">@itemCount item@(itemCount != 1 ? "s" : "")</span>
+        </div>
+        
+        <div class="selected-items-list" id="selected-items-sortable">
+            @foreach (var item in Model.Items)
+            {
+                var hasOverride = item.HasOverride;
+                <div class="selected-item @(hasOverride ? "has-override" : "")" data-id="@item.Id" draggable="true">
+                    <div class="drag-handle" title="Drag to reorder">
+                        <svg width="12" height="20" viewBox="0 0 12 20" fill="currentColor">
+                            <circle cx="3" cy="4" r="1.5"/>
+                            <circle cx="9" cy="4" r="1.5"/>
+                            <circle cx="3" cy="10" r="1.5"/>
+                            <circle cx="9" cy="10" r="1.5"/>
+                            <circle cx="3" cy="16" r="1.5"/>
+                            <circle cx="9" cy="16" r="1.5"/>
+                        </svg>
+                    </div>
+                    <div class="item-type-icon">@item.TypeIcon</div>
+                    <div class="item-content">
+                        <div class="item-name">@item.Name</div>
+                        <div class="item-details">
+                            @if (!string.IsNullOrEmpty(item.Destination))
+                            {
+                                <span>@item.Destination</span>
+                            }
+                            <span class="item-currency">@item.ContractCurrency</span>
+                            @if (hasOverride)
+                            {
+                                <span class="override-badge">✨ Custom</span>
+                            }
+                        </div>
+                    </div>
+                    <button type="button" 
+                            class="selected-item-expand" 
+                            title="Customize this item"
+                            onclick="toggleItemOverride(@item.Id, this)">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                        </svg>
+                    </button>
+                    <button type="button" 
+                            class="item-remove" 
+                            title="Remove from quote"
+                            hx-post="@Url.Action("RemoveRateCard", "Quote")"
+                            hx-vals='{"rateCardId": "@item.Id"}'
+                            hx-include="#quote-builder-state"
+                            hx-target="#selected-rate-cards"
+                            hx-swap="outerHTML">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <!-- Item Override Panel (hidden by default) -->
+                <div id="item-override-panel-@item.Id" class="item-override-panel" style="display: none;">
+                    <div class="override-section">
+                        <div class="override-section-title">💰 Pricing Override</div>
+                        <div class="override-row">
+                            <div class="override-toggle">
+                                <input type="checkbox" id="override-markup-check-@item.Id" 
+                                       onchange="toggleOverrideMarkup(@item.Id, this.checked)" />
+                                <label for="override-markup-check-@item.Id">Custom markup</label>
+                            </div>
+                            <input type="number" 
+                                   id="override-markup-@item.Id" 
+                                   class="override-input override-input-sm" 
+                                   min="0" max="100" step="1"
+                                   placeholder="10"
+                                   disabled
+                                   onchange="updateItemOverride(@item.Id, 'markup', this.value)" />
+                            <span class="override-suffix">%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="override-section">
+                        <div class="override-section-title">📝 Item Notes</div>
+                        <textarea class="override-textarea" 
+                                  id="override-notes-@item.Id"
+                                  placeholder="Custom notes for this item (appears on PDF)..."
+                                  onchange="updateItemOverride(@item.Id, 'notes', this.value)"></textarea>
+                    </div>
+                    
+                    <div class="override-section">
+                        <div class="override-section-title">🏷️ Custom Display Name</div>
+                        <input type="text" 
+                               class="override-input" 
+                               id="override-name-@item.Id"
+                               placeholder="Override the inventory name..."
+                               onchange="updateItemOverride(@item.Id, 'displayName', this.value)" />
+                    </div>
+                </div>
+            }
+        </div>
+        
+        <div class="selected-items-footer">
+            <div class="grouping-control">
+                <label class="grouping-label">Group by:</label>
+                <select id="input-group-by" class="grouping-select"
+                        hx-on:change="document.querySelector('[name=GroupBy]').value = this.value; htmx.trigger('#quote-preview', 'configChanged')">
+                    @{
+                        var groupByType = Model.GroupBy == "type";
+                        var groupByDest = Model.GroupBy == "destination";
+                        var groupByNone = Model.GroupBy == "none";
+                    }
+                    <option value="type" selected="@groupByType">📊 Type</option>
+                    <option value="destination" selected="@groupByDest">🌍 Destination</option>
+                    <option value="none" selected="@groupByNone">✋ Custom Order</option>
+                </select>
+            </div>
+            <div class="order-hint">
+                @if (Model.GroupBy == "none")
+                {
+                    <span class="hint-active">⚡ Drag to reorder</span>
+                }
+                else
+                {
+                    <span class="hint-muted">Set "Custom Order" to reorder</span>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+(function() {
+    var sortable = document.getElementById('selected-items-sortable');
+    if (!sortable) return;
+    
+    var draggedItem = null;
+    var placeholder = null;
+    
+    // Create placeholder element
+    function createPlaceholder() {
+        var el = document.createElement('div');
+        el.className = 'selected-item-placeholder';
+        return el;
+    }
+    
+    // Get all sortable items
+    function getItems() {
+        return sortable.querySelectorAll('.selected-item');
+    }
+    
+    // Update hidden state with new order
+    function updateOrder() {
+        var items = getItems();
+        var ids = [];
+        items.forEach(function(item) {
+            ids.push(item.dataset.id);
+        });
+        
+        var stateInput = document.querySelector('#quote-builder-state [name="RateCardIds"]');
+        if (stateInput) {
+            stateInput.value = ids.join(',');
+        }
+        
+        // Trigger preview refresh
+        htmx.trigger('#quote-preview', 'configChanged');
+    }
+    
+    // Drag start
+    sortable.addEventListener('dragstart', function(e) {
+        if (!e.target.classList.contains('selected-item')) return;
+        
+        draggedItem = e.target;
+        placeholder = createPlaceholder();
+        placeholder.style.height = draggedItem.offsetHeight + 'px';
+        
+        // Delay adding dragging class for smooth animation
+        requestAnimationFrame(function() {
+            draggedItem.classList.add('dragging');
+        });
+        
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', ''); // Required for Firefox
+    });
+    
+    // Drag over
+    sortable.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        
+        var target = e.target.closest('.selected-item');
+        if (!target || target === draggedItem) return;
+        
+        var rect = target.getBoundingClientRect();
+        var midY = rect.top + rect.height / 2;
+        
+        if (e.clientY < midY) {
+            target.parentNode.insertBefore(placeholder, target);
+        } else {
+            target.parentNode.insertBefore(placeholder, target.nextSibling);
+        }
+    });
+    
+    // Drag end
+    sortable.addEventListener('dragend', function(e) {
+        if (!draggedItem) return;
+        
+        draggedItem.classList.remove('dragging');
+        
+        // Replace placeholder with dragged item
+        if (placeholder && placeholder.parentNode) {
+            placeholder.parentNode.insertBefore(draggedItem, placeholder);
+            placeholder.remove();
+        }
+        
+        // Update order in state
+        updateOrder();
+        
+        // Add a nice animation
+        draggedItem.classList.add('just-dropped');
+        setTimeout(function() {
+            draggedItem.classList.remove('just-dropped');
+        }, 300);
+        
+        draggedItem = null;
+        placeholder = null;
+    });
+    
+    // Touch support for mobile
+    var touchStartY = 0;
+    var touchItem = null;
+    
+    sortable.addEventListener('touchstart', function(e) {
+        var item = e.target.closest('.selected-item');
+        var handle = e.target.closest('.drag-handle');
+        if (!item || !handle) return;
+        
+        touchItem = item;
+        touchStartY = e.touches[0].clientY;
+        item.classList.add('touch-dragging');
+    }, { passive: true });
+    
+    sortable.addEventListener('touchmove', function(e) {
+        if (!touchItem) return;
+        e.preventDefault();
+        
+        var touchY = e.touches[0].clientY;
+        var items = getItems();
+        
+        items.forEach(function(item) {
+            if (item === touchItem) return;
+            
+            var rect = item.getBoundingClientRect();
+            var midY = rect.top + rect.height / 2;
+            
+            if (touchY > rect.top && touchY < rect.bottom) {
+                if (touchY < midY) {
+                    item.parentNode.insertBefore(touchItem, item);
+                } else {
+                    item.parentNode.insertBefore(touchItem, item.nextSibling);
+                }
+            }
+        });
+    }, { passive: false });
+    
+    sortable.addEventListener('touchend', function(e) {
+        if (!touchItem) return;
+        
+        touchItem.classList.remove('touch-dragging');
+        touchItem.classList.add('just-dropped');
+        
+        setTimeout(function() {
+            touchItem.classList.remove('just-dropped');
+            touchItem = null;
+        }, 300);
+        
+        updateOrder();
+    });
+})();
+
+// ===== PER-ITEM OVERRIDE FUNCTIONS (Sprint 4) =====
+
+// Toggle the override panel visibility
+function toggleItemOverride(rateCardId, button) {
+    var panel = document.getElementById('item-override-panel-' + rateCardId);
+    if (!panel) return;
+    
+    var isVisible = panel.style.display !== 'none';
+    panel.style.display = isVisible ? 'none' : 'block';
+    button.classList.toggle('active', !isVisible);
+    
+    // Load existing values when opening
+    if (!isVisible) {
+        loadItemOverrideValues(rateCardId);
+    }
+}
+
+// Toggle markup input enabled state
+function toggleOverrideMarkup(rateCardId, enabled) {
+    var input = document.getElementById('override-markup-' + rateCardId);
+    if (input) {
+        input.disabled = !enabled;
+        if (!enabled) {
+            input.value = '';
+            updateItemOverride(rateCardId, 'markup', null);
+        }
+    }
+}
+
+// Load existing override values into the panel inputs
+function loadItemOverrideValues(rateCardId) {
+    var overrides = getItemOverrides();
+    var override = overrides[rateCardId] || {};
+    
+    // Markup
+    var markupCheck = document.getElementById('override-markup-check-' + rateCardId);
+    var markupInput = document.getElementById('override-markup-' + rateCardId);
+    if (markupCheck && markupInput) {
+        if (override.Markup !== undefined && override.Markup !== null) {
+            markupCheck.checked = true;
+            markupInput.disabled = false;
+            markupInput.value = override.Markup;
+        } else {
+            markupCheck.checked = false;
+            markupInput.disabled = true;
+            markupInput.value = '';
+        }
+    }
+    
+    // Notes
+    var notesInput = document.getElementById('override-notes-' + rateCardId);
+    if (notesInput) {
+        notesInput.value = override.Notes || '';
+    }
+    
+    // Display Name
+    var nameInput = document.getElementById('override-name-' + rateCardId);
+    if (nameInput) {
+        nameInput.value = override.DisplayName || '';
+    }
+}
+
+// Get current item overrides from state
+function getItemOverrides() {
+    var stateInput = document.querySelector('#quote-builder-state [name="ItemOverrides"]');
+    if (!stateInput || !stateInput.value || stateInput.value === '{}') {
+        return {};
+    }
+    try {
+        return JSON.parse(stateInput.value);
+    } catch (e) {
+        return {};
+    }
+}
+
+// Save item overrides to state
+function setItemOverrides(overrides) {
+    var stateInput = document.querySelector('#quote-builder-state [name="ItemOverrides"]');
+    if (stateInput) {
+        stateInput.value = JSON.stringify(overrides);
+    }
+    htmx.trigger('#quote-preview', 'configChanged');
+}
+
+// Update a specific field in an item's override
+function updateItemOverride(rateCardId, field, value) {
+    var overrides = getItemOverrides();
+    
+    if (!overrides[rateCardId]) {
+        overrides[rateCardId] = {};
+    }
+    
+    // Map field names to proper case for C# deserialization
+    var fieldMap = {
+        'markup': 'Markup',
+        'notes': 'Notes',
+        'displayName': 'DisplayName',
+        'showImage': 'ShowImage',
+        'showMealPlan': 'ShowMealPlan'
+    };
+    
+    var properField = fieldMap[field] || field;
+    
+    if (value === null || value === '' || value === undefined) {
+        delete overrides[rateCardId][properField];
+    } else {
+        if (properField === 'Markup') {
+            overrides[rateCardId][properField] = parseFloat(value);
+        } else {
+            overrides[rateCardId][properField] = value;
+        }
+    }
+    
+    // Clean up empty overrides
+    if (Object.keys(overrides[rateCardId]).length === 0) {
+        delete overrides[rateCardId];
+    }
+    
+    setItemOverrides(overrides);
+    
+    // Update visual indicator
+    updateOverrideIndicator(rateCardId, overrides[rateCardId]);
+}
+
+// Update the visual indicator on the item row
+function updateOverrideIndicator(rateCardId, override) {
+    var item = document.querySelector('.selected-item[data-id="' + rateCardId + '"]');
+    if (!item) return;
+    
+    var hasOverride = override && Object.keys(override).length > 0;
+    item.classList.toggle('has-override', hasOverride);
+    
+    // Update or create badge
+    var details = item.querySelector('.item-details');
+    var badge = details.querySelector('.override-badge');
+    
+    if (hasOverride && !badge) {
+        badge = document.createElement('span');
+        badge.className = 'override-badge';
+        badge.textContent = '✨ Custom';
+        details.appendChild(badge);
+    } else if (!hasOverride && badge) {
+        badge.remove();
+    }
+}
+</script>

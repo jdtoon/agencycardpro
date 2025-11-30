@@ -313,6 +313,14 @@
             <div class="info-block">
                 <div class="info-label">Prepared For</div>
                 <div class="info-value">@Model.ClientName</div>
+                @if (!string.IsNullOrEmpty(Model.ClientEmail) || !string.IsNullOrEmpty(Model.ClientPhone))
+                {
+                    <div style="font-size: 10px; color: #666; margin-top: 6px; font-style: italic;">
+                        @if (!string.IsNullOrEmpty(Model.ClientEmail)) { @Model.ClientEmail }
+                        @if (!string.IsNullOrEmpty(Model.ClientEmail) && !string.IsNullOrEmpty(Model.ClientPhone)) { <text> • </text> }
+                        @if (!string.IsNullOrEmpty(Model.ClientPhone)) { <text>Tel: @Model.ClientPhone</text> }
+                    </div>
+                }
             </div>
             <div class="info-block right">
                 <div class="info-label">Date</div>

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Swap.Htmx.State;
 
 namespace AgencyCardPro.Modules.Quotes.Services;
@@ -8,12 +9,28 @@ namespace AgencyCardPro.Modules.Quotes.Services;
 /// </summary>
 public class QuoteBuilderState : SwapState
 {
-    // Rate Card Selection (comma-separated IDs)
+    // Rate Card Selection (comma-separated IDs - ORDER MATTERS!)
     public string RateCardIds { get; set; } = "";
+    
+    // Grouping & Ordering
+    public string GroupBy { get; set; } = "type";  // "type", "destination", "none"
     
     // Client Info
     public string? ClientName { get; set; }
     public string? ClientEmail { get; set; }
+    public string? ClientPhone { get; set; }
+    
+    // Quote Validity
+    public DateOnly? ValidUntil { get; set; }
+    
+    // Travel Date Filtering (Sprint 3)
+    public DateOnly? TravelStartDate { get; set; }
+    public DateOnly? TravelEndDate { get; set; }
+    public bool FilterByTravelDates { get; set; } = false;
+    
+    // Per-Item Customization (Sprint 4)
+    // JSON format: {"rateCardId": {"markup": 15, "notes": "VIP", ...}}
+    public string ItemOverrides { get; set; } = "{}";
     
     // Pricing
     public string OutputCurrency { get; set; } = "USD";
@@ -28,6 +45,7 @@ public class QuoteBuilderState : SwapState
     
     // Notes
     public string? Notes { get; set; }
+    public string? InternalNotes { get; set; }
     
     /// <summary>
     /// Converts the comma-separated RateCardIds to a List of integers.
@@ -52,8 +70,11 @@ public class QuoteBuilderState : SwapState
         return new QuoteConfigDto
         {
             RateCardIds = GetRateCardIdList(),
+            GroupBy = GroupBy,
             ClientName = ClientName,
             ClientEmail = ClientEmail,
+            ClientPhone = ClientPhone,
+            ValidUntil = ValidUntil,
             OutputCurrency = OutputCurrency,
             MarkupPercentage = MarkupPercentage,
             TemplateLayout = TemplateLayout,
@@ -61,7 +82,12 @@ public class QuoteBuilderState : SwapState
             ShowMealPlan = ShowMealPlan,
             ShowFooter = ShowFooter,
             ShowRoomDescriptions = ShowRoomDescriptions,
-            Notes = Notes
+            Notes = Notes,
+            InternalNotes = InternalNotes,
+            TravelStartDate = TravelStartDate,
+            TravelEndDate = TravelEndDate,
+            FilterByTravelDates = FilterByTravelDates,
+            ItemOverrides = ItemOverrides
         };
     }
     
@@ -73,8 +99,11 @@ public class QuoteBuilderState : SwapState
         return new QuoteBuilderState
         {
             RateCardIds = string.Join(",", config.RateCardIds),
+            GroupBy = config.GroupBy,
             ClientName = config.ClientName,
             ClientEmail = config.ClientEmail,
+            ClientPhone = config.ClientPhone,
+            ValidUntil = config.ValidUntil,
             OutputCurrency = config.OutputCurrency,
             MarkupPercentage = config.MarkupPercentage,
             TemplateLayout = config.TemplateLayout,
@@ -82,7 +111,91 @@ public class QuoteBuilderState : SwapState
             ShowMealPlan = config.ShowMealPlan,
             ShowFooter = config.ShowFooter,
             ShowRoomDescriptions = config.ShowRoomDescriptions,
-            Notes = config.Notes
+            Notes = config.Notes,
+            InternalNotes = config.InternalNotes,
+            TravelStartDate = config.TravelStartDate,
+            TravelEndDate = config.TravelEndDate,
+            FilterByTravelDates = config.FilterByTravelDates,
+            ItemOverrides = config.ItemOverrides ?? "{}"
         };
+    }
+    
+    /// <summary>
+    /// Adds a rate card ID to the selection (maintains order).
+    /// </summary>
+    public void AddRateCardId(int id)
+    {
+        var ids = GetRateCardIdList();
+        if (!ids.Contains(id))
+        {
+            ids.Add(id);
+            RateCardIds = string.Join(",", ids);
+        }
+    }
+    
+    /// <summary>
+    /// Removes a rate card ID from the selection.
+    /// </summary>
+    public void RemoveRateCardId(int id)
+    {
+        var ids = GetRateCardIdList();
+        ids.Remove(id);
+        RateCardIds = string.Join(",", ids);
+    }
+    
+    /// <summary>
+    /// Gets per-item overrides as a dictionary.
+    /// </summary>
+    public Dictionary<int, ItemOverrideDto> GetItemOverrides()
+    {
+        if (string.IsNullOrWhiteSpace(ItemOverrides) || ItemOverrides == "{}")
+            return new Dictionary<int, ItemOverrideDto>();
+        
+        try
+        {
+            return JsonSerializer.Deserialize<Dictionary<int, ItemOverrideDto>>(ItemOverrides) 
+                   ?? new Dictionary<int, ItemOverrideDto>();
+        }
+        catch
+        {
+            return new Dictionary<int, ItemOverrideDto>();
+        }
+    }
+    
+    /// <summary>
+    /// Sets per-item overrides from a dictionary.
+    /// </summary>
+    public void SetItemOverrides(Dictionary<int, ItemOverrideDto> overrides)
+    {
+        ItemOverrides = JsonSerializer.Serialize(overrides);
+    }
+    
+    /// <summary>
+    /// Gets the override for a specific rate card, or null if none exists.
+    /// </summary>
+    public ItemOverrideDto? GetItemOverride(int rateCardId)
+    {
+        var overrides = GetItemOverrides();
+        return overrides.TryGetValue(rateCardId, out var dto) ? dto : null;
+    }
+    
+    /// <summary>
+    /// Sets or updates an override for a specific rate card.
+    /// </summary>
+    public void SetItemOverride(int rateCardId, ItemOverrideDto dto)
+    {
+        var overrides = GetItemOverrides();
+        overrides[rateCardId] = dto;
+        SetItemOverrides(overrides);
+    }
+    
+    /// <summary>
+    /// Removes the override for a specific rate card.
+    /// </summary>
+    public void RemoveItemOverride(int rateCardId)
+    {
+        var overrides = GetItemOverrides();
+        overrides.Remove(rateCardId);
+        SetItemOverrides(overrides);
     }
 }

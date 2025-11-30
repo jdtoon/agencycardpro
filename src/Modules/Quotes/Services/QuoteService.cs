@@ -15,6 +15,7 @@ public interface IQuoteService
     Task<Quote?> GetQuoteByIdAsync(int id);
     Task<Quote?> GetQuoteWithDetailsAsync(int id);
     Task<List<RateCardSelectorDto>> GetRateCardsForSelectorAsync(string? type = null, string? search = null);
+    Task<SelectedRateCardsViewModel> GetSelectedRateCardsAsync(List<int> rateCardIds, string groupBy, string? itemOverridesJson = null);
     Task<QuotePdfViewModel> BuildPreviewViewModelAsync(QuoteConfigDto config);
     Task<Quote> SaveQuoteAsync(QuoteConfigDto config, int? quoteId = null, string? referenceNumber = null);
     Task<Quote> UpdateStatusAsync(int id, QuoteStatus status);
@@ -180,6 +181,54 @@ public class QuoteService : IQuoteService
         }).ToList();
     }
 
+    public async Task<SelectedRateCardsViewModel> GetSelectedRateCardsAsync(List<int> rateCardIds, string groupBy, string? itemOverridesJson = null)
+    {
+        if (!rateCardIds.Any())
+        {
+            return new SelectedRateCardsViewModel { GroupBy = groupBy };
+        }
+
+        // Parse item overrides
+        var overrides = new Dictionary<int, ItemOverrideDto>();
+        if (!string.IsNullOrWhiteSpace(itemOverridesJson) && itemOverridesJson != "{}")
+        {
+            try
+            {
+                overrides = System.Text.Json.JsonSerializer.Deserialize<Dictionary<int, ItemOverrideDto>>(itemOverridesJson) 
+                            ?? new Dictionary<int, ItemOverrideDto>();
+            }
+            catch { }
+        }
+
+        var rateCards = await _db.RateCards
+            .Include(r => r.InventoryItem)
+                .ThenInclude(i => i!.Destination)
+            .Where(r => rateCardIds.Contains(r.Id))
+            .ToListAsync();
+
+        // Order by the list order (user's sort order)
+        var orderedItems = rateCardIds
+            .Select((id, index) => new { Id = id, SortOrder = index })
+            .Join(rateCards, x => x.Id, rc => rc.Id, (x, rc) => new SelectedRateCardItemDto
+            {
+                Id = rc.Id,
+                Name = rc.InventoryItem?.Name ?? rc.Name,
+                Type = rc.InventoryItem?.Type ?? InventoryType.Hotel,
+                Destination = rc.InventoryItem?.Destination?.Name,
+                ContractCurrency = rc.ContractCurrency,
+                SortOrder = x.SortOrder,
+                HasOverride = overrides.ContainsKey(rc.Id) && overrides[rc.Id].HasAnyOverride
+            })
+            .OrderBy(x => x.SortOrder)
+            .ToList();
+
+        return new SelectedRateCardsViewModel
+        {
+            Items = orderedItems,
+            GroupBy = groupBy
+        };
+    }
+
     public async Task<QuotePdfViewModel> BuildPreviewViewModelAsync(QuoteConfigDto config)
     {
         // Load selected rate cards with all related data
@@ -205,21 +254,29 @@ public class QuoteService : IQuoteService
         // Load agency settings for branding
         var agencySettings = await _db.AgencySettings.FirstOrDefaultAsync();
 
-        // Group rate cards by inventory type
-        var inventoryGroups = rateCards
-            .GroupBy(rc => rc.InventoryItem?.Type ?? InventoryType.Hotel)
-            .Select(g => new QuoteInventoryGroupDto
-            {
-                Type = g.Key,
-                Items = g.Select(rc => MapToQuoteItem(rc, config, outputCurrency, baseCurrency)).ToList()
-            })
-            .OrderBy(g => g.Type)
-            .ToList();
+        // Build inventory groups based on GroupBy setting
+        List<QuoteInventoryGroupDto> inventoryGroups;
+        
+        switch (config.GroupBy)
+        {
+            case "destination":
+                inventoryGroups = GroupByDestination(rateCards, config, outputCurrency, baseCurrency);
+                break;
+            case "none":
+                inventoryGroups = NoGrouping(rateCards, config, outputCurrency, baseCurrency);
+                break;
+            default: // "type"
+                inventoryGroups = GroupByType(rateCards, config, outputCurrency, baseCurrency);
+                break;
+        }
 
         return new QuotePdfViewModel
         {
             ReferenceNumber = Quote.GenerateReference(),
             ClientName = config.ClientName ?? "Valued Client",
+            ClientEmail = config.ClientEmail,
+            ClientPhone = config.ClientPhone,
+            ValidUntil = config.ValidUntil,
             CreatedAt = DateTime.UtcNow,
             Notes = config.Notes,
             TemplateLayout = config.TemplateLayout,
@@ -273,14 +330,22 @@ public class QuoteService : IQuoteService
         // Update quote properties
         quote.ClientName = config.ClientName ?? "Client";
         quote.ClientEmail = config.ClientEmail;
+        quote.ClientPhone = config.ClientPhone;
+        quote.ValidUntil = config.ValidUntil;
         quote.OutputCurrency = config.OutputCurrency;
         quote.MarkupPercentage = config.MarkupPercentage;
         quote.TemplateLayout = config.TemplateLayout;
+        quote.GroupBy = config.GroupBy;
         quote.ShowImages = config.ShowImages;
         quote.ShowMealPlan = config.ShowMealPlan;
         quote.ShowFooter = config.ShowFooter;
         quote.ShowRoomDescriptions = config.ShowRoomDescriptions;
         quote.Notes = config.Notes;
+        quote.InternalNotes = config.InternalNotes;
+        quote.TravelStartDate = config.TravelStartDate;
+        quote.TravelEndDate = config.TravelEndDate;
+        quote.FilterByTravelDates = config.FilterByTravelDates;
+        quote.ItemOverrides = config.ItemOverrides;
         quote.UpdatedAt = DateTime.UtcNow;
 
         // Add selected rate cards
@@ -331,10 +396,14 @@ public class QuoteService : IQuoteService
 
     private QuoteItemDto MapToQuoteItem(RateCard rc, QuoteConfigDto config, Currency? outputCurrency, Currency? baseCurrency)
     {
+        // Get per-item override if exists
+        var overrides = config.GetItemOverrides();
+        var itemOverride = overrides.TryGetValue(rc.Id, out var ovr) ? ovr : null;
+        
         var item = new QuoteItemDto
         {
             RateCardId = rc.Id,
-            Name = rc.InventoryItem?.Name ?? "Unknown",
+            Name = itemOverride?.DisplayName ?? rc.InventoryItem?.Name ?? "Unknown",
             Destination = rc.InventoryItem?.Destination?.Name,
             ImageUrl = rc.InventoryItem?.ImageUrl,
             Rating = rc.InventoryItem?.Rating,
@@ -342,28 +411,33 @@ public class QuoteService : IQuoteService
             MealPlanCode = rc.DefaultMealPlan?.Code,
             Type = rc.InventoryItem?.Type ?? InventoryType.Hotel,
             ContractCurrency = rc.ContractCurrency,
-            Notes = rc.Notes
+            Notes = rc.Notes,
+            // Per-item customization
+            ItemNotes = itemOverride?.Notes,
+            CustomMarkup = itemOverride?.Markup,
+            HasOverride = itemOverride?.HasAnyOverride ?? false
         };
 
-        // Use PricingService for unified conversion + markup + rounding
+        // Use item-specific markup if set, otherwise use quote default
+        var markupPercent = itemOverride?.Markup ?? config.MarkupPercentage;
         var contractCurrency = rc.ContractCurrency;
         var outputCurrencyCode = config.OutputCurrency;
-        var markupPercent = config.MarkupPercentage;
 
         if (item.Type == InventoryType.Hotel)
         {
-            MapHotelRates(rc, contractCurrency, outputCurrencyCode, markupPercent, item);
+            MapHotelRates(rc, contractCurrency, outputCurrencyCode, markupPercent, item, config, itemOverride);
         }
         else
         {
-            MapCategoryRates(rc, contractCurrency, outputCurrencyCode, markupPercent, item);
+            MapCategoryRates(rc, contractCurrency, outputCurrencyCode, markupPercent, item, config, itemOverride);
         }
 
         return item;
     }
 
-    private void MapHotelRates(RateCard rc, string contractCurrency, string outputCurrency, decimal markupPercent, QuoteItemDto item)
+    private void MapHotelRates(RateCard rc, string contractCurrency, string outputCurrency, decimal markupPercent, QuoteItemDto item, QuoteConfigDto config, ItemOverrideDto? itemOverride)
     {
+        // Get room types, filtering by item override if specified
         var roomTypes = rc.Seasons
             .SelectMany(s => s.Rates)
             .Where(r => r.RoomType != null)
@@ -371,6 +445,12 @@ public class QuoteService : IQuoteService
             .DistinctBy(rt => rt.Id)
             .OrderBy(rt => rt.SortOrder)
             .ToList();
+        
+        // Filter room types if item has specific selections
+        if (itemOverride?.IncludedRoomTypeIds?.Any() == true)
+        {
+            roomTypes = roomTypes.Where(rt => itemOverride.IncludedRoomTypeIds.Contains(rt.Id)).ToList();
+        }
 
         item.RoomTypes = roomTypes.Select(rt => new QuoteRoomTypeDto
         {
@@ -383,7 +463,22 @@ public class QuoteService : IQuoteService
         // Get conversion rate for display (ConvertedPrice before markup/rounding)
         var conversionRate = _pricing.GetConversionRate(contractCurrency, outputCurrency);
 
-        item.Seasons = rc.Seasons.Where(s => !s.IsBlackout).Select(s => new QuoteSeasonDto
+        // Get seasons, filtering by travel dates and item override
+        var seasons = rc.Seasons.Where(s => !s.IsBlackout).ToList();
+        
+        // Filter by travel dates if enabled
+        if (config.FilterByTravelDates && config.TravelStartDate.HasValue && config.TravelEndDate.HasValue)
+        {
+            seasons = FilterSeasonsByTravelDates(seasons, config.TravelStartDate.Value, config.TravelEndDate.Value);
+        }
+        
+        // Filter by item-specific season selection
+        if (itemOverride?.IncludedSeasonIds?.Any() == true)
+        {
+            seasons = seasons.Where(s => itemOverride.IncludedSeasonIds.Contains(s.Id)).ToList();
+        }
+
+        item.Seasons = seasons.Select(s => new QuoteSeasonDto
         {
             Id = s.Id,
             Name = s.Name,
@@ -391,7 +486,10 @@ public class QuoteService : IQuoteService
             EndDate = s.EndDate,
             IsBlackout = s.IsBlackout,
             Notes = s.Notes,
-            Rates = s.Rates.Where(r => r.RoomType != null && r.IsIncluded).Select(r => new QuoteRateDto
+            Rates = s.Rates
+                .Where(r => r.RoomType != null && r.IsIncluded)
+                .Where(r => itemOverride?.IncludedRoomTypeIds?.Any() != true || itemOverride.IncludedRoomTypeIds.Contains(r.RoomTypeId))
+                .Select(r => new QuoteRateDto
             {
                 RoomTypeId = r.RoomTypeId,
                 RoomTypeName = r.RoomType?.Name ?? "",
@@ -409,8 +507,9 @@ public class QuoteService : IQuoteService
         }).ToList();
     }
 
-    private void MapCategoryRates(RateCard rc, string contractCurrency, string outputCurrency, decimal markupPercent, QuoteItemDto item)
+    private void MapCategoryRates(RateCard rc, string contractCurrency, string outputCurrency, decimal markupPercent, QuoteItemDto item, QuoteConfigDto config, ItemOverrideDto? itemOverride)
     {
+        // Get categories, filtering by item override if specified
         var categories = rc.Seasons
             .SelectMany(s => s.Rates)
             .Where(r => r.RateCategory != null)
@@ -418,6 +517,27 @@ public class QuoteService : IQuoteService
             .DistinctBy(c => c.Id)
             .OrderBy(c => c.SortOrder)
             .ToList();
+        
+        // Filter categories if item has specific selections
+        if (itemOverride?.IncludedCategoryIds?.Any() == true)
+        {
+            categories = categories.Where(c => itemOverride.IncludedCategoryIds.Contains(c.Id)).ToList();
+        }
+
+        // Get seasons, filtering by travel dates and item override
+        var seasons = rc.Seasons.Where(s => !s.IsBlackout).ToList();
+        
+        // Filter by travel dates if enabled
+        if (config.FilterByTravelDates && config.TravelStartDate.HasValue && config.TravelEndDate.HasValue)
+        {
+            seasons = FilterSeasonsByTravelDates(seasons, config.TravelStartDate.Value, config.TravelEndDate.Value);
+        }
+        
+        // Filter by item-specific season selection
+        if (itemOverride?.IncludedSeasonIds?.Any() == true)
+        {
+            seasons = seasons.Where(s => itemOverride.IncludedSeasonIds.Contains(s.Id)).ToList();
+        }
 
         item.Categories = categories.Select(cat => new QuoteCategoryDto
         {
@@ -426,7 +546,7 @@ public class QuoteService : IQuoteService
             Name = cat.Name,
             Description = cat.Description,
             Capacity = cat.Capacity,
-            SeasonRates = rc.Seasons.Where(s => !s.IsBlackout).Select(s =>
+            SeasonRates = seasons.Select(s =>
             {
                 var rate = s.Rates.FirstOrDefault(r => r.RateCategoryId == cat.Id && r.IsIncluded);
                 return new QuoteCategoryRateDto
@@ -443,7 +563,7 @@ public class QuoteService : IQuoteService
             }).ToList()
         }).ToList();
 
-        item.Seasons = rc.Seasons.Where(s => !s.IsBlackout).Select(s => new QuoteSeasonDto
+        item.Seasons = seasons.Select(s => new QuoteSeasonDto
         {
             Id = s.Id,
             Name = s.Name,
@@ -452,5 +572,94 @@ public class QuoteService : IQuoteService
             IsBlackout = s.IsBlackout,
             Notes = s.Notes
         }).ToList();
+    }
+    
+    /// <summary>
+    /// Filters seasons to only include those that overlap with the travel date range.
+    /// </summary>
+    private List<RateSeason> FilterSeasonsByTravelDates(
+        List<RateSeason> seasons, 
+        DateOnly travelStart, 
+        DateOnly travelEnd)
+    {
+        return seasons
+            .Where(s => s.StartDate <= travelEnd && s.EndDate >= travelStart)
+            .ToList();
+    }
+
+    // ===== GROUPING HELPERS =====
+
+    private List<QuoteInventoryGroupDto> GroupByType(
+        List<RateCard> rateCards, 
+        QuoteConfigDto config, 
+        Currency? outputCurrency, 
+        Currency? baseCurrency)
+    {
+        return rateCards
+            .GroupBy(rc => rc.InventoryItem?.Type ?? InventoryType.Hotel)
+            .Select(g => new QuoteInventoryGroupDto
+            {
+                Type = g.Key,
+                Items = g.Select(rc => MapToQuoteItem(rc, config, outputCurrency, baseCurrency)).ToList()
+            })
+            .OrderBy(g => g.Type)
+            .ToList();
+    }
+
+    private List<QuoteInventoryGroupDto> GroupByDestination(
+        List<RateCard> rateCards, 
+        QuoteConfigDto config, 
+        Currency? outputCurrency, 
+        Currency? baseCurrency)
+    {
+        // Group by destination, but still use InventoryType for the group header
+        // This creates a "virtual" grouping where destination is the primary sort
+        var byDestination = rateCards
+            .GroupBy(rc => rc.InventoryItem?.Destination?.Name ?? "Other")
+            .SelectMany((g, groupIndex) => g.Select(rc => new 
+            { 
+                RateCard = rc, 
+                Destination = g.Key,
+                DestinationOrder = groupIndex
+            }))
+            .OrderBy(x => x.DestinationOrder)
+            .ThenBy(x => x.RateCard.InventoryItem?.Type)
+            .ToList();
+
+        // Create groups by destination with a custom type label
+        return byDestination
+            .GroupBy(x => x.Destination)
+            .Select(g => new QuoteInventoryGroupDto
+            {
+                Type = InventoryType.Hotel, // Fallback type
+                GroupTitle = $"🌍 {g.Key}", // Custom title with destination
+                Items = g.Select(x => MapToQuoteItem(x.RateCard, config, outputCurrency, baseCurrency)).ToList()
+            })
+            .ToList();
+    }
+
+    private List<QuoteInventoryGroupDto> NoGrouping(
+        List<RateCard> rateCards, 
+        QuoteConfigDto config, 
+        Currency? outputCurrency, 
+        Currency? baseCurrency)
+    {
+        // Preserve user's sort order - maintain the order from config.RateCardIds
+        var orderedRateCards = config.RateCardIds
+            .Select(id => rateCards.FirstOrDefault(rc => rc.Id == id))
+            .Where(rc => rc != null)
+            .Select(rc => rc!)
+            .ToList();
+
+        // Single group with all items in user order
+        return new List<QuoteInventoryGroupDto>
+        {
+            new QuoteInventoryGroupDto
+            {
+                Type = InventoryType.Hotel, // Doesn't matter for "none"
+                GroupTitle = "✨ Your Selection",
+                Items = orderedRateCards.Select(rc => MapToQuoteItem(rc, config, outputCurrency, baseCurrency)).ToList()
+            }
+        };
     }
 }

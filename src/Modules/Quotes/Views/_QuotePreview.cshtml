@@ -50,7 +50,21 @@
                 <h2 class="quote-title">QUOTE</h2>
                 <div class="quote-ref">#@Model.ReferenceNumber</div>
                 <div class="quote-date">Date: @Model.CreatedAt.ToString("dd MMM yyyy")</div>
+                @if (Model.ValidUntil.HasValue)
+                {
+                    <div style="display: inline-block; background: linear-gradient(135deg, #059669 0%, #047857 100%); color: white; padding: 6px 14px; border-radius: 4px; font-size: 11px; font-weight: 600; margin: 8px 0; box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3);">
+                        ⏰ VALID UNTIL @Model.ValidUntil.Value.ToString("dd MMM yyyy").ToUpper()
+                    </div>
+                }
                 <div class="quote-client">Prepared for: <strong>@Model.ClientName</strong></div>
+                @if (!string.IsNullOrEmpty(Model.ClientEmail))
+                {
+                    <div class="quote-client-email" style="font-size: 11px; color: #6B7280;">@Model.ClientEmail</div>
+                }
+                @if (!string.IsNullOrEmpty(Model.ClientPhone))
+                {
+                    <div class="quote-client-phone" style="font-size: 11px; color: #6B7280;">Tel: @Model.ClientPhone</div>
+                }
             </div>
         </div>
 
@@ -281,6 +295,14 @@
                     {
                         <div class="item-notes">
                             <small>@item.Notes</small>
+                        </div>
+                    }
+                    
+                    <!-- Per-Item Custom Notes (Sprint 4) -->
+                    @if (!string.IsNullOrEmpty(item.ItemNotes))
+                    {
+                        <div class="item-custom-notes">
+                            @item.ItemNotes
                         </div>
                     }
                 </div>

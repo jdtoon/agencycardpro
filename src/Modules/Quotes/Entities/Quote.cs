@@ -32,6 +32,7 @@ public class Quote : IAuditableEntity
     
     // Display Options
     public string TemplateLayout { get; set; } = "grid";  // "grid", "list", "compact"
+    public string GroupBy { get; set; } = "type";  // "type", "destination", "none"
     public bool ShowImages { get; set; } = true;
     public bool ShowMealPlan { get; set; } = true;
     public bool ShowFooter { get; set; } = true;
@@ -41,6 +42,14 @@ public class Quote : IAuditableEntity
     public string? Notes { get; set; }
     public string? InternalNotes { get; set; }  // Not shown on PDF
     public DateOnly? ValidUntil { get; set; }
+    
+    // Travel Date Filtering (Sprint 3)
+    public DateOnly? TravelStartDate { get; set; }
+    public DateOnly? TravelEndDate { get; set; }
+    public bool FilterByTravelDates { get; set; } = false;
+    
+    // Per-Item Customization (Sprint 4) - JSON serialized
+    public string? ItemOverrides { get; set; }
     
     // Metadata
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

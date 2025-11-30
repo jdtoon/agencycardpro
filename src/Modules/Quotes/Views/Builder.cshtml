@@ -895,10 +895,11 @@ function startAutoSave() {
 startAutoSave();
 
 // ===== PAGE BREAK INDICATORS (Sprint 5) =====
+// A4: 297mm height, with 15mm top + 20mm bottom margins = 262mm content area
+// At 96 DPI: 1mm = 3.7795px, so 262mm ≈ 990px effective content height per page
+// BUT: PDF renderer uses `page-break-inside: avoid` which pushes entire sections to next page
 
-var A4_HEIGHT_PX = 1122; // ~297mm at 96dpi (A4 height)
-var A4_MARGIN_PX = 76; // ~20mm margins top+bottom
-var EFFECTIVE_PAGE_HEIGHT = A4_HEIGHT_PX - A4_MARGIN_PX;
+var A4_CONTENT_HEIGHT_PX = 990; // ~262mm at 96dpi (A4 minus margins)
 
 function updatePageBreakIndicators() {
     var previewContainer = document.getElementById('quote-preview');
@@ -910,29 +911,96 @@ function updatePageBreakIndicators() {
     var existingIndicators = paper.querySelectorAll('.page-break-indicator');
     existingIndicators.forEach(function(el) { el.remove(); });
     
-    // Get paper height
+    // Get all "avoid-break" sections (inventory-section, quote-notes, pdf-footer)
+    var sections = paper.querySelectorAll('.inventory-section, .quote-notes, .pdf-footer, .rate-info');
+    if (sections.length === 0) return;
+    
+    var pageBreaks = [];
+    var currentPageEnd = A4_CONTENT_HEIGHT_PX;
+    var pageNumber = 1;
+    
+    // Walk through content and calculate where page breaks actually occur
+    sections.forEach(function(section) {
+        var rect = section.getBoundingClientRect();
+        var paperRect = paper.getBoundingClientRect();
+        
+        // Position relative to paper top
+        var sectionTop = rect.top - paperRect.top;
+        var sectionBottom = sectionTop + rect.height;
+        
+        // If section starts after current page end, it means content before it 
+        // filled the page and this section was pushed to next page
+        if (sectionTop >= currentPageEnd) {
+            // Find the actual break point (where content ends on current page)
+            pageBreaks.push({
+                position: currentPageEnd,
+                pageNumber: pageNumber + 1
+            });
+            pageNumber++;
+            // Move to next page boundary
+            currentPageEnd += A4_CONTENT_HEIGHT_PX;
+        }
+        
+        // If section would overflow current page and is "avoid-break", 
+        // it gets pushed to next page
+        if (sectionBottom > currentPageEnd && rect.height < A4_CONTENT_HEIGHT_PX * 0.8) {
+            // Section will be pushed to next page - break happens before it
+            pageBreaks.push({
+                position: sectionTop,
+                pageNumber: pageNumber + 1
+            });
+            pageNumber++;
+            currentPageEnd = sectionTop + A4_CONTENT_HEIGHT_PX;
+        }
+        
+        // If section itself is taller than a page, it spans multiple pages
+        while (sectionBottom > currentPageEnd) {
+            pageBreaks.push({
+                position: currentPageEnd,
+                pageNumber: pageNumber + 1
+            });
+            pageNumber++;
+            currentPageEnd += A4_CONTENT_HEIGHT_PX;
+        }
+    });
+    
+    // Also check total paper height for any remaining breaks
     var paperHeight = paper.scrollHeight;
+    while (currentPageEnd < paperHeight) {
+        pageBreaks.push({
+            position: currentPageEnd,
+            pageNumber: pageNumber + 1
+        });
+        pageNumber++;
+        currentPageEnd += A4_CONTENT_HEIGHT_PX;
+    }
     
-    // Calculate number of pages
-    var numPages = Math.ceil(paperHeight / EFFECTIVE_PAGE_HEIGHT);
+    // Deduplicate breaks that are too close together
+    var filteredBreaks = [];
+    pageBreaks.forEach(function(brk) {
+        var isDuplicate = filteredBreaks.some(function(existing) {
+            return Math.abs(existing.position - brk.position) < 50;
+        });
+        if (!isDuplicate) {
+            filteredBreaks.push(brk);
+        }
+    });
     
-    if (numPages <= 1) return; // No page breaks needed
-    
-    // Add page break indicators
-    for (var i = 1; i < numPages; i++) {
+    // Create indicator elements
+    filteredBreaks.forEach(function(brk, index) {
         var indicator = document.createElement('div');
         indicator.className = 'page-break-indicator';
-        indicator.setAttribute('data-page', (i + 1).toString());
-        indicator.style.top = (i * EFFECTIVE_PAGE_HEIGHT) + 'px';
+        indicator.setAttribute('data-page', brk.pageNumber.toString());
+        indicator.style.top = brk.position + 'px';
         paper.appendChild(indicator);
-    }
+    });
 }
 
 // Update page breaks after preview loads
 document.body.addEventListener('htmx:afterSwap', function(e) {
     if (e.detail.target.id === '@QuoteElements.QuotePreview') {
         // Delay to allow content to render
-        setTimeout(updatePageBreakIndicators, 100);
+        setTimeout(updatePageBreakIndicators, 150);
     }
 });
 
@@ -940,7 +1008,7 @@ document.body.addEventListener('htmx:afterSwap', function(e) {
 var originalSetPreviewZoom = setPreviewZoom;
 setPreviewZoom = function(value) {
     originalSetPreviewZoom(value);
-    setTimeout(updatePageBreakIndicators, 100);
+    setTimeout(updatePageBreakIndicators, 150);
 };
 </script>
 

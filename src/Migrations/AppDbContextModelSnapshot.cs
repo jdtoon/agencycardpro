@@ -300,11 +300,17 @@ namespace AgencyCardPro.Migrations
                     b.Property<string>("CreatedByUserId")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("FilterByTravelDates")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("GroupBy")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("InternalNotes")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ItemOverrides")
                         .HasColumnType("TEXT");
 
                     b.Property<decimal>("MarkupPercentage")
@@ -345,6 +351,12 @@ namespace AgencyCardPro.Migrations
 
                     b.Property<string>("TemplateLayout")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("TravelEndDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("TravelStartDate")
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("UpdatedAt")

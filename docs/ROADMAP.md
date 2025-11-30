@@ -28,8 +28,8 @@
 | Gap | Impact | User Pain |
 |-----|--------|-----------|
 | ~~**No item ordering**~~ | ~~Can't control presentation order on PDF~~ | ~~High~~ ✅ FIXED |
-| **No per-item customization** | Same markup/options for all items | High — limits pricing flexibility |
-| **No date filtering** | Shows all seasons, not just relevant ones | High — confusing output |
+| ~~**No per-item customization**~~ | ~~Same markup/options for all items~~ | ~~High~~ ✅ FIXED |
+| ~~**No date filtering**~~ | ~~Shows all seasons, not just relevant ones~~ | ~~High~~ ✅ FIXED |
 | ~~**ValidUntil not in UI**~~ | ~~Can't set quote expiration~~ | ~~Medium~~ ✅ FIXED |
 | ~~**InternalNotes not in UI**~~ | ~~No private notes for agents~~ | ~~Medium~~ ✅ FIXED |
 
@@ -649,21 +649,60 @@ setInterval(() => {
 - Days remaining hint under validity date
 - Clear button to reset validity date
 
-### Sprint 3 (Week 5-6): Date Filtering ⭐ NEXT
-| Task | Effort | Files to Create/Modify |
-|------|--------|----------------------|
-| Travel date inputs | Low | `Builder.cshtml`, state |
-| Season filtering logic | Medium | `QuoteService.cs` |
-| Filter toggle | Low | UI + state |
+### Sprint 3 (Week 5-6): Date Filtering ✅ COMPLETED
+| Task | Effort | Status |
+|------|--------|--------|
+| Travel date inputs | Low | ✅ Done |
+| Season filtering logic | Medium | ✅ Done |
+| Filter toggle | Low | ✅ Done |
+| Database migration | Low | ✅ Done |
 
-### Sprint 4 (Week 7-8): Per-Item Customization
-| Task | Effort | Files to Create/Modify |
-|------|--------|----------------------|
-| Override state structure | Medium | `QuoteBuilderState.cs`, DTOs |
-| Override panel UI | High | `_ItemOverridePanel.cshtml` |
-| Override endpoints | Medium | `QuoteController.cs` |
-| Apply overrides in preview | Medium | `QuoteService.cs` |
-| Season/room selection | Medium | UI + Service |
+**What was implemented:**
+- `QuoteBuilderState.cs` - Added TravelStartDate, TravelEndDate, FilterByTravelDates fields
+- `QuoteConfigDto` - Updated with travel date fields
+- `Quote.cs` entity - Added TravelStartDate, TravelEndDate, FilterByTravelDates columns
+- `QuoteService.cs` - FilterSeasonsByTravelDates() method filters seasons overlapping travel dates
+- `Builder.cshtml` - Travel Dates section with toggle, date inputs, nights calculator
+- `quote-builder.css` - Styles for collapsed state, travel hints, nights display
+- Migration: `AddTravelDatesAndItemOverrides`
+
+**UX Features:**
+- Toggle to enable/disable travel date filtering
+- Collapsible date input section with smooth animation
+- Automatic nights calculation (🌙 X nights)
+- Validation hint for invalid date ranges
+- Seasons automatically filtered in preview when enabled
+
+### Sprint 4 (Week 7-8): Per-Item Customization ✅ COMPLETED
+| Task | Effort | Status |
+|------|--------|--------|
+| Override state structure | Medium | ✅ Done |
+| Override panel UI | High | ✅ Done |
+| Apply overrides in preview | Medium | ✅ Done |
+| Custom markup per item | Medium | ✅ Done |
+| Item notes on PDF | Low | ✅ Done |
+| Custom display name | Low | ✅ Done |
+
+**What was implemented:**
+- `QuoteBuilderState.cs` - Added ItemOverrides (JSON), GetItemOverrides(), SetItemOverride() methods
+- `QuoteConfigDto` - Added ItemOverrides field with GetItemOverrides() helper
+- `ItemOverrideDto` - New DTO for per-item customization (Markup, Notes, DisplayName, ShowImage, etc.)
+- `Quote.cs` entity - Added ItemOverrides JSON column
+- `QuoteService.cs` - MapToQuoteItem() applies per-item overrides (markup, display name)
+- `QuoteService.cs` - GetSelectedRateCardsAsync() accepts item overrides for visual indicators
+- `_SelectedRateCards.cshtml` - Gear icon to expand override panel, "✨ Custom" badge for items with overrides
+- `QuoteItemDto` - Added ItemNotes, CustomMarkup, HasOverride fields
+- `_QuotePreview.cshtml` / `PdfTemplateGrid.cshtml` - Display item custom notes with purple styling
+- `quote-builder.css` - Styles for override panels, badges, purple accents
+
+**UX Features:**
+- ⚙️ gear button on each item to expand customization panel
+- Custom markup override (checkbox to enable, percentage input)
+- Custom item notes (appears on PDF with purple styling)
+- Custom display name (overrides inventory name)
+- "✨ Custom" badge shows on items with any override
+- Purple left border on items with overrides
+- JSON state persisted in hidden field for server sync
 
 ### Sprint 5 (Week 9-10): Polish
 | Task | Effort | Files to Create/Modify |

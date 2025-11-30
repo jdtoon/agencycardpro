@@ -423,6 +423,256 @@
     opacity: 0.6;
 }
 
+/* ===== TRAVEL DATE FILTERING (Sprint 3) ===== */
+.travel-date-inputs {
+    overflow: hidden;
+    max-height: 200px;
+    transition: max-height 0.3s ease, opacity 0.3s ease;
+}
+
+.travel-date-inputs.collapsed {
+    max-height: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.travel-date-hint {
+    font-size: 0.75rem;
+    color: var(--text-light);
+    margin-bottom: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    background: #F0F9FF;
+    border-radius: 0.375rem;
+    border-left: 3px solid #0EA5E9;
+}
+
+.travel-date-summary {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+}
+
+.travel-nights {
+    color: #0EA5E9;
+    font-weight: 600;
+}
+
+.travel-error {
+    color: #DC2626;
+    font-weight: 500;
+}
+
+/* ===== PER-ITEM CUSTOMIZATION (Sprint 4) ===== */
+.selected-item-expand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: transparent;
+    color: #9CA3AF;
+    cursor: pointer;
+    border-radius: 0.375rem;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.selected-item-expand:hover {
+    background: #F3F4F6;
+    color: #6B7280;
+}
+
+.selected-item-expand.active {
+    background: #ECFDF5;
+    color: #10B981;
+}
+
+.selected-item.has-override {
+    border-left: 3px solid #8B5CF6;
+}
+
+.selected-item.has-override .item-name::after {
+    content: "✨";
+    margin-left: 0.5rem;
+    font-size: 0.75rem;
+}
+
+.item-override-panel {
+    padding: 0.75rem;
+    background: #F9FAFB;
+    border-top: 1px solid #E5E7EB;
+    margin-top: 0.5rem;
+    border-radius: 0 0 0.5rem 0.5rem;
+    animation: slideDown 0.2s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.override-section {
+    margin-bottom: 0.75rem;
+}
+
+.override-section:last-child {
+    margin-bottom: 0;
+}
+
+.override-section-title {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+}
+
+.override-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.override-row:last-child {
+    margin-bottom: 0;
+}
+
+.override-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.override-toggle input[type="checkbox"] {
+    width: 14px;
+    height: 14px;
+    accent-color: #8B5CF6;
+}
+
+.override-toggle label {
+    font-size: 0.75rem;
+    color: var(--text);
+}
+
+.override-input {
+    flex: 1;
+    font-size: 0.75rem;
+    padding: 0.375rem 0.5rem;
+    border: 1px solid #D1D5DB;
+    border-radius: 0.25rem;
+    transition: border-color 0.2s ease;
+}
+
+.override-input:focus {
+    outline: none;
+    border-color: #8B5CF6;
+    box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2);
+}
+
+.override-input:disabled {
+    background: #F3F4F6;
+    color: #9CA3AF;
+}
+
+.override-input-sm {
+    width: 70px;
+}
+
+.override-suffix {
+    font-size: 0.75rem;
+    color: var(--text-light);
+}
+
+.override-textarea {
+    width: 100%;
+    font-size: 0.75rem;
+    padding: 0.5rem;
+    border: 1px solid #D1D5DB;
+    border-radius: 0.25rem;
+    resize: vertical;
+    min-height: 60px;
+    transition: border-color 0.2s ease;
+}
+
+.override-textarea:focus {
+    outline: none;
+    border-color: #8B5CF6;
+    box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2);
+}
+
+.override-checkbox-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.override-checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.6875rem;
+    padding: 0.25rem 0.5rem;
+    background: white;
+    border: 1px solid #E5E7EB;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.override-checkbox-item:hover {
+    border-color: #8B5CF6;
+}
+
+.override-checkbox-item.checked {
+    background: #EDE9FE;
+    border-color: #8B5CF6;
+    color: #6D28D9;
+}
+
+.override-checkbox-item input {
+    display: none;
+}
+
+.override-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.625rem;
+    padding: 0.125rem 0.375rem;
+    background: linear-gradient(135deg, #EDE9FE 0%, #DDD6FE 100%);
+    color: #6D28D9;
+    border-radius: 0.25rem;
+    font-weight: 500;
+}
+
+/* Item notes display on PDF */
+.paper .item-custom-notes {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: linear-gradient(135deg, #EDE9FE 0%, #F5F3FF 100%);
+    border-radius: 4px;
+    border-left: 3px solid #8B5CF6;
+    font-size: 10px;
+    color: #5B21B6;
+}
+
+.paper .custom-markup-indicator {
+    font-size: 9px;
+    color: #6D28D9;
+    background: #EDE9FE;
+    padding: 2px 6px;
+    border-radius: 3px;
+    margin-left: 0.5rem;
+}
+
 /* Template Options */
 .template-options {
     display: grid;

@@ -295,6 +295,14 @@
                             <small>@item.Notes</small>
                         </div>
                     }
+                    
+                    <!-- Per-Item Custom Notes (Sprint 4) -->
+                    @if (!string.IsNullOrEmpty(item.ItemNotes))
+                    {
+                        <div class="item-custom-notes">
+                            @item.ItemNotes
+                        </div>
+                    }
                 </div>
             }
         }

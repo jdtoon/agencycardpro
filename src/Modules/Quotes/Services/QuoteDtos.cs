@@ -71,6 +71,14 @@ public class QuoteConfigDto
     // Quote Validity
     public DateOnly? ValidUntil { get; set; }
     
+    // Travel Date Filtering (Sprint 3)
+    public DateOnly? TravelStartDate { get; set; }
+    public DateOnly? TravelEndDate { get; set; }
+    public bool FilterByTravelDates { get; set; } = false;
+    
+    // Per-Item Customization (Sprint 4)
+    public string? ItemOverrides { get; set; } = "{}";
+    
     // Pricing
     public string OutputCurrency { get; set; } = "USD";
     public decimal MarkupPercentage { get; set; } = 10m;
@@ -85,6 +93,60 @@ public class QuoteConfigDto
     // Notes
     public string? Notes { get; set; }
     public string? InternalNotes { get; set; }  // Not shown on PDF
+    
+    /// <summary>
+    /// Gets per-item overrides as a dictionary.
+    /// </summary>
+    public Dictionary<int, ItemOverrideDto> GetItemOverrides()
+    {
+        if (string.IsNullOrWhiteSpace(ItemOverrides) || ItemOverrides == "{}")
+            return new Dictionary<int, ItemOverrideDto>();
+        
+        try
+        {
+            return System.Text.Json.JsonSerializer.Deserialize<Dictionary<int, ItemOverrideDto>>(ItemOverrides) 
+                   ?? new Dictionary<int, ItemOverrideDto>();
+        }
+        catch
+        {
+            return new Dictionary<int, ItemOverrideDto>();
+        }
+    }
+}
+
+/// <summary>
+/// Per-item override settings for individual rate cards in a quote.
+/// </summary>
+public class ItemOverrideDto
+{
+    // Pricing override (null = use quote default)
+    public decimal? Markup { get; set; }
+    
+    // Display overrides (null = use quote default)
+    public bool? ShowImage { get; set; }
+    public bool? ShowMealPlan { get; set; }
+    
+    // Custom content
+    public string? Notes { get; set; }  // Appears below item on PDF
+    public string? DisplayName { get; set; }  // Override inventory name
+    
+    // Season/Room filtering (null = include all)
+    public List<int>? IncludedSeasonIds { get; set; }
+    public List<int>? IncludedRoomTypeIds { get; set; }
+    public List<int>? IncludedCategoryIds { get; set; }  // For non-hotel items
+    
+    /// <summary>
+    /// Returns true if this override has any meaningful values set.
+    /// </summary>
+    public bool HasAnyOverride => 
+        Markup.HasValue || 
+        ShowImage.HasValue || 
+        ShowMealPlan.HasValue || 
+        !string.IsNullOrWhiteSpace(Notes) ||
+        !string.IsNullOrWhiteSpace(DisplayName) ||
+        IncludedSeasonIds?.Any() == true ||
+        IncludedRoomTypeIds?.Any() == true ||
+        IncludedCategoryIds?.Any() == true;
 }
 
 /// <summary>
@@ -148,6 +210,7 @@ public class SelectedRateCardItemDto
     public string? Destination { get; set; }
     public string ContractCurrency { get; set; } = "";
     public int SortOrder { get; set; }
+    public bool HasOverride { get; set; } = false;  // Indicates item has custom settings
     
     public string TypeIcon => Type switch
     {
@@ -247,6 +310,11 @@ public class QuoteItemDto
     public InventoryType Type { get; set; }
     public string ContractCurrency { get; set; } = "";
     public string? Notes { get; set; }
+    
+    // Per-item customization (Sprint 4)
+    public string? ItemNotes { get; set; }  // Custom notes for this item on PDF
+    public decimal? CustomMarkup { get; set; }  // Per-item markup (null = use quote default)
+    public bool HasOverride { get; set; } = false;  // Indicates this item has custom settings
     
     // For Hotels: Room types as columns, Seasons as rows
     public List<QuoteRoomTypeDto> RoomTypes { get; set; } = new();

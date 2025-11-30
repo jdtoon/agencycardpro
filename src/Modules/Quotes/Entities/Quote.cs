@@ -43,6 +43,14 @@ public class Quote : IAuditableEntity
     public string? InternalNotes { get; set; }  // Not shown on PDF
     public DateOnly? ValidUntil { get; set; }
     
+    // Travel Date Filtering (Sprint 3)
+    public DateOnly? TravelStartDate { get; set; }
+    public DateOnly? TravelEndDate { get; set; }
+    public bool FilterByTravelDates { get; set; } = false;
+    
+    // Per-Item Customization (Sprint 4) - JSON serialized
+    public string? ItemOverrides { get; set; }
+    
     // Metadata
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;

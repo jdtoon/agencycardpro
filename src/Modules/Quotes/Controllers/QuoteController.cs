@@ -133,7 +133,11 @@ public class QuoteController : SwapController
                 ShowFooter = quote.ShowFooter,
                 ShowRoomDescriptions = quote.ShowRoomDescriptions,
                 Notes = quote.Notes,
-                InternalNotes = quote.InternalNotes
+                InternalNotes = quote.InternalNotes,
+                TravelStartDate = quote.TravelStartDate,
+                TravelEndDate = quote.TravelEndDate,
+                FilterByTravelDates = quote.FilterByTravelDates,
+                ItemOverrides = quote.ItemOverrides ?? "{}"
             };
             
             state = QuoteBuilderState.FromConfigDto(config);
@@ -179,7 +183,7 @@ public class QuoteController : SwapController
     public async Task<IActionResult> SelectedRateCards([FromSwapState] QuoteBuilderState state)
     {
         var ids = state.GetRateCardIdList();
-        var model = await _quoteService.GetSelectedRateCardsAsync(ids, state.GroupBy);
+        var model = await _quoteService.GetSelectedRateCardsAsync(ids, state.GroupBy, state.ItemOverrides);
         return PartialView(QuoteViews.Partials.SelectedRateCards, model);
     }
 
@@ -190,7 +194,7 @@ public class QuoteController : SwapController
     {
         state.RemoveRateCardId(rateCardId);
         
-        var model = await _quoteService.GetSelectedRateCardsAsync(state.GetRateCardIdList(), state.GroupBy);
+        var model = await _quoteService.GetSelectedRateCardsAsync(state.GetRateCardIdList(), state.GroupBy, state.ItemOverrides);
         
         // Return the updated selected items panel
         // The client will handle updating the checkbox state via the event trigger
@@ -244,8 +248,11 @@ public class QuoteController : SwapController
         var config = new QuoteConfigDto
         {
             RateCardIds = quote.QuoteRateCards.Select(qrc => qrc.RateCardId).ToList(),
+            GroupBy = quote.GroupBy,
             ClientName = quote.ClientName,
             ClientEmail = quote.ClientEmail,
+            ClientPhone = quote.ClientPhone,
+            ValidUntil = quote.ValidUntil,
             OutputCurrency = quote.OutputCurrency,
             MarkupPercentage = quote.MarkupPercentage,
             TemplateLayout = quote.TemplateLayout,
@@ -253,7 +260,11 @@ public class QuoteController : SwapController
             ShowMealPlan = quote.ShowMealPlan,
             ShowFooter = quote.ShowFooter,
             ShowRoomDescriptions = quote.ShowRoomDescriptions,
-            Notes = quote.Notes
+            Notes = quote.Notes,
+            TravelStartDate = quote.TravelStartDate,
+            TravelEndDate = quote.TravelEndDate,
+            FilterByTravelDates = quote.FilterByTravelDates,
+            ItemOverrides = quote.ItemOverrides ?? "{}"
         };
 
         var viewModel = await _quoteService.BuildPreviewViewModelAsync(config);

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Swap.Htmx.State;
 
 namespace AgencyCardPro.Modules.Quotes.Services;
@@ -21,6 +22,15 @@ public class QuoteBuilderState : SwapState
     
     // Quote Validity
     public DateOnly? ValidUntil { get; set; }
+    
+    // Travel Date Filtering (Sprint 3)
+    public DateOnly? TravelStartDate { get; set; }
+    public DateOnly? TravelEndDate { get; set; }
+    public bool FilterByTravelDates { get; set; } = false;
+    
+    // Per-Item Customization (Sprint 4)
+    // JSON format: {"rateCardId": {"markup": 15, "notes": "VIP", ...}}
+    public string ItemOverrides { get; set; } = "{}";
     
     // Pricing
     public string OutputCurrency { get; set; } = "USD";
@@ -73,7 +83,11 @@ public class QuoteBuilderState : SwapState
             ShowFooter = ShowFooter,
             ShowRoomDescriptions = ShowRoomDescriptions,
             Notes = Notes,
-            InternalNotes = InternalNotes
+            InternalNotes = InternalNotes,
+            TravelStartDate = TravelStartDate,
+            TravelEndDate = TravelEndDate,
+            FilterByTravelDates = FilterByTravelDates,
+            ItemOverrides = ItemOverrides
         };
     }
     
@@ -98,7 +112,11 @@ public class QuoteBuilderState : SwapState
             ShowFooter = config.ShowFooter,
             ShowRoomDescriptions = config.ShowRoomDescriptions,
             Notes = config.Notes,
-            InternalNotes = config.InternalNotes
+            InternalNotes = config.InternalNotes,
+            TravelStartDate = config.TravelStartDate,
+            TravelEndDate = config.TravelEndDate,
+            FilterByTravelDates = config.FilterByTravelDates,
+            ItemOverrides = config.ItemOverrides ?? "{}"
         };
     }
     
@@ -123,5 +141,61 @@ public class QuoteBuilderState : SwapState
         var ids = GetRateCardIdList();
         ids.Remove(id);
         RateCardIds = string.Join(",", ids);
+    }
+    
+    /// <summary>
+    /// Gets per-item overrides as a dictionary.
+    /// </summary>
+    public Dictionary<int, ItemOverrideDto> GetItemOverrides()
+    {
+        if (string.IsNullOrWhiteSpace(ItemOverrides) || ItemOverrides == "{}")
+            return new Dictionary<int, ItemOverrideDto>();
+        
+        try
+        {
+            return JsonSerializer.Deserialize<Dictionary<int, ItemOverrideDto>>(ItemOverrides) 
+                   ?? new Dictionary<int, ItemOverrideDto>();
+        }
+        catch
+        {
+            return new Dictionary<int, ItemOverrideDto>();
+        }
+    }
+    
+    /// <summary>
+    /// Sets per-item overrides from a dictionary.
+    /// </summary>
+    public void SetItemOverrides(Dictionary<int, ItemOverrideDto> overrides)
+    {
+        ItemOverrides = JsonSerializer.Serialize(overrides);
+    }
+    
+    /// <summary>
+    /// Gets the override for a specific rate card, or null if none exists.
+    /// </summary>
+    public ItemOverrideDto? GetItemOverride(int rateCardId)
+    {
+        var overrides = GetItemOverrides();
+        return overrides.TryGetValue(rateCardId, out var dto) ? dto : null;
+    }
+    
+    /// <summary>
+    /// Sets or updates an override for a specific rate card.
+    /// </summary>
+    public void SetItemOverride(int rateCardId, ItemOverrideDto dto)
+    {
+        var overrides = GetItemOverrides();
+        overrides[rateCardId] = dto;
+        SetItemOverrides(overrides);
+    }
+    
+    /// <summary>
+    /// Removes the override for a specific rate card.
+    /// </summary>
+    public void RemoveItemOverride(int rateCardId)
+    {
+        var overrides = GetItemOverrides();
+        overrides.Remove(rateCardId);
+        SetItemOverrides(overrides);
     }
 }

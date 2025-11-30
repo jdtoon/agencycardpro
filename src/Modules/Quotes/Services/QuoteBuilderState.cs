@@ -17,6 +17,10 @@ public class QuoteBuilderState : SwapState
     // Client Info
     public string? ClientName { get; set; }
     public string? ClientEmail { get; set; }
+    public string? ClientPhone { get; set; }
+    
+    // Quote Validity
+    public DateOnly? ValidUntil { get; set; }
     
     // Pricing
     public string OutputCurrency { get; set; } = "USD";
@@ -31,6 +35,7 @@ public class QuoteBuilderState : SwapState
     
     // Notes
     public string? Notes { get; set; }
+    public string? InternalNotes { get; set; }
     
     /// <summary>
     /// Converts the comma-separated RateCardIds to a List of integers.
@@ -58,6 +63,8 @@ public class QuoteBuilderState : SwapState
             GroupBy = GroupBy,
             ClientName = ClientName,
             ClientEmail = ClientEmail,
+            ClientPhone = ClientPhone,
+            ValidUntil = ValidUntil,
             OutputCurrency = OutputCurrency,
             MarkupPercentage = MarkupPercentage,
             TemplateLayout = TemplateLayout,
@@ -65,7 +72,8 @@ public class QuoteBuilderState : SwapState
             ShowMealPlan = ShowMealPlan,
             ShowFooter = ShowFooter,
             ShowRoomDescriptions = ShowRoomDescriptions,
-            Notes = Notes
+            Notes = Notes,
+            InternalNotes = InternalNotes
         };
     }
     
@@ -80,6 +88,8 @@ public class QuoteBuilderState : SwapState
             GroupBy = config.GroupBy,
             ClientName = config.ClientName,
             ClientEmail = config.ClientEmail,
+            ClientPhone = config.ClientPhone,
+            ValidUntil = config.ValidUntil,
             OutputCurrency = config.OutputCurrency,
             MarkupPercentage = config.MarkupPercentage,
             TemplateLayout = config.TemplateLayout,
@@ -87,7 +97,8 @@ public class QuoteBuilderState : SwapState
             ShowMealPlan = config.ShowMealPlan,
             ShowFooter = config.ShowFooter,
             ShowRoomDescriptions = config.ShowRoomDescriptions,
-            Notes = config.Notes
+            Notes = config.Notes,
+            InternalNotes = config.InternalNotes
         };
     }
     

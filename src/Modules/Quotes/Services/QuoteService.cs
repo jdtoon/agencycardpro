@@ -261,6 +261,9 @@ public class QuoteService : IQuoteService
         {
             ReferenceNumber = Quote.GenerateReference(),
             ClientName = config.ClientName ?? "Valued Client",
+            ClientEmail = config.ClientEmail,
+            ClientPhone = config.ClientPhone,
+            ValidUntil = config.ValidUntil,
             CreatedAt = DateTime.UtcNow,
             Notes = config.Notes,
             TemplateLayout = config.TemplateLayout,
@@ -314,6 +317,8 @@ public class QuoteService : IQuoteService
         // Update quote properties
         quote.ClientName = config.ClientName ?? "Client";
         quote.ClientEmail = config.ClientEmail;
+        quote.ClientPhone = config.ClientPhone;
+        quote.ValidUntil = config.ValidUntil;
         quote.OutputCurrency = config.OutputCurrency;
         quote.MarkupPercentage = config.MarkupPercentage;
         quote.TemplateLayout = config.TemplateLayout;
@@ -323,6 +328,7 @@ public class QuoteService : IQuoteService
         quote.ShowFooter = config.ShowFooter;
         quote.ShowRoomDescriptions = config.ShowRoomDescriptions;
         quote.Notes = config.Notes;
+        quote.InternalNotes = config.InternalNotes;
         quote.UpdatedAt = DateTime.UtcNow;
 
         // Add selected rate cards

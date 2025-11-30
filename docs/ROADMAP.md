@@ -30,8 +30,8 @@
 | ~~**No item ordering**~~ | ~~Can't control presentation order on PDF~~ | ~~High~~ ✅ FIXED |
 | **No per-item customization** | Same markup/options for all items | High — limits pricing flexibility |
 | **No date filtering** | Shows all seasons, not just relevant ones | High — confusing output |
-| **ValidUntil not in UI** | Can't set quote expiration | Medium — missing business need |
-| **InternalNotes not in UI** | No private notes for agents | Medium — missing business need |
+| ~~**ValidUntil not in UI**~~ | ~~Can't set quote expiration~~ | ~~Medium~~ ✅ FIXED |
+| ~~**InternalNotes not in UI**~~ | ~~No private notes for agents~~ | ~~Medium~~ ✅ FIXED |
 
 ---
 
@@ -624,16 +624,32 @@ setInterval(() => {
 | Group By option | Low | ✅ Done |
 | Remove item from selection | Low | ✅ Done |
 
-### Sprint 2 (Week 3-4): Business Fields ⭐ NEXT
-| Task | Effort | Files to Create/Modify |
-|------|--------|----------------------|
-| ValidUntil in UI | Low | `Builder.cshtml`, state |
-| InternalNotes in UI | Low | `Builder.cshtml`, state |
-| Client Phone field | Low | `Builder.cshtml`, state |
-| Validity presets (7/14/30 days) | Low | JS helper |
-| Update PDF templates | Low | All `PdfTemplate*.cshtml` |
+### Sprint 2 (Week 3-4): Business Fields ✅ COMPLETED
+| Task | Effort | Status |
+|------|--------|--------|
+| ValidUntil in UI | Low | ✅ Done |
+| InternalNotes in UI | Low | ✅ Done |
+| Client Phone field | Low | ✅ Done |
+| Validity presets (7/14/30 days) | Low | ✅ Done |
+| Update PDF templates | Low | ✅ Done (all 4 templates) |
+| Live preview updated | Low | ✅ Done |
 
-### Sprint 3 (Week 5-6): Date Filtering
+**What was implemented:**
+- `Builder.cshtml` - New Client Phone field, Quote Validity section with sexy preset buttons (7d/14d/30d), Internal Notes with private badge styling
+- `QuoteBuilderState.cs` - Added ClientPhone, ValidUntil, InternalNotes fields with ToConfigDto/FromConfigDto mapping
+- `QuoteConfigDto` / `QuotePdfViewModel` - Updated with new fields
+- `QuoteService.cs` - SaveQuoteAsync and BuildPreviewViewModelAsync updated to use new fields
+- `QuoteController.cs` - Builder action loads fields from existing quote
+- `_QuotePreview.cshtml` - Shows ValidUntil and ClientPhone in live preview
+- `quote-builder.css` - Styles for validity presets, internal notes yellow highlight, private badge
+
+**UX Polish:**
+- Validity presets with smooth hover animations and gradient backgrounds
+- Internal notes with yellow background + "🔒 Private" badge
+- Days remaining hint under validity date
+- Clear button to reset validity date
+
+### Sprint 3 (Week 5-6): Date Filtering ⭐ NEXT
 | Task | Effort | Files to Create/Modify |
 |------|--------|----------------------|
 | Travel date inputs | Low | `Builder.cshtml`, state |

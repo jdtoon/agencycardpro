@@ -66,6 +66,10 @@ public class QuoteConfigDto
     // Client Info
     public string? ClientName { get; set; }
     public string? ClientEmail { get; set; }
+    public string? ClientPhone { get; set; }
+    
+    // Quote Validity
+    public DateOnly? ValidUntil { get; set; }
     
     // Pricing
     public string OutputCurrency { get; set; } = "USD";
@@ -80,6 +84,7 @@ public class QuoteConfigDto
     
     // Notes
     public string? Notes { get; set; }
+    public string? InternalNotes { get; set; }  // Not shown on PDF
 }
 
 /// <summary>
@@ -165,6 +170,7 @@ public class QuotePdfViewModel
     public string ReferenceNumber { get; set; } = "";
     public string ClientName { get; set; } = "Valued Client";
     public string? ClientEmail { get; set; }
+    public string? ClientPhone { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public string? Notes { get; set; }
     public DateOnly? ValidUntil { get; set; }

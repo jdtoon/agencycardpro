@@ -123,6 +123,8 @@ public class QuoteController : SwapController
                 GroupBy = quote.GroupBy,
                 ClientName = quote.ClientName,
                 ClientEmail = quote.ClientEmail,
+                ClientPhone = quote.ClientPhone,
+                ValidUntil = quote.ValidUntil,
                 OutputCurrency = quote.OutputCurrency,
                 MarkupPercentage = quote.MarkupPercentage,
                 TemplateLayout = quote.TemplateLayout,
@@ -130,7 +132,8 @@ public class QuoteController : SwapController
                 ShowMealPlan = quote.ShowMealPlan,
                 ShowFooter = quote.ShowFooter,
                 ShowRoomDescriptions = quote.ShowRoomDescriptions,
-                Notes = quote.Notes
+                Notes = quote.Notes,
+                InternalNotes = quote.InternalNotes
             };
             
             state = QuoteBuilderState.FromConfigDto(config);

@@ -50,7 +50,15 @@
                 <h2 class="quote-title">QUOTE</h2>
                 <div class="quote-ref">#@Model.ReferenceNumber</div>
                 <div class="quote-date">Date: @Model.CreatedAt.ToString("dd MMM yyyy")</div>
+                @if (Model.ValidUntil.HasValue)
+                {
+                    <div class="quote-valid-until">Valid Until: @Model.ValidUntil.Value.ToString("dd MMM yyyy")</div>
+                }
                 <div class="quote-client">Prepared for: <strong>@Model.ClientName</strong></div>
+                @if (!string.IsNullOrEmpty(Model.ClientPhone))
+                {
+                    <div class="quote-client-phone">Tel: @Model.ClientPhone</div>
+                }
             </div>
         </div>
 

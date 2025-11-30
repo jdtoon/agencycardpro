@@ -203,20 +203,94 @@
                            hx-on:keyup="clearTimeout(window._clientNameDebounce); window._clientNameDebounce = setTimeout(() => { document.querySelector('[name=ClientName]').value = this.value; htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged'); }, 500)" />
                 </div>
                 
+                <div class="form-row">
+                    <div class="form-group" style="flex: 1;">
+                        <label class="form-label">Client Email</label>
+                        <input type="email" id="input-client-email" class="form-input" 
+                               placeholder="client@example.com"
+                               value="@Model.ClientEmail"
+                               hx-on:change="document.querySelector('[name=ClientEmail]').value = this.value" />
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label class="form-label">Client Phone</label>
+                        <input type="tel" id="input-client-phone" class="form-input" 
+                               placeholder="+27 XX XXX XXXX"
+                               value="@Model.ClientPhone"
+                               hx-on:change="document.querySelector('[name=ClientPhone]').value = this.value" />
+                    </div>
+                </div>
+            </div>
+
+            <hr class="config-divider" />
+
+            <!-- Section: Quote Validity -->
+            <div class="config-section">
+                <h4 class="config-section-title">⏰ Quote Validity</h4>
+                
                 <div class="form-group">
-                    <label class="form-label">Client Email</label>
-                    <input type="email" id="input-client-email" class="form-input" 
-                           placeholder="client@example.com"
-                           value="@Model.ClientEmail"
-                           hx-on:change="document.querySelector('[name=ClientEmail]').value = this.value" />
+                    <label class="form-label">Valid Until</label>
+                    <div class="validity-input-group">
+                        <input type="date" id="input-valid-until" class="form-input validity-date-input"
+                               value="@Model.ValidUntil?.ToString("yyyy-MM-dd")"
+                               hx-on:change="document.querySelector('[name=ValidUntil]').value = this.value; htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
+                        <div class="validity-presets">
+                            <button type="button" class="validity-preset-btn" onclick="setValidityDays(7)" title="7 days from now">7d</button>
+                            <button type="button" class="validity-preset-btn" onclick="setValidityDays(14)" title="14 days from now">14d</button>
+                            <button type="button" class="validity-preset-btn" onclick="setValidityDays(30)" title="30 days from now">30d</button>
+                            <button type="button" class="validity-preset-btn validity-clear" onclick="clearValidity()" title="Clear date">✕</button>
+                        </div>
+                    </div>
+                    <div class="validity-hint" id="validity-hint">
+                        @if (Model.ValidUntil.HasValue)
+                        {
+                            var daysLeft = (Model.ValidUntil.Value.ToDateTime(TimeOnly.MinValue) - DateTime.Today).Days;
+                            if (daysLeft > 0)
+                            {
+                                <span class="hint-valid">✓ Valid for @daysLeft more day@(daysLeft != 1 ? "s" : "")</span>
+                            }
+                            else if (daysLeft == 0)
+                            {
+                                <span class="hint-expiring">⚠ Expires today!</span>
+                            }
+                            else
+                            {
+                                <span class="hint-expired">✗ Expired @Math.Abs(daysLeft) day@(Math.Abs(daysLeft) != 1 ? "s" : "") ago</span>
+                            }
+                        }
+                        else
+                        {
+                            <span class="hint-none">No expiration set</span>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <hr class="config-divider" />
+
+            <!-- Section: Notes -->
+            <div class="config-section">
+                <h4 class="config-section-title">📝 Notes</h4>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        Quote Notes 
+                        <span class="label-hint">(appears on PDF)</span>
+                    </label>
+                    <textarea id="input-notes" class="form-input" rows="2"
+                              placeholder="Special terms, conditions, package inclusions..."
+                              hx-on:change="document.querySelector('[name=Notes]').value = this.value; htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')"
+                              hx-on:keyup="clearTimeout(window._notesDebounce); window._notesDebounce = setTimeout(() => { document.querySelector('[name=Notes]').value = this.value; htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged'); }, 500)">@Model.Notes</textarea>
                 </div>
                 
                 <div class="form-group">
-                    <label class="form-label">Notes (appears on PDF)</label>
-                    <textarea id="input-notes" class="form-input" rows="3"
-                              placeholder="Special terms, validity period, etc."
-                              hx-on:change="document.querySelector('[name=Notes]').value = this.value; htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')"
-                              hx-on:keyup="clearTimeout(window._notesDebounce); window._notesDebounce = setTimeout(() => { document.querySelector('[name=Notes]').value = this.value; htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged'); }, 500)">@Model.Notes</textarea>
+                    <label class="form-label">
+                        Internal Notes 
+                        <span class="label-hint internal-badge">🔒 Private - not on PDF</span>
+                    </label>
+                    <textarea id="input-internal-notes" class="form-input internal-notes-input" rows="2"
+                              placeholder="Agent notes, follow-up reminders, client preferences..."
+                              hx-on:change="document.querySelector('[name=InternalNotes]').value = this.value"
+                              hx-on:keyup="clearTimeout(window._internalNotesDebounce); window._internalNotesDebounce = setTimeout(() => { document.querySelector('[name=InternalNotes]').value = this.value; }, 500)">@Model.InternalNotes</textarea>
                 </div>
             </div>
         </form>
@@ -369,6 +443,61 @@
         document.body.removeChild(tempForm);
     });
 })();
+
+// Validity preset functions (global scope for onclick handlers)
+function setValidityDays(days) {
+    var date = new Date();
+    date.setDate(date.getDate() + days);
+    var dateStr = date.toISOString().split('T')[0];
+    
+    document.getElementById('input-valid-until').value = dateStr;
+    document.querySelector('[name=ValidUntil]').value = dateStr;
+    
+    // Update hint
+    updateValidityHint(days);
+    
+    // Trigger preview refresh
+    htmx.trigger('#quote-preview', 'configChanged');
+}
+
+function clearValidity() {
+    document.getElementById('input-valid-until').value = '';
+    document.querySelector('[name=ValidUntil]').value = '';
+    
+    // Update hint
+    document.getElementById('validity-hint').innerHTML = '<span class="hint-none">No expiration set</span>';
+    
+    // Trigger preview refresh
+    htmx.trigger('#quote-preview', 'configChanged');
+}
+
+function updateValidityHint(daysLeft) {
+    var hintEl = document.getElementById('validity-hint');
+    if (daysLeft > 0) {
+        hintEl.innerHTML = '<span class="hint-valid">✓ Valid for ' + daysLeft + ' day' + (daysLeft !== 1 ? 's' : '') + '</span>';
+    } else if (daysLeft === 0) {
+        hintEl.innerHTML = '<span class="hint-expiring">⚠ Expires today!</span>';
+    } else {
+        hintEl.innerHTML = '<span class="hint-expired">✗ Expired ' + Math.abs(daysLeft) + ' day' + (Math.abs(daysLeft) !== 1 ? 's' : '') + ' ago</span>';
+    }
+}
+
+// Update hint when date input changes manually
+document.getElementById('input-valid-until')?.addEventListener('change', function() {
+    var dateStr = this.value;
+    if (!dateStr) {
+        document.getElementById('validity-hint').innerHTML = '<span class="hint-none">No expiration set</span>';
+        return;
+    }
+    
+    var selectedDate = new Date(dateStr);
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+    selectedDate.setHours(0, 0, 0, 0);
+    
+    var daysLeft = Math.round((selectedDate - today) / (1000 * 60 * 60 * 24));
+    updateValidityHint(daysLeft);
+});
 </script>
 
 @functions {

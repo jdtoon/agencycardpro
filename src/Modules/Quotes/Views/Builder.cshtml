@@ -10,7 +10,7 @@
 <header>
     <h1 class="page-title">Quote Builder</h1>
     <div class="header-actions">
-        <span class="badge badge-secondary badge-copy" style="margin-right: 1rem;" onclick="copyToClipboard('@referenceNumber', this)" title="Click to copy">@referenceNumber</span>
+        <span class="badge badge-secondary clickable-copy copy-tooltip" style="margin-right: 1rem; font-family: monospace;" onclick="copyToClipboard('@referenceNumber', this)" title="Click to copy">@referenceNumber <span class="copy-icon">📋</span></span>
         <button type="button" 
                 id="preview-pdf-btn"
                 class="btn btn-outline">

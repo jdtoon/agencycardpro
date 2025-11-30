@@ -121,6 +121,9 @@
                 🚪
             </button>
         </div>
+        <div class="sidebar-hint" onclick="document.getElementById('shortcuts-modal').style.display='flex'">
+            <span>Press</span> <kbd>?</kbd> <span>for shortcuts</span>
+        </div>
     </aside>
 
     <!-- Main Content -->
@@ -220,18 +223,7 @@
             document.body.style.overflow = '';
         }
         
-        // Close sidebar on escape key
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                const isMobile = window.innerWidth <= 768;
-                if (isMobile) {
-                    closeMobileSidebar();
-                } else {
-                    // Desktop: collapse sidebar
-                    document.body.classList.add('sidebar-collapsed');
-                }
-            }
-        });
+        // Escape key handling moved to unified keyboard shortcuts section below
         
         // Reset mobile state on resize to desktop
         window.addEventListener('resize', function() {
@@ -299,9 +291,22 @@
                     return;
                 }
                 
-                // Close modal on Escape
+                // Close modal on Escape - prioritize modals over sidebar
                 if (e.key === 'Escape') {
-                    document.getElementById('shortcuts-modal').style.display = 'none';
+                    // First check for any visible modal
+                    const visibleModal = document.querySelector('.modal-overlay[style*="display: flex"], .modal-overlay[style*="display:flex"], #shortcuts-modal[style*="display: flex"]');
+                    if (visibleModal) {
+                        // Try to find and click close button, or just hide it
+                        const closeBtn = visibleModal.querySelector('.modal-header button');
+                        if (closeBtn) {
+                            closeBtn.click();
+                        } else {
+                            visibleModal.style.display = 'none';
+                        }
+                        e.preventDefault();
+                        return;
+                    }
+                    // No modal open - don't collapse sidebar (it's annoying)
                     return;
                 }
                 

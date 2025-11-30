@@ -37,12 +37,12 @@
                 <div class="form-row">
                     <div class="form-group" style="flex: 1;">
                         <label class="form-label">Exchange Rate</label>
-                        <input name="ExchangeRate" type="number" step="0.000001" class="form-input" value="@Model.ExchangeRate" min="0">
+                        <input name="ExchangeRate" type="number" step="0.000001" class="form-input" value="@Model.ExchangeRate.ToString(System.Globalization.CultureInfo.InvariantCulture)" min="0">
                         <small class="form-hint">Rate relative to base currency</small>
                     </div>
                     <div class="form-group" style="flex: 1;">
                         <label class="form-label">Default Markup %</label>
-                        <input name="DefaultMarkup" type="number" step="0.1" class="form-input" value="@Model.DefaultMarkup" min="0">
+                        <input name="DefaultMarkup" type="number" step="0.1" class="form-input" value="@Model.DefaultMarkup.ToString(System.Globalization.CultureInfo.InvariantCulture)" min="0">
                         <small class="form-hint">Applied when quoting in this currency</small>
                     </div>
                 </div>

@@ -51,9 +51,12 @@
                 {
                     <tr>
                         <td>
-                            <div style="font-weight: 600; color: var(--primary); cursor: pointer;" 
+                            <div class="clickable-copy copy-tooltip" 
                                  onclick="copyToClipboard('@quote.ReferenceNumber', this)" 
-                                 title="Click to copy">@quote.ReferenceNumber</div>
+                                 title="Click to copy">
+                                <span style="font-weight: 600; color: var(--primary); font-family: monospace; letter-spacing: 0.5px;">@quote.ReferenceNumber</span>
+                                <span class="copy-icon">📋</span>
+                            </div>
                         </td>
                         <td>
                             <div style="font-weight: 500;">@(quote.ClientName ?? "—")</div>

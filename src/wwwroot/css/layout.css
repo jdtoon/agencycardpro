@@ -248,6 +248,34 @@ body {
     background: rgba(255,255,255,0.1);
 }
 
+/* Keyboard shortcuts hint at bottom of sidebar */
+.sidebar-hint {
+    padding: 0.5rem 1rem;
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.4);
+    text-align: center;
+    cursor: pointer;
+    transition: color 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+}
+
+.sidebar-hint:hover {
+    color: rgba(255,255,255,0.7);
+}
+
+.sidebar-hint kbd {
+    display: inline-block;
+    padding: 0.125rem 0.375rem;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 3px;
+    font-family: monospace;
+    font-size: 0.75rem;
+}
+
 .avatar {
     width: 32px;
     height: 32px;

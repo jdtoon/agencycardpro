@@ -14,12 +14,18 @@ namespace AgencyCardPro.Modules.Quotes.Controllers;
 public class QuoteController : SwapController
 {
     private readonly IQuoteService _quoteService;
+    private readonly IQuoteNumberingService _numberingService;
     private readonly BrowserService _browserService;
     private readonly ViewRenderService _viewRenderService;
 
-    public QuoteController(IQuoteService quoteService, BrowserService browserService, ViewRenderService viewRenderService)
+    public QuoteController(
+        IQuoteService quoteService, 
+        IQuoteNumberingService numberingService,
+        BrowserService browserService, 
+        ViewRenderService viewRenderService)
     {
         _quoteService = quoteService;
+        _numberingService = numberingService;
         _browserService = browserService;
         _viewRenderService = viewRenderService;
     }
@@ -148,7 +154,7 @@ public class QuoteController : SwapController
         else
         {
             state = new QuoteBuilderState();
-            ViewData["ReferenceNumber"] = Quote.GenerateReference();
+            ViewData["ReferenceNumber"] = await _numberingService.PreviewNextReferenceAsync();
         }
         
         return SwapView(state);
@@ -230,6 +236,13 @@ public class QuoteController : SwapController
         }
 
         var config = state.ToConfigDto();
+        
+        // Generate a proper sequential reference number for new quotes
+        if (!quoteId.HasValue && string.IsNullOrEmpty(referenceNumber))
+        {
+            referenceNumber = await _numberingService.GenerateNextReferenceAsync();
+        }
+        
         var quote = await _quoteService.SaveQuoteAsync(config, quoteId, referenceNumber);
 
         // Return success toast without redirect - state is preserved
@@ -256,6 +269,13 @@ public class QuoteController : SwapController
         try
         {
             var config = state.ToConfigDto();
+            
+            // Generate a proper sequential reference number for new quotes
+            if (!quoteId.HasValue && string.IsNullOrEmpty(referenceNumber))
+            {
+                referenceNumber = await _numberingService.GenerateNextReferenceAsync();
+            }
+            
             var quote = await _quoteService.SaveQuoteAsync(config, quoteId, referenceNumber);
             
             return Json(new { success = true, quoteId = quote.Id, referenceNumber = quote.ReferenceNumber });
@@ -322,7 +342,7 @@ public class QuoteController : SwapController
     {
         var config = state.ToConfigDto();
         var viewModel = await _quoteService.BuildPreviewViewModelAsync(config);
-        viewModel.ReferenceNumber = referenceNumber ?? Quote.GenerateReference();
+        viewModel.ReferenceNumber = referenceNumber ?? await _numberingService.PreviewNextReferenceAsync();
 
         var templateName = config.TemplateLayout switch
         {

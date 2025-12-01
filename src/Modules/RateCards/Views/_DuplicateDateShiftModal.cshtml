@@ -1,0 +1,131 @@
+@* Duplicate with Date Shift Modal *@
+@{
+    var rateCardId = (int)ViewData["RateCardId"]!;
+}
+
+<div class="modal-backdrop" onclick="closeModal()"></div>
+<div class="modal" style="max-width: 450px;">
+    <div class="modal-header">
+        <h3>📅 Duplicate with Date Shift</h3>
+        <button type="button" class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    
+    <form hx-post="/RateCard/DuplicateWithDateShift?id=@rateCardId"
+          hx-swap="none">
+        <div class="modal-body">
+            <p class="text-muted" style="margin-bottom: 1rem;">
+                Create a copy of this rate card with all season dates shifted by a specified number of months.
+                Useful for creating next year's rates from an existing card.
+            </p>
+            
+            <div class="form-group">
+                <label class="form-label">Shift Dates By</label>
+                <div class="date-shift-options">
+                    <label class="radio-option">
+                        <input type="radio" name="monthsToShift" value="6" />
+                        <span>6 months</span>
+                    </label>
+                    <label class="radio-option selected">
+                        <input type="radio" name="monthsToShift" value="12" checked />
+                        <span>12 months (1 year)</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="monthsToShift" value="24" />
+                        <span>24 months (2 years)</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="monthsToShift" value="-12" />
+                        <span>-12 months (previous year)</span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Or custom months</label>
+                <input type="number" 
+                       name="monthsToShift" 
+                       class="form-input" 
+                       placeholder="Enter months (e.g., 18)"
+                       min="-60"
+                       max="60"
+                       style="width: 150px;"
+                       onfocus="clearRadioSelection()" />
+            </div>
+            
+            <div class="info-box">
+                <p><strong>📋 What gets copied:</strong></p>
+                <ul style="margin: 0.5rem 0; padding-left: 1.5rem;">
+                    <li>All seasons with shifted dates</li>
+                    <li>All room rates and pricing</li>
+                    <li>Validity dates (if set)</li>
+                    <li>Notes and settings</li>
+                </ul>
+                <p class="text-muted" style="margin-top: 0.5rem;">
+                    The new rate card will be created as a Draft.
+                </p>
+            </div>
+        </div>
+        
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">
+                📅 Create Shifted Copy
+            </button>
+        </div>
+    </form>
+</div>
+
+<style>
+    .date-shift-options {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .radio-option {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    
+    .radio-option:hover {
+        background: var(--bg-light);
+    }
+    
+    .radio-option input:checked + span {
+        font-weight: 500;
+    }
+    
+    .radio-option:has(input:checked) {
+        border-color: var(--primary);
+        background: var(--primary-light);
+    }
+    
+    .info-box {
+        background: var(--bg-light);
+        border-radius: 6px;
+        padding: 1rem;
+        font-size: 0.875rem;
+        margin-top: 1rem;
+    }
+</style>
+
+<script>
+    function clearRadioSelection() {
+        document.querySelectorAll('.date-shift-options input[type="radio"]').forEach(r => {
+            r.checked = false;
+        });
+    }
+    
+    // Re-enable radios when clicked
+    document.querySelectorAll('.date-shift-options input[type="radio"]').forEach(r => {
+        r.addEventListener('change', () => {
+            document.querySelector('input[type="number"][name="monthsToShift"]').value = '';
+        });
+    });
+</script>

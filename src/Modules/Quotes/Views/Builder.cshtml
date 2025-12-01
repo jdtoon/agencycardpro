@@ -5,7 +5,7 @@
     ViewData["HideSidebar"] = true;  // Maximize screen real estate
     var currencies = ViewData["Currencies"] as List<Currency> ?? new();
     var quoteId = ViewData["QuoteId"] as int?;
-    var referenceNumber = ViewData["ReferenceNumber"] as string ?? Quote.GenerateReference();
+    var referenceNumber = ViewData["ReferenceNumber"] as string ?? "NEW";
 }
 
 <header class="quote-builder-header">

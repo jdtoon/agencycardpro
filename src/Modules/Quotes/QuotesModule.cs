@@ -8,6 +8,7 @@ public static class QuotesModule
     public static IServiceCollection AddQuotesModule(this IServiceCollection services)
     {
         services.AddScoped<IQuoteService, QuoteService>();
+        services.AddScoped<IQuoteNumberingService, QuoteNumberingService>();
         return services;
     }
     

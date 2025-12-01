@@ -150,6 +150,9 @@ namespace AgencyCardPro.Migrations
                     b.Property<string>("LogoUrl")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("NextQuoteSequence")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("PdfFontFamily")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -178,6 +181,20 @@ namespace AgencyCardPro.Migrations
                     b.Property<string>("PrimaryColor")
                         .IsRequired()
                         .HasColumnType("TEXT");
+
+                    b.Property<string>("QuoteNumberFormat")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("QuotePrefix")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("QuoteResetSequenceYearly")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("QuoteSequenceLastResetYear")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int>("RateCardActivationMode")
                         .HasColumnType("INTEGER");
@@ -212,6 +229,7 @@ namespace AgencyCardPro.Migrations
                             AgencyName = "Travel Agency",
                             CreatedAt = new DateTime(2025, 11, 28, 0, 0, 0, 0, DateTimeKind.Utc),
                             DefaultPdfTemplate = "grid",
+                            NextQuoteSequence = 1,
                             PdfFontFamily = "default",
                             PdfFooterText = "Terms & Conditions Apply. Rates are subject to availability.",
                             PdfShowFooter = true,
@@ -219,6 +237,9 @@ namespace AgencyCardPro.Migrations
                             PdfShowLogo = true,
                             PdfShowMealPlan = true,
                             PrimaryColor = "#10B981",
+                            QuoteNumberFormat = "{PREFIX}-{YEAR}-{SEQ:4}",
+                            QuotePrefix = "QT",
+                            QuoteResetSequenceYearly = true,
                             RateCardActivationMode = 0,
                             RateCardAutoArchiveExpired = false,
                             RateCardOverlapHandling = 0,

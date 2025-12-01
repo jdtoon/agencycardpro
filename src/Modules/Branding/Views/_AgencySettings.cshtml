@@ -176,6 +176,83 @@
             </div>
         </div>
         
+        <!-- Quote Numbering -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">🔢 Quote Numbering</h3>
+            </div>
+            <div class="card-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Quote Prefix</label>
+                        <input type="text" name="QuotePrefix" class="form-input" 
+                               value="@Model.QuotePrefix" 
+                               placeholder="QT" 
+                               maxlength="10" />
+                        <small class="form-hint">Short prefix for quote reference numbers (e.g., QT, INV, Q)</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Number Format</label>
+                        <input type="text" name="QuoteNumberFormat" class="form-input" 
+                               value="@Model.QuoteNumberFormat" 
+                               placeholder="{PREFIX}-{YEAR}-{SEQ:4}"
+                               id="quote-number-format" />
+                        <small class="form-hint">
+                            Use tokens: <code>{PREFIX}</code>, <code>{YEAR}</code>, <code>{YEAR2}</code>, <code>{MONTH}</code>, <code>{SEQ:N}</code> (N = digits)
+                        </small>
+                    </div>
+                </div>
+                
+                <div class="form-grid" style="margin-top: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Preview</label>
+                        <div class="quote-number-preview" id="quote-number-preview">
+                            @{
+                                // Generate a preview reference number
+                                var preview = Model.QuoteNumberFormat
+                                    .Replace("{PREFIX}", Model.QuotePrefix)
+                                    .Replace("{YEAR}", DateTime.Now.Year.ToString())
+                                    .Replace("{YEAR2}", DateTime.Now.Year.ToString().Substring(2))
+                                    .Replace("{MONTH}", DateTime.Now.Month.ToString("D2"));
+                                // Handle sequence padding
+                                var seqMatch = System.Text.RegularExpressions.Regex.Match(preview, @"\{SEQ:(\d+)\}");
+                                if (seqMatch.Success)
+                                {
+                                    var padding = int.Parse(seqMatch.Groups[1].Value);
+                                    preview = System.Text.RegularExpressions.Regex.Replace(preview, @"\{SEQ:\d+\}", Model.NextQuoteSequence.ToString().PadLeft(padding, '0'));
+                                }
+                            }
+                            <span class="badge badge-lg" style="font-family: monospace; font-size: 1rem;">@preview</span>
+                        </div>
+                        <small class="form-hint">Next quote will use this reference number</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Current Sequence</label>
+                        <input type="number" name="NextQuoteSequence" class="form-input" 
+                               value="@Model.NextQuoteSequence" 
+                               min="1"
+                               style="max-width: 150px;" />
+                        <small class="form-hint">Next sequence number to use (auto-increments)</small>
+                    </div>
+                </div>
+                
+                <div class="form-grid" style="margin-top: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Sequence Reset</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-option">
+                                <input type="checkbox" name="QuoteResetSequenceYearly" value="true" @(Model.QuoteResetSequenceYearly ? "checked" : "") />
+                                <span>🔄 Reset sequence to 1 at start of each year</span>
+                            </label>
+                        </div>
+                        <small class="form-hint">When enabled, sequence restarts from 1 on January 1st</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
         <!-- Rate Card Rules -->
         <div class="card">
             <div class="card-header">

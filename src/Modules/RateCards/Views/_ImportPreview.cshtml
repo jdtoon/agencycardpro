@@ -103,7 +103,7 @@ else
                     hx-post="/RateCard/ExecuteImport"
                     hx-target="#@RateCardElements.ModalContainer"
                     hx-swap="innerHTML"
-                    hx-vals="js:getImportActions()"
+                    hx-vals='js:{duplicateActions: JSON.stringify(Object.fromEntries([...document.querySelectorAll(".duplicate-action")].map(s => [s.dataset.idx, s.value])))}'
                     onclick="this.disabled=true; this.innerHTML='⏳ Importing...';">
                 📥 Import @Model.NewItems Rate Card(s)
             </button>
@@ -165,13 +165,4 @@ else
     }
 </style>
 
-<script>
-    function getImportActions() {
-        const actions = {};
-        document.querySelectorAll('.duplicate-action').forEach(select => {
-            const idx = select.dataset.idx;
-            actions[idx] = select.value;
-        });
-        return { duplicateActions: JSON.stringify(actions) };
-    }
-</script>
+

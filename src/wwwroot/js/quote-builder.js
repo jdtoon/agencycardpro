@@ -332,6 +332,42 @@ function initQuoteBuilder(initialQuoteId) {
         htmx.trigger(document.body, 'quote-selection-changed');
     });
     
+    // Listen for quote.created event to update quoteId after first save
+    document.body.addEventListener('quote.created', function(e) {
+        var detail = e.detail;
+        if (detail && detail.quoteId) {
+            // Update the global quoteId for auto-save
+            quoteId = detail.quoteId;
+            
+            // Update the form's hx-vals attribute
+            var form = document.getElementById('quote-config-form');
+            if (form) {
+                form.setAttribute('hx-vals', JSON.stringify({
+                    quoteId: detail.quoteId,
+                    referenceNumber: detail.referenceNumber || ''
+                }));
+                // Re-process the form so HTMX picks up the new hx-vals
+                htmx.process(form);
+            }
+            
+            // Update the reference number display
+            if (detail.referenceNumber) {
+                var refDisplay = document.querySelector('.clickable-copy');
+                if (refDisplay) {
+                    refDisplay.textContent = detail.referenceNumber + ' ';
+                    var copyIcon = document.createElement('span');
+                    copyIcon.className = 'copy-icon';
+                    copyIcon.textContent = '📋';
+                    refDisplay.appendChild(copyIcon);
+                }
+                var refInput = document.getElementById('pdf-reference-number');
+                if (refInput) refInput.value = detail.referenceNumber;
+            }
+            
+            console.log('Quote created, quoteId updated to:', quoteId);
+        }
+    });
+    
     // Start auto-save
     startAutoSave();
 }

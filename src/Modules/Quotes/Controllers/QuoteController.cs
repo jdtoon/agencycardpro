@@ -236,20 +236,24 @@ public class QuoteController : SwapController
         }
 
         var config = state.ToConfigDto();
+        var isNewQuote = !quoteId.HasValue;
         
-        // Generate a proper sequential reference number for new quotes
-        if (!quoteId.HasValue && string.IsNullOrEmpty(referenceNumber))
+        // For new quotes, always generate a fresh reference number at save time
+        // The referenceNumber from the form is just a preview and may be stale
+        if (isNewQuote)
         {
             referenceNumber = await _numberingService.GenerateNextReferenceAsync();
         }
         
         var quote = await _quoteService.SaveQuoteAsync(config, quoteId, referenceNumber);
 
-        // Return success toast without redirect - state is preserved
-        return SwapResponse()
-            .WithTrigger(quoteId.HasValue ? QuoteEvents.Quote.Updated : QuoteEvents.Quote.Created)
-            .WithSuccessToast(quoteId.HasValue ? "Quote updated" : "Quote saved")
-            .Build();
+        // Return success toast and include quote ID for client-side state update
+        var response = SwapResponse()
+            .WithTrigger(isNewQuote ? QuoteEvents.Quote.Created : QuoteEvents.Quote.Updated, 
+                         new { quoteId = quote.Id, referenceNumber = quote.ReferenceNumber })
+            .WithSuccessToast(isNewQuote ? "Quote saved" : "Quote updated");
+        
+        return response.Build();
     }
 
     // ===== AUTO-SAVE DRAFT (Sprint 5) =====
@@ -270,8 +274,9 @@ public class QuoteController : SwapController
         {
             var config = state.ToConfigDto();
             
-            // Generate a proper sequential reference number for new quotes
-            if (!quoteId.HasValue && string.IsNullOrEmpty(referenceNumber))
+            // For new quotes, always generate a fresh reference number at save time
+            // The referenceNumber from the form is just a preview and may be stale
+            if (!quoteId.HasValue)
             {
                 referenceNumber = await _numberingService.GenerateNextReferenceAsync();
             }

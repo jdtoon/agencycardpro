@@ -36,6 +36,7 @@ public class QuoteNumberingService : IQuoteNumberingService
 {
     private readonly AppDbContext _db;
     private static readonly SemaphoreSlim _lock = new(1, 1);
+    private const int MaxRetries = 100; // Safety limit to prevent infinite loops
 
     public QuoteNumberingService(AppDbContext db)
     {
@@ -49,7 +50,26 @@ public class QuoteNumberingService : IQuoteNumberingService
         try
         {
             var settings = await GetOrCreateSettingsAsync();
-            var reference = settings.GenerateNextQuoteReference();
+            
+            // Generate reference numbers until we find one that doesn't exist
+            // This handles cases where old quotes have conflicting reference numbers
+            string reference;
+            var attempts = 0;
+            
+            do
+            {
+                reference = settings.GenerateNextQuoteReference();
+                attempts++;
+                
+                if (attempts > MaxRetries)
+                {
+                    throw new InvalidOperationException(
+                        $"Unable to generate unique quote reference after {MaxRetries} attempts. " +
+                        "Please check the quote numbering settings or manually set a higher sequence number.");
+                }
+            }
+            while (await _db.Quotes.AnyAsync(q => q.ReferenceNumber == reference));
+            
             settings.UpdatedAt = DateTime.UtcNow;
             await _db.SaveChangesAsync();
             return reference;

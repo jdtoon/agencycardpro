@@ -129,9 +129,18 @@ public interface IRateCardExportService
     Task<RateCardExportFile> ExportBulkAsync(List<int> ids, string? exportedBy = null);
     Task<RateCardExportFile> ExportAllAsync(string? exportedBy = null);
     
+    // CSV Export operations
+    Task<string> ExportSingleToCsvAsync(int id);
+    Task<string> ExportBulkToCsvAsync(List<int> ids);
+    Task<string> ExportAllToCsvAsync();
+    
     // Import operations
     Task<ImportPreviewDto> ValidateImportAsync(RateCardExportFile file);
     Task<ImportResultDto> ExecuteImportAsync(RateCardExportFile file, Dictionary<int, string>? duplicateActions = null);
+    
+    // CSV Import operations
+    Task<ImportPreviewDto> ValidateCsvImportAsync(string csvContent, int rateCardId);
+    Task<ImportResultDto> ExecuteCsvImportAsync(string csvContent, int rateCardId);
     
     // Duplicate with date shift
     Task<RateCard> DuplicateWithDateShiftAsync(int id, int monthsToShift);
@@ -277,6 +286,477 @@ public class RateCardExportService : IRateCardExportService
                 }).ToList()
             }).ToList()
         };
+    }
+
+    #endregion
+
+    #region CSV Export Operations
+
+    /// <summary>
+    /// Exports a single rate card to CSV format with a flat structure suitable for Excel.
+    /// Each row represents a rate for a specific season and room type/category.
+    /// </summary>
+    public async Task<string> ExportSingleToCsvAsync(int id)
+    {
+        var rateCard = await GetRateCardForExportAsync(id)
+            ?? throw new InvalidOperationException($"Rate card {id} not found");
+        
+        return GenerateCsv(new List<RateCard> { rateCard });
+    }
+
+    public async Task<string> ExportBulkToCsvAsync(List<int> ids)
+    {
+        var rateCards = await _db.RateCards
+            .Include(r => r.InventoryItem)
+                .ThenInclude(i => i!.Destination)
+            .Include(r => r.DefaultMealPlan)
+            .Include(r => r.Seasons.OrderBy(s => s.SortOrder))
+                .ThenInclude(s => s.Rates)
+                    .ThenInclude(r => r.RoomType)
+            .Include(r => r.Seasons)
+                .ThenInclude(s => s.Rates)
+                    .ThenInclude(r => r.RateCategory)
+            .Include(r => r.Seasons)
+                .ThenInclude(s => s.Rates)
+                    .ThenInclude(r => r.MealPlan)
+            .Where(r => ids.Contains(r.Id))
+            .ToListAsync();
+        
+        return GenerateCsv(rateCards);
+    }
+
+    public async Task<string> ExportAllToCsvAsync()
+    {
+        var rateCards = await _db.RateCards
+            .Include(r => r.InventoryItem)
+                .ThenInclude(i => i!.Destination)
+            .Include(r => r.DefaultMealPlan)
+            .Include(r => r.Seasons.OrderBy(s => s.SortOrder))
+                .ThenInclude(s => s.Rates)
+                    .ThenInclude(r => r.RoomType)
+            .Include(r => r.Seasons)
+                .ThenInclude(s => s.Rates)
+                    .ThenInclude(r => r.RateCategory)
+            .Include(r => r.Seasons)
+                .ThenInclude(s => s.Rates)
+                    .ThenInclude(r => r.MealPlan)
+            .ToListAsync();
+        
+        return GenerateCsv(rateCards);
+    }
+
+    private string GenerateCsv(List<RateCard> rateCards)
+    {
+        var sb = new System.Text.StringBuilder();
+        
+        // CSV Header
+        sb.AppendLine("RateCardName,InventoryItem,InventoryType,Destination,Currency,ValidFrom,ValidTo,DefaultMealPlan,SeasonName,SeasonStart,SeasonEnd,IsBlackout,RoomType/Category,RoomTypeCode,WeekdayRate,WeekendRate,IsIncluded,MealPlanOverride");
+        
+        foreach (var rc in rateCards)
+        {
+            var inventoryName = EscapeCsv(rc.InventoryItem?.Name ?? "Unknown");
+            var inventoryType = rc.InventoryItem?.Type.ToString() ?? "Unknown";
+            var destination = EscapeCsv(rc.InventoryItem?.Destination?.Name ?? "");
+            var currency = rc.ContractCurrency;
+            var validFrom = rc.ValidFrom?.ToString("yyyy-MM-dd") ?? "";
+            var validTo = rc.ValidTo?.ToString("yyyy-MM-dd") ?? "";
+            var defaultMealPlan = rc.DefaultMealPlan?.Code ?? "";
+            var rateCardName = EscapeCsv(rc.Name);
+            
+            foreach (var season in rc.Seasons.OrderBy(s => s.SortOrder))
+            {
+                var seasonName = EscapeCsv(season.Name);
+                var seasonStart = season.StartDate.ToString("yyyy-MM-dd");
+                var seasonEnd = season.EndDate.ToString("yyyy-MM-dd");
+                var isBlackout = season.IsBlackout ? "Yes" : "No";
+                
+                foreach (var rate in season.Rates)
+                {
+                    var roomTypeOrCategory = EscapeCsv(rate.RoomType?.Name ?? rate.RateCategory?.Name ?? "");
+                    var roomTypeCode = rate.RoomType?.Code ?? rate.RateCategory?.Code ?? "";
+                    var weekdayRate = rate.WeekdayRate.ToString("F2");
+                    var weekendRate = rate.WeekendRate?.ToString("F2") ?? "";
+                    var isIncluded = rate.IsIncluded ? "Yes" : "No";
+                    var mealPlanOverride = rate.MealPlan?.Code ?? "";
+                    
+                    sb.AppendLine($"{rateCardName},{inventoryName},{inventoryType},{destination},{currency},{validFrom},{validTo},{defaultMealPlan},{seasonName},{seasonStart},{seasonEnd},{isBlackout},{roomTypeOrCategory},{roomTypeCode},{weekdayRate},{weekendRate},{isIncluded},{mealPlanOverride}");
+                }
+                
+                // If season has no rates, still include it as a row (for blackout seasons)
+                if (!season.Rates.Any())
+                {
+                    sb.AppendLine($"{rateCardName},{inventoryName},{inventoryType},{destination},{currency},{validFrom},{validTo},{defaultMealPlan},{seasonName},{seasonStart},{seasonEnd},{isBlackout},,,,,,");
+                }
+            }
+            
+            // If rate card has no seasons, include a header row
+            if (!rc.Seasons.Any())
+            {
+                sb.AppendLine($"{rateCardName},{inventoryName},{inventoryType},{destination},{currency},{validFrom},{validTo},{defaultMealPlan},,,,,,,,,,");
+            }
+        }
+        
+        return sb.ToString();
+    }
+
+    private static string EscapeCsv(string? value)
+    {
+        if (string.IsNullOrEmpty(value))
+            return "";
+        
+        // If value contains comma, quote, or newline, wrap in quotes and escape internal quotes
+        if (value.Contains(',') || value.Contains('"') || value.Contains('\n') || value.Contains('\r'))
+        {
+            return $"\"{value.Replace("\"", "\"\"")}\"";
+        }
+        return value;
+    }
+
+    #endregion
+
+    #region CSV Import Operations
+
+    /// <summary>
+    /// Validates CSV content for importing rates into an existing rate card.
+    /// CSV format is designed for updating rates, not creating new rate cards.
+    /// </summary>
+    public async Task<ImportPreviewDto> ValidateCsvImportAsync(string csvContent, int rateCardId)
+    {
+        var preview = new ImportPreviewDto { IsValid = true };
+        
+        var rateCard = await _db.RateCards
+            .Include(r => r.Seasons)
+                .ThenInclude(s => s.Rates)
+            .FirstOrDefaultAsync(r => r.Id == rateCardId);
+        
+        if (rateCard == null)
+        {
+            preview.IsValid = false;
+            preview.ErrorMessage = "Rate card not found";
+            return preview;
+        }
+        
+        var lines = csvContent.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+        if (lines.Length < 2)
+        {
+            preview.IsValid = false;
+            preview.ErrorMessage = "CSV file must contain a header row and at least one data row";
+            return preview;
+        }
+        
+        var header = ParseCsvLine(lines[0]);
+        var expectedHeaders = new[] { "SeasonName", "RoomType/Category", "WeekdayRate" };
+        
+        // Check for required columns
+        var missingHeaders = expectedHeaders.Where(h => !header.Any(col => 
+            col.Equals(h, StringComparison.OrdinalIgnoreCase) || 
+            col.Replace(" ", "").Equals(h.Replace("/", ""), StringComparison.OrdinalIgnoreCase))).ToList();
+        
+        if (missingHeaders.Any())
+        {
+            preview.Warnings.Add($"CSV should contain columns: {string.Join(", ", expectedHeaders)}");
+        }
+        
+        // Find column indices
+        var seasonNameIdx = FindColumnIndex(header, "SeasonName", "Season Name", "Season");
+        var roomTypeIdx = FindColumnIndex(header, "RoomType/Category", "RoomType", "Room Type", "Category");
+        var weekdayRateIdx = FindColumnIndex(header, "WeekdayRate", "Weekday Rate", "Rate");
+        var weekendRateIdx = FindColumnIndex(header, "WeekendRate", "Weekend Rate");
+        var isIncludedIdx = FindColumnIndex(header, "IsIncluded", "Is Included", "Included");
+        
+        if (seasonNameIdx < 0 || roomTypeIdx < 0 || weekdayRateIdx < 0)
+        {
+            preview.IsValid = false;
+            preview.ErrorMessage = "CSV must contain SeasonName, RoomType/Category, and WeekdayRate columns";
+            return preview;
+        }
+        
+        var ratesFound = 0;
+        var ratesNew = 0;
+        
+        for (var i = 1; i < lines.Length; i++)
+        {
+            var cols = ParseCsvLine(lines[i]);
+            if (cols.Length <= Math.Max(seasonNameIdx, Math.Max(roomTypeIdx, weekdayRateIdx)))
+            {
+                preview.Warnings.Add($"Row {i + 1}: Not enough columns");
+                continue;
+            }
+            
+            var seasonName = cols[seasonNameIdx];
+            var roomTypeOrCat = cols[roomTypeIdx];
+            
+            if (string.IsNullOrWhiteSpace(seasonName) || string.IsNullOrWhiteSpace(roomTypeOrCat))
+                continue;
+            
+            // Check if season exists
+            var season = rateCard.Seasons.FirstOrDefault(s => 
+                s.Name.Equals(seasonName, StringComparison.OrdinalIgnoreCase));
+            
+            if (season == null)
+            {
+                preview.Warnings.Add($"Row {i + 1}: Season '{seasonName}' not found in rate card");
+                ratesNew++;
+            }
+            else
+            {
+                ratesFound++;
+            }
+        }
+        
+        preview.Items.Add(new ImportPreviewItemDto
+        {
+            RateCardName = rateCard.Name,
+            InventoryItemName = "Rate updates from CSV",
+            SeasonCount = ratesFound + ratesNew
+        });
+        
+        if (ratesNew > 0)
+        {
+            preview.Warnings.Add($"{ratesNew} rate(s) reference seasons that don't exist and will be skipped");
+        }
+        
+        return preview;
+    }
+
+    /// <summary>
+    /// Imports rates from CSV into an existing rate card.
+    /// Updates existing rates or creates new ones for matching seasons.
+    /// </summary>
+    public async Task<ImportResultDto> ExecuteCsvImportAsync(string csvContent, int rateCardId)
+    {
+        var result = new ImportResultDto { Success = true };
+        
+        var rateCard = await _db.RateCards
+            .Include(r => r.InventoryItem)
+            .Include(r => r.Seasons)
+                .ThenInclude(s => s.Rates)
+                    .ThenInclude(r => r.RoomType)
+            .Include(r => r.Seasons)
+                .ThenInclude(s => s.Rates)
+                    .ThenInclude(r => r.RateCategory)
+            .FirstOrDefaultAsync(r => r.Id == rateCardId);
+        
+        if (rateCard == null)
+        {
+            result.Success = false;
+            result.ErrorMessage = "Rate card not found";
+            return result;
+        }
+        
+        var isHotel = rateCard.InventoryItem?.Type == InventoryType.Hotel;
+        
+        var lines = csvContent.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+        if (lines.Length < 2)
+        {
+            result.Success = false;
+            result.ErrorMessage = "CSV file is empty or invalid";
+            return result;
+        }
+        
+        var header = ParseCsvLine(lines[0]);
+        
+        // Find column indices
+        var seasonNameIdx = FindColumnIndex(header, "SeasonName", "Season Name", "Season");
+        var roomTypeIdx = FindColumnIndex(header, "RoomType/Category", "RoomType", "Room Type", "Category");
+        var roomTypeCodeIdx = FindColumnIndex(header, "RoomTypeCode", "Room Type Code", "Code");
+        var weekdayRateIdx = FindColumnIndex(header, "WeekdayRate", "Weekday Rate", "Rate");
+        var weekendRateIdx = FindColumnIndex(header, "WeekendRate", "Weekend Rate");
+        var isIncludedIdx = FindColumnIndex(header, "IsIncluded", "Is Included", "Included");
+        
+        if (seasonNameIdx < 0 || weekdayRateIdx < 0)
+        {
+            result.Success = false;
+            result.ErrorMessage = "CSV must contain SeasonName and WeekdayRate columns";
+            return result;
+        }
+        
+        using var transaction = await _db.Database.BeginTransactionAsync();
+        
+        try
+        {
+            for (var i = 1; i < lines.Length; i++)
+            {
+                var cols = ParseCsvLine(lines[i]);
+                if (cols.Length <= Math.Max(seasonNameIdx, weekdayRateIdx))
+                    continue;
+                
+                var seasonName = cols[seasonNameIdx];
+                if (string.IsNullOrWhiteSpace(seasonName))
+                    continue;
+                
+                // Find matching season
+                var season = rateCard.Seasons.FirstOrDefault(s => 
+                    s.Name.Equals(seasonName, StringComparison.OrdinalIgnoreCase));
+                
+                if (season == null)
+                {
+                    result.SkippedCount++;
+                    result.Messages.Add($"Row {i + 1}: Season '{seasonName}' not found, skipped");
+                    continue;
+                }
+                
+                // Parse rate values
+                if (!decimal.TryParse(cols[weekdayRateIdx], out var weekdayRate))
+                {
+                    result.SkippedCount++;
+                    result.Messages.Add($"Row {i + 1}: Invalid weekday rate, skipped");
+                    continue;
+                }
+                
+                decimal? weekendRate = null;
+                if (weekendRateIdx >= 0 && cols.Length > weekendRateIdx && !string.IsNullOrWhiteSpace(cols[weekendRateIdx]))
+                {
+                    if (decimal.TryParse(cols[weekendRateIdx], out var wr))
+                        weekendRate = wr;
+                }
+                
+                var isIncluded = true;
+                if (isIncludedIdx >= 0 && cols.Length > isIncludedIdx)
+                {
+                    var incValue = cols[isIncludedIdx].Trim().ToLower();
+                    isIncluded = incValue != "no" && incValue != "false" && incValue != "0";
+                }
+                
+                // Find or create rate
+                RoomRate? rate = null;
+                var roomTypeOrCat = roomTypeIdx >= 0 && cols.Length > roomTypeIdx ? cols[roomTypeIdx] : "";
+                var roomTypeCode = roomTypeCodeIdx >= 0 && cols.Length > roomTypeCodeIdx ? cols[roomTypeCodeIdx] : "";
+                
+                if (isHotel)
+                {
+                    // Find room type by code or name
+                    RoomType? roomType = null;
+                    if (!string.IsNullOrWhiteSpace(roomTypeCode))
+                    {
+                        roomType = await _db.RoomTypes.FirstOrDefaultAsync(r => r.Code == roomTypeCode);
+                    }
+                    if (roomType == null && !string.IsNullOrWhiteSpace(roomTypeOrCat))
+                    {
+                        roomType = await _db.RoomTypes.FirstOrDefaultAsync(r => 
+                            r.Name.ToLower() == roomTypeOrCat.ToLower() || r.Code == roomTypeOrCat);
+                    }
+                    
+                    if (roomType != null)
+                    {
+                        rate = season.Rates.FirstOrDefault(r => r.RoomTypeId == roomType.Id);
+                        if (rate == null)
+                        {
+                            rate = new RoomRate
+                            {
+                                RateSeasonId = season.Id,
+                                RoomTypeId = roomType.Id
+                            };
+                            _db.RoomRates.Add(rate);
+                        }
+                    }
+                }
+                else
+                {
+                    // Find rate category
+                    RateCategory? category = null;
+                    if (!string.IsNullOrWhiteSpace(roomTypeCode))
+                    {
+                        category = await _db.RateCategories.FirstOrDefaultAsync(c => c.Code == roomTypeCode);
+                    }
+                    if (category == null && !string.IsNullOrWhiteSpace(roomTypeOrCat))
+                    {
+                        category = await _db.RateCategories.FirstOrDefaultAsync(c => 
+                            c.Name.ToLower() == roomTypeOrCat.ToLower() || c.Code == roomTypeOrCat);
+                    }
+                    
+                    if (category != null)
+                    {
+                        rate = season.Rates.FirstOrDefault(r => r.RateCategoryId == category.Id);
+                        if (rate == null)
+                        {
+                            rate = new RoomRate
+                            {
+                                RateSeasonId = season.Id,
+                                RateCategoryId = category.Id,
+                                RoomTypeId = 1 // Required field, will be ignored for non-hotels
+                            };
+                            _db.RoomRates.Add(rate);
+                        }
+                    }
+                }
+                
+                if (rate != null)
+                {
+                    rate.WeekdayRate = weekdayRate;
+                    rate.WeekendRate = weekendRate;
+                    rate.IsIncluded = isIncluded;
+                    result.ImportedCount++;
+                }
+                else
+                {
+                    result.SkippedCount++;
+                    result.Messages.Add($"Row {i + 1}: Could not match room type/category '{roomTypeOrCat}'");
+                }
+            }
+            
+            await _db.SaveChangesAsync();
+            await transaction.CommitAsync();
+            
+            result.Messages.Insert(0, $"Successfully updated {result.ImportedCount} rate(s)");
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync();
+            result.Success = false;
+            result.ErrorMessage = $"Import failed: {ex.Message}";
+        }
+        
+        return result;
+    }
+
+    private static string[] ParseCsvLine(string line)
+    {
+        var result = new List<string>();
+        var inQuotes = false;
+        var current = new System.Text.StringBuilder();
+        
+        for (var i = 0; i < line.Length; i++)
+        {
+            var c = line[i];
+            
+            if (c == '"')
+            {
+                if (inQuotes && i + 1 < line.Length && line[i + 1] == '"')
+                {
+                    // Escaped quote
+                    current.Append('"');
+                    i++;
+                }
+                else
+                {
+                    inQuotes = !inQuotes;
+                }
+            }
+            else if (c == ',' && !inQuotes)
+            {
+                result.Add(current.ToString().Trim());
+                current.Clear();
+            }
+            else
+            {
+                current.Append(c);
+            }
+        }
+        
+        result.Add(current.ToString().Trim());
+        return result.ToArray();
+    }
+
+    private static int FindColumnIndex(string[] header, params string[] possibleNames)
+    {
+        for (var i = 0; i < header.Length; i++)
+        {
+            var col = header[i].Trim();
+            if (possibleNames.Any(n => col.Equals(n, StringComparison.OrdinalIgnoreCase)))
+                return i;
+        }
+        return -1;
     }
 
     #endregion

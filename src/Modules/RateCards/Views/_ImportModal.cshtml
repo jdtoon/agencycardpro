@@ -1,10 +1,10 @@
 @* Import Rate Cards Modal *@
-<div class="modal-backdrop" onclick="closeModal()"></div>
-<div class="modal" style="max-width: 600px;">
-    <div class="modal-header">
-        <h3>📥 Import Rate Cards</h3>
-        <button type="button" class="modal-close" onclick="closeModal()">&times;</button>
-    </div>
+<div class="modal-overlay" style="display: flex;" id="import-modal">
+    <div class="modal" style="max-width: 600px;">
+        <div class="modal-header">
+            <h3>📥 Import Rate Cards</h3>
+            <button type="button" class="btn btn-outline" style="border:none;" onclick="document.getElementById('import-modal').remove()">&times;</button>
+        </div>
     
     <form hx-post="/RateCard/ImportPreview"
           hx-target="#import-preview-container"
@@ -49,12 +49,13 @@
         </div>
         
         <div class="modal-footer">
-            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+            <button type="button" class="btn btn-outline" onclick="document.getElementById('import-modal').remove()">Cancel</button>
             <button type="submit" class="btn btn-primary" id="preview-btn">
                 🔍 Preview Import
             </button>
         </div>
-    </form>
+        </form>
+    </div>
 </div>
 
 <style>

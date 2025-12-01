@@ -431,6 +431,132 @@ public class RateCardController : SwapController
         return File(System.Text.Encoding.UTF8.GetBytes(json), "application/json", fileName);
     }
     
+    // ===== CSV EXPORT =====
+    
+    [HttpGet]
+    public async Task<IActionResult> ExportCsv(int id)
+    {
+        var csv = await _exportService.ExportSingleToCsvAsync(id);
+        var rateCard = await _rateCardService.GetByIdAsync(id);
+        var fileName = $"ratecard-{SanitizeFileName(rateCard?.Name ?? "export")}-{DateTime.UtcNow:yyyyMMdd}.csv";
+        
+        return File(System.Text.Encoding.UTF8.GetBytes(csv), "text/csv", fileName);
+    }
+    
+    [HttpGet]
+    public async Task<IActionResult> ExportBulkCsv([FromQuery] string ids)
+    {
+        if (string.IsNullOrEmpty(ids))
+        {
+            return BadRequest("No rate cards selected");
+        }
+        
+        var idList = ids.Split(',')
+            .Select(s => int.TryParse(s, out var i) ? i : 0)
+            .Where(i => i > 0)
+            .ToList();
+        
+        if (!idList.Any())
+        {
+            return BadRequest("No valid rate card IDs");
+        }
+        
+        var csv = await _exportService.ExportBulkToCsvAsync(idList);
+        var fileName = $"ratecards-export-{DateTime.UtcNow:yyyyMMdd}.csv";
+        
+        return File(System.Text.Encoding.UTF8.GetBytes(csv), "text/csv", fileName);
+    }
+    
+    [HttpGet]
+    public async Task<IActionResult> ExportAllCsv()
+    {
+        var csv = await _exportService.ExportAllToCsvAsync();
+        var fileName = $"ratecards-all-{DateTime.UtcNow:yyyyMMdd}.csv";
+        
+        return File(System.Text.Encoding.UTF8.GetBytes(csv), "text/csv", fileName);
+    }
+    
+    // ===== CSV IMPORT =====
+    
+    [HttpGet]
+    public async Task<IActionResult> ImportCsvModal(int id)
+    {
+        var rateCard = await _rateCardService.GetByIdAsync(id);
+        if (rateCard == null)
+        {
+            return NotFound();
+        }
+        
+        ViewData["RateCardId"] = id;
+        ViewData["RateCardName"] = rateCard.Name;
+        return PartialView(RateCardViews.Partials.ImportCsvModal);
+    }
+    
+    [HttpPost]
+    public async Task<IActionResult> ImportCsvPreview(int rateCardId, IFormFile file)
+    {
+        if (file == null || file.Length == 0)
+        {
+            return SwapResponse().WithErrorToast("Please select a CSV file to import").Build();
+        }
+        
+        try
+        {
+            using var stream = file.OpenReadStream();
+            using var reader = new StreamReader(stream);
+            var csvContent = await reader.ReadToEndAsync();
+            
+            var preview = await _exportService.ValidateCsvImportAsync(csvContent, rateCardId);
+            
+            // Store the CSV content in TempData for the actual import
+            TempData["ImportCsvContent"] = csvContent;
+            TempData["ImportCsvRateCardId"] = rateCardId;
+            
+            return PartialView(RateCardViews.Partials.ImportCsvPreview, preview);
+        }
+        catch (Exception ex)
+        {
+            return SwapResponse().WithErrorToast($"Error reading file: {ex.Message}").Build();
+        }
+    }
+    
+    [HttpPost]
+    public async Task<IActionResult> ExecuteCsvImport()
+    {
+        var csvContent = TempData["ImportCsvContent"] as string;
+        var rateCardId = TempData["ImportCsvRateCardId"] as int? ?? 0;
+        
+        if (string.IsNullOrEmpty(csvContent) || rateCardId == 0)
+        {
+            return SwapResponse().WithErrorToast("Import session expired. Please upload the file again.").Build();
+        }
+        
+        try
+        {
+            var result = await _exportService.ExecuteCsvImportAsync(csvContent, rateCardId);
+            
+            if (!result.Success)
+            {
+                return SwapResponse().WithErrorToast(result.ErrorMessage ?? "Import failed").Build();
+            }
+            
+            var message = $"Updated {result.ImportedCount} rate(s)";
+            if (result.SkippedCount > 0)
+            {
+                message += $", skipped {result.SkippedCount}";
+            }
+            
+            return SwapResponse()
+                .WithTrigger(RateCardEvents.Ratecard.Rate.Changed)
+                .WithSuccessToast(message)
+                .Build();
+        }
+        catch (Exception ex)
+        {
+            return SwapResponse().WithErrorToast($"Import failed: {ex.Message}").Build();
+        }
+    }
+    
     // ===== IMPORT =====
     
     [HttpGet]

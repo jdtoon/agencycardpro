@@ -3,12 +3,12 @@
     var rateCardId = (int)ViewData["RateCardId"]!;
 }
 
-<div class="modal-backdrop" onclick="closeModal()"></div>
-<div class="modal" style="max-width: 450px;">
-    <div class="modal-header">
-        <h3>📅 Duplicate with Date Shift</h3>
-        <button type="button" class="modal-close" onclick="closeModal()">&times;</button>
-    </div>
+<div class="modal-overlay" style="display: flex;" id="duplicate-date-shift-modal">
+    <div class="modal" style="max-width: 450px;">
+        <div class="modal-header">
+            <h3>📅 Duplicate with Date Shift</h3>
+            <button type="button" class="btn btn-outline" style="border:none;" onclick="document.getElementById('duplicate-date-shift-modal').remove()">&times;</button>
+        </div>
     
     <form hx-post="/RateCard/DuplicateWithDateShift?id=@rateCardId"
           hx-swap="none">
@@ -67,12 +67,13 @@
         </div>
         
         <div class="modal-footer">
-            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+            <button type="button" class="btn btn-outline" onclick="document.getElementById('duplicate-date-shift-modal').remove()">Cancel</button>
             <button type="submit" class="btn btn-primary">
                 📅 Create Shifted Copy
             </button>
         </div>
-    </form>
+        </form>
+    </div>
 </div>
 
 <style>

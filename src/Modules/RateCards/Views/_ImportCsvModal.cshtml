@@ -1,0 +1,225 @@
+@* Import Rates from CSV Modal *@
+@{
+    var rateCardId = ViewData["RateCardId"] as int? ?? 0;
+    var rateCardName = ViewData["RateCardName"] as string ?? "Rate Card";
+}
+
+<div class="modal-overlay" style="display: flex;" id="import-csv-modal">
+    <div class="modal" style="max-width: 700px;">
+        <div class="modal-header">
+            <h3>📊 Import Rates from CSV</h3>
+            <button type="button" class="btn btn-outline" style="border:none;" onclick="document.getElementById('import-csv-modal').remove()">&times;</button>
+        </div>
+    
+    <form hx-post="/RateCard/ImportCsvPreview?rateCardId=@rateCardId"
+          hx-target="#csv-import-preview-container"
+          hx-swap="innerHTML"
+          hx-encoding="multipart/form-data">
+        <div class="modal-body">
+            <div class="info-callout" style="margin-bottom: 1rem;">
+                <strong>📋 Importing rates for:</strong> @rateCardName
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Select CSV File</label>
+                <div class="file-upload-zone" id="csv-file-drop-zone">
+                    <input type="file" 
+                           name="file" 
+                           id="csv-import-file" 
+                           accept=".csv"
+                           class="form-input"
+                           required
+                           onchange="handleCsvFileSelect(this)" />
+                    <div class="file-upload-hint">
+                        <span class="file-upload-icon">📊</span>
+                        <p>Choose a CSV file or drag and drop</p>
+                        <p class="text-muted">Excel-compatible CSV files</p>
+                    </div>
+                    <div id="csv-selected-file-info" style="display: none;">
+                        <span class="file-name"></span>
+                        <button type="button" class="btn btn-sm" onclick="clearCsvFileSelection()">✕</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-box" style="margin-top: 1rem;">
+                <p><strong>📋 CSV Format Requirements:</strong></p>
+                <table class="csv-format-table" style="width: 100%; font-size: 0.8rem; margin: 0.5rem 0;">
+                    <thead>
+                        <tr>
+                            <th>Column</th>
+                            <th>Required</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>SeasonName</code></td>
+                            <td>✅ Yes</td>
+                            <td>Must match existing season name</td>
+                        </tr>
+                        <tr>
+                            <td><code>RoomType/Category</code></td>
+                            <td>✅ Yes</td>
+                            <td>Room type or category name/code</td>
+                        </tr>
+                        <tr>
+                            <td><code>WeekdayRate</code></td>
+                            <td>✅ Yes</td>
+                            <td>Numeric rate value</td>
+                        </tr>
+                        <tr>
+                            <td><code>WeekendRate</code></td>
+                            <td>Optional</td>
+                            <td>Weekend rate if different</td>
+                        </tr>
+                        <tr>
+                            <td><code>IsIncluded</code></td>
+                            <td>Optional</td>
+                            <td>Yes/No - defaults to Yes</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="text-muted" style="margin-top: 0.5rem;">
+                    💡 Tip: Export this rate card first to get a template CSV file
+                </p>
+            </div>
+            
+            <div id="csv-import-preview-container" style="margin-top: 1rem;">
+                <!-- Preview will be loaded here -->
+            </div>
+        </div>
+        
+        <div class="modal-footer">
+            <a href="/RateCard/ExportCsv/@rateCardId" class="btn btn-outline" style="margin-right: auto;">
+                📥 Download Template
+            </a>
+            <button type="button" class="btn btn-outline" onclick="document.getElementById('import-csv-modal').remove()">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="csv-preview-btn">
+                🔍 Preview Import
+            </button>
+        </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .info-callout {
+        background: var(--primary-light);
+        border-left: 4px solid var(--primary);
+        padding: 0.75rem 1rem;
+        border-radius: 0 6px 6px 0;
+    }
+    
+    .file-upload-zone {
+        border: 2px dashed var(--border-color);
+        border-radius: 8px;
+        padding: 2rem;
+        text-align: center;
+        transition: all 0.2s ease;
+        position: relative;
+    }
+    
+    .file-upload-zone:hover,
+    .file-upload-zone.dragover {
+        border-color: var(--primary);
+        background: var(--primary-light);
+    }
+    
+    .file-upload-zone input[type="file"] {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+    }
+    
+    .file-upload-icon {
+        font-size: 2.5rem;
+        display: block;
+        margin-bottom: 0.5rem;
+    }
+    
+    .file-upload-hint p {
+        margin: 0.25rem 0;
+    }
+    
+    #csv-selected-file-info {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+    
+    .info-box {
+        background: var(--bg-light);
+        border-radius: 6px;
+        padding: 1rem;
+        font-size: 0.875rem;
+    }
+    
+    .csv-format-table {
+        border-collapse: collapse;
+    }
+    
+    .csv-format-table th,
+    .csv-format-table td {
+        padding: 0.35rem 0.5rem;
+        text-align: left;
+        border-bottom: 1px solid var(--border-color);
+    }
+    
+    .csv-format-table th {
+        background: var(--bg-dark);
+        font-weight: 600;
+    }
+    
+    .csv-format-table code {
+        background: var(--bg-dark);
+        padding: 0.15rem 0.35rem;
+        border-radius: 3px;
+        font-size: 0.75rem;
+    }
+</style>
+
+<script>
+    function handleCsvFileSelect(input) {
+        const fileInfo = document.getElementById('csv-selected-file-info');
+        const hint = document.querySelector('#csv-file-drop-zone .file-upload-hint');
+        
+        if (input.files && input.files[0]) {
+            fileInfo.querySelector('.file-name').textContent = input.files[0].name;
+            fileInfo.style.display = 'flex';
+            hint.style.display = 'none';
+        }
+    }
+    
+    function clearCsvFileSelection() {
+        const input = document.getElementById('csv-import-file');
+        const fileInfo = document.getElementById('csv-selected-file-info');
+        const hint = document.querySelector('#csv-file-drop-zone .file-upload-hint');
+        
+        input.value = '';
+        fileInfo.style.display = 'none';
+        hint.style.display = 'block';
+    }
+    
+    // Drag and drop support
+    const csvDropZone = document.getElementById('csv-file-drop-zone');
+    
+    ['dragenter', 'dragover'].forEach(eventName => {
+        csvDropZone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            csvDropZone.classList.add('dragover');
+        });
+    });
+    
+    ['dragleave', 'drop'].forEach(eventName => {
+        csvDropZone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            csvDropZone.classList.remove('dragover');
+        });
+    });
+</script>

@@ -1,0 +1,114 @@
+@model ImportPreviewDto
+
+@* CSV Import Preview *@
+@if (!Model.IsValid)
+{
+    <div class="alert alert-danger">
+        <strong>❌ Validation Error:</strong> @Model.ErrorMessage
+    </div>
+}
+else
+{
+    <div class="import-preview">
+        <div class="preview-header">
+            <h4>📋 Import Preview</h4>
+        </div>
+        
+        <div class="preview-summary">
+            <div class="summary-stat">
+                <span class="stat-value">@Model.Items.Sum(x => x.SeasonCount)</span>
+                <span class="stat-label">Rate(s) to Update</span>
+            </div>
+        </div>
+        
+        @if (Model.Warnings.Any())
+        {
+            <div class="warnings-section">
+                <h5>⚠️ Warnings</h5>
+                <ul class="warning-list">
+                    @foreach (var warning in Model.Warnings)
+                    {
+                        <li>@warning</li>
+                    }
+                </ul>
+            </div>
+        }
+        
+        <div class="import-actions" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+            <button type="button" 
+                    class="btn btn-primary"
+                    hx-post="/RateCard/ExecuteCsvImport"
+                    hx-swap="none">
+                ✅ Confirm Import
+            </button>
+        </div>
+    </div>
+}
+
+<style>
+    .import-preview {
+        background: var(--bg-light);
+        border-radius: 8px;
+        padding: 1rem;
+    }
+    
+    .preview-header h4 {
+        margin: 0 0 1rem 0;
+        font-size: 1rem;
+    }
+    
+    .preview-summary {
+        display: flex;
+        gap: 1.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .summary-stat {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 1rem 1.5rem;
+        background: white;
+        border-radius: 6px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    .stat-value {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--primary);
+    }
+    
+    .stat-label {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+    }
+    
+    .warnings-section {
+        background: #fff3cd;
+        border-radius: 6px;
+        padding: 0.75rem 1rem;
+        margin-top: 1rem;
+    }
+    
+    .warnings-section h5 {
+        margin: 0 0 0.5rem 0;
+        font-size: 0.9rem;
+    }
+    
+    .warning-list {
+        margin: 0;
+        padding-left: 1.25rem;
+        font-size: 0.85rem;
+    }
+    
+    .warning-list li {
+        margin-bottom: 0.25rem;
+    }
+    
+    .import-actions {
+        display: flex;
+        justify-content: flex-end;
+    }
+</style>

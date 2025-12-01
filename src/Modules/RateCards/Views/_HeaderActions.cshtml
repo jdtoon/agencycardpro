@@ -51,22 +51,54 @@
             </button>
         </div>
     </div>
-    <a href="/RateCard/Export/@Model.Id" class="btn btn-outline" title="Export to JSON">
-        📤 Export
-    </a>
+    <div class="dropdown" style="display: inline-block; position: relative;">
+        <button class="btn btn-outline" onclick="toggleExportDropdown(event)">
+            📤 Export ▾
+        </button>
+        <div id="export-dropdown" class="dropdown-menu" style="display: none; position: absolute; right: 0; top: 100%; background: white; border: 1px solid var(--border-color); border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); min-width: 180px; z-index: 100;">
+            <a href="/RateCard/ExportCsv/@Model.Id" class="dropdown-item"
+               style="display: block; padding: 0.75rem 1rem; text-decoration: none; color: inherit;">
+                📊 Export to CSV
+            </a>
+            <a href="/RateCard/Export/@Model.Id" class="dropdown-item"
+               style="display: block; padding: 0.75rem 1rem; text-decoration: none; color: inherit;">
+                📁 Export to JSON
+            </a>
+            <hr style="margin: 0.25rem 0; border-color: var(--border-color);">
+            <button class="dropdown-item"
+                    style="display: block; width: 100%; text-align: left; padding: 0.75rem 1rem; border: none; background: none; cursor: pointer;"
+                    hx-get="/RateCard/ImportCsvModal/@Model.Id"
+                    hx-target="#@RateCardElements.ModalContainer"
+                    hx-swap="innerHTML">
+                📥 Import Rates from CSV
+            </button>
+        </div>
+    </div>
 </div>
 
 <script>
     function toggleDuplicateDropdown(e) {
         e.stopPropagation();
         const dropdown = document.getElementById('duplicate-dropdown');
+        const exportDropdown = document.getElementById('export-dropdown');
+        exportDropdown.style.display = 'none';
+        dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+    }
+    
+    function toggleExportDropdown(e) {
+        e.stopPropagation();
+        const dropdown = document.getElementById('export-dropdown');
+        const duplicateDropdown = document.getElementById('duplicate-dropdown');
+        duplicateDropdown.style.display = 'none';
         dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
     }
     
     document.addEventListener('click', function(e) {
-        const dropdown = document.getElementById('duplicate-dropdown');
-        if (dropdown && !e.target.closest('.dropdown')) {
-            dropdown.style.display = 'none';
+        const duplicateDropdown = document.getElementById('duplicate-dropdown');
+        const exportDropdown = document.getElementById('export-dropdown');
+        if (!e.target.closest('.dropdown')) {
+            if (duplicateDropdown) duplicateDropdown.style.display = 'none';
+            if (exportDropdown) exportDropdown.style.display = 'none';
         }
     });
 </script>

@@ -6,11 +6,14 @@
 // ===== AGENCY SETTINGS =====
 
 // Reload theme CSS when agency settings are saved (no page reload!)
-document.body.addEventListener('agency-updated', function() {
+// Event name uses dot notation: "agency.updated" from BrandingEvents
+document.body.addEventListener('agency.updated', function() {
+    console.log('agency.updated event received - reloading theme CSS');
     var themeLink = document.querySelector('link[href*="/branding/theme.css"]');
     if (themeLink) {
         var href = themeLink.href.split('?')[0];
         themeLink.href = href + '?v=' + Date.now();
+        console.log('Theme CSS reloaded:', themeLink.href);
     }
 });
 

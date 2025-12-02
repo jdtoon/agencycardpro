@@ -1,101 +1,58 @@
 @model AgencyCardPro.Modules.Branding.Entities.AgencySettings
 
-<div class="agency-settings-form">
-    <form hx-post="@Url.Action("SaveAgencySettings", "Branding")"
-          hx-swap="none"
-          hx-indicator=".save-indicator">
-        
-        <input type="hidden" name="Id" value="@Model.Id" />
-        
+<div class="settings-container">
+    <!-- Left Column -->
+    <div class="settings-column">
         <!-- Company Information -->
-        <div class="card">
-            <div class="card-header">
-                <h3 class="card-title">🏢 Company Information</h3>
-            </div>
-            <div class="card-body">
+        <details class="settings-section" open>
+            <summary class="settings-section-header">
+                <span class="settings-section-icon">🏢</span>
+                <span class="settings-section-title">Company Information</span>
+            </summary>
+            <form class="settings-section-body" 
+                  hx-post="@Url.Action("SaveCompanyInfo", "Branding")"
+                  hx-swap="none">
                 <div class="form-grid">
                     <div class="form-group">
                         <label class="form-label">Agency Name *</label>
-                        <input type="text" name="AgencyName" class="form-input" 
+                        <input type="text" name="agencyName" class="form-input" 
                                value="@Model.AgencyName" required 
                                placeholder="Your Travel Agency Name" />
                     </div>
                     
                     <div class="form-group">
                         <label class="form-label">Logo URL</label>
-                        <input type="url" name="LogoUrl" class="form-input" 
+                        <input type="url" name="logoUrl" class="form-input" 
                                value="@Model.LogoUrl" 
                                placeholder="https://example.com/logo.png" />
-                        <small class="form-hint">Direct URL to your logo image (PNG, JPG, or SVG)</small>
+                        <small class="form-hint">Direct URL to your logo (PNG, JPG, SVG)</small>
                     </div>
                     
                     <div class="form-group form-group-full">
                         <label class="form-label">Address</label>
-                        <textarea name="Address" class="form-input" rows="2" 
+                        <textarea name="address" class="form-input" rows="2" 
                                   placeholder="123 Travel Street, City, Country">@Model.Address</textarea>
                     </div>
                     
                     <div class="form-group">
                         <label class="form-label">Phone</label>
-                        <input type="tel" name="Phone" class="form-input" 
+                        <input type="tel" name="phone" class="form-input" 
                                value="@Model.Phone" 
                                placeholder="+1 234 567 8900" />
                     </div>
                     
                     <div class="form-group">
                         <label class="form-label">Email</label>
-                        <input type="email" name="Email" class="form-input" 
+                        <input type="email" name="email" class="form-input" 
                                value="@Model.Email" 
                                placeholder="info@youragency.com" />
                     </div>
                     
                     <div class="form-group">
                         <label class="form-label">Website</label>
-                        <input type="url" name="Website" class="form-input" 
+                        <input type="url" name="website" class="form-input" 
                                value="@Model.Website" 
                                placeholder="https://www.youragency.com" />
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Branding -->
-        <div class="card">
-            <div class="card-header">
-                <h3 class="card-title">🎨 Branding</h3>
-            </div>
-            <div class="card-body">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label class="form-label">Primary Color</label>
-                        <div class="color-input-group">
-                            <input type="color" name="PrimaryColor" class="form-input-color" 
-                                   value="@Model.PrimaryColor" 
-                                   id="primary-color-picker"
-                                   oninput="document.getElementById('primary-color-text').value = this.value" />
-                            <input type="text" id="primary-color-text" class="form-input" 
-                                   value="@Model.PrimaryColor" 
-                                   pattern="^#[0-9A-Fa-f]{6}$"
-                                   oninput="document.getElementById('primary-color-picker').value = this.value"
-                                   placeholder="#10B981" />
-                        </div>
-                        <small class="form-hint">Used for headers, buttons, and accents</small>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label class="form-label">Secondary Color</label>
-                        <div class="color-input-group">
-                            <input type="color" name="SecondaryColor" class="form-input-color" 
-                                   value="@Model.SecondaryColor" 
-                                   id="secondary-color-picker"
-                                   oninput="document.getElementById('secondary-color-text').value = this.value" />
-                            <input type="text" id="secondary-color-text" class="form-input" 
-                                   value="@Model.SecondaryColor" 
-                                   pattern="^#[0-9A-Fa-f]{6}$"
-                                   oninput="document.getElementById('secondary-color-picker').value = this.value"
-                                   placeholder="#064E3B" />
-                        </div>
-                        <small class="form-hint">Used for sidebar background</small>
                     </div>
                 </div>
                 
@@ -108,191 +65,396 @@
                         </div>
                     </div>
                 }
-            </div>
-        </div>
-        
-        <!-- PDF Defaults -->
-        <div class="card">
-            <div class="card-header">
-                <h3 class="card-title">📄 PDF Template Settings</h3>
-            </div>
-            <div class="card-body">
+                
+                <div class="settings-section-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <span class="htmx-indicator">Saving...</span>
+                        <span class="btn-text">💾 Save Company Info</span>
+                    </button>
+                </div>
+            </form>
+        </details>
+
+        <!-- Branding Colors -->
+        <details class="settings-section" open>
+            <summary class="settings-section-header">
+                <span class="settings-section-icon">🎨</span>
+                <span class="settings-section-title">Branding Colors</span>
+            </summary>
+            <form class="settings-section-body" 
+                  hx-post="@Url.Action("SaveBrandingColors", "Branding")"
+                  hx-swap="none">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Primary Color</label>
+                        <div class="color-input-group">
+                            <input type="color" name="primaryColor" class="form-input-color" 
+                                   value="@Model.PrimaryColor" 
+                                   id="primary-color-picker"
+                                   oninput="document.getElementById('primary-color-text').value = this.value" />
+                            <input type="text" id="primary-color-text" class="form-input" 
+                                   value="@Model.PrimaryColor" 
+                                   pattern="^#[0-9A-Fa-f]{6}$"
+                                   oninput="document.getElementById('primary-color-picker').value = this.value"
+                                   placeholder="#10B981" />
+                        </div>
+                        <small class="form-hint">Headers, buttons, and accents</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Secondary Color</label>
+                        <div class="color-input-group">
+                            <input type="color" name="secondaryColor" class="form-input-color" 
+                                   value="@Model.SecondaryColor" 
+                                   id="secondary-color-picker"
+                                   oninput="document.getElementById('secondary-color-text').value = this.value" />
+                            <input type="text" id="secondary-color-text" class="form-input" 
+                                   value="@Model.SecondaryColor" 
+                                   pattern="^#[0-9A-Fa-f]{6}$"
+                                   oninput="document.getElementById('secondary-color-picker').value = this.value"
+                                   placeholder="#064E3B" />
+                        </div>
+                        <small class="form-hint">Sidebar background</small>
+                    </div>
+                </div>
+                
+                <div class="color-preview-strip">
+                    <div class="color-swatch color-swatch-primary" id="preview-primary" style="background: @Model.PrimaryColor;">Primary</div>
+                    <div class="color-swatch color-swatch-secondary" id="preview-secondary" style="background: @Model.SecondaryColor;">Secondary</div>
+                </div>
+                
+                <div class="settings-section-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <span class="htmx-indicator">Saving...</span>
+                        <span class="btn-text">💾 Save Colors</span>
+                    </button>
+                </div>
+            </form>
+        </details>
+
+        <!-- PDF Template Settings -->
+        <details class="settings-section" open>
+            <summary class="settings-section-header">
+                <span class="settings-section-icon">📄</span>
+                <span class="settings-section-title">PDF Template Settings</span>
+            </summary>
+            <form class="settings-section-body" 
+                  hx-post="@Url.Action("SavePdfSettings", "Branding")"
+                  hx-swap="none">
                 <div class="form-grid">
                     <div class="form-group">
                         <label class="form-label">Default Template</label>
-                        <select name="DefaultPdfTemplate" class="form-input">
+                        <select name="defaultPdfTemplate" class="form-input">
                             @{ var templates = new[] { ("grid", "📊 Grid Layout"), ("list", "📋 List Layout"), ("compact", "📝 Compact Layout"), ("modern", "✨ Modern Layout"), ("elegant", "🎨 Elegant Layout") }; }
                             @foreach (var t in templates)
                             {
                                 <option value="@t.Item1" selected="@(Model.DefaultPdfTemplate == t.Item1)">@t.Item2</option>
                             }
                         </select>
-                        <small class="form-hint">Default layout used when generating PDF quotes</small>
                     </div>
                     
                     <div class="form-group">
                         <label class="form-label">PDF Font</label>
-                        <select name="PdfFontFamily" class="form-input">
-                            @{ var fonts = new[] { ("default", "System Default"), ("arial", "Arial"), ("georgia", "Georgia (Serif)"), ("helvetica", "Helvetica"), ("times", "Times New Roman (Serif)") }; }
+                        <select name="pdfFontFamily" class="form-input">
+                            @{ var fonts = new[] { ("default", "System Default"), ("arial", "Arial"), ("georgia", "Georgia (Serif)"), ("helvetica", "Helvetica"), ("times", "Times New Roman") }; }
                             @foreach (var f in fonts)
                             {
                                 <option value="@f.Item1" selected="@(Model.PdfFontFamily == f.Item1)">@f.Item2</option>
                             }
                         </select>
-                        <small class="form-hint">Font used in PDF documents</small>
                     </div>
                 </div>
                 
-                <div class="form-grid" style="margin-top: 1rem;">
-                    <div class="form-group">
-                        <label class="form-label">Show Options</label>
-                        <div class="checkbox-group">
-                            <label class="checkbox-option">
-                                <input type="checkbox" name="PdfShowLogo" value="true" @(Model.PdfShowLogo ? "checked" : "") />
-                                <span>🖼️ Show Agency Logo</span>
-                            </label>
-                            <label class="checkbox-option">
-                                <input type="checkbox" name="PdfShowImages" value="true" @(Model.PdfShowImages ? "checked" : "") />
-                                <span>📷 Show Hotel Images</span>
-                            </label>
-                            <label class="checkbox-option">
-                                <input type="checkbox" name="PdfShowMealPlan" value="true" @(Model.PdfShowMealPlan ? "checked" : "") />
-                                <span>🍽️ Show Meal Plans</span>
-                            </label>
-                            <label class="checkbox-option">
-                                <input type="checkbox" name="PdfShowFooter" value="true" @(Model.PdfShowFooter ? "checked" : "") />
-                                <span>📝 Show Footer Text</span>
-                            </label>
-                        </div>
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label class="form-label">Display Options</label>
+                    <div class="checkbox-grid">
+                        <label class="checkbox-option">
+                            <input type="checkbox" name="pdfShowLogo" value="true" @(Model.PdfShowLogo ? "checked" : "") />
+                            <span>🖼️ Show Logo</span>
+                        </label>
+                        <label class="checkbox-option">
+                            <input type="checkbox" name="pdfShowImages" value="true" @(Model.PdfShowImages ? "checked" : "") />
+                            <span>📷 Show Images</span>
+                        </label>
+                        <label class="checkbox-option">
+                            <input type="checkbox" name="pdfShowMealPlan" value="true" @(Model.PdfShowMealPlan ? "checked" : "") />
+                            <span>🍽️ Meal Plans</span>
+                        </label>
+                        <label class="checkbox-option">
+                            <input type="checkbox" name="pdfShowFooter" value="true" @(Model.PdfShowFooter ? "checked" : "") />
+                            <span>📝 Footer</span>
+                        </label>
                     </div>
                 </div>
                 
                 <div class="form-group" style="margin-top: 1rem;">
                     <label class="form-label">Footer Text</label>
-                    <textarea name="PdfFooterText" class="form-input" rows="3" 
-                              placeholder="Terms & Conditions Apply. Rates are subject to availability.">@Model.PdfFooterText</textarea>
-                    <small class="form-hint">This text appears at the bottom of every PDF quote (when footer is enabled)</small>
+                    <textarea name="pdfFooterText" class="form-input" rows="2" 
+                              placeholder="Terms & Conditions Apply...">@Model.PdfFooterText</textarea>
                 </div>
-            </div>
-        </div>
-        
+                
+                <div class="settings-section-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <span class="htmx-indicator">Saving...</span>
+                        <span class="btn-text">💾 Save PDF Settings</span>
+                    </button>
+                </div>
+            </form>
+        </details>
+    </div>
+
+    <!-- Right Column -->
+    <div class="settings-column">
+        <!-- Quote Numbering -->
+        <details class="settings-section" open>
+            <summary class="settings-section-header">
+                <span class="settings-section-icon">🔢</span>
+                <span class="settings-section-title">Quote Numbering</span>
+            </summary>
+            <form class="settings-section-body" 
+                  hx-post="@Url.Action("SaveQuoteNumbering", "Branding")"
+                  hx-swap="none">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Quote Prefix</label>
+                        <input type="text" name="quotePrefix" class="form-input" 
+                               value="@Model.QuotePrefix" 
+                               placeholder="QT" 
+                               maxlength="10"
+                               id="quote-prefix-input" />
+                        <small class="form-hint">Short prefix (e.g., QT, INV, Q)</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Next Sequence</label>
+                        <input type="number" name="nextQuoteSequence" class="form-input" 
+                               value="@Model.NextQuoteSequence" 
+                               min="1"
+                               id="quote-seq-input" />
+                        <small class="form-hint">Auto-increments after each quote</small>
+                    </div>
+                </div>
+                
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label class="form-label">Number Format</label>
+                    <input type="text" name="quoteNumberFormat" class="form-input" 
+                           value="@Model.QuoteNumberFormat" 
+                           placeholder="{PREFIX}-{YEAR}-{SEQ:4}"
+                           id="quote-format-input" />
+                    <small class="form-hint">
+                        Tokens: <code>{PREFIX}</code> <code>{YEAR}</code> <code>{YEAR2}</code> <code>{MONTH}</code> <code>{SEQ:N}</code>
+                    </small>
+                </div>
+                
+                <div class="quote-preview-box" style="margin-top: 1rem;">
+                    <label class="form-label">Preview</label>
+                    <div id="quote-number-preview" class="quote-preview-value">
+                        @{
+                            var preview = Model.QuoteNumberFormat
+                                .Replace("{PREFIX}", Model.QuotePrefix)
+                                .Replace("{YEAR}", DateTime.Now.Year.ToString())
+                                .Replace("{YEAR2}", DateTime.Now.Year.ToString().Substring(2))
+                                .Replace("{MONTH}", DateTime.Now.Month.ToString("D2"));
+                            var seqMatch = System.Text.RegularExpressions.Regex.Match(preview, @"\{SEQ:(\d+)\}");
+                            if (seqMatch.Success)
+                            {
+                                var padding = int.Parse(seqMatch.Groups[1].Value);
+                                preview = System.Text.RegularExpressions.Regex.Replace(preview, @"\{SEQ:\d+\}", Model.NextQuoteSequence.ToString().PadLeft(padding, '0'));
+                            }
+                        }
+                        @preview
+                    </div>
+                </div>
+                
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label class="checkbox-option checkbox-option-standalone">
+                        <input type="checkbox" name="quoteResetSequenceYearly" value="true" @(Model.QuoteResetSequenceYearly ? "checked" : "") />
+                        <span>🔄 Reset sequence to 1 each year</span>
+                    </label>
+                </div>
+                
+                <div class="settings-section-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <span class="htmx-indicator">Saving...</span>
+                        <span class="btn-text">💾 Save Quote Numbering</span>
+                    </button>
+                </div>
+            </form>
+        </details>
+
         <!-- Rate Card Rules -->
-        <div class="card">
-            <div class="card-header">
-                <h3 class="card-title">📋 Rate Card Rules</h3>
-            </div>
-            <div class="card-body">
-                <div class="rules-section">
-                    <div class="rule-group">
-                        <label class="form-label">Activation Mode</label>
-                        <div class="radio-group">
-                            <label class="radio-option">
-                                <input type="radio" name="RateCardActivationMode" value="SingleActive" 
-                                       @(Model.RateCardActivationMode == RateCardActivationMode.SingleActive ? "checked" : "") />
-                                <span class="radio-label">
-                                    <strong>Single active per hotel</strong>
-                                    <small>Auto-archive previous rate card when activating a new one</small>
-                                </span>
-                            </label>
-                            <label class="radio-option">
-                                <input type="radio" name="RateCardActivationMode" value="MultipleActive"
-                                       @(Model.RateCardActivationMode == RateCardActivationMode.MultipleActive ? "checked" : "")
-                                       onchange="document.getElementById('overlap-section').style.display = this.checked ? 'block' : 'none'" />
-                                <span class="radio-label">
-                                    <strong>Multiple active per hotel</strong>
-                                    <small>Allow concurrent contracts (e.g., seasonal, different markets)</small>
-                                </span>
-                            </label>
-                        </div>
-                    </div>
-                    
-                    <div class="rule-group">
-                        <label class="form-label">Validity Dates</label>
-                        <div class="radio-group">
-                            <label class="radio-option">
-                                <input type="radio" name="RateCardRequireValidityDates" value="false"
-                                       @(!Model.RateCardRequireValidityDates ? "checked" : "") />
-                                <span class="radio-label">
-                                    <strong>Optional</strong>
-                                    <small>ValidFrom / ValidTo dates are not required</small>
-                                </span>
-                            </label>
-                            <label class="radio-option">
-                                <input type="radio" name="RateCardRequireValidityDates" value="true"
-                                       @(Model.RateCardRequireValidityDates ? "checked" : "") />
-                                <span class="radio-label">
-                                    <strong>Required before activation</strong>
-                                    <small>Rate cards must have validity dates set to be activated</small>
-                                </span>
-                            </label>
-                        </div>
-                    </div>
-                    
-                    <div class="rule-group" id="overlap-section" style="display: @(Model.RateCardActivationMode == RateCardActivationMode.MultipleActive ? "block" : "none");">
-                        <label class="form-label">Date Overlap Handling</label>
-                        <small class="form-hint" style="display: block; margin-bottom: 0.5rem;">When multiple rate cards are active for the same hotel</small>
-                        <div class="radio-group">
-                            <label class="radio-option">
-                                <input type="radio" name="RateCardOverlapHandling" value="Allow"
-                                       @(Model.RateCardOverlapHandling == DateOverlapHandling.Allow ? "checked" : "") />
-                                <span class="radio-label">
-                                    <strong>Allow overlapping dates</strong>
-                                    <small>No restriction on date ranges</small>
-                                </span>
-                            </label>
-                            <label class="radio-option">
-                                <input type="radio" name="RateCardOverlapHandling" value="Warn"
-                                       @(Model.RateCardOverlapHandling == DateOverlapHandling.Warn ? "checked" : "") />
-                                <span class="radio-label">
-                                    <strong>Warn but allow</strong>
-                                    <small>Show warning if dates overlap with another active rate card</small>
-                                </span>
-                            </label>
-                            <label class="radio-option">
-                                <input type="radio" name="RateCardOverlapHandling" value="Block"
-                                       @(Model.RateCardOverlapHandling == DateOverlapHandling.Block ? "checked" : "") />
-                                <span class="radio-label">
-                                    <strong>Block overlapping dates</strong>
-                                    <small>Prevent activation if dates overlap</small>
-                                </span>
-                            </label>
-                        </div>
-                    </div>
-                    
-                    <div class="rule-group">
-                        <label class="form-label">Expired Rate Cards</label>
-                        <div class="radio-group">
-                            <label class="radio-option">
-                                <input type="radio" name="RateCardAutoArchiveExpired" value="false"
-                                       @(!Model.RateCardAutoArchiveExpired ? "checked" : "") />
-                                <span class="radio-label">
-                                    <strong>Manual archiving</strong>
-                                    <small>Rate cards remain active after ValidTo date passes</small>
-                                </span>
-                            </label>
-                            <label class="radio-option">
-                                <input type="radio" name="RateCardAutoArchiveExpired" value="true"
-                                       @(Model.RateCardAutoArchiveExpired ? "checked" : "") />
-                                <span class="radio-label">
-                                    <strong>Auto-archive expired</strong>
-                                    <small>Automatically archive when ValidTo date passes</small>
-                                </span>
-                            </label>
-                        </div>
+        <details class="settings-section" open>
+            <summary class="settings-section-header">
+                <span class="settings-section-icon">📋</span>
+                <span class="settings-section-title">Rate Card Rules</span>
+            </summary>
+            <form class="settings-section-body" 
+                  hx-post="@Url.Action("SaveRateCardRules", "Branding")"
+                  hx-swap="none">
+                <div class="rule-group">
+                    <label class="form-label">Activation Mode</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="rateCardActivationMode" value="SingleActive" 
+                                   @(Model.RateCardActivationMode == RateCardActivationMode.SingleActive ? "checked" : "") />
+                            <span class="radio-label">
+                                <strong>Single active per hotel</strong>
+                                <small>Auto-archive previous when activating new</small>
+                            </span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="rateCardActivationMode" value="MultipleActive"
+                                   @(Model.RateCardActivationMode == RateCardActivationMode.MultipleActive ? "checked" : "")
+                                   onchange="document.getElementById('overlap-section').style.display = this.checked ? 'block' : 'none'" />
+                            <span class="radio-label">
+                                <strong>Multiple active per hotel</strong>
+                                <small>Allow concurrent contracts</small>
+                            </span>
+                        </label>
                     </div>
                 </div>
-            </div>
-        </div>
-        
-        <!-- Save Button -->
-        <div class="form-actions">
-            <button type="submit" class="btn btn-primary btn-lg">
-                <span class="save-indicator htmx-indicator">Saving...</span>
-                <span class="save-text">💾 Save Settings</span>
-            </button>
-        </div>
-    </form>
+                
+                <div class="rule-group">
+                    <label class="form-label">Validity Dates</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="rateCardRequireValidityDates" value="false"
+                                   @(!Model.RateCardRequireValidityDates ? "checked" : "") />
+                            <span class="radio-label">
+                                <strong>Optional</strong>
+                                <small>Dates not required</small>
+                            </span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="rateCardRequireValidityDates" value="true"
+                                   @(Model.RateCardRequireValidityDates ? "checked" : "") />
+                            <span class="radio-label">
+                                <strong>Required before activation</strong>
+                                <small>Must have dates to activate</small>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="rule-group" id="overlap-section" style="display: @(Model.RateCardActivationMode == RateCardActivationMode.MultipleActive ? "block" : "none");">
+                    <label class="form-label">Date Overlap Handling</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="rateCardOverlapHandling" value="Allow"
+                                   @(Model.RateCardOverlapHandling == DateOverlapHandling.Allow ? "checked" : "") />
+                            <span class="radio-label">
+                                <strong>Allow overlapping</strong>
+                            </span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="rateCardOverlapHandling" value="Warn"
+                                   @(Model.RateCardOverlapHandling == DateOverlapHandling.Warn ? "checked" : "") />
+                            <span class="radio-label">
+                                <strong>Warn but allow</strong>
+                            </span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="rateCardOverlapHandling" value="Block"
+                                   @(Model.RateCardOverlapHandling == DateOverlapHandling.Block ? "checked" : "") />
+                            <span class="radio-label">
+                                <strong>Block overlapping</strong>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="rule-group">
+                    <label class="form-label">Expired Rate Cards</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="rateCardAutoArchiveExpired" value="false"
+                                   @(!Model.RateCardAutoArchiveExpired ? "checked" : "") />
+                            <span class="radio-label">
+                                <strong>Manual archiving</strong>
+                                <small>Keep active after expiry</small>
+                            </span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="rateCardAutoArchiveExpired" value="true"
+                                   @(Model.RateCardAutoArchiveExpired ? "checked" : "") />
+                            <span class="radio-label">
+                                <strong>Auto-archive expired</strong>
+                                <small>Archive when date passes</small>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="settings-section-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <span class="htmx-indicator">Saving...</span>
+                        <span class="btn-text">💾 Save Rate Card Rules</span>
+                    </button>
+                </div>
+            </form>
+        </details>
+    </div>
 </div>
 
-<!-- External styles are in branding.css, loaded via bundle -->
-<!-- External JS is in branding.js, loaded via bundle -->
+<script>
+// Live preview for quote numbering
+(function() {
+    const prefixInput = document.getElementById('quote-prefix-input');
+    const formatInput = document.getElementById('quote-format-input');
+    const seqInput = document.getElementById('quote-seq-input');
+    const preview = document.getElementById('quote-number-preview');
+    
+    function updatePreview() {
+        const prefix = prefixInput?.value || 'QT';
+        const format = formatInput?.value || '{PREFIX}-{YEAR}-{SEQ:4}';
+        const seq = parseInt(seqInput?.value) || 1;
+        const year = new Date().getFullYear();
+        const year2 = year.toString().slice(-2);
+        const month = String(new Date().getMonth() + 1).padStart(2, '0');
+        
+        let result = format
+            .replace('{PREFIX}', prefix)
+            .replace('{YEAR}', year)
+            .replace('{YEAR2}', year2)
+            .replace('{MONTH}', month);
+        
+        // Handle {SEQ:N}
+        const seqMatch = result.match(/\{SEQ:(\d+)\}/);
+        if (seqMatch) {
+            const padding = parseInt(seqMatch[1]);
+            result = result.replace(/\{SEQ:\d+\}/, String(seq).padStart(padding, '0'));
+        }
+        
+        if (preview) preview.textContent = result;
+    }
+    
+    prefixInput?.addEventListener('input', updatePreview);
+    formatInput?.addEventListener('input', updatePreview);
+    seqInput?.addEventListener('input', updatePreview);
+})();
+
+// Live preview for colors
+(function() {
+    const primaryPicker = document.getElementById('primary-color-picker');
+    const primaryText = document.getElementById('primary-color-text');
+    const secondaryPicker = document.getElementById('secondary-color-picker');
+    const secondaryText = document.getElementById('secondary-color-text');
+    const primarySwatch = document.getElementById('preview-primary');
+    const secondarySwatch = document.getElementById('preview-secondary');
+    
+    function updatePrimaryPreview() {
+        const color = primaryPicker?.value || primaryText?.value;
+        if (primarySwatch && color) primarySwatch.style.background = color;
+    }
+    
+    function updateSecondaryPreview() {
+        const color = secondaryPicker?.value || secondaryText?.value;
+        if (secondarySwatch && color) secondarySwatch.style.background = color;
+    }
+    
+    primaryPicker?.addEventListener('input', updatePrimaryPreview);
+    primaryText?.addEventListener('input', updatePrimaryPreview);
+    secondaryPicker?.addEventListener('input', updateSecondaryPreview);
+    secondaryText?.addEventListener('input', updateSecondaryPreview);
+})();
+</script>

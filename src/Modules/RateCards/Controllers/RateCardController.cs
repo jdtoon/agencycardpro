@@ -6,6 +6,8 @@ using AgencyCardPro.Modules.RateCards.Views;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swap.Htmx;
+using System.Security.Claims;
+using System.Text.Json;
 
 namespace AgencyCardPro.Modules.RateCards.Controllers;
 
@@ -13,10 +15,12 @@ namespace AgencyCardPro.Modules.RateCards.Controllers;
 public class RateCardController : SwapController
 {
     private readonly IRateCardService _rateCardService;
+    private readonly IRateCardExportService _exportService;
 
-    public RateCardController(IRateCardService rateCardService)
+    public RateCardController(IRateCardService rateCardService, IRateCardExportService exportService)
     {
         _rateCardService = rateCardService;
+        _exportService = exportService;
     }
 
     // ===== LIST VIEW =====
@@ -337,6 +341,323 @@ public class RateCardController : SwapController
             .Build();
     }
 
+    // ===== DUPLICATE WITH DATE SHIFT =====
+    
+    [HttpGet]
+    public IActionResult DuplicateWithDateShiftModal(int id)
+    {
+        ViewData["RateCardId"] = id;
+        return PartialView(RateCardViews.Partials.DuplicateDateShiftModal);
+    }
+    
+    [HttpPost]
+    public async Task<IActionResult> DuplicateWithDateShift(int id, int monthsToShift)
+    {
+        var newRateCard = await _exportService.DuplicateWithDateShiftAsync(id, monthsToShift);
+
+        return SwapResponse()
+            .WithTrigger(RateCardEvents.Ratecard.Created)
+            .WithSuccessToast($"Rate card duplicated with dates shifted by {monthsToShift} months!")
+            .WithRedirect($"/RateCard/Edit/{newRateCard.Id}")
+            .Build();
+    }
+
+    // ===== EXPORT =====
+    
+    [HttpGet]
+    public async Task<IActionResult> Export(int id)
+    {
+        var userEmail = User.FindFirst(ClaimTypes.Email)?.Value ?? User.Identity?.Name;
+        var exportFile = await _exportService.ExportSingleAsync(id, userEmail);
+        
+        var json = JsonSerializer.Serialize(exportFile, new JsonSerializerOptions 
+        { 
+            WriteIndented = true,
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+        });
+        
+        var rateCard = await _rateCardService.GetByIdAsync(id);
+        var fileName = $"ratecard-{SanitizeFileName(rateCard?.Name ?? "export")}-{DateTime.UtcNow:yyyyMMdd}.json";
+        
+        return File(System.Text.Encoding.UTF8.GetBytes(json), "application/json", fileName);
+    }
+    
+    [HttpGet]
+    public async Task<IActionResult> ExportBulk([FromQuery] string ids)
+    {
+        if (string.IsNullOrEmpty(ids))
+        {
+            return BadRequest("No rate cards selected");
+        }
+        
+        var idList = ids.Split(',')
+            .Select(s => int.TryParse(s, out var i) ? i : 0)
+            .Where(i => i > 0)
+            .ToList();
+        
+        if (!idList.Any())
+        {
+            return BadRequest("No valid rate card IDs");
+        }
+        
+        var userEmail = User.FindFirst(ClaimTypes.Email)?.Value ?? User.Identity?.Name;
+        var exportFile = await _exportService.ExportBulkAsync(idList, userEmail);
+        
+        var json = JsonSerializer.Serialize(exportFile, new JsonSerializerOptions 
+        { 
+            WriteIndented = true,
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+        });
+        
+        var fileName = $"ratecards-export-{DateTime.UtcNow:yyyyMMdd}.json";
+        
+        return File(System.Text.Encoding.UTF8.GetBytes(json), "application/json", fileName);
+    }
+    
+    [HttpGet]
+    public async Task<IActionResult> ExportAll()
+    {
+        var userEmail = User.FindFirst(ClaimTypes.Email)?.Value ?? User.Identity?.Name;
+        var exportFile = await _exportService.ExportAllAsync(userEmail);
+        
+        var json = JsonSerializer.Serialize(exportFile, new JsonSerializerOptions 
+        { 
+            WriteIndented = true,
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+        });
+        
+        var fileName = $"ratecards-all-{DateTime.UtcNow:yyyyMMdd}.json";
+        
+        return File(System.Text.Encoding.UTF8.GetBytes(json), "application/json", fileName);
+    }
+    
+    // ===== CSV EXPORT =====
+    
+    [HttpGet]
+    public async Task<IActionResult> ExportCsv(int id)
+    {
+        var csv = await _exportService.ExportSingleToCsvAsync(id);
+        var rateCard = await _rateCardService.GetByIdAsync(id);
+        var fileName = $"ratecard-{SanitizeFileName(rateCard?.Name ?? "export")}-{DateTime.UtcNow:yyyyMMdd}.csv";
+        
+        return File(System.Text.Encoding.UTF8.GetBytes(csv), "text/csv", fileName);
+    }
+    
+    [HttpGet]
+    public async Task<IActionResult> ExportBulkCsv([FromQuery] string ids)
+    {
+        if (string.IsNullOrEmpty(ids))
+        {
+            return BadRequest("No rate cards selected");
+        }
+        
+        var idList = ids.Split(',')
+            .Select(s => int.TryParse(s, out var i) ? i : 0)
+            .Where(i => i > 0)
+            .ToList();
+        
+        if (!idList.Any())
+        {
+            return BadRequest("No valid rate card IDs");
+        }
+        
+        var csv = await _exportService.ExportBulkToCsvAsync(idList);
+        var fileName = $"ratecards-export-{DateTime.UtcNow:yyyyMMdd}.csv";
+        
+        return File(System.Text.Encoding.UTF8.GetBytes(csv), "text/csv", fileName);
+    }
+    
+    [HttpGet]
+    public async Task<IActionResult> ExportAllCsv()
+    {
+        var csv = await _exportService.ExportAllToCsvAsync();
+        var fileName = $"ratecards-all-{DateTime.UtcNow:yyyyMMdd}.csv";
+        
+        return File(System.Text.Encoding.UTF8.GetBytes(csv), "text/csv", fileName);
+    }
+    
+    // ===== CSV IMPORT =====
+    
+    [HttpGet]
+    public async Task<IActionResult> ImportCsvModal(int id)
+    {
+        var rateCard = await _rateCardService.GetByIdAsync(id);
+        if (rateCard == null)
+        {
+            return NotFound();
+        }
+        
+        ViewData["RateCardId"] = id;
+        ViewData["RateCardName"] = rateCard.Name;
+        return PartialView(RateCardViews.Partials.ImportCsvModal);
+    }
+    
+    [HttpPost]
+    public async Task<IActionResult> ImportCsvPreview(int rateCardId, IFormFile file)
+    {
+        if (file == null || file.Length == 0)
+        {
+            return SwapResponse().WithErrorToast("Please select a CSV file to import").Build();
+        }
+        
+        try
+        {
+            using var stream = file.OpenReadStream();
+            using var reader = new StreamReader(stream);
+            var csvContent = await reader.ReadToEndAsync();
+            
+            var preview = await _exportService.ValidateCsvImportAsync(csvContent, rateCardId);
+            
+            // Store the CSV content in TempData for the actual import
+            TempData["ImportCsvContent"] = csvContent;
+            TempData["ImportCsvRateCardId"] = rateCardId;
+            
+            return PartialView(RateCardViews.Partials.ImportCsvPreview, preview);
+        }
+        catch (Exception ex)
+        {
+            return SwapResponse().WithErrorToast($"Error reading file: {ex.Message}").Build();
+        }
+    }
+    
+    [HttpPost]
+    public async Task<IActionResult> ExecuteCsvImport()
+    {
+        var csvContent = TempData["ImportCsvContent"] as string;
+        var rateCardId = TempData["ImportCsvRateCardId"] as int? ?? 0;
+        
+        if (string.IsNullOrEmpty(csvContent) || rateCardId == 0)
+        {
+            return SwapResponse().WithErrorToast("Import session expired. Please upload the file again.").Build();
+        }
+        
+        try
+        {
+            var result = await _exportService.ExecuteCsvImportAsync(csvContent, rateCardId);
+            
+            if (!result.Success)
+            {
+                return SwapResponse().WithErrorToast(result.ErrorMessage ?? "Import failed").Build();
+            }
+            
+            var message = $"Updated {result.ImportedCount} rate(s)";
+            if (result.SkippedCount > 0)
+            {
+                message += $", skipped {result.SkippedCount}";
+            }
+            
+            return SwapResponse()
+                .WithTrigger(RateCardEvents.Ratecard.Rate.Changed)
+                .WithSuccessToast(message)
+                .Build();
+        }
+        catch (Exception ex)
+        {
+            return SwapResponse().WithErrorToast($"Import failed: {ex.Message}").Build();
+        }
+    }
+    
+    // ===== IMPORT =====
+    
+    [HttpGet]
+    public IActionResult ImportModal()
+    {
+        return PartialView(RateCardViews.Partials.ImportModal);
+    }
+    
+    [HttpPost]
+    public async Task<IActionResult> ImportPreview(IFormFile file)
+    {
+        if (file == null || file.Length == 0)
+        {
+            return SwapResponse().WithErrorToast("Please select a file to import").Build();
+        }
+        
+        try
+        {
+            using var stream = file.OpenReadStream();
+            using var reader = new StreamReader(stream);
+            var json = await reader.ReadToEndAsync();
+            
+            var exportFile = JsonSerializer.Deserialize<RateCardExportFile>(json, new JsonSerializerOptions 
+            { 
+                PropertyNameCaseInsensitive = true
+            });
+            
+            if (exportFile == null)
+            {
+                return SwapResponse().WithErrorToast("Invalid file format").Build();
+            }
+            
+            var preview = await _exportService.ValidateImportAsync(exportFile);
+            
+            // Store the file content in TempData for the actual import
+            TempData["ImportFileContent"] = json;
+            
+            return PartialView(RateCardViews.Partials.ImportPreview, preview);
+        }
+        catch (JsonException)
+        {
+            return SwapResponse().WithErrorToast("Invalid JSON format").Build();
+        }
+        catch (Exception ex)
+        {
+            return SwapResponse().WithErrorToast($"Error reading file: {ex.Message}").Build();
+        }
+    }
+    
+    [HttpPost]
+    public async Task<IActionResult> ExecuteImport([FromForm] string? duplicateActions)
+    {
+        var json = TempData["ImportFileContent"] as string;
+        if (string.IsNullOrEmpty(json))
+        {
+            return SwapResponse().WithErrorToast("Import session expired. Please upload the file again.").Build();
+        }
+        
+        try
+        {
+            var exportFile = JsonSerializer.Deserialize<RateCardExportFile>(json, new JsonSerializerOptions 
+            { 
+                PropertyNameCaseInsensitive = true
+            });
+            
+            if (exportFile == null)
+            {
+                return SwapResponse().WithErrorToast("Invalid file format").Build();
+            }
+            
+            // Parse duplicate actions
+            Dictionary<int, string>? actions = null;
+            if (!string.IsNullOrEmpty(duplicateActions))
+            {
+                actions = JsonSerializer.Deserialize<Dictionary<int, string>>(duplicateActions);
+            }
+            
+            var result = await _exportService.ExecuteImportAsync(exportFile, actions);
+            
+            if (!result.Success)
+            {
+                return SwapResponse().WithErrorToast(result.ErrorMessage ?? "Import failed").Build();
+            }
+            
+            var message = $"Imported {result.ImportedCount} rate card(s)";
+            if (result.SkippedCount > 0)
+            {
+                message += $", skipped {result.SkippedCount}";
+            }
+            
+            return SwapResponse()
+                .WithTrigger(RateCardEvents.Ratecard.Data.Changed)
+                .WithSuccessToast(message)
+                .Build();
+        }
+        catch (Exception ex)
+        {
+            return SwapResponse().WithErrorToast($"Import failed: {ex.Message}").Build();
+        }
+    }
+
     // ===== HELPERS =====
     
     private async Task LoadFormDropdowns()
@@ -344,5 +665,11 @@ public class RateCardController : SwapController
         ViewData["InventoryItems"] = await _rateCardService.GetInventoryItemsAsync();
         ViewData["MealPlans"] = await _rateCardService.GetActiveMealPlansAsync();
         ViewData["Currencies"] = await _rateCardService.GetActiveCurrenciesAsync();
+    }
+    
+    private static string SanitizeFileName(string name)
+    {
+        var invalid = System.IO.Path.GetInvalidFileNameChars();
+        return string.Join("", name.Where(c => !invalid.Contains(c))).Replace(" ", "-").ToLowerInvariant();
     }
 }

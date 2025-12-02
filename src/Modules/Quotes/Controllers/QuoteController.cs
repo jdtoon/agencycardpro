@@ -14,12 +14,18 @@ namespace AgencyCardPro.Modules.Quotes.Controllers;
 public class QuoteController : SwapController
 {
     private readonly IQuoteService _quoteService;
+    private readonly IQuoteNumberingService _numberingService;
     private readonly BrowserService _browserService;
     private readonly ViewRenderService _viewRenderService;
 
-    public QuoteController(IQuoteService quoteService, BrowserService browserService, ViewRenderService viewRenderService)
+    public QuoteController(
+        IQuoteService quoteService, 
+        IQuoteNumberingService numberingService,
+        BrowserService browserService, 
+        ViewRenderService viewRenderService)
     {
         _quoteService = quoteService;
+        _numberingService = numberingService;
         _browserService = browserService;
         _viewRenderService = viewRenderService;
     }
@@ -148,7 +154,7 @@ public class QuoteController : SwapController
         else
         {
             state = new QuoteBuilderState();
-            ViewData["ReferenceNumber"] = Quote.GenerateReference();
+            ViewData["ReferenceNumber"] = await _numberingService.PreviewNextReferenceAsync();
         }
         
         return SwapView(state);
@@ -230,13 +236,24 @@ public class QuoteController : SwapController
         }
 
         var config = state.ToConfigDto();
+        var isNewQuote = !quoteId.HasValue;
+        
+        // For new quotes, always generate a fresh reference number at save time
+        // The referenceNumber from the form is just a preview and may be stale
+        if (isNewQuote)
+        {
+            referenceNumber = await _numberingService.GenerateNextReferenceAsync();
+        }
+        
         var quote = await _quoteService.SaveQuoteAsync(config, quoteId, referenceNumber);
 
-        // Return success toast without redirect - state is preserved
-        return SwapResponse()
-            .WithTrigger(quoteId.HasValue ? QuoteEvents.Quote.Updated : QuoteEvents.Quote.Created)
-            .WithSuccessToast(quoteId.HasValue ? "Quote updated" : "Quote saved")
-            .Build();
+        // Return success toast and include quote ID for client-side state update
+        var response = SwapResponse()
+            .WithTrigger(isNewQuote ? QuoteEvents.Quote.Created : QuoteEvents.Quote.Updated, 
+                         new { quoteId = quote.Id, referenceNumber = quote.ReferenceNumber })
+            .WithSuccessToast(isNewQuote ? "Quote saved" : "Quote updated");
+        
+        return response.Build();
     }
 
     // ===== AUTO-SAVE DRAFT (Sprint 5) =====
@@ -256,6 +273,14 @@ public class QuoteController : SwapController
         try
         {
             var config = state.ToConfigDto();
+            
+            // For new quotes, always generate a fresh reference number at save time
+            // The referenceNumber from the form is just a preview and may be stale
+            if (!quoteId.HasValue)
+            {
+                referenceNumber = await _numberingService.GenerateNextReferenceAsync();
+            }
+            
             var quote = await _quoteService.SaveQuoteAsync(config, quoteId, referenceNumber);
             
             return Json(new { success = true, quoteId = quote.Id, referenceNumber = quote.ReferenceNumber });
@@ -322,7 +347,7 @@ public class QuoteController : SwapController
     {
         var config = state.ToConfigDto();
         var viewModel = await _quoteService.BuildPreviewViewModelAsync(config);
-        viewModel.ReferenceNumber = referenceNumber ?? Quote.GenerateReference();
+        viewModel.ReferenceNumber = referenceNumber ?? await _numberingService.PreviewNextReferenceAsync();
 
         var templateName = config.TemplateLayout switch
         {

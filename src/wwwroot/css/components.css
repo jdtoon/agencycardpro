@@ -518,11 +518,12 @@ details[open] summary .toggle-icon {
     transform: rotate(90deg);
 }
 
-details[open] summary span:last-child {
+/* Only rotate toggle-icon spans, not all spans */
+details[open] summary .toggle-arrow {
     transform: rotate(180deg);
 }
 
-details summary span:last-child {
+details summary .toggle-arrow {
     transition: transform 0.2s;
 }
 

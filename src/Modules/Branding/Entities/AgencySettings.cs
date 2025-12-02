@@ -38,9 +38,89 @@ public class AgencySettings
     public DateOverlapHandling RateCardOverlapHandling { get; set; } = DateOverlapHandling.Allow;
     public bool RateCardAutoArchiveExpired { get; set; } = false;
     
+    // Quote Numbering (Sprint 6)
+    public string QuotePrefix { get; set; } = "QT";
+    public string QuoteNumberFormat { get; set; } = "{PREFIX}-{YEAR}-{SEQ:4}";  // Supports: {PREFIX}, {YEAR}, {MONTH}, {SEQ:N} where N is zero-padding
+    public int NextQuoteSequence { get; set; } = 1;
+    public bool QuoteResetSequenceYearly { get; set; } = true;
+    public int? QuoteSequenceLastResetYear { get; set; }
+    
     // Timestamps
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    
+    /// <summary>
+    /// Generates the next quote reference number and increments the sequence.
+    /// Call SaveChanges() after this to persist the new sequence number.
+    /// </summary>
+    public string GenerateNextQuoteReference()
+    {
+        var now = DateTime.UtcNow;
+        var currentYear = now.Year;
+        
+        // Reset sequence yearly if enabled
+        if (QuoteResetSequenceYearly && QuoteSequenceLastResetYear != currentYear)
+        {
+            NextQuoteSequence = 1;
+            QuoteSequenceLastResetYear = currentYear;
+        }
+        
+        var sequence = NextQuoteSequence;
+        NextQuoteSequence++;
+        
+        // Parse format string and replace tokens
+        var result = QuoteNumberFormat
+            .Replace("{PREFIX}", QuotePrefix)
+            .Replace("{YEAR}", currentYear.ToString())
+            .Replace("{MONTH}", now.Month.ToString("D2"));
+        
+        // Handle {SEQ:N} pattern for zero-padded sequence
+        var seqPattern = System.Text.RegularExpressions.Regex.Match(result, @"\{SEQ:(\d+)\}");
+        if (seqPattern.Success)
+        {
+            var padding = int.Parse(seqPattern.Groups[1].Value);
+            result = result.Replace(seqPattern.Value, sequence.ToString($"D{padding}"));
+        }
+        else if (result.Contains("{SEQ}"))
+        {
+            result = result.Replace("{SEQ}", sequence.ToString());
+        }
+        
+        return result;
+    }
+    
+    /// <summary>
+    /// Previews what the next quote reference would look like without incrementing.
+    /// </summary>
+    public string PreviewNextQuoteReference()
+    {
+        var now = DateTime.UtcNow;
+        var currentYear = now.Year;
+        
+        var sequence = NextQuoteSequence;
+        if (QuoteResetSequenceYearly && QuoteSequenceLastResetYear != currentYear)
+        {
+            sequence = 1;
+        }
+        
+        var result = QuoteNumberFormat
+            .Replace("{PREFIX}", QuotePrefix)
+            .Replace("{YEAR}", currentYear.ToString())
+            .Replace("{MONTH}", now.Month.ToString("D2"));
+        
+        var seqPattern = System.Text.RegularExpressions.Regex.Match(result, @"\{SEQ:(\d+)\}");
+        if (seqPattern.Success)
+        {
+            var padding = int.Parse(seqPattern.Groups[1].Value);
+            result = result.Replace(seqPattern.Value, sequence.ToString($"D{padding}"));
+        }
+        else if (result.Contains("{SEQ}"))
+        {
+            result = result.Replace("{SEQ}", sequence.ToString());
+        }
+        
+        return result;
+    }
 }
 
 /// <summary>

@@ -281,7 +281,7 @@ public class QuoteService : IQuoteService
 
         return new QuotePdfViewModel
         {
-            ReferenceNumber = Quote.GenerateReference(),
+            ReferenceNumber = "PREVIEW", // Preview only, actual reference assigned on save
             ClientName = config.ClientName ?? "Valued Client",
             ClientEmail = config.ClientEmail,
             ClientPhone = config.ClientPhone,
@@ -327,12 +327,15 @@ public class QuoteService : IQuoteService
         }
         else
         {
-            // Create new quote
+            // Create new quote - referenceNumber should be provided by controller
+            // Fall back to legacy random generation if not (shouldn't happen)
+            #pragma warning disable CS0618
             quote = new Quote
             {
                 ReferenceNumber = referenceNumber ?? Quote.GenerateReference(),
                 ClientName = config.ClientName ?? "Client"
             };
+            #pragma warning restore CS0618
             _db.Quotes.Add(quote);
         }
 

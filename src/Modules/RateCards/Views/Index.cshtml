@@ -28,6 +28,26 @@
 <header>
     <h1 class="page-title">Rate Cards</h1>
     <div class="header-actions">
+        <button class="btn btn-outline" 
+                hx-get="/RateCard/ImportModal" 
+                hx-target="#@RateCardElements.ModalContainer" 
+                hx-swap="innerHTML"
+                title="Import from JSON">
+            📥 Import
+        </button>
+        <div class="dropdown" style="display: inline-block; position: relative;">
+            <button class="btn btn-outline" onclick="toggleExportDropdown()" title="Export Rate Cards">
+                📤 Export ▾
+            </button>
+            <div id="export-dropdown" class="dropdown-menu" style="display: none; position: absolute; right: 0; top: 100%; background: white; border: 1px solid var(--border-color); border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); min-width: 200px; z-index: 100;">
+                <a href="/RateCard/ExportAllCsv" class="dropdown-item" style="display: block; padding: 0.75rem 1rem; text-decoration: none; color: inherit;">
+                    📊 Export All to CSV
+                </a>
+                <a href="/RateCard/ExportAll" class="dropdown-item" style="display: block; padding: 0.75rem 1rem; text-decoration: none; color: inherit;">
+                    📁 Export All to JSON
+                </a>
+            </div>
+        </div>
         <button class="btn btn-primary" 
                 hx-get="/RateCard/Create" 
                 hx-target="#@RateCardElements.ModalContainer" 
@@ -121,4 +141,19 @@
         kvp => kvp.Key, 
         kvp => kvp.Value.Select(i => new { i.Id, i.Name }).ToList()
     )));
+    
+    // Export dropdown toggle
+    function toggleExportDropdown() {
+        const dropdown = document.getElementById('export-dropdown');
+        dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+    }
+    
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+        const dropdown = document.getElementById('export-dropdown');
+        const button = e.target.closest('.dropdown button');
+        if (!button && dropdown) {
+            dropdown.style.display = 'none';
+        }
+    });
 </script>

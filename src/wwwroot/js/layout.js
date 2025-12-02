@@ -35,8 +35,8 @@ window.addEventListener('resize', function() {
     if (window.innerWidth > 768) {
         const sidebar = document.getElementById('app-sidebar');
         const overlay = document.getElementById('sidebar-overlay');
-        sidebar.classList.remove('open');
-        overlay.classList.remove('open');
+        if (sidebar) sidebar.classList.remove('open');
+        if (overlay) overlay.classList.remove('open');
         document.body.style.overflow = '';
     }
 });

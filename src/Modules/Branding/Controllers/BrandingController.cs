@@ -40,6 +40,123 @@ public class BrandingController : SwapController
     }
     
     [HttpPost]
+    public async Task<IActionResult> SaveCompanyInfo(
+        string agencyName, string? logoUrl, string? address, 
+        string? phone, string? email, string? website)
+    {
+        if (string.IsNullOrWhiteSpace(agencyName))
+        {
+            return SwapResponse()
+                .WithErrorToast("Agency name is required")
+                .Build();
+        }
+        
+        var settings = await GetOrCreateSettings();
+        
+        settings.AgencyName = agencyName;
+        settings.LogoUrl = logoUrl;
+        settings.Address = address;
+        settings.Phone = phone;
+        settings.Email = email;
+        settings.Website = website;
+        settings.UpdatedAt = DateTime.UtcNow;
+        
+        await _context.SaveChangesAsync();
+        
+        return SwapResponse()
+            .WithSuccessToast("Company information saved")
+            .WithTrigger(BrandingEvents.Agency.Updated)
+            .Build();
+    }
+    
+    [HttpPost]
+    public async Task<IActionResult> SaveBrandingColors(string? primaryColor, string? secondaryColor)
+    {
+        var settings = await GetOrCreateSettings();
+        
+        settings.PrimaryColor = primaryColor ?? "#10B981";
+        settings.SecondaryColor = secondaryColor ?? "#064E3B";
+        settings.UpdatedAt = DateTime.UtcNow;
+        
+        await _context.SaveChangesAsync();
+        
+        return SwapResponse()
+            .WithSuccessToast("Branding colors saved")
+            .WithTrigger(BrandingEvents.Agency.Updated)
+            .Build();
+    }
+    
+    [HttpPost]
+    public async Task<IActionResult> SavePdfSettings(
+        string? defaultPdfTemplate, string? pdfFontFamily,
+        bool pdfShowLogo, bool pdfShowImages, bool pdfShowMealPlan, bool pdfShowFooter,
+        string? pdfFooterText)
+    {
+        var settings = await GetOrCreateSettings();
+        
+        settings.DefaultPdfTemplate = defaultPdfTemplate ?? "grid";
+        settings.PdfFontFamily = pdfFontFamily ?? "default";
+        settings.PdfShowLogo = pdfShowLogo;
+        settings.PdfShowImages = pdfShowImages;
+        settings.PdfShowMealPlan = pdfShowMealPlan;
+        settings.PdfShowFooter = pdfShowFooter;
+        settings.PdfFooterText = pdfFooterText;
+        settings.UpdatedAt = DateTime.UtcNow;
+        
+        await _context.SaveChangesAsync();
+        
+        return SwapResponse()
+            .WithSuccessToast("PDF settings saved")
+            .WithTrigger(BrandingEvents.Agency.Updated)
+            .Build();
+    }
+    
+    [HttpPost]
+    public async Task<IActionResult> SaveQuoteNumbering(
+        string? quotePrefix, string? quoteNumberFormat,
+        int nextQuoteSequence, bool quoteResetSequenceYearly)
+    {
+        var settings = await GetOrCreateSettings();
+        
+        settings.QuotePrefix = quotePrefix ?? "QT";
+        settings.QuoteNumberFormat = quoteNumberFormat ?? "{PREFIX}-{YEAR}-{SEQ:4}";
+        settings.NextQuoteSequence = Math.Max(1, nextQuoteSequence);
+        settings.QuoteResetSequenceYearly = quoteResetSequenceYearly;
+        settings.UpdatedAt = DateTime.UtcNow;
+        
+        await _context.SaveChangesAsync();
+        
+        return SwapResponse()
+            .WithSuccessToast("Quote numbering settings saved")
+            .WithTrigger(BrandingEvents.Agency.Updated)
+            .Build();
+    }
+    
+    [HttpPost]
+    public async Task<IActionResult> SaveRateCardRules(
+        RateCardActivationMode rateCardActivationMode,
+        bool rateCardRequireValidityDates,
+        DateOverlapHandling rateCardOverlapHandling,
+        bool rateCardAutoArchiveExpired)
+    {
+        var settings = await GetOrCreateSettings();
+        
+        settings.RateCardActivationMode = rateCardActivationMode;
+        settings.RateCardRequireValidityDates = rateCardRequireValidityDates;
+        settings.RateCardOverlapHandling = rateCardOverlapHandling;
+        settings.RateCardAutoArchiveExpired = rateCardAutoArchiveExpired;
+        settings.UpdatedAt = DateTime.UtcNow;
+        
+        await _context.SaveChangesAsync();
+        
+        return SwapResponse()
+            .WithSuccessToast("Rate card rules saved")
+            .WithTrigger(BrandingEvents.Agency.Updated)
+            .Build();
+    }
+    
+    // Legacy endpoint for backwards compatibility
+    [HttpPost]
     public async Task<IActionResult> SaveAgencySettings(AgencySettings model)
     {
         if (string.IsNullOrWhiteSpace(model.AgencyName))
@@ -49,14 +166,9 @@ public class BrandingController : SwapController
                 .Build();
         }
         
-        var settings = await _context.AgencySettings.FirstOrDefaultAsync();
-        if (settings == null)
-        {
-            settings = new AgencySettings();
-            _context.AgencySettings.Add(settings);
-        }
+        var settings = await GetOrCreateSettings();
         
-        // Update properties
+        // Update all properties
         settings.AgencyName = model.AgencyName;
         settings.LogoUrl = model.LogoUrl;
         settings.Address = model.Address;
@@ -65,19 +177,40 @@ public class BrandingController : SwapController
         settings.Website = model.Website;
         settings.PrimaryColor = model.PrimaryColor ?? "#10B981";
         settings.SecondaryColor = model.SecondaryColor ?? "#064E3B";
+        settings.DefaultPdfTemplate = model.DefaultPdfTemplate ?? "grid";
+        settings.PdfFontFamily = model.PdfFontFamily ?? "default";
+        settings.PdfShowLogo = model.PdfShowLogo;
+        settings.PdfShowImages = model.PdfShowImages;
+        settings.PdfShowMealPlan = model.PdfShowMealPlan;
+        settings.PdfShowFooter = model.PdfShowFooter;
         settings.PdfFooterText = model.PdfFooterText;
-        
-        // Rate Card Rules
+        settings.QuotePrefix = model.QuotePrefix ?? "QT";
+        settings.QuoteNumberFormat = model.QuoteNumberFormat ?? "{PREFIX}-{YEAR}-{SEQ:4}";
+        settings.NextQuoteSequence = Math.Max(1, model.NextQuoteSequence);
+        settings.QuoteResetSequenceYearly = model.QuoteResetSequenceYearly;
         settings.RateCardActivationMode = model.RateCardActivationMode;
         settings.RateCardRequireValidityDates = model.RateCardRequireValidityDates;
         settings.RateCardOverlapHandling = model.RateCardOverlapHandling;
         settings.RateCardAutoArchiveExpired = model.RateCardAutoArchiveExpired;
-        
         settings.UpdatedAt = DateTime.UtcNow;
         
         await _context.SaveChangesAsync();
         
-        return SwapEvent(BrandingEvents.Agency.Updated).Build();
+        return SwapResponse()
+            .WithSuccessToast("All settings saved")
+            .WithTrigger(BrandingEvents.Agency.Updated)
+            .Build();
+    }
+    
+    private async Task<AgencySettings> GetOrCreateSettings()
+    {
+        var settings = await _context.AgencySettings.FirstOrDefaultAsync();
+        if (settings == null)
+        {
+            settings = new AgencySettings();
+            _context.AgencySettings.Add(settings);
+        }
+        return settings;
     }
     
     // ===== BRANDING ASSETS =====

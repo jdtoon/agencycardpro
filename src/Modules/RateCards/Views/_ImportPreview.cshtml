@@ -1,0 +1,168 @@
+@using AgencyCardPro.Modules.RateCards.Services
+@model ImportPreviewDto
+
+@* Import Preview - shows validation results and allows executing import *@
+
+@if (!Model.IsValid)
+{
+    <div class="alert alert-error">
+        <strong>❌ Validation Error:</strong> @Model.ErrorMessage
+    </div>
+}
+else
+{
+    <div class="import-preview">
+        <h4 style="margin-bottom: 1rem;">📋 Import Preview</h4>
+        
+        @if (Model.Warnings.Any())
+        {
+            <div class="alert alert-warning" style="margin-bottom: 1rem;">
+                <strong>⚠️ Warnings:</strong>
+                <ul style="margin: 0.5rem 0 0 1.5rem;">
+                    @foreach (var warning in Model.Warnings)
+                    {
+                        <li>@warning</li>
+                    }
+                </ul>
+            </div>
+        }
+        
+        <div class="stats-row" style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+            <div class="stat-box">
+                <span class="stat-value">@Model.TotalRateCards</span>
+                <span class="stat-label">Total</span>
+            </div>
+            <div class="stat-box stat-success">
+                <span class="stat-value">@Model.NewItems</span>
+                <span class="stat-label">New</span>
+            </div>
+            @if (Model.Duplicates > 0)
+            {
+                <div class="stat-box stat-warning">
+                    <span class="stat-value">@Model.Duplicates</span>
+                    <span class="stat-label">Duplicates</span>
+                </div>
+            }
+        </div>
+        
+        <div class="preview-table-container" style="max-height: 300px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 6px;">
+            <table class="table table-compact" style="margin: 0;">
+                <thead>
+                    <tr>
+                        <th style="width: 30%;">Rate Card</th>
+                        <th style="width: 25%;">Property</th>
+                        <th style="width: 15%;">Type</th>
+                        <th style="width: 10%;">Seasons</th>
+                        <th style="width: 20%;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        var idx = Model.Items.IndexOf(item);
+                        <tr class="@(item.IsDuplicate ? "duplicate-row" : "")">
+                            <td>@item.RateCardName</td>
+                            <td>@item.InventoryItemName</td>
+                            <td>
+                                @switch (item.InventoryType)
+                                {
+                                    case InventoryType.Hotel: <span>🏨 Hotel</span> break;
+                                    case InventoryType.Flight: <span>✈️ Flight</span> break;
+                                    case InventoryType.Excursion: <span>🎯 Excursion</span> break;
+                                    case InventoryType.Transfer: <span>🚐 Transfer</span> break;
+                                    case InventoryType.Visa: <span>📄 Visa</span> break;
+                                    default: <span>📦 Other</span> break;
+                                }
+                            </td>
+                            <td>@item.SeasonCount</td>
+                            <td>
+                                @if (item.IsDuplicate)
+                                {
+                                    <select name="action-@idx" class="form-input form-input-sm duplicate-action" data-idx="@idx">
+                                        <option value="skip" selected>⏭️ Skip</option>
+                                        <option value="rename">📝 Import as copy</option>
+                                        <option value="replace">🔄 Replace existing</option>
+                                    </select>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-success">✅ New</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="modal-footer" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+            <button type="button" class="btn btn-outline" onclick="document.getElementById('import-modal').remove()">Cancel</button>
+            <button type="button" 
+                    class="btn btn-primary" 
+                    id="execute-import-btn"
+                    hx-post="/RateCard/ExecuteImport"
+                    hx-target="#@RateCardElements.ModalContainer"
+                    hx-swap="innerHTML"
+                    hx-vals='js:{duplicateActions: JSON.stringify(Object.fromEntries([...document.querySelectorAll(".duplicate-action")].map(s => [s.dataset.idx, s.value])))}'
+                    onclick="this.disabled=true; this.innerHTML='⏳ Importing...';">
+                📥 Import @Model.NewItems Rate Card(s)
+            </button>
+        </div>
+    </div>
+}
+
+<style>
+    .stat-box {
+        background: var(--bg-light);
+        border-radius: 6px;
+        padding: 0.75rem 1rem;
+        text-align: center;
+        flex: 1;
+    }
+    
+    .stat-box.stat-success {
+        background: #D1FAE5;
+    }
+    
+    .stat-box.stat-warning {
+        background: #FEF3C7;
+    }
+    
+    .stat-value {
+        display: block;
+        font-size: 1.5rem;
+        font-weight: 600;
+    }
+    
+    .stat-label {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+    }
+    
+    .duplicate-row {
+        background: #FEF3C7;
+    }
+    
+    .form-input-sm {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.8125rem;
+    }
+    
+    .alert {
+        padding: 0.75rem 1rem;
+        border-radius: 6px;
+    }
+    
+    .alert-error {
+        background: #FEE2E2;
+        color: #991B1B;
+    }
+    
+    .alert-warning {
+        background: #FEF3C7;
+        color: #92400E;
+    }
+</style>
+
+

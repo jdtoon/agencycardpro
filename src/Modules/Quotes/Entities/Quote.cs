@@ -71,7 +71,9 @@ public class Quote : IAuditableEntity
     
     public decimal TotalAmount => LineItems.Sum(x => x.Price);
     
-    // Helper to generate reference numbers
+    // Helper to generate reference numbers (fallback for backward compatibility)
+    // New quotes should use IQuoteNumberingService instead
+    [Obsolete("Use IQuoteNumberingService.GenerateNextReferenceAsync() for proper sequential numbering")]
     public static string GenerateReference()
     {
         var year = DateTime.UtcNow.Year;

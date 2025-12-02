@@ -24,6 +24,7 @@ public interface IPermissionService
     bool CanAccessSettings();
     bool CanManageUsers();
     bool CanManageMasterData();
+    bool CanViewAuditLogs();
     
     // Rate Card permissions
     bool CanCreateRateCard();
@@ -130,6 +131,13 @@ public class PermissionService : IPermissionService
         if (!IsAuthenticated) return false;
         if (IsAdmin) return true;
         return User?.HasClaim("CanManageMasterData", "true") ?? false;
+    }
+
+    public bool CanViewAuditLogs()
+    {
+        if (!IsAuthenticated) return false;
+        if (IsAdmin) return true;
+        return User?.HasClaim("CanViewAuditLogs", "true") ?? false;
     }
 
     // === Rate Card Permissions ===

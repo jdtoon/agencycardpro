@@ -15,6 +15,7 @@ using AgencyCardPro.Modules.RateCards;
 using AgencyCardPro.Modules.Quotes;
 using AgencyCardPro.Modules.Branding;
 using AgencyCardPro.Modules.Settings;
+using AgencyCardPro.Modules.Audit;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using WebOptimizer;
@@ -71,8 +72,17 @@ if (r2Settings != null && !string.IsNullOrEmpty(r2Settings.AccessKey) && !string
 
 // Add services to the container.
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddDbContext<AppDbContext>((serviceProvider, options) =>
+{
+    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"));
+    
+    // Add audit interceptor for tracking data changes
+    var auditInterceptor = serviceProvider.GetService<AgencyCardPro.Modules.Audit.Services.AuditSaveChangesInterceptor>();
+    if (auditInterceptor != null)
+    {
+        options.AddInterceptors(auditInterceptor);
+    }
+});
 
 // Health Checks
 builder.Services.AddHealthChecks()
@@ -96,6 +106,9 @@ builder.Services.AddQuotesModule();
 // === MODULE: Settings (Master Data) ===
 builder.Services.AddSettingsModule();
 
+// === MODULE: Audit (Audit Logging) ===
+builder.Services.AddAuditModule(builder.Configuration);
+
 // WebOptimizer - CSS and JS bundling and minification
 builder.Services.AddWebOptimizer(pipeline =>
 {
@@ -110,7 +123,8 @@ builder.Services.AddWebOptimizer(pipeline =>
         "css/shortcuts.css",
         "css/dashboard.css",
         "css/users.css",
-        "css/branding.css"
+        "css/branding.css",
+        "css/audit.css"
     ).MinifyCss();
     
     // Bundle all JS files into a single minified file
@@ -144,6 +158,7 @@ builder.Services.AddControllersWithViews(options =>
     InventoryModule.ConfigureInventoryViews(options);
     RateCardsModule.ConfigureRateCardsViews(options);
     QuotesModule.ConfigureQuotesViews(options);
+    AuditModule.ConfigureAuditViews(options);
 });
 builder.Services.AddSwapHtmx(options =>
 {
@@ -153,6 +168,7 @@ builder.Services.AddSwapHtmx(options =>
     options.AddConfig<AgencyCardPro.Modules.Quotes.Events.QuoteEventConfig>();
     options.AddConfig<AgencyCardPro.Modules.Settings.Events.SettingsEventConfig>();
     options.AddConfig<AgencyCardPro.Modules.Branding.Events.BrandingEventConfig>();
+    options.AddConfig<AgencyCardPro.Modules.Audit.Events.AuditEventConfig>();
 });
 
 var app = builder.Build();
@@ -167,6 +183,9 @@ using (var scope = app.Services.CreateScope())
     {
         db.Database.Migrate();
     }
+    
+    // Initialize the audit database (separate from main database)
+    await AuditModule.InitializeAuditDatabaseAsync(app.Services);
     
     // Seed default admin user if no users exist
     await SeedDefaultAdminAsync(scope.ServiceProvider, app.Configuration, app.Logger);

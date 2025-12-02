@@ -1,4 +1,5 @@
 using AgencyCardPro.Modules.Auth.Entities;
+using AgencyCardPro.Modules.Audit.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 using System.Security.Claims;
@@ -74,30 +75,57 @@ public class AuthService : IAuthService
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly ILogger<AuthService> _logger;
+    private readonly IAuditService? _auditService;
+    private readonly IHttpContextAccessor _httpContextAccessor;
 
     public AuthService(
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
-        ILogger<AuthService> logger)
+        ILogger<AuthService> logger,
+        IHttpContextAccessor httpContextAccessor,
+        IAuditService? auditService = null)
     {
         _userManager = userManager;
         _signInManager = signInManager;
         _logger = logger;
+        _httpContextAccessor = httpContextAccessor;
+        _auditService = auditService;
+    }
+    
+    private string? GetClientIpAddress()
+    {
+        var httpContext = _httpContextAccessor.HttpContext;
+        if (httpContext == null) return null;
+        
+        var forwardedFor = httpContext.Request.Headers["X-Forwarded-For"].FirstOrDefault();
+        if (!string.IsNullOrEmpty(forwardedFor))
+            return forwardedFor.Split(',')[0].Trim();
+            
+        return httpContext.Connection.RemoteIpAddress?.ToString();
+    }
+    
+    private string? GetUserAgent()
+    {
+        return _httpContextAccessor.HttpContext?.Request.Headers["User-Agent"].ToString();
     }
 
     public async Task<AuthResult> SignInAsync(string email, string password, bool rememberMe)
     {
         var user = await _userManager.FindByEmailAsync(email);
+        var ipAddress = GetClientIpAddress();
+        var userAgent = GetUserAgent();
         
         if (user == null)
         {
             _logger.LogWarning("Login attempt for non-existent user: {Email}", email);
+            _auditService?.LogLoginFailed(email, ipAddress, userAgent, "User not found");
             return AuthResult.Failure("Invalid email or password");
         }
 
         if (!user.IsActive)
         {
             _logger.LogWarning("Login attempt for inactive user: {Email}", email);
+            _auditService?.LogLoginFailed(email, ipAddress, userAgent, "Account inactive");
             return AuthResult.Failure("Invalid email or password"); // Generic message for security
         }
 
@@ -106,12 +134,14 @@ public class AuthService : IAuthService
         if (result.IsLockedOut)
         {
             _logger.LogWarning("User locked out: {Email}", email);
+            _auditService?.LogLoginFailed(email, ipAddress, userAgent, "Account locked out");
             return AuthResult.Failure("Account is temporarily locked. Please try again later.");
         }
 
         if (!result.Succeeded)
         {
             _logger.LogWarning("Failed login attempt for user: {Email}", email);
+            _auditService?.LogLoginFailed(email, ipAddress, userAgent, "Invalid password");
             return AuthResult.Failure("Invalid email or password");
         }
 
@@ -125,12 +155,20 @@ public class AuthService : IAuthService
         await _signInManager.SignInWithClaimsAsync(user, rememberMe, claims);
 
         _logger.LogInformation("User logged in: {Email}", email);
+        _auditService?.LogLoginSuccess(user.Id, user.Email ?? email, ipAddress, userAgent);
         return AuthResult.Success(user);
     }
 
     public async Task SignOutAsync()
     {
+        var user = await _userManager.GetUserAsync(_signInManager.Context.User);
         await _signInManager.SignOutAsync();
+        
+        if (user != null)
+        {
+            _auditService?.LogLogout(user.Id, user.Email ?? "Unknown", GetClientIpAddress(), GetUserAgent());
+        }
+        
         _logger.LogInformation("User logged out");
     }
 
@@ -226,6 +264,7 @@ public class AuthService : IAuthService
         await _userManager.UpdateAsync(user);
 
         _logger.LogInformation("Password reset for user: {Email}", user.Email);
+        _auditService?.LogPasswordChanged(user.Id, user.Email ?? "Unknown", GetClientIpAddress(), GetUserAgent());
         return AuthResult.Success(user);
     }
 

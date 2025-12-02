@@ -1,0 +1,117 @@
+@model AgencyCardPro.Modules.Audit.Services.AuditLogDto
+
+<div class="modal-header">
+    <h3 class="card-title">📋 Audit Log Detail</h3>
+    <button class="btn btn-outline" style="border:none;" onclick="closeAuditModal()">✕</button>
+</div>
+
+<div class="modal-body audit-detail">
+    <!-- Header Info -->
+    <div class="detail-header">
+        <div class="detail-badge">
+            <span class="badge @Model.ActionBadgeClass badge-lg">
+                @Model.ActionIcon @Model.ActionDisplay
+            </span>
+        </div>
+        <div class="detail-meta">
+            <div class="meta-item">
+                <span class="meta-label">Entity:</span>
+                <span class="meta-value">@Model.EntityType #@Model.EntityId</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Timestamp:</span>
+                <span class="meta-value">@Model.TimestampDisplay UTC</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- User Info -->
+    <div class="detail-section">
+        <h4>👤 User Information</h4>
+        <div class="detail-grid">
+            <div class="detail-item">
+                <span class="detail-label">User:</span>
+                <span class="detail-value">@(Model.UserName ?? "System")</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">User ID:</span>
+                <span class="detail-value detail-code">@(Model.UserId ?? "N/A")</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">IP Address:</span>
+                <span class="detail-value">@(Model.IpAddress ?? "N/A")</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Request Path:</span>
+                <span class="detail-value detail-code">@(Model.RequestPath ?? "N/A")</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Changed Properties -->
+    @if (!string.IsNullOrEmpty(Model.ChangedProperties))
+    {
+        <div class="detail-section">
+            <h4>✏️ Changed Properties</h4>
+            <div class="changed-properties-list">
+                @foreach (var prop in Model.ChangedProperties.Split(','))
+                {
+                    <span class="changed-prop-badge">@prop</span>
+                }
+            </div>
+        </div>
+    }
+    
+    <!-- Values Diff -->
+    @if (!string.IsNullOrEmpty(Model.OldValues) || !string.IsNullOrEmpty(Model.NewValues))
+    {
+        <div class="detail-section">
+            <h4>📝 Values</h4>
+            <div class="values-diff">
+                @if (!string.IsNullOrEmpty(Model.OldValues))
+                {
+                    <div class="value-panel value-old">
+                        <div class="value-header">
+                            <span class="value-title">🔴 Old Values</span>
+                        </div>
+                        <pre class="value-content">@FormatJson(Model.OldValues)</pre>
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(Model.NewValues))
+                {
+                    <div class="value-panel value-new">
+                        <div class="value-header">
+                            <span class="value-title">🟢 New Values</span>
+                        </div>
+                        <pre class="value-content">@FormatJson(Model.NewValues)</pre>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+<div class="modal-footer">
+    <button class="btn btn-outline" onclick="closeAuditModal()">Close</button>
+</div>
+
+@functions {
+    string FormatJson(string? json)
+    {
+        if (string.IsNullOrEmpty(json))
+            return "N/A";
+            
+        try
+        {
+            var parsed = System.Text.Json.JsonSerializer.Deserialize<object>(json);
+            return System.Text.Json.JsonSerializer.Serialize(parsed, new System.Text.Json.JsonSerializerOptions 
+            { 
+                WriteIndented = true 
+            });
+        }
+        catch
+        {
+            return json;
+        }
+    }
+}

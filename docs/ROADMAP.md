@@ -1,6 +1,6 @@
 # AgencyCardPro — Roadmap
 
-> **Current Status:** Sprint 6 Complete ✅ — Export/Import & Quote Numbering
+> **Current Status:** Sprint 7 Complete ✅ — Audit Module
 > **Last Updated:** 2025-12-02
 
 ---
@@ -51,81 +51,33 @@
 
 ---
 
-## 🔒 Sprint 7: Audit Module
+## 🔒 Sprint 7: Audit Module ✅
 
-**Priority:** High | **Estimated Effort:** 12-16 hours
+**Priority:** High | **Completed:** 2025-12-02
 
-Create a self-contained audit module for tracking all data changes and access.
+Self-contained audit module for tracking all data changes and access.
 
-### 7.1 Audit Module Setup
-- [ ] **Module Structure**
-  ```
-  Modules/Audit/
-  ├── Entities/
-  │   ├── AuditLog.cs
-  │   └── LoginAudit.cs
-  ├── Services/
-  │   ├── IAuditService.cs
-  │   ├── AuditService.cs
-  │   ├── AuditBackgroundService.cs
-  │   ├── AuditArchivalService.cs
-  │   └── AuditSaveChangesInterceptor.cs
-  ├── Controllers/
-  │   └── AuditController.cs
-  ├── Views/
-  │   ├── Index.cshtml
-  │   ├── _AuditList.cshtml
-  │   └── _AuditDetail.cshtml
-  ├── Events/
-  │   ├── AuditEvents.cs
-  │   └── AuditEventConfig.cs
-  ├── AuditModule.cs
-  └── AuditViewLocationExpander.cs
-  ```
-- [ ] **Separate Database** - `audit.db` for isolation and performance
-  - New `AuditDbContext` with its own connection
-  - Migrations separate from main database
-- [ ] **Settings**
-  - `AuditSettings` class with configuration options
-  - appsettings.json section for audit configuration
+### 7.1 Audit Module Setup ✅
+- [x] **Module Structure** - Full module in `Modules/Audit/`
+- [x] **Separate Database** - `audit.db` with `AuditDbContext`
+- [x] **Settings** - `AuditSettings` class with retention, archival config
 
-### 7.2 Audit Logging Infrastructure
-- [ ] **AuditSaveChangesInterceptor**
-  - Hook into EF Core's SaveChanges
-  - Capture Create/Update/Delete for IAuditableEntity
-  - Serialize old/new values to JSON
-  - Capture changed properties
-- [ ] **AuditService** (fire-and-forget pattern)
-  - Thread-safe queue for audit entries
-  - Background service for batch writes
-  - No blocking of main request thread
-- [ ] **LoginAuditHelper**
-  - Hook into ASP.NET Identity events
-  - Track successful/failed logins
-  - Record 2FA usage, IP addresses
+### 7.2 Audit Logging Infrastructure ✅
+- [x] **AuditSaveChangesInterceptor** - EF Core interceptor for IAuditableEntity
+- [x] **AuditService** - Fire-and-forget queue pattern
+- [x] **AuditBackgroundService** - Background batch writer
+- [x] **Login Audit Integration** - AuthService logs login/logout/failed attempts
 
-### 7.3 Audit Viewer UI
-- [ ] **Audit Log List**
-  - Paginated table with filtering
-  - Filter by: User, Entity Type, Action, Date Range
-  - Search by Entity ID
-- [ ] **Audit Detail View**
-  - Show old/new values diff
-  - JSON viewer for complex data
-  - User context (IP, user agent, request path)
-- [ ] **Access Control**
-  - New permission: `CanViewAuditLogs`
-  - Admin-only by default
+### 7.3 Audit Viewer UI ✅
+- [x] **Audit Log List** - Paginated table with filtering
+- [x] **Login History Tab** - Separate view for auth events
+- [x] **Audit Detail Modal** - JSON diff view for old/new values
+- [x] **Access Control** - New permission: `CanViewAuditLogs` (Admin-only by default)
 
-### 7.4 Audit Archival
-- [ ] **AuditArchivalService**
-  - Background service runs daily (configurable hour)
-  - Archive logs older than retention period
-  - Export to JSON files (ready for R2 upload)
-- [ ] **Archival Format**
-  - One JSON file per day
-  - Gzip compressed
-  - Stored locally before R2 upload (R2 integration later)
+### 7.4 Audit Archival ✅
+- [x] **AuditArchivalService** - Daily background archival
+- [x] **Archive Format** - Gzip compressed JSON files
+- [x] **Configurable Retention** - Default 90 days
 
 ---
 
@@ -506,7 +458,7 @@ Create a self-contained audit module for tracking all data changes and access.
 |---------|--------|--------|
 | Rate Card Export/Import | ✅ Complete | 6 |
 | Quote Numbering | ✅ Complete | 6 |
-| Audit Module | 🔜 Planned | 7 |
+| Audit Module | ✅ Complete | 7 |
 | Email Quotes (SES) | 🔜 Planned | 8 |
 | Quote Versioning | 🔜 Planned | 9 |
 | Client Database | 🔜 Planned | 10 |
@@ -548,7 +500,7 @@ All features must follow:
 ## 🎯 Recommended Implementation Order
 
 1. ~~**Sprint 6** (Export/Import + Quote Numbering)~~ ✅ Complete
-2. **Sprint 7** (Audit Module) - Compliance critical, use provided classes
+2. ~~**Sprint 7** (Audit Module)~~ ✅ Complete
 3. **Sprint 8** (Email Integration) - High user demand
 4. **Sprint 10** (Client Database) - Foundation for future features
 5. **Sprint 9** (Quote Versioning) - Quality of life

@@ -1,0 +1,459 @@
+@model ClientDetailsDto
+
+<div class="modal-backdrop" id="client-details-modal" onclick="if(event.target === this) closeDetailsModal()">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-header">
+            <h3 class="modal-title">👤 Client Details</h3>
+            <button type="button" class="modal-close" onclick="closeDetailsModal()" aria-label="Close">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <!-- Client Header -->
+            <div class="details-header">
+                <div class="details-avatar">@Model.Name[0].ToString().ToUpper()</div>
+                <div class="details-info">
+                    <h2 class="details-name">@Model.Name</h2>
+                    @if (!string.IsNullOrEmpty(Model.Company))
+                    {
+                        <div class="details-company">🏢 @Model.Company</div>
+                    }
+                </div>
+            </div>
+
+            <!-- Contact Info -->
+            <div class="details-section">
+                <h4 class="section-title">Contact Information</h4>
+                <div class="details-grid">
+                    @if (!string.IsNullOrEmpty(Model.Email))
+                    {
+                        <div class="details-item">
+                            <span class="details-label">✉️ Email</span>
+                            <a href="mailto:@Model.Email" class="details-value link">@Model.Email</a>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.Phone))
+                    {
+                        <div class="details-item">
+                            <span class="details-label">📞 Phone</span>
+                            <span class="details-value">@Model.Phone</span>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.Country))
+                    {
+                        <div class="details-item">
+                            <span class="details-label">🌍 Country</span>
+                            <span class="details-value">@Model.Country</span>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.Address))
+                    {
+                        <div class="details-item full-width">
+                            <span class="details-label">📍 Address</span>
+                            <span class="details-value">@Model.Address</span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Notes -->
+            @if (!string.IsNullOrEmpty(Model.Notes))
+            {
+                <div class="details-section">
+                    <h4 class="section-title">📝 Notes</h4>
+                    <div class="notes-content">@Model.Notes</div>
+                </div>
+            }
+
+            <!-- Quote History -->
+            <div class="details-section">
+                <h4 class="section-title">📋 Quote History (@Model.Quotes.Count)</h4>
+                @if (!Model.Quotes.Any())
+                {
+                    <div class="empty-quotes">
+                        <span class="empty-icon">📭</span>
+                        <span>No quotes yet for this client</span>
+                    </div>
+                }
+                else
+                {
+                    <div class="quote-history-list">
+                        @foreach (var quote in Model.Quotes)
+                        {
+                            <div class="quote-history-item">
+                                <div class="quote-main">
+                                    <a hx-get="@Url.Action("Builder", "Quote", new { id = quote.Id })"
+                                       hx-target=".main-content"
+                                       hx-swap="innerHTML"
+                                       hx-push-url="true"
+                                       onclick="closeDetailsModal()"
+                                       class="quote-ref">
+                                        @quote.ReferenceNumber
+                                    </a>
+                                    <span class="quote-badge @GetStatusClass(quote.Status)">@quote.Status</span>
+                                </div>
+                                <div class="quote-meta">
+                                    <span class="quote-currency">@quote.OutputCurrency</span>
+                                    <span class="quote-separator">•</span>
+                                    <span class="quote-count">@quote.RateCardCount rate card@(quote.RateCardCount != 1 ? "s" : "")</span>
+                                    <span class="quote-separator">•</span>
+                                    <span class="quote-date">@quote.CreatedAt.ToString("dd MMM yyyy")</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+
+            <!-- Metadata -->
+            <div class="details-meta">
+                <span>Added @Model.CreatedAt.ToString("dd MMM yyyy")</span>
+                @if (!string.IsNullOrEmpty(Model.CreatedByName))
+                {
+                    <span class="meta-separator">•</span>
+                    <span>by @Model.CreatedByName</span>
+                }
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline" onclick="closeDetailsModal()">Close</button>
+            <button class="btn btn-primary"
+                    hx-get="@Url.Action("Edit", new { id = Model.Id })"
+                    hx-target="#modal-container"
+                    hx-swap="innerHTML">
+                ✏️ Edit Client
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 1rem;
+    animation: fadeIn 0.15s ease-out;
+}
+
+.modal-dialog {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.05);
+    width: 100%;
+    max-width: 520px;
+    max-height: calc(100vh - 2rem);
+    display: flex;
+    flex-direction: column;
+    animation: slideUp 0.2s ease-out;
+}
+
+.modal-dialog.modal-lg {
+    max-width: 640px;
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--gray-200);
+    flex-shrink: 0;
+}
+
+.modal-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin: 0;
+}
+
+.modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    color: var(--gray-500);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.modal-close:hover {
+    background: var(--gray-100);
+    color: var(--gray-700);
+}
+
+.modal-body {
+    padding: 1.5rem;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--gray-200);
+    background: var(--gray-50);
+    border-radius: 0 0 12px 12px;
+    flex-shrink: 0;
+}
+
+.details-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.details-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.details-info {
+    flex: 1;
+}
+
+.details-name {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin: 0 0 0.25rem 0;
+}
+
+.details-company {
+    color: var(--gray-500);
+    font-size: 0.875rem;
+}
+
+.details-section {
+    margin-bottom: 1.25rem;
+}
+
+.section-title {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0 0 0.75rem 0;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.details-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.details-item.full-width {
+    grid-column: 1 / -1;
+}
+
+.details-label {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+}
+
+.details-value {
+    font-size: 0.875rem;
+    color: var(--gray-900);
+}
+
+.details-value.link {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.details-value.link:hover {
+    text-decoration: underline;
+}
+
+.notes-content {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    color: var(--gray-700);
+    white-space: pre-wrap;
+}
+
+.empty-quotes {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    background: var(--gray-50);
+    border-radius: 8px;
+    color: var(--gray-500);
+    font-size: 0.875rem;
+}
+
+.empty-icon {
+    font-size: 1.25rem;
+}
+
+.quote-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.quote-history-item {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    transition: all 0.15s;
+}
+
+.quote-history-item:hover {
+    border-color: var(--gray-300);
+}
+
+.quote-main {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.375rem;
+}
+
+.quote-ref {
+    font-family: monospace;
+    font-weight: 600;
+    color: var(--primary);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.quote-ref:hover {
+    text-decoration: underline;
+}
+
+.quote-badge {
+    font-size: 0.6875rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    font-weight: 500;
+}
+
+.quote-badge.status-draft {
+    background: var(--gray-100);
+    color: var(--gray-600);
+}
+
+.quote-badge.status-sent {
+    background: var(--blue-100);
+    color: var(--blue-700);
+}
+
+.quote-badge.status-accepted {
+    background: var(--green-100);
+    color: var(--green-700);
+}
+
+.quote-badge.status-expired {
+    background: var(--red-100);
+    color: var(--red-700);
+}
+
+.quote-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    color: var(--gray-500);
+}
+
+.quote-separator {
+    color: var(--gray-300);
+}
+
+.details-meta {
+    font-size: 0.75rem;
+    color: var(--gray-400);
+    padding-top: 1rem;
+    border-top: 1px solid var(--gray-100);
+    margin-top: 0.5rem;
+}
+
+.meta-separator {
+    margin: 0 0.25rem;
+}
+
+@@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+</style>
+
+<script>
+function closeDetailsModal() {
+    const modal = document.getElementById('client-details-modal');
+    if (modal) {
+        modal.style.animation = 'fadeIn 0.1s ease-out reverse';
+        setTimeout(() => modal.remove(), 100);
+    }
+}
+
+// Close on Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeDetailsModal();
+});
+</script>
+
+@functions {
+    string GetStatusClass(string status)
+    {
+        return status.ToLower() switch
+        {
+            "draft" => "status-draft",
+            "sent" => "status-sent",
+            "accepted" => "status-accepted",
+            "expired" => "status-expired",
+            _ => "status-draft"
+        };
+    }
+}

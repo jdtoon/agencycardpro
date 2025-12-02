@@ -129,6 +129,7 @@ public class QuoteController : SwapController
             {
                 RateCardIds = quote.QuoteRateCards.OrderBy(qrc => qrc.SortOrder).Select(qrc => qrc.RateCardId).ToList(),
                 GroupBy = quote.GroupBy,
+                ClientId = quote.ClientId,
                 ClientName = quote.ClientName,
                 ClientEmail = quote.ClientEmail,
                 ClientPhone = quote.ClientPhone,

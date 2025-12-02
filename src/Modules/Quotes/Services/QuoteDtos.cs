@@ -63,7 +63,8 @@ public class QuoteConfigDto
     // Grouping & Ordering
     public string GroupBy { get; set; } = "type";  // "type", "destination", "none"
     
-    // Client Info
+    // Client Info (Sprint 10)
+    public int? ClientId { get; set; }
     public string? ClientName { get; set; }
     public string? ClientEmail { get; set; }
     public string? ClientPhone { get; set; }

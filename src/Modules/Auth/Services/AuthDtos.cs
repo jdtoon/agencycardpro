@@ -45,6 +45,10 @@ public class UserDto
     // Email Permissions
     public bool CanSendEmail { get; set; } = true;
     public bool CanViewEmailHistory { get; set; } = true;
+    
+    // Client Permissions
+    public bool CanViewClients { get; set; } = true;
+    public bool CanManageClients { get; set; } = true;
 }
 
 /// <summary>

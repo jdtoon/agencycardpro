@@ -1,5 +1,6 @@
 using AgencyCardPro.Modules.Auth.Entities;
 using AgencyCardPro.Modules.Branding.Entities;
+using AgencyCardPro.Modules.Clients.Entities;
 using AgencyCardPro.Modules.Email.Entities;
 using AgencyCardPro.Modules.Inventory.Entities;
 using AgencyCardPro.Modules.Quotes.Entities;
@@ -16,6 +17,7 @@ using QuoteStatus = AgencyCardPro.Modules.Quotes.Entities.QuoteStatus;
 using RateCard = AgencyCardPro.Modules.RateCards.Entities.RateCard;
 using RateSeason = AgencyCardPro.Modules.RateCards.Entities.RateSeason;
 using RoomRate = AgencyCardPro.Modules.RateCards.Entities.RoomRate;
+using Client = AgencyCardPro.Modules.Clients.Entities.Client;
 
 namespace AgencyCardPro.Data;
 
@@ -76,6 +78,9 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<QuoteLineItem> QuoteLineItems { get; set; }
     public DbSet<QuoteRateCard> QuoteRateCards { get; set; }
     public DbSet<QuoteEmailLog> QuoteEmailLogs { get; set; }
+    
+    // Clients
+    public DbSet<Client> Clients { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -239,6 +244,30 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
             .HasOne(x => x.SentBy)
             .WithMany()
             .HasForeignKey(x => x.SentByUserId)
+            .OnDelete(DeleteBehavior.SetNull);
+        
+        // === CLIENTS ===
+        
+        modelBuilder.Entity<Client>()
+            .HasIndex(x => x.Email);
+        
+        modelBuilder.Entity<Client>()
+            .HasOne(x => x.CreatedBy)
+            .WithMany()
+            .HasForeignKey(x => x.CreatedByUserId)
+            .OnDelete(DeleteBehavior.SetNull);
+        
+        modelBuilder.Entity<Client>()
+            .HasOne(x => x.ModifiedBy)
+            .WithMany()
+            .HasForeignKey(x => x.ModifiedByUserId)
+            .OnDelete(DeleteBehavior.SetNull);
+        
+        // Quote -> Client relationship
+        modelBuilder.Entity<Quote>()
+            .HasOne(x => x.Client)
+            .WithMany(x => x.Quotes)
+            .HasForeignKey(x => x.ClientId)
             .OnDelete(DeleteBehavior.SetNull);
             
         // === SEED DATA (Master Data Only - required for app to function) ===

@@ -125,7 +125,9 @@ public class SettingsController : SwapController
             CanManageMasterData = model.CanManageMasterData,
             CanManageUsers = model.CanManageUsers,
             CanSendEmail = model.CanSendEmail,
-            CanViewEmailHistory = model.CanViewEmailHistory
+            CanViewEmailHistory = model.CanViewEmailHistory,
+            CanViewClients = model.CanViewClients,
+            CanManageClients = model.CanManageClients
         };
         
         var result = await _authService.CreateUserAsync(model.Email, model.FullName, model.Password, model.IsAdmin, permissions);
@@ -161,7 +163,9 @@ public class SettingsController : SwapController
             CanManageMasterData = user.CanManageMasterData,
             CanManageUsers = user.CanManageUsers,
             CanSendEmail = user.CanSendEmail,
-            CanViewEmailHistory = user.CanViewEmailHistory
+            CanViewEmailHistory = user.CanViewEmailHistory,
+            CanViewClients = user.CanViewClients,
+            CanManageClients = user.CanManageClients
         };
         
         return PartialView(SettingsViews.Partials.UserModal, model);
@@ -196,6 +200,8 @@ public class SettingsController : SwapController
             user.CanManageUsers = model.CanManageUsers;
             user.CanSendEmail = model.CanSendEmail;
             user.CanViewEmailHistory = model.CanViewEmailHistory;
+            user.CanViewClients = model.CanViewClients;
+            user.CanManageClients = model.CanManageClients;
         }
         
         var result = await _userManager.UpdateAsync(user);

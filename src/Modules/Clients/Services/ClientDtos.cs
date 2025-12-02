@@ -1,0 +1,101 @@
+namespace AgencyCardPro.Modules.Clients.Services;
+
+/// <summary>
+/// DTO for client list display.
+/// </summary>
+public class ClientListDto
+{
+    public int Id { get; set; }
+    public required string Name { get; set; }
+    public string? Company { get; set; }
+    public string? Email { get; set; }
+    public string? Phone { get; set; }
+    public string? Country { get; set; }
+    public int QuoteCount { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
+/// <summary>
+/// DTO for client create/edit form.
+/// </summary>
+public class ClientFormDto
+{
+    public int? Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string? Company { get; set; }
+    public string? Email { get; set; }
+    public string? Phone { get; set; }
+    public string? Address { get; set; }
+    public string? Country { get; set; }
+    public string? Notes { get; set; }
+}
+
+/// <summary>
+/// DTO for client details page with quote history.
+/// </summary>
+public class ClientDetailsDto
+{
+    public int Id { get; set; }
+    public required string Name { get; set; }
+    public string? Company { get; set; }
+    public string? Email { get; set; }
+    public string? Phone { get; set; }
+    public string? Address { get; set; }
+    public string? Country { get; set; }
+    public string? Notes { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public string? CreatedByName { get; set; }
+    public List<ClientQuoteDto> Quotes { get; set; } = new();
+}
+
+/// <summary>
+/// DTO for a client's quote in the details view.
+/// </summary>
+public class ClientQuoteDto
+{
+    public int Id { get; set; }
+    public required string ReferenceNumber { get; set; }
+    public string Status { get; set; } = "Draft";
+    public string OutputCurrency { get; set; } = "USD";
+    public int RateCardCount { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
+/// <summary>
+/// DTO for client selector dropdown in Quote Builder.
+/// </summary>
+public class ClientSelectDto
+{
+    public int Id { get; set; }
+    public required string Name { get; set; }
+    public string? Company { get; set; }
+    public string? Email { get; set; }
+    public string? Phone { get; set; }
+    
+    /// <summary>Display name for dropdown (Name - Company if present)</summary>
+    public string DisplayName => string.IsNullOrEmpty(Company) ? Name : $"{Name} ({Company})";
+}
+
+/// <summary>
+/// Filter DTO for client list.
+/// </summary>
+public class ClientFilterDto
+{
+    public string? Search { get; set; }
+    public string? Country { get; set; }
+    public int Page { get; set; } = 1;
+    public int PageSize { get; set; } = 20;
+}
+
+/// <summary>
+/// Paginated result for client list.
+/// </summary>
+public class ClientPaginationDto
+{
+    public List<ClientListDto> Items { get; set; } = new();
+    public int PageIndex { get; set; }
+    public int TotalPages { get; set; }
+    public int TotalCount { get; set; }
+    public bool HasPreviousPage => PageIndex > 1;
+    public bool HasNextPage => PageIndex < TotalPages;
+}

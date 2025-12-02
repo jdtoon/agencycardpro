@@ -1,0 +1,81 @@
+@model ClientFormDto
+
+<div class="modal-backdrop" onclick="closeModal()">
+    <div class="modal-content modal-sm" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <h3 class="modal-title">➕ Quick Add Client</h3>
+            <button type="button" class="modal-close" onclick="closeModal()">×</button>
+        </div>
+        <form id="quick-create-client-form" onsubmit="submitQuickCreateClient(event)">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Client Name <span class="text-danger">*</span></label>
+                    <input type="text" name="Name" class="form-input" placeholder="Enter client name..." required autofocus />
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Company</label>
+                    <input type="text" name="Company" class="form-input" placeholder="Company name (optional)" />
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="Email" class="form-input" placeholder="client@example.com" />
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Phone</label>
+                    <input type="tel" name="Phone" class="form-input" placeholder="+27 XX XXX XXXX" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Create & Select</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function closeModal() {
+    document.getElementById('modal-container').innerHTML = '';
+}
+
+async function submitQuickCreateClient(event) {
+    event.preventDefault();
+    
+    var form = document.getElementById('quick-create-client-form');
+    var formData = new FormData(form);
+    
+    try {
+        var response = await fetch('@Url.Action("QuickCreate", "Client")', {
+            method: 'POST',
+            body: formData
+        });
+        
+        if (!response.ok) {
+            throw new Error('Failed to create client');
+        }
+        
+        var data = await response.json();
+        
+        if (data.success) {
+            // Close modal
+            closeModal();
+            
+            // Select the newly created client
+            selectClient(data.id, data.name, data.email, data.phone);
+            
+            // Show success toast
+            if (window.showToast) {
+                showToast('Client created successfully', 'success');
+            }
+        }
+    } catch (error) {
+        console.error('Error creating client:', error);
+        if (window.showToast) {
+            showToast('Failed to create client', 'error');
+        }
+    }
+}
+</script>

@@ -15,6 +15,9 @@ public class QuoteBuilderState : SwapState
     // Grouping & Ordering
     public string GroupBy { get; set; } = "type";  // "type", "destination", "none"
     
+    // Client Link
+    public int? ClientId { get; set; }
+    
     // Client Info
     public string? ClientName { get; set; }
     public string? ClientEmail { get; set; }
@@ -71,6 +74,7 @@ public class QuoteBuilderState : SwapState
         {
             RateCardIds = GetRateCardIdList(),
             GroupBy = GroupBy,
+            ClientId = ClientId,
             ClientName = ClientName,
             ClientEmail = ClientEmail,
             ClientPhone = ClientPhone,
@@ -100,6 +104,7 @@ public class QuoteBuilderState : SwapState
         {
             RateCardIds = string.Join(",", config.RateCardIds),
             GroupBy = config.GroupBy,
+            ClientId = config.ClientId,
             ClientName = config.ClientName,
             ClientEmail = config.ClientEmail,
             ClientPhone = config.ClientPhone,

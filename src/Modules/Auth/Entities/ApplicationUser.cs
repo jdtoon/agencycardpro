@@ -45,6 +45,12 @@ public class ApplicationUser : IdentityUser
     /// <summary>View email history for quotes</summary>
     public bool CanViewEmailHistory { get; set; } = true;
     
+    /// <summary>View client database</summary>
+    public bool CanViewClients { get; set; } = true;
+    
+    /// <summary>Create/edit/delete clients</summary>
+    public bool CanManageClients { get; set; } = true;
+    
     // === Audit ===
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? LastLoginAt { get; set; }

@@ -1,0 +1,90 @@
+@model ClientPaginationDto
+@inject AgencyCardPro.Modules.Auth.Services.IPermissionService Permissions
+
+@{
+    ViewData["Title"] = "Clients";
+    var filter = ViewData["FilterModel"] as ClientFilterDto ?? new ClientFilterDto();
+    var countries = ViewData["Countries"] as List<string> ?? new();
+}
+
+<header>
+    <h1 class="page-title">👥 Clients</h1>
+    <div class="header-actions">
+        @if (Permissions.CanManageClients())
+        {
+            <button class="btn btn-primary"
+                    hx-get="@Url.Action("Create")"
+                    hx-target="#modal-container"
+                    hx-swap="innerHTML">
+                + Add Client
+            </button>
+        }
+    </div>
+</header>
+
+<div class="content-scroll">
+    <!-- Search and Filters -->
+    <div class="search-filters-bar">
+        <div class="search-box">
+            <input type="text"
+                   id="client-search"
+                   name="search"
+                   value="@filter.Search"
+                   class="form-input search-input"
+                   placeholder="🔍 Search clients..."
+                   hx-get="@Url.Action("List")"
+                   hx-target="#client-list"
+                   hx-swap="outerHTML"
+                   hx-trigger="keyup changed delay:300ms"
+                   hx-include="#client-country-filter" />
+        </div>
+        <div class="filter-group">
+            <select id="client-country-filter"
+                    name="country"
+                    class="form-input filter-select"
+                    hx-get="@Url.Action("List")"
+                    hx-target="#client-list"
+                    hx-swap="outerHTML"
+                    hx-include="#client-search">
+                <option value="">All Countries</option>
+                @foreach (var country in countries)
+                {
+                    <option value="@country" selected="@(filter.Country == country)">🌍 @country</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    <!-- Client List -->
+    <partial name="_ClientList" model="Model" />
+</div>
+
+<div id="modal-container"></div>
+
+<style>
+.search-filters-bar {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.search-box {
+    flex: 1;
+    min-width: 250px;
+}
+
+.search-input {
+    width: 100%;
+    padding-left: 1rem;
+}
+
+.filter-group {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.filter-select {
+    min-width: 160px;
+}
+</style>

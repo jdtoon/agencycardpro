@@ -340,6 +340,7 @@ public class QuoteService : IQuoteService
         }
 
         // Update quote properties
+        quote.ClientId = config.ClientId;
         quote.ClientName = config.ClientName ?? "Client";
         quote.ClientEmail = config.ClientEmail;
         quote.ClientPhone = config.ClientPhone;

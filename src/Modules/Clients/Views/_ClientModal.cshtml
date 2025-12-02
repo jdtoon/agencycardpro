@@ -1,0 +1,242 @@
+@model ClientFormDto
+@{
+    var isEdit = Model.Id.HasValue;
+    var title = isEdit ? "Edit Client" : "Add Client";
+}
+
+<div class="modal-backdrop" id="client-modal" onclick="if(event.target === this) closeClientModal()">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3 class="modal-title">@(isEdit ? "✏️" : "➕") @title</h3>
+            <button type="button" class="modal-close" onclick="closeClientModal()" aria-label="Close">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form hx-post="@(isEdit ? Url.Action("Edit") : Url.Action("Create"))"
+                  hx-target="#modal-container"
+                  hx-disabled-elt="find button[type='submit']"
+                  hx-on::after-request="if(event.detail.successful && event.detail.xhr.status === 200) closeClientModal()">
+                
+                @if (isEdit)
+                {
+                    <input type="hidden" name="Id" value="@Model.Id" />
+                }
+                
+                <div class="form-group">
+                    <label class="form-label">Name <span class="required">*</span></label>
+                    <input type="text"
+                           name="Name"
+                           value="@Model.Name"
+                           class="form-input"
+                           placeholder="John Doe"
+                           required
+                           autofocus />
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Company</label>
+                    <input type="text"
+                           name="Company"
+                           value="@Model.Company"
+                           class="form-input"
+                           placeholder="Acme Corporation" />
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group" style="flex: 1;">
+                        <label class="form-label">Email</label>
+                        <input type="email"
+                               name="Email"
+                               value="@Model.Email"
+                               class="form-input"
+                               placeholder="john@example.com" />
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label class="form-label">Phone</label>
+                        <input type="tel"
+                               name="Phone"
+                               value="@Model.Phone"
+                               class="form-input"
+                               placeholder="+27 XX XXX XXXX" />
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Country</label>
+                    <input type="text"
+                           name="Country"
+                           value="@Model.Country"
+                           class="form-input"
+                           placeholder="South Africa"
+                           list="country-suggestions" />
+                    <datalist id="country-suggestions">
+                        <option value="South Africa"></option>
+                        <option value="Saudi Arabia"></option>
+                        <option value="United Arab Emirates"></option>
+                        <option value="United Kingdom"></option>
+                        <option value="United States"></option>
+                        <option value="Egypt"></option>
+                        <option value="India"></option>
+                        <option value="Pakistan"></option>
+                        <option value="Australia"></option>
+                        <option value="Germany"></option>
+                    </datalist>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Address</label>
+                    <textarea name="Address"
+                              class="form-input"
+                              rows="2"
+                              placeholder="123 Main St, City, ZIP">@Model.Address</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Notes <span class="label-hint">(internal only)</span></label>
+                    <textarea name="Notes"
+                              class="form-input"
+                              rows="2"
+                              placeholder="Preferences, special requests, travel history...">@Model.Notes</textarea>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline" onclick="closeClientModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary" onclick="this.closest('.modal-dialog').querySelector('form').requestSubmit()">
+                @(isEdit ? "Save Changes" : "Create Client")
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 1rem;
+    animation: fadeIn 0.15s ease-out;
+}
+
+.modal-dialog {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.05);
+    width: 100%;
+    max-width: 520px;
+    max-height: calc(100vh - 2rem);
+    display: flex;
+    flex-direction: column;
+    animation: slideUp 0.2s ease-out;
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--gray-200);
+    flex-shrink: 0;
+}
+
+.modal-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin: 0;
+}
+
+.modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    color: var(--gray-500);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.modal-close:hover {
+    background: var(--gray-100);
+    color: var(--gray-700);
+}
+
+.modal-body {
+    padding: 1.5rem;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--gray-200);
+    background: var(--gray-50);
+    border-radius: 0 0 12px 12px;
+    flex-shrink: 0;
+}
+
+.form-row {
+    display: flex;
+    gap: 1rem;
+}
+
+.required {
+    color: var(--red-500);
+}
+
+.label-hint {
+    color: var(--gray-400);
+    font-weight: normal;
+    font-size: 0.75rem;
+}
+
+@@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+</style>
+
+<script>
+function closeClientModal() {
+    const modal = document.getElementById('client-modal');
+    if (modal) {
+        modal.style.animation = 'fadeIn 0.1s ease-out reverse';
+        setTimeout(() => modal.remove(), 100);
+    }
+}
+
+// Close on Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeClientModal();
+});
+
+// Focus first input
+document.querySelector('#client-modal input[name="Name"]')?.focus();
+</script>

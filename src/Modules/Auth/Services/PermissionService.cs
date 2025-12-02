@@ -43,6 +43,10 @@ public interface IPermissionService
     // Email permissions
     bool CanSendEmail();
     bool CanViewEmailHistory();
+    
+    // Client permissions
+    bool CanViewClients();
+    bool CanManageClients();
 }
 
 public class PermissionService : IPermissionService
@@ -240,5 +244,21 @@ public class PermissionService : IPermissionService
         if (!IsAuthenticated) return false;
         if (IsAdmin) return true;
         return User?.HasClaim("CanViewEmailHistory", "true") ?? true; // Default to true
+    }
+    
+    // === Client Permissions ===
+    
+    public bool CanViewClients()
+    {
+        if (!IsAuthenticated) return false;
+        if (IsAdmin) return true;
+        return User?.HasClaim("CanViewClients", "true") ?? true; // Default to true
+    }
+    
+    public bool CanManageClients()
+    {
+        if (!IsAuthenticated) return false;
+        if (IsAdmin) return true;
+        return User?.HasClaim("CanManageClients", "true") ?? true; // Default to true
     }
 }

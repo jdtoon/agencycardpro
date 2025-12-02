@@ -19,6 +19,7 @@ using AgencyCardPro.Modules.Branding;
 using AgencyCardPro.Modules.Settings;
 using AgencyCardPro.Modules.Audit;
 using AgencyCardPro.Modules.Email;
+using AgencyCardPro.Modules.Clients;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using WebOptimizer;
@@ -150,6 +151,9 @@ builder.Services.AddSettingsModule();
 // === MODULE: Email (Amazon SES) ===
 builder.Services.AddEmailModule(builder.Configuration);
 
+// === MODULE: Clients ===
+builder.Services.AddClientsModule();
+
 // NOTE: Audit module registered earlier (before AppDbContext) so interceptor is available
 
 // WebOptimizer - CSS and JS bundling and minification
@@ -203,6 +207,7 @@ builder.Services.AddControllersWithViews(options =>
     QuotesModule.ConfigureQuotesViews(options);
     AuditModule.ConfigureAuditViews(options);
     EmailModule.ConfigureEmailViews(options);
+    ClientsModule.ConfigureClientsViews(options);
 });
 builder.Services.AddSwapHtmx(options =>
 {
@@ -214,6 +219,7 @@ builder.Services.AddSwapHtmx(options =>
     options.AddConfig<AgencyCardPro.Modules.Branding.Events.BrandingEventConfig>();
     options.AddConfig<AgencyCardPro.Modules.Audit.Events.AuditEventConfig>();
     options.AddConfig<AgencyCardPro.Modules.Email.Events.EmailEventConfig>();
+    options.AddConfig<AgencyCardPro.Modules.Clients.Events.ClientEventConfig>();
 });
 
 var app = builder.Build();

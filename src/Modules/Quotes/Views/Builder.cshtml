@@ -65,6 +65,7 @@
             <swap-state state="Model" id="quote-builder-state" />
             
             <!-- Explicit hidden inputs for fields that may not render when null/false -->
+            <input type="hidden" name="ClientId" value="@Model.ClientId" />
             <input type="hidden" name="FilterByTravelDates" value="@Model.FilterByTravelDates.ToString().ToLower()" />
             <input type="hidden" name="TravelStartDate" value="@Model.TravelStartDate?.ToString("yyyy-MM-dd")" />
             <input type="hidden" name="TravelEndDate" value="@Model.TravelEndDate?.ToString("yyyy-MM-dd")" />
@@ -268,11 +269,55 @@
                 </h4>
                 <div class="config-section-content">
                 
+                <!-- Client Selector -->
+                <div class="form-group">
+                    <label class="form-label">Select Client <span class="label-hint">(optional)</span></label>
+                    <div class="client-selector-wrapper">
+                        <input type="text" 
+                               id="client-search-input"
+                               class="form-input"
+                               placeholder="🔍 Search clients..."
+                               autocomplete="off"
+                               hx-get="@Url.Action("SelectList", "Client")"
+                               hx-target="#client-dropdown-list"
+                               hx-trigger="keyup changed delay:300ms, focus"
+                               hx-include="[name='clientSearch']"
+                               onfocus="showClientDropdown()"
+                               name="clientSearch" />
+                        <input type="hidden" id="selected-client-id" value="@Model.ClientId" />
+                        <div id="client-dropdown" class="client-dropdown" style="display: none;">
+                            <div id="client-dropdown-list" class="client-dropdown-list">
+                                <!-- Populated via HTMX -->
+                            </div>
+                            <div class="client-dropdown-footer">
+                                <button type="button" class="btn btn-sm btn-outline" onclick="showInlineClientCreate()">
+                                    + Create New Client
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    @if (Model.ClientId.HasValue)
+                    {
+                        <div id="selected-client-badge" class="selected-client-badge">
+                            <span class="badge-name" id="selected-client-name">@Model.ClientName</span>
+                            <button type="button" class="badge-clear" onclick="clearSelectedClient()" title="Clear selection">✕</button>
+                        </div>
+                    }
+                    else
+                    {
+                        <div id="selected-client-badge" class="selected-client-badge" style="display: none;">
+                            <span class="badge-name" id="selected-client-name"></span>
+                            <button type="button" class="badge-clear" onclick="clearSelectedClient()" title="Clear selection">✕</button>
+                        </div>
+                    }
+                </div>
+                
                 <div class="form-group">
                     <label class="form-label">Client Name <span class="text-danger">*</span></label>
-                    <input type="text" id="input-client-name" class="form-input" 
+                    <input type="text" id="input-client-name" class="form-input @(Model.ClientId.HasValue ? "readonly-field" : "")" 
                            placeholder="Enter client name..."
                            value="@Model.ClientName"
+                           @(Model.ClientId.HasValue ? "readonly" : "")
                            hx-on:change="document.querySelector('[name=ClientName]').value = this.value; htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')"
                            hx-on:keyup="clearTimeout(window._clientNameDebounce); window._clientNameDebounce = setTimeout(() => { document.querySelector('[name=ClientName]').value = this.value; htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged'); }, 500)" />
                 </div>
@@ -280,16 +325,18 @@
                 <div class="form-row">
                     <div class="form-group" style="flex: 1;">
                         <label class="form-label">Client Email</label>
-                        <input type="email" id="input-client-email" class="form-input" 
+                        <input type="email" id="input-client-email" class="form-input @(Model.ClientId.HasValue ? "readonly-field" : "")" 
                                placeholder="client@example.com"
                                value="@Model.ClientEmail"
+                               @(Model.ClientId.HasValue ? "readonly" : "")
                                hx-on:change="document.querySelector('[name=ClientEmail]').value = this.value; htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
                     </div>
                     <div class="form-group" style="flex: 1;">
                         <label class="form-label">Client Phone</label>
-                        <input type="tel" id="input-client-phone" class="form-input" 
+                        <input type="tel" id="input-client-phone" class="form-input @(Model.ClientId.HasValue ? "readonly-field" : "")" 
                                placeholder="+27 XX XXX XXXX"
                                value="@Model.ClientPhone"
+                               @(Model.ClientId.HasValue ? "readonly" : "")
                                hx-on:change="document.querySelector('[name=ClientPhone]').value = this.value; htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
                     </div>
                 </div>
@@ -554,7 +601,102 @@
 document.addEventListener('DOMContentLoaded', function() {
     restoreCollapseState();
     startAutoSave();
+    
+    // Close client dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+        var dropdown = document.getElementById('client-dropdown');
+        var searchInput = document.getElementById('client-search-input');
+        if (dropdown && !dropdown.contains(e.target) && e.target !== searchInput) {
+            dropdown.style.display = 'none';
+        }
+    });
 });
+
+// Client selector functions
+function showClientDropdown() {
+    var dropdown = document.getElementById('client-dropdown');
+    if (dropdown) dropdown.style.display = 'block';
+}
+
+function hideClientDropdown() {
+    var dropdown = document.getElementById('client-dropdown');
+    if (dropdown) dropdown.style.display = 'none';
+}
+
+function selectClient(clientId, clientName, clientEmail, clientPhone) {
+    // Set hidden field for state
+    document.getElementById('selected-client-id').value = clientId;
+    document.querySelector('[name=ClientId]').value = clientId;
+    
+    // Show selected client badge
+    var badge = document.getElementById('selected-client-badge');
+    var badgeName = document.getElementById('selected-client-name');
+    badgeName.textContent = clientName;
+    badge.style.display = 'flex';
+    
+    // Clear and hide search
+    document.getElementById('client-search-input').value = '';
+    hideClientDropdown();
+    
+    // Fill in client details and make readonly
+    var nameInput = document.getElementById('input-client-name');
+    var emailInput = document.getElementById('input-client-email');
+    var phoneInput = document.getElementById('input-client-phone');
+    
+    nameInput.value = clientName;
+    nameInput.readOnly = true;
+    nameInput.classList.add('readonly-field');
+    
+    emailInput.value = clientEmail || '';
+    emailInput.readOnly = true;
+    emailInput.classList.add('readonly-field');
+    
+    phoneInput.value = clientPhone || '';
+    phoneInput.readOnly = true;
+    phoneInput.classList.add('readonly-field');
+    
+    // Update hidden state fields
+    document.querySelector('[name=ClientName]').value = clientName;
+    document.querySelector('[name=ClientEmail]').value = clientEmail || '';
+    document.querySelector('[name=ClientPhone]').value = clientPhone || '';
+    
+    // Trigger preview update
+    htmx.trigger(document.getElementById('@QuoteElements.QuotePreview'), 'configChanged');
+}
+
+function clearSelectedClient() {
+    // Clear hidden field
+    document.getElementById('selected-client-id').value = '';
+    var clientIdField = document.querySelector('[name=ClientId]');
+    if (clientIdField) clientIdField.value = '';
+    
+    // Hide badge
+    var badge = document.getElementById('selected-client-badge');
+    badge.style.display = 'none';
+    
+    // Make fields editable again
+    var nameInput = document.getElementById('input-client-name');
+    var emailInput = document.getElementById('input-client-email');
+    var phoneInput = document.getElementById('input-client-phone');
+    
+    nameInput.readOnly = false;
+    nameInput.classList.remove('readonly-field');
+    
+    emailInput.readOnly = false;
+    emailInput.classList.remove('readonly-field');
+    
+    phoneInput.readOnly = false;
+    phoneInput.classList.remove('readonly-field');
+}
+
+function showInlineClientCreate() {
+    hideClientDropdown();
+    // Open quick create modal
+    htmx.ajax('GET', '@Url.Action("QuickCreate", "Client")', {
+        target: '#modal-container',
+        swap: 'innerHTML'
+    });
+}
 </script>
 
 <!-- Modal container for email modal -->

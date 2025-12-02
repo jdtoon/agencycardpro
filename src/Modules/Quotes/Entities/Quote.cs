@@ -1,5 +1,6 @@
 using AgencyCardPro.Data;
 using AgencyCardPro.Modules.Auth.Entities;
+using AgencyCardPro.Modules.Clients.Entities;
 using AgencyCardPro.Modules.Inventory.Entities;
 using AgencyCardPro.Modules.RateCards.Entities;
 
@@ -21,7 +22,10 @@ public class Quote : IAuditableEntity
     public required string ReferenceNumber { get; set; }  // e.g., "QT-2025-0001"
     public QuoteStatus Status { get; set; } = QuoteStatus.Draft;
     
-    // Client Info
+    // Client Link (optional - can link to client database)
+    public int? ClientId { get; set; }
+    
+    // Client Info (stored on quote for history/offline)
     public required string ClientName { get; set; }
     public string? ClientEmail { get; set; }
     public string? ClientPhone { get; set; }
@@ -64,6 +68,9 @@ public class Quote : IAuditableEntity
     
     // Legacy line items (kept for backward compatibility)
     public ICollection<QuoteLineItem> LineItems { get; set; } = new List<QuoteLineItem>();
+    
+    // Client navigation
+    public Client? Client { get; set; }
     
     // Audit navigation
     public ApplicationUser? CreatedBy { get; set; }

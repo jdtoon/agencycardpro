@@ -1484,10 +1484,9 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     box-shadow: var(--shadow-lg);
-    z-index: 100;
-    max-height: 280px;
-    overflow: hidden;
-    display: flex;
+    z-index: 1000;
+    max-height: 300px;
+    display: none;
     flex-direction: column;
 }
 
@@ -1495,6 +1494,7 @@
     flex: 1;
     overflow-y: auto;
     max-height: 220px;
+    min-height: 0;
 }
 
 .client-dropdown-item {
@@ -1551,9 +1551,10 @@
 }
 
 .client-dropdown-footer {
-    padding: 0.5rem;
+    padding: 0.625rem 0.75rem;
     border-top: 1px solid var(--border);
     background: var(--bg-light);
+    flex-shrink: 0;
 }
 
 .client-dropdown-empty {

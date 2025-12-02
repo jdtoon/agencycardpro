@@ -1,0 +1,163 @@
+@model AgencyCardPro.Modules.Audit.Services.AuditStatsDto
+@{
+    ViewData["Title"] = "Audit Logs";
+}
+
+<div class="audit-page">
+
+<div class="page-header">
+    <h1 class="page-title">📋 Audit Logs</h1>
+</div>
+
+<!-- Stats Cards -->
+<div class="audit-stats">
+    <div class="stat-card">
+        <div class="stat-icon">📊</div>
+        <div class="stat-content">
+            <div class="stat-value">@Model.TotalAuditLogs.ToString("N0")</div>
+            <div class="stat-label">Total Changes</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">🔐</div>
+        <div class="stat-content">
+            <div class="stat-value">@Model.TotalLoginAudits.ToString("N0")</div>
+            <div class="stat-label">Login Events</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-content">
+            <div class="stat-value">@Model.TodayChanges</div>
+            <div class="stat-label">Changes Today</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">👤</div>
+        <div class="stat-content">
+            <div class="stat-value">@Model.TodayLogins</div>
+            <div class="stat-label">Logins Today</div>
+        </div>
+    </div>
+    @if (Model.FailedLoginsToday > 0)
+    {
+        <div class="stat-card stat-card-warning">
+            <div class="stat-icon">⚠️</div>
+            <div class="stat-content">
+                <div class="stat-value">@Model.FailedLoginsToday</div>
+                <div class="stat-label">Failed Logins</div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Tabs -->
+<div class="audit-tabs">
+    <button class="audit-tab active" data-tab="data-changes" onclick="switchAuditTab('data-changes', this)">
+        📝 Data Changes
+    </button>
+    <button class="audit-tab" data-tab="login-history" onclick="switchAuditTab('login-history', this)">
+        🔐 Login History
+    </button>
+</div>
+
+<!-- Data Changes Tab -->
+<div id="tab-data-changes" class="audit-tab-content active">
+    <!-- Filters (separate, doesn't reload with table) -->
+    <div id="audit-filters"
+         hx-get="@Url.Action("Filters", "Audit")"
+         hx-trigger="load"
+         hx-swap="innerHTML">
+    </div>
+    
+    <!-- Table only (reloads on filter change) -->
+    <div id="audit-table"
+         hx-get="@Url.Action("Table", "Audit")"
+         hx-trigger="load, auditFiltersChanged from:body"
+         hx-swap="innerHTML">
+        <div class="loading-placeholder">
+            <span class="loading-spinner"></span> Loading audit logs...
+        </div>
+    </div>
+</div>
+
+<!-- Login History Tab -->
+<div id="tab-login-history" class="audit-tab-content" style="display: none;">
+    <!-- Filters -->
+    <div id="login-audit-filters"
+         hx-get="@Url.Action("LoginFilters", "Audit")"
+         hx-trigger="revealed"
+         hx-swap="innerHTML">
+    </div>
+    
+    <!-- Table only -->
+    <div id="login-audit-table"
+         hx-get="@Url.Action("LoginTable", "Audit")"
+         hx-trigger="revealed, loginFiltersChanged from:body"
+         hx-swap="innerHTML">
+        <div class="loading-placeholder">
+            <span class="loading-spinner"></span> Loading login history...
+        </div>
+    </div>
+</div>
+
+<!-- Detail Modal -->
+<div id="audit-detail-modal" class="modal-overlay" style="display: none;">
+    <div class="modal" style="max-width: 700px;">
+        <div id="audit-detail-content"></div>
+    </div>
+</div>
+
+<script>
+function switchAuditTab(tabId, button) {
+    // Hide all tab contents
+    document.querySelectorAll('.audit-tab-content').forEach(el => {
+        el.style.display = 'none';
+        el.classList.remove('active');
+    });
+    
+    // Deactivate all tabs
+    document.querySelectorAll('.audit-tab').forEach(el => {
+        el.classList.remove('active');
+    });
+    
+    // Show selected tab content
+    const tabContent = document.getElementById('tab-' + tabId);
+    if (tabContent) {
+        tabContent.style.display = 'block';
+        tabContent.classList.add('active');
+    }
+    
+    // Activate clicked tab
+    button.classList.add('active');
+}
+
+function showAuditDetail(id) {
+    htmx.ajax('GET', '@Url.Action("Detail", "Audit")/' + id, {
+        target: '#audit-detail-content',
+        swap: 'innerHTML'
+    }).then(function() {
+        document.getElementById('audit-detail-modal').style.display = 'flex';
+    });
+}
+
+function closeAuditModal() {
+    document.getElementById('audit-detail-modal').style.display = 'none';
+}
+
+// Close modal on escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeAuditModal();
+    }
+});
+
+// Close modal on overlay click
+document.getElementById('audit-detail-modal')?.addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeAuditModal();
+    }
+});
+</script>
+
+</div><!-- .audit-page -->

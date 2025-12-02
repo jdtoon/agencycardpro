@@ -26,6 +26,18 @@ public class SettingsViewLocationExpander : IViewLocationExpander
             return moduleLocations.Concat(viewLocations);
         }
         
+        // Add module view locations for Backup controller
+        if (context.ControllerName == "Backup")
+        {
+            var moduleLocations = new[]
+            {
+                "/Modules/Settings/Views/Backup/{0}.cshtml",
+                "/Modules/Settings/Views/Shared/{0}.cshtml"
+            };
+            
+            return moduleLocations.Concat(viewLocations);
+        }
+        
         return viewLocations;
     }
 }

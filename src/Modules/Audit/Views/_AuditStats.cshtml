@@ -1,0 +1,23 @@
+@model AgencyCardPro.Modules.Audit.Services.AuditStatsDto
+
+<div class="audit-stats-mini">
+    <div class="stat-item">
+        <span class="stat-label">📊 Total Changes:</span>
+        <span class="stat-value">@Model.TotalAuditLogs.ToString("N0")</span>
+    </div>
+    <div class="stat-item">
+        <span class="stat-label">🔐 Login Events:</span>
+        <span class="stat-value">@Model.TotalLoginAudits.ToString("N0")</span>
+    </div>
+    <div class="stat-item">
+        <span class="stat-label">📅 Today:</span>
+        <span class="stat-value">@Model.TodayChanges changes, @Model.TodayLogins logins</span>
+    </div>
+    @if (Model.FailedLoginsToday > 0)
+    {
+        <div class="stat-item stat-warning">
+            <span class="stat-label">⚠️ Failed Logins:</span>
+            <span class="stat-value">@Model.FailedLoginsToday today</span>
+        </div>
+    }
+</div>

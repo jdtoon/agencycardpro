@@ -15,6 +15,7 @@ using AgencyCardPro.Modules.RateCards;
 using AgencyCardPro.Modules.Quotes;
 using AgencyCardPro.Modules.Branding;
 using AgencyCardPro.Modules.Settings;
+using AgencyCardPro.Modules.Audit;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using WebOptimizer;
@@ -61,18 +62,32 @@ builder.Services.Configure<GzipCompressionProviderOptions>(options =>
 var r2Settings = builder.Configuration.GetSection("CloudflareR2Settings").Get<CloudflareR2Settings>();
 if (r2Settings != null && !string.IsNullOrEmpty(r2Settings.AccessKey) && !string.IsNullOrEmpty(r2Settings.Endpoint))
 {
+    builder.Services.Configure<CloudflareR2Settings>(builder.Configuration.GetSection("CloudflareR2Settings"));
     builder.Services.AddSingleton<IR2StorageService, R2StorageService>();
+    
+    // Register backup service as singleton so it can be invoked manually via BackupController
+    builder.Services.AddSingleton<DatabaseBackupService>();
 
     if (!builder.Environment.IsDevelopment())
     {
-        builder.Services.AddHostedService<DatabaseBackupService>();
+        builder.Services.AddHostedService(sp => sp.GetRequiredService<DatabaseBackupService>());
     }
 }
 
 // Add services to the container.
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// === MODULE: Audit (must be registered BEFORE AppDbContext so interceptor is available) ===
+builder.Services.AddAuditModule(builder.Configuration);
+
+builder.Services.AddDbContext<AppDbContext>((serviceProvider, options) =>
+{
+    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"));
+    
+    // Add audit interceptor for tracking data changes
+    var auditInterceptor = serviceProvider.GetRequiredService<AgencyCardPro.Modules.Audit.Services.AuditSaveChangesInterceptor>();
+    options.AddInterceptors(auditInterceptor);
+});
 
 // Health Checks
 builder.Services.AddHealthChecks()
@@ -96,6 +111,8 @@ builder.Services.AddQuotesModule();
 // === MODULE: Settings (Master Data) ===
 builder.Services.AddSettingsModule();
 
+// NOTE: Audit module registered earlier (before AppDbContext) so interceptor is available
+
 // WebOptimizer - CSS and JS bundling and minification
 builder.Services.AddWebOptimizer(pipeline =>
 {
@@ -110,7 +127,8 @@ builder.Services.AddWebOptimizer(pipeline =>
         "css/shortcuts.css",
         "css/dashboard.css",
         "css/users.css",
-        "css/branding.css"
+        "css/branding.css",
+        "css/audit.css"
     ).MinifyCss();
     
     // Bundle all JS files into a single minified file
@@ -144,6 +162,7 @@ builder.Services.AddControllersWithViews(options =>
     InventoryModule.ConfigureInventoryViews(options);
     RateCardsModule.ConfigureRateCardsViews(options);
     QuotesModule.ConfigureQuotesViews(options);
+    AuditModule.ConfigureAuditViews(options);
 });
 builder.Services.AddSwapHtmx(options =>
 {
@@ -153,6 +172,7 @@ builder.Services.AddSwapHtmx(options =>
     options.AddConfig<AgencyCardPro.Modules.Quotes.Events.QuoteEventConfig>();
     options.AddConfig<AgencyCardPro.Modules.Settings.Events.SettingsEventConfig>();
     options.AddConfig<AgencyCardPro.Modules.Branding.Events.BrandingEventConfig>();
+    options.AddConfig<AgencyCardPro.Modules.Audit.Events.AuditEventConfig>();
 });
 
 var app = builder.Build();
@@ -167,6 +187,9 @@ using (var scope = app.Services.CreateScope())
     {
         db.Database.Migrate();
     }
+    
+    // Initialize the audit database (separate from main database)
+    await AuditModule.InitializeAuditDatabaseAsync(app.Services);
     
     // Seed default admin user if no users exist
     await SeedDefaultAdminAsync(scope.ServiceProvider, app.Configuration, app.Logger);

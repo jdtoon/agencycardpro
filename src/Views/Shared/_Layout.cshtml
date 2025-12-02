@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/users.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/branding.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/audit.css" asp-append-version="true" />
     <link rel="stylesheet" href="/branding/theme.css?v=@DateTime.UtcNow.Ticks" />
     <link rel="stylesheet" href="~/_content/Swap.Htmx/css/swap.css" asp-append-version="true" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -115,6 +116,26 @@
                    hx-push-url="true"
                    class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Settings" ? "active" : "")">
                     <span class="nav-icon">⚙️</span> Settings
+                </a>
+            }
+            @if (Permissions.CanViewAuditLogs())
+            {
+                <a hx-get="@Url.Action("Index", "Audit")" 
+                   hx-target=".main-content" 
+                   hx-swap="innerHTML"
+                   hx-push-url="true"
+                   class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Audit" ? "active" : "")">
+                    <span class="nav-icon">📋</span> Audit Logs
+                </a>
+            }
+            @if (isAdmin)
+            {
+                <a hx-get="@Url.Action("Index", "Backup")" 
+                   hx-target=".main-content" 
+                   hx-swap="innerHTML"
+                   hx-push-url="true"
+                   class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Backup" ? "active" : "")">
+                    <span class="nav-icon">💾</span> Backups
                 </a>
             }
         </nav>

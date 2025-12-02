@@ -1,0 +1,130 @@
+@model AgencyCardPro.Modules.Audit.Controllers.AuditTableViewModel
+
+<!-- Results Summary -->
+<div class="audit-summary">
+    <span>@Model.TotalCount.ToString("N0") records found</span>
+    @if (Model.TotalPages > 1)
+    {
+        <span class="audit-page-info">Page @Model.Page of @Model.TotalPages</span>
+    }
+</div>
+
+<!-- Audit Log Table -->
+<div class="audit-table-container">
+    <table class="audit-table">
+        <thead>
+            <tr>
+                <th style="width: 160px;">Timestamp</th>
+                <th style="width: 80px;">Action</th>
+                <th style="width: 120px;">Entity</th>
+                <th style="width: 80px;">ID</th>
+                <th>Changed</th>
+                <th style="width: 140px;">User</th>
+                <th style="width: 100px;">IP</th>
+                <th style="width: 60px;"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Logs.Count == 0)
+            {
+                <tr>
+                    <td colspan="8" class="no-results">No audit logs found</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var log in Model.Logs)
+                {
+                    <tr class="audit-row">
+                        <td class="timestamp">@log.TimestampDisplay</td>
+                        <td>
+                            <span class="badge @log.ActionBadgeClass">
+                                @log.ActionIcon @log.ActionDisplay
+                            </span>
+                        </td>
+                        <td class="entity-type">@log.EntityType</td>
+                        <td class="entity-id">@log.EntityId</td>
+                        <td class="changed-props">
+                            @if (!string.IsNullOrEmpty(log.ChangedProperties))
+                            {
+                                var props = log.ChangedProperties.Split(',').Take(3);
+                                @string.Join(", ", props)
+                                @if (log.ChangedProperties.Split(',').Length > 3)
+                                {
+                                    <span class="more">+@(log.ChangedProperties.Split(',').Length - 3) more</span>
+                                }
+                            }
+                            else if (log.Action == AgencyCardPro.Modules.Audit.Entities.AuditAction.Create)
+                            {
+                                <span class="text-muted">New record</span>
+                            }
+                            else if (log.Action == AgencyCardPro.Modules.Audit.Entities.AuditAction.Delete)
+                            {
+                                <span class="text-muted">Deleted</span>
+                            }
+                        </td>
+                        <td class="user-name" title="@log.UserId">@(log.UserName ?? "System")</td>
+                        <td class="ip-address">@log.IpAddress</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline" onclick="showAuditDetail(@log.Id)" title="View Details">
+                                👁️
+                            </button>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+@if (Model.TotalPages > 1)
+{
+    <div class="audit-pagination">
+        @if (Model.Page > 1)
+        {
+            <button class="btn btn-outline"
+                    hx-get="@Url.Action("Table", "Audit")?Page=@(Model.Page - 1)"
+                    hx-target="#audit-table"
+                    hx-swap="innerHTML"
+                    hx-include="#audit-filters">
+                ← Previous
+            </button>
+        }
+        
+        <span class="page-numbers">
+            @{
+                var startPage = Math.Max(1, Model.Page - 2);
+                var endPage = Math.Min(Model.TotalPages, Model.Page + 2);
+            }
+            @for (var i = startPage; i <= endPage; i++)
+            {
+                if (i == Model.Page)
+                {
+                    <span class="page-number current">@i</span>
+                }
+                else
+                {
+                    <button class="page-number"
+                            hx-get="@Url.Action("Table", "Audit")?Page=@i"
+                            hx-target="#audit-table"
+                            hx-swap="innerHTML"
+                            hx-include="#audit-filters">
+                        @i
+                    </button>
+                }
+            }
+        </span>
+        
+        @if (Model.Page < Model.TotalPages)
+        {
+            <button class="btn btn-outline"
+                    hx-get="@Url.Action("Table", "Audit")?Page=@(Model.Page + 1)"
+                    hx-target="#audit-table"
+                    hx-swap="innerHTML"
+                    hx-include="#audit-filters">
+                Next →
+            </button>
+        }
+    </div>
+}

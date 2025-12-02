@@ -1,0 +1,62 @@
+using AgencyCardPro.Modules.Audit.Data;
+using AgencyCardPro.Modules.Audit.Services;
+using Microsoft.AspNetCore.Mvc.Razor;
+using Microsoft.EntityFrameworkCore;
+
+namespace AgencyCardPro.Modules.Audit;
+
+/// <summary>
+/// Module registration for Audit functionality.
+/// </summary>
+public static class AuditModule
+{
+    /// <summary>
+    /// Registers audit module services with the DI container.
+    /// </summary>
+    public static IServiceCollection AddAuditModule(this IServiceCollection services, IConfiguration configuration)
+    {
+        // Configure audit settings
+        services.Configure<AuditSettings>(configuration.GetSection(AuditSettings.SectionName));
+        
+        // Register the separate audit database context
+        var auditConnectionString = configuration.GetConnectionString("AuditConnection") 
+            ?? "Data Source=audit.db";
+            
+        services.AddDbContext<AuditDbContext>(options =>
+            options.UseSqlite(auditConnectionString));
+        
+        // Register audit service as singleton (holds the queues)
+        services.AddSingleton<AuditService>();
+        services.AddSingleton<IAuditService>(sp => sp.GetRequiredService<AuditService>());
+        
+        // Register the EF Core interceptor
+        services.AddScoped<AuditSaveChangesInterceptor>();
+        
+        // Register background services
+        services.AddHostedService<AuditBackgroundService>();
+        services.AddHostedService<AuditArchivalService>();
+        
+        return services;
+    }
+    
+    /// <summary>
+    /// Configures Razor view engine to find Audit module views.
+    /// </summary>
+    public static void ConfigureAuditViews(RazorViewEngineOptions options)
+    {
+        options.ViewLocationExpanders.Add(new AuditViewLocationExpander());
+    }
+    
+    /// <summary>
+    /// Ensures the audit database is created and migrated.
+    /// Call this during application startup.
+    /// </summary>
+    public static async Task InitializeAuditDatabaseAsync(IServiceProvider services)
+    {
+        using var scope = services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AuditDbContext>();
+        
+        // Ensure database is created
+        await dbContext.Database.EnsureCreatedAsync();
+    }
+}

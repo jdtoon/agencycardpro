@@ -114,6 +114,12 @@
                                style="text-decoration: none;">
                                 📄 PDF
                             </a>
+                            <button class="btn btn-outline btn-sm"
+                                    hx-get="@Url.Action("EmailModal", "Email", new { quoteId = quote.Id })"
+                                    hx-target="#modal-container"
+                                    title="Send via email">
+                                📧
+                            </button>
                             <button class="btn btn-outline btn-sm" 
                                     style="color: #EF4444;"
                                     hx-delete="@Url.Action("Delete", new { id = quote.Id })"

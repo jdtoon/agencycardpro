@@ -249,6 +249,47 @@ namespace AgencyCardPro.Migrations
                         });
                 });
 
+            modelBuilder.Entity("AgencyCardPro.Modules.Email.Entities.QuoteEmailLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("CustomMessage")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("QuoteId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SentByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ToEmail")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuoteId");
+
+                    b.HasIndex("SentByUserId");
+
+                    b.ToTable("QuoteEmailLogs");
+                });
+
             modelBuilder.Entity("AgencyCardPro.Modules.Inventory.Entities.InventoryItem", b =>
                 {
                     b.Property<int>("Id")
@@ -1353,6 +1394,24 @@ namespace AgencyCardPro.Migrations
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("AspNetUserTokens", (string)null);
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Modules.Email.Entities.QuoteEmailLog", b =>
+                {
+                    b.HasOne("AgencyCardPro.Modules.Quotes.Entities.Quote", "Quote")
+                        .WithMany()
+                        .HasForeignKey("QuoteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AgencyCardPro.Modules.Auth.Entities.ApplicationUser", "SentBy")
+                        .WithMany()
+                        .HasForeignKey("SentByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Quote");
+
+                    b.Navigation("SentBy");
                 });
 
             modelBuilder.Entity("AgencyCardPro.Modules.Inventory.Entities.InventoryItem", b =>

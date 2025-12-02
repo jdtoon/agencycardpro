@@ -1,6 +1,6 @@
 # AgencyCardPro — Roadmap
 
-> **Current Status:** Sprint 7 Complete ✅ — Audit Module
+> **Current Status:** Sprint 8 In Progress 🚧 — Email Integration
 > **Last Updated:** 2025-12-02
 
 ---
@@ -81,55 +81,51 @@ Self-contained audit module for tracking all data changes and access.
 
 ---
 
-## 📧 Sprint 8: Email Integration (Amazon SES)
+## 📧 Sprint 8: Email Integration (Amazon SES) 🚧
 
-**Priority:** Medium | **Estimated Effort:** 6-8 hours
+**Priority:** Medium | **Estimated Effort:** 6-8 hours | **Status:** In Progress
 
-### 8.1 Email Service Setup
-- [ ] **EmailSettings** Configuration
-  ```csharp
-  public class EmailSettings
-  {
-      public string Provider { get; set; } = "SES"; // SES, SMTP
-      public string FromEmail { get; set; } = "";
-      public string FromName { get; set; } = "";
-      public string AwsRegion { get; set; } = "eu-west-1";
-      public string? AwsAccessKey { get; set; } // Optional, uses IAM role if empty
-      public string? AwsSecretKey { get; set; }
-  }
-  ```
-- [ ] **IEmailService Interface**
-  ```csharp
-  Task<bool> SendEmailAsync(string to, string subject, string htmlBody, List<EmailAttachment>? attachments = null);
-  Task<bool> SendQuoteEmailAsync(int quoteId, string toEmail, string? customMessage = null);
-  ```
-- [ ] **SesEmailService Implementation**
+### 8.1 Email Service Setup ✅
+- [x] **EmailSettings** Configuration - `Modules/Email/Services/EmailSettings.cs`
+- [x] **IEmailService Interface** - `SendEmailAsync()`, `SendQuoteEmailAsync()`, `GetEmailHistoryAsync()`
+- [x] **SesEmailService Implementation**
   - AWS SDK for .NET (AWSSDK.SimpleEmail)
-  - HTML email templates
+  - MimeKit for MIME message building
   - PDF attachment support
+  - HTML email templates
 
-### 8.2 Email Quote Feature
-- [ ] **QuoteController Additions**
-  - `GET /Quote/EmailModal/{id}` - Show email modal
-  - `POST /Quote/SendEmail/{id}` - Send quote via email
-- [ ] **Email Modal UI**
+### 8.2 Email Quote Feature ✅
+- [x] **EmailController** - `Modules/Email/Controllers/EmailController.cs`
+  - `GET /Email/EmailModal/{quoteId}` - Show email modal
+  - `POST /Email/SendEmail` - Send quote via email
+  - `GET /Email/EmailHistory/{quoteId}` - Email history
+  - `GET /Email/ResendModal` - Resend with pre-filled data
+- [x] **Email Modal UI** - `_EmailModal.cshtml`
   - To: (pre-filled with client email)
-  - Subject: (default: "Your Rate Quote {ReferenceNumber}")
+  - Subject: (default from settings, supports {ReferenceNumber}, {ClientName}, {AgencyName})
   - Custom message (optional)
-  - Preview of email
-  - Send button with loading state
-- [ ] **Email Template**
+  - Send button with loading indicator
+- [x] **Email Template** - `_QuoteEmailTemplate.cshtml`
   - Professional HTML email template
-  - Agency branding (logo, colors)
+  - Agency branding (logo, colors, contact info)
   - PDF attached automatically
-  - Link to view online (future)
+  - Responsive design
+- [x] **Quote List Integration** - Email button (📧) added to quote actions
+- [x] **Quote Builder Integration** - Email button in header for saved quotes
 
-### 8.3 Email History
-- [ ] **QuoteEmailLog Entity**
-  - QuoteId, SentAt, ToEmail, Subject, Status, ErrorMessage
-- [ ] **Email History in Quote Detail**
-  - Show list of sent emails
-  - Resend option
+### 8.3 Email History ✅
+- [x] **QuoteEmailLog Entity** - `Modules/Email/Entities/QuoteEmailLog.cs`
+  - QuoteId, SentAt, ToEmail, Subject, Status, ErrorMessage, SentByUserId
+- [x] **Email History View** - `_EmailHistory.cshtml`
+  - List of sent emails with status badges
+  - Retry/Resend buttons
+  - Error message display for failed emails
+- [x] **Database Migration** - `AddQuoteEmailLogs`
+
+### 8.4 Testing Required
+- [ ] **Test with real SES credentials** - Verify email sending works
+- [ ] **Test PDF attachment** - Ensure PDFs are generated and attached correctly
+- [ ] **Test email history** - Verify logging and display
 
 ---
 
@@ -459,7 +455,7 @@ Self-contained audit module for tracking all data changes and access.
 | Rate Card Export/Import | ✅ Complete | 6 |
 | Quote Numbering | ✅ Complete | 6 |
 | Audit Module | ✅ Complete | 7 |
-| Email Quotes (SES) | 🔜 Planned | 8 |
+| Email Quotes (SES) | 🚧 In Progress | 8 |
 | Quote Versioning | 🔜 Planned | 9 |
 | Client Database | 🔜 Planned | 10 |
 | Dashboard Enhancements | 🔜 Planned | 11 |

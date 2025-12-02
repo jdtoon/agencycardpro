@@ -1,5 +1,6 @@
 using AgencyCardPro.Modules.Auth.Entities;
 using AgencyCardPro.Modules.Branding.Entities;
+using AgencyCardPro.Modules.Email.Entities;
 using AgencyCardPro.Modules.Inventory.Entities;
 using AgencyCardPro.Modules.Quotes.Entities;
 using AgencyCardPro.Modules.RateCards.Entities;
@@ -74,6 +75,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Quote> Quotes { get; set; }
     public DbSet<QuoteLineItem> QuoteLineItems { get; set; }
     public DbSet<QuoteRateCard> QuoteRateCards { get; set; }
+    public DbSet<QuoteEmailLog> QuoteEmailLogs { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -224,6 +226,20 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
             .WithMany()
             .HasForeignKey(x => x.RateCardId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        // === EMAIL LOGS ===
+        
+        modelBuilder.Entity<QuoteEmailLog>()
+            .HasOne(x => x.Quote)
+            .WithMany()
+            .HasForeignKey(x => x.QuoteId)
+            .OnDelete(DeleteBehavior.Cascade);
+            
+        modelBuilder.Entity<QuoteEmailLog>()
+            .HasOne(x => x.SentBy)
+            .WithMany()
+            .HasForeignKey(x => x.SentByUserId)
+            .OnDelete(DeleteBehavior.SetNull);
             
         // === SEED DATA (Master Data Only - required for app to function) ===
         SeedMasterData(modelBuilder);

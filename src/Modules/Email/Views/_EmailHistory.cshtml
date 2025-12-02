@@ -1,0 +1,96 @@
+@model List<QuoteEmailLogDto>
+@{
+    var quoteId = ViewData["QuoteId"];
+}
+
+<div id="email-history">
+    @if (!Model.Any())
+    {
+        <div class="empty-state" style="padding: 2rem; text-align: center; color: var(--gray-500);">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">📭</div>
+            <p>No emails sent yet</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>To</th>
+                        <th>Subject</th>
+                        <th>Sent</th>
+                        <th>By</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var log in Model)
+                    {
+                        <tr>
+                            <td>
+                                <span class="badge @log.StatusBadgeClass">
+                                    @log.StatusIcon @log.Status
+                                </span>
+                            </td>
+                            <td>@log.ToEmail</td>
+                            <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="@log.Subject">
+                                @log.Subject
+                            </td>
+                            <td>
+                                <span title="@log.SentAt.ToString("yyyy-MM-dd HH:mm:ss")">
+                                    @FormatRelativeTime(log.SentAt)
+                                </span>
+                            </td>
+                            <td>@(log.SentByName ?? "—")</td>
+                            <td style="text-align: right;">
+                                @if (log.Status == AgencyCardPro.Modules.Email.Entities.EmailStatus.Failed)
+                                {
+                                    <button class="btn btn-sm btn-outline"
+                                            hx-get="@Url.Action("ResendModal", "Email", new { quoteId = log.QuoteId, toEmail = log.ToEmail })"
+                                            hx-target="#modal-container"
+                                            title="Retry sending">
+                                        🔄 Retry
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-sm btn-outline"
+                                            hx-get="@Url.Action("ResendModal", "Email", new { quoteId = log.QuoteId, toEmail = log.ToEmail })"
+                                            hx-target="#modal-container"
+                                            title="Send again">
+                                        ↩️ Resend
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+                        @if (log.Status == AgencyCardPro.Modules.Email.Entities.EmailStatus.Failed && !string.IsNullOrEmpty(log.ErrorMessage))
+                        {
+                            <tr>
+                                <td colspan="6" style="background: var(--red-50); color: var(--red-700); font-size: 0.875rem; padding: 0.5rem 1rem;">
+                                    ⚠️ @log.ErrorMessage
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@functions {
+    string FormatRelativeTime(DateTime dt)
+    {
+        var now = DateTime.UtcNow;
+        var diff = now - dt;
+        
+        if (diff.TotalMinutes < 1) return "just now";
+        if (diff.TotalMinutes < 60) return $"{(int)diff.TotalMinutes}m ago";
+        if (diff.TotalHours < 24) return $"{(int)diff.TotalHours}h ago";
+        if (diff.TotalDays < 7) return $"{(int)diff.TotalDays}d ago";
+        
+        return dt.ToString("MMM d");
+    }
+}

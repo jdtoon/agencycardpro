@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Options;
 using AgencyCardPro.Services.Storage;
 using AgencyCardPro.Settings;
@@ -102,6 +103,10 @@ namespace AgencyCardPro.Services.Backup
 
             try
             {
+                // Checkpoint WAL to flush all transactions to main database file
+                // This ensures the backup contains all committed data
+                await CheckpointWalAsync(connectionString);
+                
                 // Create a copy of the database
                 File.Copy(databaseFilePath, tempBackupPath, overwrite: true);
 
@@ -167,6 +172,9 @@ namespace AgencyCardPro.Services.Backup
 
             try
             {
+                // Checkpoint WAL to flush all transactions to main database file
+                await CheckpointWalAsync(connectionString);
+                
                 // Create a copy of the audit database
                 File.Copy(databaseFilePath, tempBackupPath, overwrite: true);
 
@@ -292,6 +300,31 @@ namespace AgencyCardPro.Services.Backup
             }
 
             throw new InvalidOperationException("Invalid connection string format.");
+        }
+        
+        /// <summary>
+        /// Checkpoint WAL mode to flush all transactions to the main database file.
+        /// TRUNCATE mode resets the WAL file to zero bytes after checkpoint.
+        /// This ensures the .db file contains all committed data for a clean backup.
+        /// </summary>
+        private async Task CheckpointWalAsync(string connectionString)
+        {
+            try
+            {
+                await using var connection = new SqliteConnection(connectionString);
+                await connection.OpenAsync();
+                
+                await using var command = connection.CreateCommand();
+                command.CommandText = "PRAGMA wal_checkpoint(TRUNCATE);";
+                await command.ExecuteNonQueryAsync();
+                
+                _logger.LogDebug("WAL checkpoint completed successfully.");
+            }
+            catch (Exception ex)
+            {
+                // Log but don't fail - backup can still proceed, it just might miss recent transactions
+                _logger.LogWarning(ex, "WAL checkpoint failed. Backup will proceed but may not include very recent transactions.");
+            }
         }
     }
 }

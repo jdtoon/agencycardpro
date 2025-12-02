@@ -58,5 +58,8 @@ public static class AuditModule
         
         // Ensure database is created
         await dbContext.Database.EnsureCreatedAsync();
+        
+        // Enable WAL mode for better concurrent read performance
+        await dbContext.Database.ExecuteSqlRawAsync("PRAGMA journal_mode=WAL;");
     }
 }

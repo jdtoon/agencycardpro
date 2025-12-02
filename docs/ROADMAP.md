@@ -1,7 +1,7 @@
 # AgencyCardPro — Roadmap
 
-> **Current Status:** Sprint 5 Complete ✅ — V1.0 Production Ready with Core Features
-> **Last Updated:** 2025-11-30
+> **Current Status:** Sprint 6 Complete ✅ — Export/Import & Quote Numbering
+> **Last Updated:** 2025-12-02
 
 ---
 
@@ -38,80 +38,16 @@
 - [x] Rate card selector bulk actions
 - [x] ItemNotes in all PDF templates
 
----
-
-## 🚀 Sprint 6: Export/Import & Quote Numbering
-
-**Priority:** High | **Estimated Effort:** 8-10 hours
-
-### 6.1 Rate Card Export/Import
-Enable agencies to backup, migrate, and bulk-manage rate cards.
-
-#### 6.1.1 Export Rate Cards to JSON
-- [ ] **ExportController** - New controller in RateCards module
-  - `GET /RateCard/Export/{id}` - Export single rate card
-  - `GET /RateCard/ExportBulk?ids=1,2,3` - Export multiple rate cards
-  - `GET /RateCard/ExportAll` - Export all rate cards
-- [ ] **Export Format** - Comprehensive JSON structure:
-  ```json
-  {
-    "exportVersion": "1.0",
-    "exportedAt": "2025-11-30T10:00:00Z",
-    "exportedBy": "user@email.com",
-    "rateCards": [{
-      "inventoryItem": { "name": "...", "type": "Hotel", ... },
-      "contractCurrency": "SAR",
-      "validFrom": "2025-01-01",
-      "validTo": "2025-12-31",
-      "seasons": [{ "name": "Peak", "startDate": "...", "endDate": "..." }],
-      "roomTypes": [{ "code": "STD", "name": "Standard", ... }],
-      "rates": [{ "seasonIndex": 0, "roomTypeIndex": 0, "costPrice": 100, ... }],
-      "notes": "...",
-      "mealPlanCode": "BB"
-    }]
-  }
-  ```
-- [ ] **UI Integration**
-  - Export button on Rate Card list (single + bulk select)
-  - Export modal with format options (JSON only for v1)
-  - Download triggers browser file save
-
-#### 6.1.2 Import Rate Cards from JSON
-- [ ] **ImportController** - New controller in RateCards module
-  - `GET /RateCard/Import` - Show import modal
-  - `POST /RateCard/Import` - Process uploaded JSON
-- [ ] **Import Processing**
-  - Validate JSON structure and version
-  - Check for duplicate inventory items (offer skip/rename/merge)
-  - Create missing master data (currencies, destinations, room types)
-  - Transaction-based import (all or nothing)
-- [ ] **UI Flow**
-  - Upload modal with drag-and-drop zone
-  - Preview of items to import
-  - Conflict resolution UI (existing items)
-  - Progress indicator for large imports
-  - Success/error summary
-
-#### 6.1.3 Rate Card Duplication Enhancement
-- [ ] **Duplicate with Date Shift**
-  - Option to shift all season dates by X months/years
-  - Useful for creating next year's rate card from current
-
-### 6.2 Quote Reference Numbering
-Professional sequential numbering for quotes.
-
-- [ ] **Agency Settings**
-  - Add `QuotePrefix` setting (default: "QT")
-  - Add `QuoteNumberFormat` setting (default: "{PREFIX}-{YEAR}-{SEQ:4}")
-  - Add `NextQuoteSequence` auto-increment field
-- [ ] **Quote.GenerateReference()** Update
-  - Replace random generation with formatted sequence
-  - Examples: QT-2025-0001, QT-2025-0002
-  - Reset sequence yearly (optional setting)
-- [ ] **Settings UI**
-  - Quote numbering section in Agency Settings
-  - Preview of next quote number
-  - Option to set starting sequence number
+### Sprint 6: Export/Import & Quote Numbering ✅
+- [x] **Rate Card Export to JSON** - Single, bulk, and all export
+- [x] **Rate Card Export to CSV** - Flat format for Excel editing
+- [x] **Rate Card Import from JSON** - With duplicate detection (skip/rename/replace)
+- [x] **Rate Card Import from CSV** - Update rates in existing rate cards
+- [x] **Duplicate with Date Shift** - Copy rate card and shift all season dates
+- [x] **Quote Reference Numbering** - Sequential format: QT-2025-0001
+- [x] **Quote Number Settings UI** - Prefix, format, starting sequence, yearly reset
+- [x] **Collision Prevention** - Unique constraint handling with retry logic
+- [x] **Sidebar Branding Refresh** - Dynamic update when agency name changes
 
 ---
 
@@ -568,8 +504,8 @@ Create a self-contained audit module for tracking all data changes and access.
 
 | Feature | Status | Sprint |
 |---------|--------|--------|
-| Rate Card Export/Import | 🔜 Planned | 6 |
-| Quote Numbering | 🔜 Planned | 6 |
+| Rate Card Export/Import | ✅ Complete | 6 |
+| Quote Numbering | ✅ Complete | 6 |
 | Audit Module | 🔜 Planned | 7 |
 | Email Quotes (SES) | 🔜 Planned | 8 |
 | Quote Versioning | 🔜 Planned | 9 |
@@ -586,10 +522,13 @@ Create a self-contained audit module for tracking all data changes and access.
 | Feature | Status |
 |---------|--------|
 | User Roles & Permissions | ✅ Complete - Full permission system with Admin/Agent roles |
-| Agency Branding | ✅ Complete - Logo, name, colors in Settings |
+| Agency Branding | ✅ Complete - Logo, name, colors in Settings (with live sidebar refresh) |
 | Quote Search/Filter | ✅ Complete - Search, status tabs, pagination |
-| Rate Card Duplication | ✅ Complete - Copy existing rate card |
+| Rate Card Duplication | ✅ Complete - Simple copy and date-shift duplication |
 | Multi-Currency | ✅ Complete - Conversion, rounding, Frankfurter API |
+| Rate Card Export | ✅ Complete - JSON and CSV export (single, bulk, all) |
+| Rate Card Import | ✅ Complete - JSON import with duplicate handling, CSV rate updates |
+| Quote Numbering | ✅ Complete - Sequential reference numbers with collision prevention |
 
 ---
 
@@ -608,7 +547,7 @@ All features must follow:
 
 ## 🎯 Recommended Implementation Order
 
-1. **Sprint 6** (Export/Import + Quote Numbering) - High value, medium effort
+1. ~~**Sprint 6** (Export/Import + Quote Numbering)~~ ✅ Complete
 2. **Sprint 7** (Audit Module) - Compliance critical, use provided classes
 3. **Sprint 8** (Email Integration) - High user demand
 4. **Sprint 10** (Client Database) - Foundation for future features

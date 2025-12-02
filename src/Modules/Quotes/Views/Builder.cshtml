@@ -267,7 +267,7 @@
                     <span class="collapse-icon">▼</span>
                     👤 Client Details
                 </h4>
-                <div class="config-section-content">
+                <div class="config-section-content has-dropdown">
                 
                 <!-- Client Selector -->
                 <div class="form-group">
@@ -280,12 +280,15 @@
                                autocomplete="off"
                                hx-get="@Url.Action("SelectList", "Client")"
                                hx-target="#client-dropdown-list"
-                               hx-trigger="input changed delay:500ms, clientSearch"
+                               hx-trigger="focus once, input changed delay:300ms"
+                               hx-indicator="#client-dropdown-loading"
                                name="clientSearch" />
                         <input type="hidden" id="selected-client-id" value="@Model.ClientId" />
                         <div id="client-dropdown" class="client-dropdown" style="display: none;">
                             <div id="client-dropdown-list" class="client-dropdown-list">
-                                <!-- Populated via HTMX -->
+                                <div id="client-dropdown-loading" class="client-dropdown-loading">
+                                    <span class="loading-spinner"></span> Loading clients...
+                                </div>
                             </div>
                             <div class="client-dropdown-footer">
                                 <button type="button" class="btn btn-sm btn-outline" onclick="showInlineClientCreate()">
@@ -600,27 +603,42 @@ document.addEventListener('DOMContentLoaded', function() {
     restoreCollapseState();
     startAutoSave();
     
+    // Note: Dropdown stays in place - we use position:fixed and z-index to escape overflow
+    
     // Setup client search focus handler
     var clientSearchInput = document.getElementById('client-search-input');
     if (clientSearchInput) {
-        clientSearchInput.addEventListener('focus', function() {
+        clientSearchInput.addEventListener('focus', function(e) {
+            e.stopPropagation();
             showClientDropdown();
-            // Trigger HTMX to load clients if dropdown is empty
-            var dropdownList = document.getElementById('client-dropdown-list');
-            if (dropdownList && dropdownList.children.length === 0) {
-                htmx.trigger(clientSearchInput, 'clientSearch');
-            }
+        });
+        
+        // Prevent click from bubbling to document (which would close the dropdown)
+        clientSearchInput.addEventListener('click', function(e) {
+            e.stopPropagation();
+            showClientDropdown();
         });
     }
     
-    // Close client dropdown when clicking outside
+    // Close client dropdown when clicking outside (but not on input or dropdown)
     document.addEventListener('click', function(e) {
         var dropdown = document.getElementById('client-dropdown');
         var wrapper = document.querySelector('.client-selector-wrapper');
-        if (dropdown && wrapper && !wrapper.contains(e.target)) {
+        var input = document.getElementById('client-search-input');
+        
+        // Don't close if clicking inside the wrapper or dropdown
+        if (dropdown && wrapper && !wrapper.contains(e.target) && !dropdown.contains(e.target)) {
             dropdown.style.display = 'none';
         }
     });
+    
+    // Close dropdown on scroll (since it's position: fixed)
+    var panelContent = document.querySelector('.settings-panel .panel-content');
+    if (panelContent) {
+        panelContent.addEventListener('scroll', function() {
+            hideClientDropdown();
+        });
+    }
     
     // Also close on Escape key
     document.addEventListener('keydown', function(e) {
@@ -629,9 +647,28 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
     
+    // Show dropdown when HTMX request starts for client search
+    document.body.addEventListener('htmx:beforeRequest', function(e) {
+        if (e.detail.elt && e.detail.elt.id === 'client-search-input') {
+            console.log('HTMX beforeRequest for client search');
+            showClientDropdown();
+        }
+    });
+    
+    // Debug: Log all HTMX swaps
+    document.body.addEventListener('htmx:beforeSwap', function(e) {
+        console.log('HTMX beforeSwap', {
+            target: e.detail.target,
+            targetId: e.detail.target?.id,
+            serverResponse: e.detail.serverResponse?.substring(0, 200)
+        });
+    });
+    
     // Show dropdown when client search results arrive
     document.body.addEventListener('htmx:afterSwap', function(e) {
+        console.log('HTMX afterSwap', { targetId: e.detail.target?.id });
         if (e.detail.target && e.detail.target.id === 'client-dropdown-list') {
+            console.log('Client dropdown list swapped, showing dropdown');
             showClientDropdown();
         }
     });
@@ -640,12 +677,27 @@ document.addEventListener('DOMContentLoaded', function() {
 // Client selector functions
 function showClientDropdown() {
     var dropdown = document.getElementById('client-dropdown');
-    if (dropdown) dropdown.style.display = 'flex';
+    var input = document.getElementById('client-search-input');
+    console.log('showClientDropdown called', { dropdown: !!dropdown, input: !!input });
+    if (dropdown && input) {
+        // Position the fixed dropdown below the input
+        var rect = input.getBoundingClientRect();
+        dropdown.style.top = (rect.bottom + 4) + 'px';
+        dropdown.style.left = rect.left + 'px';
+        dropdown.style.width = rect.width + 'px';
+        dropdown.style.display = 'flex';
+        
+        // Add class to body to enable overflow on parents
+        document.body.classList.add('client-dropdown-open');
+        
+        console.log('Dropdown positioned at', { top: dropdown.style.top, left: dropdown.style.left, display: dropdown.style.display });
+    }
 }
 
 function hideClientDropdown() {
     var dropdown = document.getElementById('client-dropdown');
     if (dropdown) dropdown.style.display = 'none';
+    document.body.classList.remove('client-dropdown-open');
 }
 
 function selectClient(clientId, clientName, clientEmail, clientPhone) {

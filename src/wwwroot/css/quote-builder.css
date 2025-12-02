@@ -210,6 +210,18 @@
     max-height: 2000px; /* Large enough to fit content */
 }
 
+/* Allow dropdown to overflow in client section */
+.config-section.collapsible .config-section-content.has-dropdown {
+    overflow: visible;
+}
+
+/* When dropdown is open, make ALL parent containers allow overflow */
+body.client-dropdown-open .settings-panel,
+body.client-dropdown-open .settings-panel .panel-content,
+body.client-dropdown-open .config-section-content {
+    overflow: visible !important;
+}
+
 .config-section.collapsible.collapsed .config-section-content {
     max-height: 0;
     opacity: 0;
@@ -1476,25 +1488,29 @@
 }
 
 .client-dropdown {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
+    position: fixed;
     background: white;
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    box-shadow: var(--shadow-lg);
-    z-index: 1000;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15), 0 2px 10px rgba(0, 0, 0, 0.1);
+    z-index: 9999;
     max-height: 300px;
+    width: 320px;
     display: none;
     flex-direction: column;
+}
+
+/* When dropdown is shown via JS (display: flex) */
+.client-dropdown[style*="display: flex"],
+.client-dropdown[style*="display:flex"] {
+    display: flex !important;
 }
 
 .client-dropdown-list {
     flex: 1;
     overflow-y: auto;
-    max-height: 220px;
-    min-height: 0;
+    max-height: 200px;
+    min-height: 40px;
 }
 
 .client-dropdown-item {
@@ -1555,6 +1571,43 @@
     border-top: 1px solid var(--border);
     background: var(--bg-light);
     flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.client-dropdown-loading {
+    padding: 1rem;
+    text-align: center;
+    color: var(--text-light);
+    font-size: 0.875rem;
+}
+
+.client-dropdown-loading .loading-spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-right: 0.5rem;
+    vertical-align: middle;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Hide loading indicator when HTMX replaces content */
+.client-dropdown-list:not(:empty) .client-dropdown-loading {
+    display: none;
+}
+
+/* HTMX indicator support */
+.htmx-request .client-dropdown-loading,
+.htmx-request.client-dropdown-loading {
+    display: block !important;
 }
 
 .client-dropdown-empty {

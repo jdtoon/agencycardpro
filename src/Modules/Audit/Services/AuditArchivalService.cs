@@ -15,9 +15,9 @@ public class AuditSettings
     
     /// <summary>
     /// Number of months to retain audit logs before archival.
-    /// Default: 12 months.
+    /// Default: 3 months.
     /// </summary>
-    public int RetentionMonths { get; set; } = 12;
+    public int RetentionMonths { get; set; } = 3;
     
     /// <summary>
     /// Hour of the day (0-23 UTC) when archival runs.
@@ -30,6 +30,12 @@ public class AuditSettings
     /// Default: true.
     /// </summary>
     public bool EnableAutoArchival { get; set; } = true;
+    
+    /// <summary>
+    /// Maximum number of archive files to keep in R2.
+    /// Default: 20 (5 years worth at 3-month retention).
+    /// </summary>
+    public int MaxArchiveFiles { get; set; } = 20;
 }
 
 /// <summary>
@@ -178,6 +184,9 @@ public class AuditArchivalService : BackgroundService
             // Step 5: Delete compressed temp file
             File.Delete(compressedPath);
             
+            // Step 5b: Manage archive retention (keep only last N archives)
+            await ManageArchiveRetentionAsync(r2Storage, cancellationToken);
+            
             // Step 6: Remove old records from live database (only after successful R2 upload)
             _logger.LogInformation("Removing old records from live database...");
             
@@ -238,5 +247,51 @@ public class AuditArchivalService : BackgroundService
         await using var gzipStream = new GZipStream(destStream, CompressionLevel.Optimal);
         
         await sourceStream.CopyToAsync(gzipStream, cancellationToken);
+    }
+    
+    private async Task ManageArchiveRetentionAsync(IR2StorageService r2Storage, CancellationToken cancellationToken)
+    {
+        try
+        {
+            const string archivePrefix = "audit-archives/";
+            
+            // List all archive files
+            var archives = await r2Storage.ListFilesAsync(archivePrefix);
+            
+            if (archives.Count <= _settings.MaxArchiveFiles)
+            {
+                _logger.LogDebug("Archive count ({Count}) within limit ({Max})", archives.Count, _settings.MaxArchiveFiles);
+                return;
+            }
+            
+            // Sort by key (which includes yyyyMM, so alphabetical = chronological)
+            var sortedArchives = archives
+                .OrderBy(key => key)
+                .ToList();
+            
+            // Delete oldest archives to maintain limit
+            var archivesToDelete = sortedArchives
+                .Take(sortedArchives.Count - _settings.MaxArchiveFiles)
+                .ToList();
+            
+            foreach (var archiveKey in archivesToDelete)
+            {
+                try
+                {
+                    await r2Storage.DeleteFileAsync(archiveKey);
+                    _logger.LogInformation("Deleted old archive: {Key}", archiveKey);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to delete old archive: {Key}", archiveKey);
+                }
+            }
+            
+            _logger.LogInformation("Archive retention cleanup complete - deleted {Count} old archives", archivesToDelete.Count);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to manage archive retention - archives may accumulate");
+        }
     }
 }

@@ -3,6 +3,7 @@ using AgencyCardPro.Modules.Auth.Services;
 using AgencyCardPro.Modules.Auth.Views;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Swap.Htmx;
 
 namespace AgencyCardPro.Modules.Auth.Controllers;
@@ -45,6 +46,7 @@ public class AccountController : SwapController
 
     [HttpPost]
     [AllowAnonymous]
+    [EnableRateLimiting("auth")]
     public async Task<IActionResult> Login(LoginDto model, string? returnUrl = null)
     {
         // Validate

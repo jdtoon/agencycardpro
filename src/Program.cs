@@ -3,7 +3,9 @@ using AgencyCardPro.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.ResponseCompression;
+using Microsoft.AspNetCore.RateLimiting;
 using System.IO.Compression;
+using System.Threading.RateLimiting;
 using AgencyCardPro.Settings;
 using AgencyCardPro.Services;
 using AgencyCardPro.Services.Storage;
@@ -56,6 +58,39 @@ builder.Services.Configure<BrotliCompressionProviderOptions>(options =>
 builder.Services.Configure<GzipCompressionProviderOptions>(options =>
 {
     options.Level = CompressionLevel.SmallestSize;
+});
+
+// Rate Limiting - protect against abuse
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    
+    // Global rate limit: 100 requests per minute per IP
+    options.AddFixedWindowLimiter("fixed", opt =>
+    {
+        opt.Window = TimeSpan.FromMinutes(1);
+        opt.PermitLimit = 100;
+        opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        opt.QueueLimit = 10;
+    });
+    
+    // Strict limit for login attempts: 10 per minute per IP
+    options.AddFixedWindowLimiter("auth", opt =>
+    {
+        opt.Window = TimeSpan.FromMinutes(1);
+        opt.PermitLimit = 10;
+        opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        opt.QueueLimit = 0;
+    });
+    
+    // PDF generation limit: 20 per minute (resource intensive)
+    options.AddFixedWindowLimiter("pdf", opt =>
+    {
+        opt.Window = TimeSpan.FromMinutes(1);
+        opt.PermitLimit = 20;
+        opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        opt.QueueLimit = 5;
+    });
 });
 
 // Only register R2 services if configuration is present to prevent startup crashes
@@ -188,6 +223,9 @@ using (var scope = app.Services.CreateScope())
         db.Database.Migrate();
     }
     
+    // Enable WAL mode for better concurrent read performance
+    await db.Database.ExecuteSqlRawAsync("PRAGMA journal_mode=WAL;");
+    
     // Initialize the audit database (separate from main database)
     await AuditModule.InitializeAuditDatabaseAsync(app.Services);
     
@@ -214,6 +252,8 @@ app.UseHttpsRedirection();
 app.UseWebOptimizer();
 app.UseStaticFiles();
 app.UseRouting();
+
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();

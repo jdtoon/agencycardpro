@@ -5,6 +5,7 @@ using AgencyCardPro.Modules.Quotes.Views;
 using AgencyCardPro.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Swap.Htmx;
 using Swap.Htmx.State;
 
@@ -294,6 +295,7 @@ public class QuoteController : SwapController
     // ===== PDF DOWNLOAD =====
 
     [HttpGet]
+    [EnableRateLimiting("pdf")]
     public async Task<IActionResult> DownloadPdf(int id)
     {
         var quote = await _quoteService.GetQuoteWithDetailsAsync(id);

@@ -469,6 +469,27 @@ Self-contained audit module for tracking all data changes and access.
 
 ---
 
+## 🛠️ Infrastructure & Operations
+
+### ✅ Implemented
+| Feature | Status |
+|---------|--------|
+| SQLite WAL Mode | ✅ Enabled on startup for better concurrent reads |
+| Rate Limiting | ✅ 100 req/min global, 10/min auth, 20/min PDF |
+| Health Check | ✅ `/health` endpoint for monitoring |
+| Backup to R2 | ✅ Main DB, Audit DB, Data Protection Keys |
+| Backup Retention | ✅ 30 copies (~5 days) + initial backup on startup |
+| Disaster Recovery | ✅ Admin restore UI + documented runbook |
+
+### 🔜 Future Infrastructure
+| Feature | Priority | Notes |
+|---------|----------|-------|
+| Centralized Logging | Medium | Seq, Application Insights, or CloudWatch for cross-tenant debugging |
+| Tenant Management App | Medium | Separate application to manage all Coolify deployments |
+| Response Time Monitoring | Low | Application Insights or custom metrics |
+
+---
+
 ## ✅ Already Complete (No Action Needed)
 
 | Feature | Status |

@@ -4,14 +4,16 @@ This document provides step-by-step instructions for recovering AgencyCardPro fr
 
 ## Overview
 
-AgencyCardPro uses a multi-layer backup strategy:
+AgencyCardPro uses a multi-layer backup strategy with automatic initial backup on startup:
 
 | Component | Backup Frequency | Retention | Location |
 |-----------|-----------------|-----------|----------|
-| Main Database | Every 4 hours | 30 copies (~5 days) | R2: `backups/agencycardpro/` |
-| Audit Database | Every 4 hours | 30 copies (~5 days) | R2: `backups/agencycardpro-audit/` |
-| Data Protection Keys | Every 4 hours | 5 copies | R2: `backups/agencycardpro-keys/` |
+| Main Database | On startup + every 4 hours | 30 copies (~5 days) | R2: `backups/agencycardpro/` |
+| Audit Database | On startup + every 4 hours | 30 copies (~5 days) | R2: `backups/agencycardpro-audit/` |
+| Data Protection Keys | On startup + every 4 hours | 5 copies | R2: `backups/agencycardpro-keys/` |
 | Audit Archives | Monthly | 20 files (~5 years) | R2: `audit-archives/` |
+
+**Note:** Initial backup runs 30 seconds after application startup to ensure R2 has backups immediately.
 
 ## Prerequisites
 

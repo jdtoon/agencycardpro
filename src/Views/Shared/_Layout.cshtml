@@ -128,6 +128,16 @@
                     <span class="nav-icon">📋</span> Audit Logs
                 </a>
             }
+            @if (isAdmin)
+            {
+                <a hx-get="@Url.Action("Index", "Backup")" 
+                   hx-target=".main-content" 
+                   hx-swap="innerHTML"
+                   hx-push-url="true"
+                   class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Backup" ? "active" : "")">
+                    <span class="nav-icon">💾</span> Backups
+                </a>
+            }
         </nav>
         <div class="user-profile">
             <div class="avatar">@userInitials</div>

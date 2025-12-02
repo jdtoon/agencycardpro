@@ -40,11 +40,34 @@ namespace AgencyCardPro.Services.Backup
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            while (!stoppingToken.IsCancellationRequested)
+            // Run initial backup on startup (after a short delay to let app fully initialize)
+            await Task.Delay(TimeSpan.FromSeconds(30), stoppingToken);
+            
+            if (!stoppingToken.IsCancellationRequested)
             {
                 try
                 {
-                    _logger.LogInformation("Starting database backup...");
+                    _logger.LogInformation("Running initial backup on startup...");
+                    await RunOnceAsync();
+                    _logger.LogInformation("Initial backup completed successfully.");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error during initial backup on startup.");
+                }
+            }
+            
+            while (!stoppingToken.IsCancellationRequested)
+            {
+                // Wait for next scheduled backup
+                await Task.Delay(TimeSpan.FromHours(4), stoppingToken);
+                
+                if (stoppingToken.IsCancellationRequested)
+                    break;
+                
+                try
+                {
+                    _logger.LogInformation("Starting scheduled database backup...");
                     await BackupDatabaseToCloudflareR2();
                     _logger.LogInformation("Database backup completed successfully.");
                     
@@ -58,10 +81,8 @@ namespace AgencyCardPro.Services.Backup
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "Error during database backup.");
+                    _logger.LogError(ex, "Error during scheduled backup.");
                 }
-
-                await Task.Delay(TimeSpan.FromHours(4), stoppingToken);
             }
         }
 

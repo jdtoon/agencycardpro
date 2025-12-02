@@ -13,8 +13,9 @@ services:
       - ASPNETCORE_URLS=http://+:8080
       - DOTNET_RUNNING_IN_CONTAINER=true
       
-      # Database Connection (Points to the persistent volume /app/data)
+      # Database Connections (Points to the persistent volume /app/data)
       - ConnectionStrings__DefaultConnection=${DB_CONNECTION_STRING:-Data Source=/app/data/agencycardpro.db}
+      - ConnectionStrings__AuditConnection=Data Source=/app/data/audit.db
 
       # Production Secrets (Create a .env file or set these on the host)
       - CloudflareR2Settings__AccessKey=${R2_ACCESS_KEY:-}

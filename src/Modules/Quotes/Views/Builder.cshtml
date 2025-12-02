@@ -10,7 +10,7 @@
 
 <header class="quote-builder-header">
     <div class="header-left">
-        <a href="@Url.Action("Index")" class="back-link" title="Back to Quotes">
+        <a hx-get="@Url.Action("Index")" hx-target=".main-content" hx-swap="innerHTML" hx-push-url="true" class="back-link" title="Back to Quotes">
             <span>←</span>
         </a>
         <h1 class="page-title">Quote Builder</h1>
@@ -284,6 +284,20 @@
                                hx-indicator="#client-dropdown-loading"
                                name="clientSearch" />
                         <input type="hidden" id="selected-client-id" value="@Model.ClientId" />
+                        
+                        <!-- Client Dropdown -->
+                        <div id="client-dropdown" class="client-dropdown" style="display: none;">
+                            <div id="client-dropdown-list" class="client-dropdown-list">
+                                <div id="client-dropdown-loading" class="client-dropdown-loading">
+                                    <span class="loading-spinner"></span> Loading clients...
+                                </div>
+                            </div>
+                            <div class="client-dropdown-footer">
+                                <button type="button" class="btn btn-sm btn-outline" onclick="showInlineClientCreate()">
+                                    + Create New Client
+                                </button>
+                            </div>
+                        </div>
                     </div>
                     @if (Model.ClientId.HasValue)
                     {
@@ -591,19 +605,6 @@
         if (typeof restoreCollapseState === 'function') restoreCollapseState();
         if (typeof startAutoSave === 'function') startAutoSave();
         
-        // Cleanup orphaned dropdowns from previous visits
-        var existingDropdowns = document.querySelectorAll('body > #client-dropdown');
-        existingDropdowns.forEach(function(el) {
-            el.remove();
-        });
-        
-        // Move dropdown to body to ensure it escapes all overflow contexts
-        var dropdown = document.getElementById('client-dropdown');
-        if (dropdown && dropdown.parentElement !== document.body) {
-            document.body.appendChild(dropdown);
-            console.log('Moved client dropdown to body');
-        }
-        
         // Setup client search focus handler
         var clientSearchInput = document.getElementById('client-search-input');
         if (clientSearchInput) {
@@ -615,14 +616,6 @@
             clientSearchInput.addEventListener('click', function(e) {
                 e.stopPropagation();
                 showClientDropdown();
-            });
-        }
-        
-        // Handle scroll on settings panel
-        var panelContent = document.querySelector('.settings-panel .panel-content');
-        if (panelContent) {
-            panelContent.addEventListener('scroll', function() {
-                hideClientDropdown();
             });
         }
     }
@@ -641,14 +634,14 @@
             // Don't close if clicking inside the wrapper or dropdown
             if (dropdown && wrapper && !wrapper.contains(e.target) && !dropdown.contains(e.target)) {
                 if (dropdown.style.display !== 'none') {
-                    dropdown.style.display = 'none';
+                    hideClientDropdown('click outside');
                 }
             }
         });
         
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
-                hideClientDropdown();
+                hideClientDropdown('escape key');
             }
         });
         
@@ -674,18 +667,23 @@ function showClientDropdown() {
     if (dropdown && input) {
         // Position the fixed dropdown below the input
         var rect = input.getBoundingClientRect();
+        dropdown.style.position = 'fixed';
         dropdown.style.top = (rect.bottom + 4) + 'px';
         dropdown.style.left = rect.left + 'px';
         dropdown.style.width = rect.width + 'px';
         dropdown.style.display = 'flex';
+        dropdown.style.zIndex = '9999';
         
         console.log('Dropdown positioned at', { top: dropdown.style.top, left: dropdown.style.left, display: dropdown.style.display });
     }
 }
 
-function hideClientDropdown() {
+function hideClientDropdown(reason) {
     var dropdown = document.getElementById('client-dropdown');
-    if (dropdown) dropdown.style.display = 'none';
+    if (dropdown && dropdown.style.display !== 'none') {
+        console.log('hideClientDropdown called', { reason: reason || 'unknown' });
+        dropdown.style.display = 'none';
+    }
 }
 
 function selectClient(clientId, clientName, clientEmail, clientPhone) {
@@ -766,20 +764,6 @@ function showInlineClientCreate() {
 
 <!-- Modal container for email modal -->
 <div id="modal-container"></div>
-
-<!-- Client Dropdown (Moved to end of body to escape overflow) -->
-<div id="client-dropdown" class="client-dropdown" style="display: none;">
-    <div id="client-dropdown-list" class="client-dropdown-list">
-        <div id="client-dropdown-loading" class="client-dropdown-loading">
-            <span class="loading-spinner"></span> Loading clients...
-        </div>
-    </div>
-    <div class="client-dropdown-footer">
-        <button type="button" class="btn btn-sm btn-outline" onclick="showInlineClientCreate()">
-            + Create New Client
-        </button>
-    </div>
-</div>
 
 @functions {
     string GetTypeIcon(InventoryType type) => type switch

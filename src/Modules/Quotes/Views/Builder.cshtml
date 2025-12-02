@@ -284,18 +284,6 @@
                                hx-indicator="#client-dropdown-loading"
                                name="clientSearch" />
                         <input type="hidden" id="selected-client-id" value="@Model.ClientId" />
-                        <div id="client-dropdown" class="client-dropdown" style="display: none;">
-                            <div id="client-dropdown-list" class="client-dropdown-list">
-                                <div id="client-dropdown-loading" class="client-dropdown-loading">
-                                    <span class="loading-spinner"></span> Loading clients...
-                                </div>
-                            </div>
-                            <div class="client-dropdown-footer">
-                                <button type="button" class="btn btn-sm btn-outline" onclick="showInlineClientCreate()">
-                                    + Create New Client
-                                </button>
-                            </div>
-                        </div>
                     </div>
                     @if (Model.ClientId.HasValue)
                     {
@@ -596,83 +584,87 @@
     document.getElementById('@QuoteElements.PreviewPdfBtn').addEventListener('click', function(e) {
         handlePdfPreviewClick(e, '@Url.Action("PreviewPdf")', ids);
     });
-})();
 
-// Initialize auto-save and restore collapse state
-document.addEventListener('DOMContentLoaded', function() {
-    restoreCollapseState();
-    startAutoSave();
-    
-    // Note: Dropdown stays in place - we use position:fixed and z-index to escape overflow
-    
-    // Setup client search focus handler
-    var clientSearchInput = document.getElementById('client-search-input');
-    if (clientSearchInput) {
-        clientSearchInput.addEventListener('focus', function(e) {
-            e.stopPropagation();
-            showClientDropdown();
+    // --- PAGE INITIALIZATION ---
+    function initQuoteBuilderPage() {
+        console.log('Initializing Quote Builder Page');
+        if (typeof restoreCollapseState === 'function') restoreCollapseState();
+        if (typeof startAutoSave === 'function') startAutoSave();
+        
+        // Cleanup orphaned dropdowns from previous visits
+        var existingDropdowns = document.querySelectorAll('body > #client-dropdown');
+        existingDropdowns.forEach(function(el) {
+            el.remove();
         });
         
-        // Prevent click from bubbling to document (which would close the dropdown)
-        clientSearchInput.addEventListener('click', function(e) {
-            e.stopPropagation();
-            showClientDropdown();
-        });
-    }
-    
-    // Close client dropdown when clicking outside (but not on input or dropdown)
-    document.addEventListener('click', function(e) {
+        // Move dropdown to body to ensure it escapes all overflow contexts
         var dropdown = document.getElementById('client-dropdown');
-        var wrapper = document.querySelector('.client-selector-wrapper');
-        var input = document.getElementById('client-search-input');
-        
-        // Don't close if clicking inside the wrapper or dropdown
-        if (dropdown && wrapper && !wrapper.contains(e.target) && !dropdown.contains(e.target)) {
-            dropdown.style.display = 'none';
+        if (dropdown && dropdown.parentElement !== document.body) {
+            document.body.appendChild(dropdown);
+            console.log('Moved client dropdown to body');
         }
-    });
-    
-    // Close dropdown on scroll (since it's position: fixed)
-    var panelContent = document.querySelector('.settings-panel .panel-content');
-    if (panelContent) {
-        panelContent.addEventListener('scroll', function() {
-            hideClientDropdown();
+        
+        // Setup client search focus handler
+        var clientSearchInput = document.getElementById('client-search-input');
+        if (clientSearchInput) {
+            clientSearchInput.addEventListener('focus', function(e) {
+                e.stopPropagation();
+                showClientDropdown();
+            });
+            
+            clientSearchInput.addEventListener('click', function(e) {
+                e.stopPropagation();
+                showClientDropdown();
+            });
+        }
+        
+        // Handle scroll on settings panel
+        var panelContent = document.querySelector('.settings-panel .panel-content');
+        if (panelContent) {
+            panelContent.addEventListener('scroll', function() {
+                hideClientDropdown();
+            });
+        }
+    }
+
+    // Run initialization immediately (handles HTMX swaps)
+    initQuoteBuilderPage();
+
+    // Global listeners (attached once)
+    if (!window._quoteBuilderListenersAttached) {
+        window._quoteBuilderListenersAttached = true;
+        
+        document.addEventListener('click', function(e) {
+            var dropdown = document.getElementById('client-dropdown');
+            var wrapper = document.querySelector('.client-selector-wrapper');
+            
+            // Don't close if clicking inside the wrapper or dropdown
+            if (dropdown && wrapper && !wrapper.contains(e.target) && !dropdown.contains(e.target)) {
+                if (dropdown.style.display !== 'none') {
+                    dropdown.style.display = 'none';
+                }
+            }
+        });
+        
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                hideClientDropdown();
+            }
+        });
+        
+        document.body.addEventListener('htmx:beforeRequest', function(e) {
+            if (e.detail.elt && e.detail.elt.id === 'client-search-input') {
+                showClientDropdown();
+            }
+        });
+        
+        document.body.addEventListener('htmx:afterSwap', function(e) {
+            if (e.detail.target && e.detail.target.id === 'client-dropdown-list') {
+                showClientDropdown();
+            }
         });
     }
-    
-    // Also close on Escape key
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') {
-            hideClientDropdown();
-        }
-    });
-    
-    // Show dropdown when HTMX request starts for client search
-    document.body.addEventListener('htmx:beforeRequest', function(e) {
-        if (e.detail.elt && e.detail.elt.id === 'client-search-input') {
-            console.log('HTMX beforeRequest for client search');
-            showClientDropdown();
-        }
-    });
-    
-    // Debug: Log all HTMX swaps
-    document.body.addEventListener('htmx:beforeSwap', function(e) {
-        console.log('HTMX beforeSwap', {
-            target: e.detail.target,
-            targetId: e.detail.target?.id,
-            serverResponse: e.detail.serverResponse?.substring(0, 200)
-        });
-    });
-    
-    // Show dropdown when client search results arrive
-    document.body.addEventListener('htmx:afterSwap', function(e) {
-        console.log('HTMX afterSwap', { targetId: e.detail.target?.id });
-        if (e.detail.target && e.detail.target.id === 'client-dropdown-list') {
-            console.log('Client dropdown list swapped, showing dropdown');
-            showClientDropdown();
-        }
-    });
-});
+})();
 
 // Client selector functions
 function showClientDropdown() {
@@ -687,9 +679,6 @@ function showClientDropdown() {
         dropdown.style.width = rect.width + 'px';
         dropdown.style.display = 'flex';
         
-        // Add class to body to enable overflow on parents
-        document.body.classList.add('client-dropdown-open');
-        
         console.log('Dropdown positioned at', { top: dropdown.style.top, left: dropdown.style.left, display: dropdown.style.display });
     }
 }
@@ -697,7 +686,6 @@ function showClientDropdown() {
 function hideClientDropdown() {
     var dropdown = document.getElementById('client-dropdown');
     if (dropdown) dropdown.style.display = 'none';
-    document.body.classList.remove('client-dropdown-open');
 }
 
 function selectClient(clientId, clientName, clientEmail, clientPhone) {
@@ -778,6 +766,20 @@ function showInlineClientCreate() {
 
 <!-- Modal container for email modal -->
 <div id="modal-container"></div>
+
+<!-- Client Dropdown (Moved to end of body to escape overflow) -->
+<div id="client-dropdown" class="client-dropdown" style="display: none;">
+    <div id="client-dropdown-list" class="client-dropdown-list">
+        <div id="client-dropdown-loading" class="client-dropdown-loading">
+            <span class="loading-spinner"></span> Loading clients...
+        </div>
+    </div>
+    <div class="client-dropdown-footer">
+        <button type="button" class="btn btn-sm btn-outline" onclick="showInlineClientCreate()">
+            + Create New Client
+        </button>
+    </div>
+</div>
 
 @functions {
     string GetTypeIcon(InventoryType type) => type switch

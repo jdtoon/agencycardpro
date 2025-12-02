@@ -7,23 +7,42 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 namespace AgencyCardPro.Modules.Audit.Services;
 
 /// <summary>
-/// EF Core interceptor that captures changes to IAuditableEntity entities
+/// EF Core interceptor that captures changes to auditable entities
 /// and queues them for audit logging.
+/// 
+/// Uses a whitelist approach - only specific entity types are audited
+/// to avoid noise from internal/system entities.
 /// </summary>
 public class AuditSaveChangesInterceptor : SaveChangesInterceptor
 {
     private readonly IServiceProvider _serviceProvider;
     
-    // Entity types to ignore (internal/system entities)
-    private static readonly HashSet<string> IgnoredEntityTypes = new(StringComparer.OrdinalIgnoreCase)
+    // Entity types to AUDIT (whitelist approach for important business entities)
+    private static readonly HashSet<string> AuditedEntityTypes = new(StringComparer.OrdinalIgnoreCase)
     {
-        "AuditLog",
-        "LoginAudit",
-        "IdentityUserClaim",
-        "IdentityUserLogin",
-        "IdentityUserToken",
-        "IdentityUserRole",
-        "IdentityRoleClaim"
+        "RateCard",
+        "Quote",
+        "InventoryItem",
+        "Destination",
+        "Currency",
+        "RoomType",
+        "AgencySettings",
+        "ApplicationUser"
+    };
+    
+    // Properties to exclude from audit logging (noisy/internal)
+    private static readonly HashSet<string> ExcludedProperties = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "CreatedAt",
+        "UpdatedAt",
+        "CreatedByUserId",
+        "ModifiedByUserId",
+        "RowVersion",
+        "ConcurrencyStamp",
+        "SecurityStamp",
+        "PasswordHash",
+        "NormalizedEmail",
+        "NormalizedUserName"
     };
 
     public AuditSaveChangesInterceptor(IServiceProvider serviceProvider)
@@ -55,19 +74,16 @@ public class AuditSaveChangesInterceptor : SaveChangesInterceptor
         var requestPath = httpContext?.Request?.Path.ToString();
         
         var entries = eventData.Context.ChangeTracker
-            .Entries<IAuditableEntity>()
+            .Entries()
             .Where(e => e.State == EntityState.Added 
                      || e.State == EntityState.Modified 
                      || e.State == EntityState.Deleted)
+            .Where(e => AuditedEntityTypes.Contains(e.Entity.GetType().Name))
             .ToList();
             
         foreach (var entry in entries)
         {
             var entityType = entry.Entity.GetType().Name;
-            
-            // Skip ignored entity types
-            if (IgnoredEntityTypes.Contains(entityType))
-                continue;
                 
             var auditLog = new AuditLog
             {
@@ -101,11 +117,11 @@ public class AuditSaveChangesInterceptor : SaveChangesInterceptor
                     
                 case EntityState.Modified:
                     var changedProperties = entry.Properties
-                        .Where(p => p.IsModified && !IsAuditProperty(p.Metadata.Name))
+                        .Where(p => p.IsModified && !IsExcludedProperty(p.Metadata.Name))
                         .ToList();
                         
                     if (changedProperties.Count == 0)
-                        continue; // Skip if only audit fields changed
+                        continue; // Skip if only excluded fields changed
                         
                     auditLog.ChangedProperties = string.Join(",", changedProperties.Select(p => p.Metadata.Name));
                     auditLog.OldValues = SerializeChangedProperties(entry.OriginalValues, changedProperties);
@@ -136,8 +152,11 @@ public class AuditSaveChangesInterceptor : SaveChangesInterceptor
             var dict = new Dictionary<string, object?>();
             foreach (var property in values.Properties)
             {
-                // Skip navigation properties and large values
+                // Skip shadow properties, excluded properties
                 if (property.IsShadowProperty())
+                    continue;
+                    
+                if (ExcludedProperties.Contains(property.Name))
                     continue;
                     
                 var value = values[property];
@@ -172,6 +191,10 @@ public class AuditSaveChangesInterceptor : SaveChangesInterceptor
             var dict = new Dictionary<string, object?>();
             foreach (var prop in changedProperties)
             {
+                // Skip excluded properties
+                if (ExcludedProperties.Contains(prop.Metadata.Name))
+                    continue;
+                    
                 var value = values[prop.Metadata];
                 
                 // Truncate large strings
@@ -191,9 +214,9 @@ public class AuditSaveChangesInterceptor : SaveChangesInterceptor
         }
     }
 
-    private static bool IsAuditProperty(string propertyName)
+    private static bool IsExcludedProperty(string propertyName)
     {
-        return propertyName is "CreatedAt" or "UpdatedAt" or "CreatedByUserId" or "ModifiedByUserId";
+        return ExcludedProperties.Contains(propertyName);
     }
 
     private static string? GetClientIpAddress(HttpContext? httpContext)

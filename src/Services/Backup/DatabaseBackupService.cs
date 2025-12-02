@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using Microsoft.Extensions.Options;
 using AgencyCardPro.Services.Storage;
 using AgencyCardPro.Settings;
@@ -10,23 +11,31 @@ namespace AgencyCardPro.Services.Backup
         private readonly CloudflareR2Settings _r2Settings;
         private readonly IConfiguration _configuration;
         private readonly IR2StorageService _r2StorageService;
+        private readonly IWebHostEnvironment _environment;
+        
+        // Keep 30 backups = 5 days of history at 4-hour intervals
+        private const int BackupRetentionCount = 30;
+        private const int KeysRetentionCount = 5; // Keys don't change often, keep fewer
 
         public DatabaseBackupService(
             ILogger<DatabaseBackupService> logger,
             IOptions<CloudflareR2Settings> r2Settings,
             IConfiguration configuration,
-            IR2StorageService r2StorageService)
+            IR2StorageService r2StorageService,
+            IWebHostEnvironment environment)
         {
             _logger = logger;
             _r2Settings = r2Settings.Value;
             _configuration = configuration;
             _r2StorageService = r2StorageService;
+            _environment = environment;
         }
 
         public async Task RunOnceAsync()
         {
             await BackupDatabaseToCloudflareR2();
             await BackupAuditDatabaseToCloudflareR2();
+            await BackupDataProtectionKeysToCloudflareR2();
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -42,6 +51,10 @@ namespace AgencyCardPro.Services.Backup
                     _logger.LogInformation("Starting audit database backup...");
                     await BackupAuditDatabaseToCloudflareR2();
                     _logger.LogInformation("Audit database backup completed successfully.");
+                    
+                    _logger.LogInformation("Starting Data Protection keys backup...");
+                    await BackupDataProtectionKeysToCloudflareR2();
+                    _logger.LogInformation("Data Protection keys backup completed successfully.");
                 }
                 catch (Exception ex)
                 {
@@ -85,8 +98,8 @@ namespace AgencyCardPro.Services.Backup
 
                 _logger.LogInformation($"Database backed up with key {uploadResult.Key} to Cloudflare R2.");
 
-                // Manage backups (keep only 5)
-                await _r2StorageService.ManageBackupsAsync(_r2Settings.BackupPrefix!, 5);
+                // Manage backups (keep BackupRetentionCount = 5 days at 4-hour intervals)
+                await _r2StorageService.ManageBackupsAsync(_r2Settings.BackupPrefix!, BackupRetentionCount);
             }
             catch (Exception ex)
             {
@@ -150,8 +163,8 @@ namespace AgencyCardPro.Services.Backup
 
                 _logger.LogInformation($"Audit database backed up with key {uploadResult.Key} to Cloudflare R2.");
 
-                // Manage audit backups (keep only 5)
-                await _r2StorageService.ManageBackupsAsync(auditBackupPrefix, 5);
+                // Manage audit backups (keep BackupRetentionCount = 5 days at 4-hour intervals)
+                await _r2StorageService.ManageBackupsAsync(auditBackupPrefix, BackupRetentionCount);
             }
             catch (Exception ex)
             {
@@ -171,6 +184,79 @@ namespace AgencyCardPro.Services.Backup
                 catch (Exception ex)
                 {
                     _logger.LogWarning(ex, "Failed to delete temporary audit backup file");
+                }
+            }
+        }
+
+        private async Task BackupDataProtectionKeysToCloudflareR2()
+        {
+            var keysPath = Path.Combine(_environment.ContentRootPath, "keys");
+            var isDocker = Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER") == "true";
+            
+            if (isDocker)
+            {
+                keysPath = "/app/keys";
+            }
+            
+            if (!Directory.Exists(keysPath))
+            {
+                _logger.LogWarning("Data Protection keys directory does not exist at {Path} - skipping backup.", keysPath);
+                return;
+            }
+            
+            var keyFiles = Directory.GetFiles(keysPath, "*.xml");
+            if (keyFiles.Length == 0)
+            {
+                _logger.LogWarning("No Data Protection key files found - skipping backup.");
+                return;
+            }
+            
+            var backupFileName = $"keys-{DateTime.UtcNow:yyyy-MM-dd-HH-mm-ss}.zip";
+            var tempBackupPath = Path.Combine(Path.GetTempPath(), backupFileName);
+            var keysBackupPrefix = $"{_r2Settings.BackupPrefix}-keys";
+            
+            try
+            {
+                // Create a zip archive of all key files
+                using (var zipStream = new FileStream(tempBackupPath, FileMode.Create))
+                using (var archive = new ZipArchive(zipStream, ZipArchiveMode.Create))
+                {
+                    foreach (var keyFile in keyFiles)
+                    {
+                        var entryName = Path.GetFileName(keyFile);
+                        archive.CreateEntryFromFile(keyFile, entryName, CompressionLevel.Optimal);
+                    }
+                }
+                
+                // Upload the backup
+                var uploadResult = await _r2StorageService.UploadFileAsync(
+                    backupFileName,
+                    tempBackupPath,
+                    keysBackupPrefix);
+                    
+                _logger.LogInformation("Data Protection keys backed up with key {Key} to Cloudflare R2. ({Count} key files)", 
+                    uploadResult.Key, keyFiles.Length);
+                    
+                // Manage keys backups (keep fewer since keys don't change often)
+                await _r2StorageService.ManageBackupsAsync(keysBackupPrefix, KeysRetentionCount);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during Data Protection keys backup");
+                // Don't throw - keys backup failure shouldn't stop other backups
+            }
+            finally
+            {
+                try
+                {
+                    if (File.Exists(tempBackupPath))
+                    {
+                        File.Delete(tempBackupPath);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to delete temporary keys backup file");
                 }
             }
         }

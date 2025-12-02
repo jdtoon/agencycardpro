@@ -1,0 +1,304 @@
+@model AgencyCardPro.Modules.Settings.Controllers.BackupStatusModel
+@{
+    ViewData["Title"] = "Backup Management";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-header">
+    <div class="header-content">
+        <h1>Backup Management</h1>
+        <p class="subtitle">Disaster Recovery Tools</p>
+    </div>
+    <div class="header-actions">
+        @if (Model.IsConfigured)
+        {
+            <button class="btn btn-primary" 
+                    hx-post="/Backup/TriggerBackup" 
+                    hx-confirm="This will trigger an immediate backup of all databases and keys. Continue?"
+                    hx-indicator="#backup-spinner"
+                    hx-on::after-request="if(event.detail.successful) setTimeout(() => location.reload(), 1500)">
+                <span class="icon">💾</span>
+                Backup Now
+                <span id="backup-spinner" class="htmx-indicator">⏳</span>
+            </button>
+        }
+    </div>
+</div>
+
+@if (!Model.IsConfigured)
+{
+    <div class="alert alert-warning">
+        <strong>R2 Storage Not Configured</strong>
+        <p>@Model.ErrorMessage</p>
+        <p>Configure CloudflareR2Settings in appsettings.json to enable backup functionality.</p>
+    </div>
+}
+else
+{
+    <div class="backup-grid">
+        <!-- Main Database Backups -->
+        <div class="card">
+            <div class="card-header">
+                <h3>📊 Main Database</h3>
+                <span class="badge">@Model.MainDatabaseBackups.Count backups</span>
+            </div>
+            <div class="card-body">
+                @if (Model.MainDatabaseBackups.Any())
+                {
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Backup</th>
+                                <th style="width: 150px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var backup in Model.MainDatabaseBackups.Take(10))
+                            {
+                                <tr>
+                                    <td>
+                                        <code>@backup.Name</code>
+                                    </td>
+                                    <td>
+                                        <a href="/Backup/Download?key=@Uri.EscapeDataString(backup.Key)" 
+                                           class="btn btn-sm btn-secondary" title="Download">
+                                            ⬇️
+                                        </a>
+                                        <button class="btn btn-sm btn-danger" 
+                                                hx-post="/Backup/RestoreMainDatabase?key=@Uri.EscapeDataString(backup.Key)"
+                                                hx-confirm="⚠️ WARNING: This will OVERWRITE the current database with this backup. This cannot be undone. Are you absolutely sure?"
+                                                title="Restore">
+                                            🔄
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    @if (Model.MainDatabaseBackups.Count > 10)
+                    {
+                        <p class="text-muted">Showing 10 of @Model.MainDatabaseBackups.Count backups</p>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted">No backups found</p>
+                }
+            </div>
+        </div>
+
+        <!-- Audit Database Backups -->
+        <div class="card">
+            <div class="card-header">
+                <h3>📋 Audit Database</h3>
+                <span class="badge">@Model.AuditDatabaseBackups.Count backups</span>
+            </div>
+            <div class="card-body">
+                @if (Model.AuditDatabaseBackups.Any())
+                {
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Backup</th>
+                                <th style="width: 150px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var backup in Model.AuditDatabaseBackups.Take(10))
+                            {
+                                <tr>
+                                    <td>
+                                        <code>@backup.Name</code>
+                                    </td>
+                                    <td>
+                                        <a href="/Backup/Download?key=@Uri.EscapeDataString(backup.Key)" 
+                                           class="btn btn-sm btn-secondary" title="Download">
+                                            ⬇️
+                                        </a>
+                                        <button class="btn btn-sm btn-danger" 
+                                                hx-post="/Backup/RestoreAuditDatabase?key=@Uri.EscapeDataString(backup.Key)"
+                                                hx-confirm="⚠️ This will overwrite the audit database. Continue?"
+                                                title="Restore">
+                                            🔄
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    @if (Model.AuditDatabaseBackups.Count > 10)
+                    {
+                        <p class="text-muted">Showing 10 of @Model.AuditDatabaseBackups.Count backups</p>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted">No backups found</p>
+                }
+            </div>
+        </div>
+
+        <!-- Data Protection Keys -->
+        <div class="card">
+            <div class="card-header">
+                <h3>🔐 Data Protection Keys</h3>
+                <span class="badge">@Model.KeysBackups.Count backups</span>
+            </div>
+            <div class="card-body">
+                @if (Model.KeysBackups.Any())
+                {
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Backup</th>
+                                <th style="width: 150px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var backup in Model.KeysBackups)
+                            {
+                                <tr>
+                                    <td>
+                                        <code>@backup.Name</code>
+                                    </td>
+                                    <td>
+                                        <a href="/Backup/Download?key=@Uri.EscapeDataString(backup.Key)" 
+                                           class="btn btn-sm btn-secondary" title="Download">
+                                            ⬇️
+                                        </a>
+                                        <button class="btn btn-sm btn-danger" 
+                                                hx-post="/Backup/RestoreKeys?key=@Uri.EscapeDataString(backup.Key)"
+                                                hx-confirm="⚠️ This will restore Data Protection keys. Users may need to re-login. Continue?"
+                                                title="Restore">
+                                            🔄
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <p class="text-muted">No key backups found</p>
+                }
+            </div>
+        </div>
+
+        <!-- Audit Archives -->
+        <div class="card">
+            <div class="card-header">
+                <h3>📁 Audit Archives</h3>
+                <span class="badge">@Model.AuditArchives.Count archives</span>
+            </div>
+            <div class="card-body">
+                @if (Model.AuditArchives.Any())
+                {
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Archive</th>
+                                <th style="width: 80px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var archive in Model.AuditArchives.Take(10))
+                            {
+                                <tr>
+                                    <td>
+                                        <code>@archive.Name</code>
+                                    </td>
+                                    <td>
+                                        <a href="/Backup/Download?key=@Uri.EscapeDataString(archive.Key)" 
+                                           class="btn btn-sm btn-secondary" title="Download">
+                                            ⬇️
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    @if (Model.AuditArchives.Count > 10)
+                    {
+                        <p class="text-muted">Showing 10 of @Model.AuditArchives.Count archives</p>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted">No archives found</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="info-section" style="margin-top: 2rem;">
+        <h3>Backup Schedule</h3>
+        <ul>
+            <li><strong>Main Database:</strong> Every 4 hours, keep 30 copies (~5 days)</li>
+            <li><strong>Audit Database:</strong> Every 4 hours, keep 30 copies (~5 days)</li>
+            <li><strong>Data Protection Keys:</strong> Every 4 hours, keep 5 copies</li>
+            <li><strong>Audit Archives:</strong> Monthly, keep 20 archives (~5 years)</li>
+        </ul>
+        <p class="text-muted">
+            For complete disaster recovery procedures, see 
+            <a href="https://github.com/jdtoon/agencycardpro/blob/main/docs/DISASTER_RECOVERY.md" target="_blank">DISASTER_RECOVERY.md</a>
+        </p>
+    </div>
+}
+
+<style>
+    .backup-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .backup-grid .card {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+    }
+    
+    .backup-grid .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+    
+    .backup-grid .card-header h3 {
+        margin: 0;
+        font-size: 1rem;
+    }
+    
+    .backup-grid .card-body {
+        padding: 1rem;
+        max-height: 400px;
+        overflow-y: auto;
+    }
+    
+    .backup-grid .table {
+        margin: 0;
+    }
+    
+    .backup-grid code {
+        font-size: 0.75rem;
+        word-break: break-all;
+    }
+    
+    .info-section {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 1.5rem;
+    }
+    
+    .info-section h3 {
+        margin-top: 0;
+    }
+    
+    .info-section ul {
+        margin-bottom: 1rem;
+    }
+</style>

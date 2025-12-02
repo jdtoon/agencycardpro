@@ -62,11 +62,15 @@ builder.Services.Configure<GzipCompressionProviderOptions>(options =>
 var r2Settings = builder.Configuration.GetSection("CloudflareR2Settings").Get<CloudflareR2Settings>();
 if (r2Settings != null && !string.IsNullOrEmpty(r2Settings.AccessKey) && !string.IsNullOrEmpty(r2Settings.Endpoint))
 {
+    builder.Services.Configure<CloudflareR2Settings>(builder.Configuration.GetSection("CloudflareR2Settings"));
     builder.Services.AddSingleton<IR2StorageService, R2StorageService>();
+    
+    // Register backup service as singleton so it can be invoked manually via BackupController
+    builder.Services.AddSingleton<DatabaseBackupService>();
 
     if (!builder.Environment.IsDevelopment())
     {
-        builder.Services.AddHostedService<DatabaseBackupService>();
+        builder.Services.AddHostedService(sp => sp.GetRequiredService<DatabaseBackupService>());
     }
 }
 

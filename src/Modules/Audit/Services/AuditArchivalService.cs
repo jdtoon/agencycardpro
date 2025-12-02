@@ -77,15 +77,33 @@ public class AuditArchivalService : BackgroundService
         
         _logger.LogInformation("Audit archival service started - runs daily at {Hour}:00 UTC", _settings.ArchiveHour);
         
+        // Wait for app to fully initialize before checking for overdue records
+        await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
+        
+        if (stoppingToken.IsCancellationRequested)
+            return;
+        
+        // Startup check: handle case where archival was missed due to deploys
+        await CheckAndRunOverdueArchivalAsync(stoppingToken);
+        
+        // Main scheduling loop - efficient single wake-up per day
         while (!stoppingToken.IsCancellationRequested)
         {
             var now = DateTime.UtcNow;
             var nextRun = GetNextRunTime(now);
             var delay = nextRun - now;
             
-            _logger.LogDebug("Next audit archival scheduled for {NextRun} UTC", nextRun);
+            _logger.LogInformation("Next audit archival scheduled for {NextRun} UTC ({Hours:F1} hours from now)", 
+                nextRun, delay.TotalHours);
             
-            await Task.Delay(delay, stoppingToken);
+            try
+            {
+                await Task.Delay(delay, stoppingToken);
+            }
+            catch (TaskCanceledException)
+            {
+                break;
+            }
             
             if (stoppingToken.IsCancellationRequested)
                 break;
@@ -96,8 +114,41 @@ public class AuditArchivalService : BackgroundService
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error during audit archival");
+                _logger.LogError(ex, "Error during scheduled audit archival");
             }
+        }
+    }
+    
+    /// <summary>
+    /// Checks on startup if there are overdue records that need archival.
+    /// This handles the case where the app is deployed frequently during business hours
+    /// and the scheduled 3 AM archival never gets a chance to run.
+    /// </summary>
+    private async Task CheckAndRunOverdueArchivalAsync(CancellationToken stoppingToken)
+    {
+        try
+        {
+            using var scope = _serviceProvider.CreateScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<AuditDbContext>();
+            var cutoffDate = DateTime.UtcNow.AddMonths(-_settings.RetentionMonths);
+            
+            var hasOverdueRecords = await dbContext.AuditLogs.AnyAsync(x => x.Timestamp < cutoffDate, stoppingToken)
+                || await dbContext.LoginAudits.AnyAsync(x => x.Timestamp < cutoffDate, stoppingToken);
+            
+            if (hasOverdueRecords)
+            {
+                _logger.LogInformation("Found overdue audit records on startup - running archival now");
+                await ArchiveAndCleanupAsync(stoppingToken);
+            }
+            else
+            {
+                _logger.LogDebug("No overdue audit records found on startup");
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error checking for overdue audit records on startup");
+            // Don't throw - let the scheduled archival handle it
         }
     }
 
@@ -105,9 +156,11 @@ public class AuditArchivalService : BackgroundService
     {
         var today = now.Date.AddHours(_settings.ArchiveHour);
         
+        // If we haven't passed today's scheduled time, use it
         if (now < today)
             return today;
-            
+        
+        // Otherwise schedule for tomorrow
         return today.AddDays(1);
     }
 

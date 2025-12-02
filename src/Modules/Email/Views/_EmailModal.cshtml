@@ -1,28 +1,34 @@
 @model QuoteEmailModalDto
 
-<div class="modal-overlay" style="display: flex;" id="email-modal">
-    <div class="modal" style="max-width: 550px;">
+<div class="modal-backdrop" id="email-modal" onclick="if(event.target === this) closeEmailModal()">
+    <div class="modal-dialog">
         <div class="modal-header">
-            <h3 class="card-title">📧 Send Quote via Email</h3>
-            <button class="btn btn-outline" style="border:none;" onclick="document.getElementById('email-modal').remove()">✕</button>
+            <h3 class="modal-title">📧 Send Quote via Email</h3>
+            <button type="button" class="modal-close" onclick="closeEmailModal()" aria-label="Close">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+            </button>
         </div>
         <div class="modal-body">
             <form hx-post="@Url.Action("SendEmail", "Email")"
                   hx-target="#modal-container"
                   hx-disabled-elt="find button[type='submit']"
                   hx-indicator="#send-email-indicator"
-                  hx-on::after-request="if(event.detail.successful && event.detail.xhr.status === 200) document.getElementById('email-modal').remove()">
+                  hx-on::after-request="if(event.detail.successful && event.detail.xhr.status === 200) closeEmailModal()">
                 
                 <input type="hidden" name="quoteId" value="@Model.QuoteId" />
                 
-                <div class="info-banner" style="margin-bottom: 1rem;">
-                    <span style="font-weight: 500;">Quote:</span> @Model.ReferenceNumber
-                    <span style="margin-left: 1rem; color: var(--gray-500);">for</span>
-                    <span style="font-weight: 500;">@Model.ClientName</span>
+                <div class="modal-info-banner">
+                    <span class="modal-info-label">Quote:</span>
+                    <span class="modal-info-value">@Model.ReferenceNumber</span>
+                    <span class="modal-info-separator">•</span>
+                    <span class="modal-info-label">Client:</span>
+                    <span class="modal-info-value">@Model.ClientName</span>
                 </div>
                 
                 <div class="form-group">
-                    <label class="form-label">To Email *</label>
+                    <label class="form-label">To Email <span class="required">*</span></label>
                     <input type="email" 
                            name="toEmail" 
                            value="@Model.ClientEmail" 
@@ -42,25 +48,201 @@
                 </div>
                 
                 <div class="form-group">
-                    <label class="form-label">Custom Message (Optional)</label>
+                    <label class="form-label">Custom Message <span class="optional">(Optional)</span></label>
                     <textarea name="customMessage" 
                               class="form-input" 
                               rows="4"
                               placeholder="Add a personal message to include in the email...">@Model.DefaultMessage</textarea>
                 </div>
                 
-                <div class="info-box" style="background: var(--gray-50); padding: 0.75rem; border-radius: 6px; font-size: 0.875rem; color: var(--gray-600);">
-                    <strong>📎 PDF Attached:</strong> The quote PDF will be automatically attached to this email.
-                </div>
-
-                <div class="action-bar" style="margin-top: 1.5rem;">
-                    <button type="button" class="btn btn-outline" onclick="document.getElementById('email-modal').remove()">Cancel</button>
-                    <button type="submit" class="btn btn-primary">
-                        <span class="htmx-indicator" id="send-email-indicator" style="display:none;">⏳</span>
-                        <span>Send Email</span>
-                    </button>
+                <div class="modal-attachment-notice">
+                    <span class="attachment-icon">📎</span>
+                    <span>The quote PDF will be automatically attached to this email.</span>
                 </div>
             </form>
         </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline" onclick="closeEmailModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary" form="" onclick="this.closest('.modal-dialog').querySelector('form').requestSubmit()">
+                <span class="htmx-indicator" id="send-email-indicator">⏳</span>
+                <span class="btn-text">Send Email</span>
+            </button>
+        </div>
     </div>
 </div>
+
+<style>
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 1rem;
+    animation: fadeIn 0.15s ease-out;
+}
+
+.modal-dialog {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.05);
+    width: 100%;
+    max-width: 520px;
+    max-height: calc(100vh - 2rem);
+    display: flex;
+    flex-direction: column;
+    animation: slideUp 0.2s ease-out;
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--gray-200);
+    flex-shrink: 0;
+}
+
+.modal-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin: 0;
+}
+
+.modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    color: var(--gray-500);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.modal-close:hover {
+    background: var(--gray-100);
+    color: var(--gray-700);
+}
+
+.modal-body {
+    padding: 1.5rem;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--gray-200);
+    background: var(--gray-50);
+    border-radius: 0 0 12px 12px;
+    flex-shrink: 0;
+}
+
+.modal-info-banner {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: var(--primary-50, #EEF2FF);
+    border-radius: 8px;
+    margin-bottom: 1.25rem;
+    font-size: 0.875rem;
+}
+
+.modal-info-label {
+    color: var(--gray-500);
+}
+
+.modal-info-value {
+    font-weight: 600;
+    color: var(--gray-900);
+}
+
+.modal-info-separator {
+    color: var(--gray-300);
+}
+
+.modal-attachment-notice {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    font-size: 0.875rem;
+    color: var(--gray-600);
+}
+
+.attachment-icon {
+    font-size: 1rem;
+}
+
+.required {
+    color: var(--red-500);
+}
+
+.optional {
+    color: var(--gray-400);
+    font-weight: normal;
+}
+
+.btn .htmx-indicator {
+    display: none;
+}
+
+.btn.htmx-request .htmx-indicator {
+    display: inline;
+}
+
+.btn.htmx-request .btn-text {
+    opacity: 0.7;
+}
+
+@@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+</style>
+
+<script>
+function closeEmailModal() {
+    const modal = document.getElementById('email-modal');
+    if (modal) {
+        modal.style.animation = 'fadeIn 0.1s ease-out reverse';
+        setTimeout(() => modal.remove(), 100);
+    }
+}
+
+// Close on Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeEmailModal();
+});
+
+// Focus first input
+document.querySelector('#email-modal input[type="email"]')?.focus();
+</script>

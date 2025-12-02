@@ -114,6 +114,18 @@
                             Manage Users
                         </label>
                     </div>
+                    
+                    <h4 style="font-size: 0.875rem; font-weight: 600; color: var(--gray-700); margin: 1rem 0 0.75rem 0;">Email</h4>
+                    <div style="display: grid; gap: 0.5rem;">
+                        <label class="form-label" style="font-weight: normal;">
+                            <input type="checkbox" name="CanSendEmail" value="true" @(Model.CanSendEmail ? "checked" : "") />
+                            Send Emails
+                        </label>
+                        <label class="form-label" style="font-weight: normal;">
+                            <input type="checkbox" name="CanViewEmailHistory" value="true" @(Model.CanViewEmailHistory ? "checked" : "") />
+                            View Email History
+                        </label>
+                    </div>
                 </div>
 
                 <div class="action-bar">

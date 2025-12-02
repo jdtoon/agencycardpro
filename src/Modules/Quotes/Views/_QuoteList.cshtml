@@ -1,4 +1,5 @@
 @model QuotePaginationDto
+@inject AgencyCardPro.Modules.Auth.Services.IPermissionService Permissions
 
 <div class="card" id="quote-list">
     @if (!Model.Items.Any())
@@ -114,12 +115,24 @@
                                style="text-decoration: none;">
                                 📄 PDF
                             </a>
-                            <button class="btn btn-outline btn-sm"
-                                    hx-get="@Url.Action("EmailModal", "Email", new { quoteId = quote.Id })"
-                                    hx-target="#modal-container"
-                                    title="Send via email">
-                                📧
-                            </button>
+                            @if (Permissions.CanSendEmail())
+                            {
+                                <button class="btn btn-outline btn-sm"
+                                        hx-get="@Url.Action("EmailModal", "Email", new { quoteId = quote.Id })"
+                                        hx-target="#modal-container"
+                                        title="Send via email">
+                                    📧
+                                </button>
+                            }
+                            @if (Permissions.CanViewEmailHistory())
+                            {
+                                <button class="btn btn-outline btn-sm"
+                                        hx-get="@Url.Action("EmailHistory", "Email", new { quoteId = quote.Id })"
+                                        hx-target="#modal-container"
+                                        title="Email history">
+                                    📬
+                                </button>
+                            }
                             <button class="btn btn-outline btn-sm" 
                                     style="color: #EF4444;"
                                     hx-delete="@Url.Action("Delete", new { id = quote.Id })"

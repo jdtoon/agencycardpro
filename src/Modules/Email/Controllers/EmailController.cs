@@ -1,3 +1,4 @@
+using AgencyCardPro.Modules.Auth.Services;
 using AgencyCardPro.Modules.Email.Events;
 using AgencyCardPro.Modules.Email.Services;
 using AgencyCardPro.Modules.Email.Views;
@@ -11,10 +12,12 @@ namespace AgencyCardPro.Modules.Email.Controllers;
 public class EmailController : SwapController
 {
     private readonly IEmailService _emailService;
+    private readonly IPermissionService _permissions;
     
-    public EmailController(IEmailService emailService)
+    public EmailController(IEmailService emailService, IPermissionService permissions)
     {
         _emailService = emailService;
+        _permissions = permissions;
     }
     
     /// <summary>
@@ -23,6 +26,13 @@ public class EmailController : SwapController
     [HttpGet]
     public async Task<IActionResult> EmailModal(int quoteId)
     {
+        if (!_permissions.CanSendEmail())
+        {
+            return SwapResponse()
+                .WithErrorToast("You don't have permission to send emails")
+                .Build();
+        }
+        
         if (!_emailService.IsConfigured)
         {
             return SwapResponse()
@@ -49,6 +59,13 @@ public class EmailController : SwapController
         [FromForm] string? subject,
         [FromForm] string? customMessage)
     {
+        if (!_permissions.CanSendEmail())
+        {
+            return SwapResponse()
+                .WithErrorToast("You don't have permission to send emails")
+                .Build();
+        }
+        
         if (!_emailService.IsConfigured)
         {
             return SwapResponse()
@@ -93,6 +110,13 @@ public class EmailController : SwapController
     [HttpGet]
     public async Task<IActionResult> EmailHistory(int quoteId)
     {
+        if (!_permissions.CanViewEmailHistory())
+        {
+            return SwapResponse()
+                .WithErrorToast("You don't have permission to view email history")
+                .Build();
+        }
+        
         var history = await _emailService.GetEmailHistoryAsync(quoteId);
         ViewData["QuoteId"] = quoteId;
         return PartialView(EmailViews.Partials.EmailHistory, history);
@@ -104,6 +128,13 @@ public class EmailController : SwapController
     [HttpGet]
     public async Task<IActionResult> ResendModal(int quoteId, string toEmail)
     {
+        if (!_permissions.CanSendEmail())
+        {
+            return SwapResponse()
+                .WithErrorToast("You don't have permission to send emails")
+                .Build();
+        }
+        
         var model = await _emailService.GetEmailModalDataAsync(quoteId);
         if (model == null)
         {

@@ -49,6 +49,12 @@ namespace AgencyCardPro.Migrations
                     b.Property<bool>("CanManageUsers")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("CanSendEmail")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("CanViewEmailHistory")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("TEXT");

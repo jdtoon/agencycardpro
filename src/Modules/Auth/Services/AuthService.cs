@@ -68,6 +68,8 @@ public class UserPermissions
     public bool CanAccessSettings { get; set; }
     public bool CanManageMasterData { get; set; }
     public bool CanManageUsers { get; set; }
+    public bool CanSendEmail { get; set; } = true;
+    public bool CanViewEmailHistory { get; set; } = true;
 }
 
 public class AuthService : IAuthService
@@ -226,7 +228,9 @@ public class AuthService : IAuthService
             CanDeleteQuotes = permissions.CanDeleteQuotes,
             CanAccessSettings = permissions.CanAccessSettings,
             CanManageMasterData = permissions.CanManageMasterData,
-            CanManageUsers = permissions.CanManageUsers
+            CanManageUsers = permissions.CanManageUsers,
+            CanSendEmail = permissions.CanSendEmail,
+            CanViewEmailHistory = permissions.CanViewEmailHistory
         };
 
         var result = await _userManager.CreateAsync(user, password);
@@ -301,6 +305,13 @@ public class AuthService : IAuthService
             
         if (user.IsAdmin || user.CanManageUsers)
             claims.Add(new Claim("CanManageUsers", "true"));
+            
+        // Email permissions - default to true (opt-out model)
+        if (user.IsAdmin || user.CanSendEmail)
+            claims.Add(new Claim("CanSendEmail", "true"));
+            
+        if (user.IsAdmin || user.CanViewEmailHistory)
+            claims.Add(new Claim("CanViewEmailHistory", "true"));
 
         return claims;
     }

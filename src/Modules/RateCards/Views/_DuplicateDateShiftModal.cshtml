@@ -75,12 +75,3 @@
         </form>
     </div>
 </div>
-
-<script>
-    // Re-enable radios when clicked
-    document.querySelectorAll('.date-shift-options input[type="radio"]').forEach(r => {
-        r.addEventListener('change', () => {
-            document.querySelector('input[type="number"][name="monthsToShift"]').value = '';
-        });
-    });
-</script>

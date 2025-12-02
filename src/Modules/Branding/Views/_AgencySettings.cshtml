@@ -397,64 +397,7 @@
 </div>
 
 <script>
-// Live preview for quote numbering
-(function() {
-    const prefixInput = document.getElementById('quote-prefix-input');
-    const formatInput = document.getElementById('quote-format-input');
-    const seqInput = document.getElementById('quote-seq-input');
-    const preview = document.getElementById('quote-number-preview');
-    
-    function updatePreview() {
-        const prefix = prefixInput?.value || 'QT';
-        const format = formatInput?.value || '{PREFIX}-{YEAR}-{SEQ:4}';
-        const seq = parseInt(seqInput?.value) || 1;
-        const year = new Date().getFullYear();
-        const year2 = year.toString().slice(-2);
-        const month = String(new Date().getMonth() + 1).padStart(2, '0');
-        
-        let result = format
-            .replace('{PREFIX}', prefix)
-            .replace('{YEAR}', year)
-            .replace('{YEAR2}', year2)
-            .replace('{MONTH}', month);
-        
-        // Handle {SEQ:N}
-        const seqMatch = result.match(/\{SEQ:(\d+)\}/);
-        if (seqMatch) {
-            const padding = parseInt(seqMatch[1]);
-            result = result.replace(/\{SEQ:\d+\}/, String(seq).padStart(padding, '0'));
-        }
-        
-        if (preview) preview.textContent = result;
-    }
-    
-    prefixInput?.addEventListener('input', updatePreview);
-    formatInput?.addEventListener('input', updatePreview);
-    seqInput?.addEventListener('input', updatePreview);
-})();
-
-// Live preview for colors
-(function() {
-    const primaryPicker = document.getElementById('primary-color-picker');
-    const primaryText = document.getElementById('primary-color-text');
-    const secondaryPicker = document.getElementById('secondary-color-picker');
-    const secondaryText = document.getElementById('secondary-color-text');
-    const primarySwatch = document.getElementById('preview-primary');
-    const secondarySwatch = document.getElementById('preview-secondary');
-    
-    function updatePrimaryPreview() {
-        const color = primaryPicker?.value || primaryText?.value;
-        if (primarySwatch && color) primarySwatch.style.background = color;
-    }
-    
-    function updateSecondaryPreview() {
-        const color = secondaryPicker?.value || secondaryText?.value;
-        if (secondarySwatch && color) secondarySwatch.style.background = color;
-    }
-    
-    primaryPicker?.addEventListener('input', updatePrimaryPreview);
-    primaryText?.addEventListener('input', updatePrimaryPreview);
-    secondaryPicker?.addEventListener('input', updateSecondaryPreview);
-    secondaryText?.addEventListener('input', updateSecondaryPreview);
-})();
+// Initialize settings previews when this partial loads
+initQuoteNumberingPreview();
+initColorPreview();
 </script>

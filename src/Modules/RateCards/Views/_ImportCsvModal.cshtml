@@ -104,36 +104,6 @@
 </div>
 
 <script>
-    // Drag and drop support
-    (function() {
-        const csvDropZone = document.getElementById('csv-file-drop-zone');
-        const csvInput = document.getElementById('csv-import-file');
-        
-        ['dragenter', 'dragover'].forEach(eventName => {
-            csvDropZone.addEventListener(eventName, (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                csvDropZone.classList.add('dragover');
-            });
-        });
-        
-        csvDropZone.addEventListener('dragleave', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            csvDropZone.classList.remove('dragover');
-        });
-        
-        csvDropZone.addEventListener('drop', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            csvDropZone.classList.remove('dragover');
-            
-            const files = e.dataTransfer.files;
-            if (files.length > 0) {
-                // Transfer the dropped file to the input element
-                csvInput.files = files;
-                handleCsvFileSelect(csvInput);
-            }
-        });
-    })();
+    // Initialize drag and drop support from external JS
+    initializeFileDropZones();
 </script>

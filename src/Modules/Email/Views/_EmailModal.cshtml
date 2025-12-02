@@ -79,20 +79,6 @@
 </div>
 
 <script>
-function showEmailSendingOverlay() {
-    const overlay = document.getElementById('email-sending-overlay');
-    const btn = document.getElementById('send-email-btn');
-    if (overlay) overlay.style.display = 'flex';
-    if (btn) btn.disabled = true;
-}
-
-function hideEmailSendingOverlay() {
-    const overlay = document.getElementById('email-sending-overlay');
-    const btn = document.getElementById('send-email-btn');
-    if (overlay) overlay.style.display = 'none';
-    if (btn) btn.disabled = false;
-}
-
 // Focus first input
 document.querySelector('#email-modal input[type="email"]')?.focus();
 </script>

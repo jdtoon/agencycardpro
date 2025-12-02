@@ -109,3 +109,151 @@ function escapeHtml(text) {
     div.textContent = text || '';
     return div.innerHTML;
 }
+
+// ===== AGENCY SETTINGS - QUOTE NUMBERING PREVIEW =====
+
+/**
+ * Initialize quote numbering live preview
+ */
+function initQuoteNumberingPreview() {
+    const prefixInput = document.getElementById('quote-prefix-input');
+    const formatInput = document.getElementById('quote-format-input');
+    const seqInput = document.getElementById('quote-seq-input');
+    const preview = document.getElementById('quote-number-preview');
+    
+    if (!prefixInput || !formatInput || !seqInput || !preview) return;
+    
+    function updatePreview() {
+        const prefix = prefixInput.value || 'QT';
+        const format = formatInput.value || '{PREFIX}-{YEAR}-{SEQ:4}';
+        const seq = parseInt(seqInput.value) || 1;
+        const year = new Date().getFullYear();
+        const year2 = year.toString().slice(-2);
+        const month = String(new Date().getMonth() + 1).padStart(2, '0');
+        
+        let result = format
+            .replace('{PREFIX}', prefix)
+            .replace('{YEAR}', year)
+            .replace('{YEAR2}', year2)
+            .replace('{MONTH}', month);
+        
+        // Handle {SEQ:N}
+        const seqMatch = result.match(/\{SEQ:(\d+)\}/);
+        if (seqMatch) {
+            const padding = parseInt(seqMatch[1]);
+            result = result.replace(/\{SEQ:\d+\}/, String(seq).padStart(padding, '0'));
+        }
+        
+        preview.textContent = result;
+    }
+    
+    prefixInput.addEventListener('input', updatePreview);
+    formatInput.addEventListener('input', updatePreview);
+    seqInput.addEventListener('input', updatePreview);
+}
+
+// ===== AGENCY SETTINGS - COLOR PREVIEW =====
+
+/**
+ * Initialize branding colors live preview
+ */
+function initColorPreview() {
+    const primaryPicker = document.getElementById('primary-color-picker');
+    const primaryText = document.getElementById('primary-color-text');
+    const secondaryPicker = document.getElementById('secondary-color-picker');
+    const secondaryText = document.getElementById('secondary-color-text');
+    const primarySwatch = document.getElementById('preview-primary');
+    const secondarySwatch = document.getElementById('preview-secondary');
+    
+    if (!primaryPicker || !secondaryPicker) return;
+    
+    function updatePrimaryPreview() {
+        const color = primaryPicker.value || primaryText?.value;
+        if (primarySwatch && color) primarySwatch.style.background = color;
+    }
+    
+    function updateSecondaryPreview() {
+        const color = secondaryPicker.value || secondaryText?.value;
+        if (secondarySwatch && color) secondarySwatch.style.background = color;
+    }
+    
+    primaryPicker.addEventListener('input', updatePrimaryPreview);
+    if (primaryText) primaryText.addEventListener('input', updatePrimaryPreview);
+    secondaryPicker.addEventListener('input', updateSecondaryPreview);
+    if (secondaryText) secondaryText.addEventListener('input', updateSecondaryPreview);
+}
+
+// ===== AUDIT MODULE =====
+
+/**
+ * Switch between audit tabs
+ */
+function switchAuditTab(tabId, button) {
+    // Hide all tab contents
+    document.querySelectorAll('.audit-tab-content').forEach(el => {
+        el.style.display = 'none';
+        el.classList.remove('active');
+    });
+    
+    // Deactivate all tabs
+    document.querySelectorAll('.audit-tab').forEach(el => {
+        el.classList.remove('active');
+    });
+    
+    // Show selected tab content
+    const tabContent = document.getElementById('tab-' + tabId);
+    if (tabContent) {
+        tabContent.style.display = 'block';
+        tabContent.classList.add('active');
+    }
+    
+    // Activate clicked tab
+    button.classList.add('active');
+}
+
+/**
+ * Show audit detail modal
+ */
+function showAuditDetail(id, detailUrl) {
+    htmx.ajax('GET', detailUrl + '/' + id, {
+        target: '#audit-detail-content',
+        swap: 'innerHTML'
+    }).then(function() {
+        document.getElementById('audit-detail-modal').style.display = 'flex';
+    });
+}
+
+/**
+ * Close audit modal
+ */
+function closeAuditModal() {
+    const modal = document.getElementById('audit-detail-modal');
+    if (modal) modal.style.display = 'none';
+}
+
+// Initialize settings components when they're loaded via HTMX
+document.addEventListener('htmx:afterSwap', function(e) {
+    // Check if agency settings were loaded
+    if (e.detail.target.querySelector('#quote-prefix-input')) {
+        initQuoteNumberingPreview();
+    }
+    if (e.detail.target.querySelector('#primary-color-picker')) {
+        initColorPreview();
+    }
+    // Check if audit modal was loaded
+    if (e.detail.target.querySelector('#audit-detail-modal')) {
+        // Setup escape key handler
+        document.addEventListener('keydown', function handler(evt) {
+            if (evt.key === 'Escape') {
+                closeAuditModal();
+            }
+        });
+        // Setup overlay click handler
+        document.getElementById('audit-detail-modal')?.addEventListener('click', function(evt) {
+            if (evt.target === this) {
+                closeAuditModal();
+            }
+        });
+    }
+});
+

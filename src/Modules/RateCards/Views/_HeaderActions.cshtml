@@ -75,30 +75,3 @@
         </div>
     </div>
 </div>
-
-<script>
-    function toggleDuplicateDropdown(e) {
-        e.stopPropagation();
-        const dropdown = document.getElementById('duplicate-dropdown');
-        const exportDropdown = document.getElementById('export-dropdown');
-        exportDropdown.style.display = 'none';
-        dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
-    }
-    
-    function toggleExportDropdown(e) {
-        e.stopPropagation();
-        const dropdown = document.getElementById('export-dropdown');
-        const duplicateDropdown = document.getElementById('duplicate-dropdown');
-        duplicateDropdown.style.display = 'none';
-        dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
-    }
-    
-    document.addEventListener('click', function(e) {
-        const duplicateDropdown = document.getElementById('duplicate-dropdown');
-        const exportDropdown = document.getElementById('export-dropdown');
-        if (!e.target.closest('.dropdown')) {
-            if (duplicateDropdown) duplicateDropdown.style.display = 'none';
-            if (exportDropdown) exportDropdown.style.display = 'none';
-        }
-    });
-</script>

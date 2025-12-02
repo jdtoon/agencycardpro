@@ -102,60 +102,21 @@
 </div>
 
 <!-- Detail Modal -->
-<div id="audit-detail-modal" class="modal-overlay" style="display: none;">
+<div id="audit-detail-modal" class="modal-overlay" style="display: none;" data-detail-url="@Url.Action("Detail", "Audit")">
     <div class="modal" style="max-width: 700px;">
         <div id="audit-detail-content"></div>
     </div>
 </div>
 
 <script>
-function switchAuditTab(tabId, button) {
-    // Hide all tab contents
-    document.querySelectorAll('.audit-tab-content').forEach(el => {
-        el.style.display = 'none';
-        el.classList.remove('active');
-    });
+// Initialize audit page and pass in the detail URL from data attribute
+document.addEventListener('DOMContentLoaded', function() {
+    initAuditPage();
     
-    // Deactivate all tabs
-    document.querySelectorAll('.audit-tab').forEach(el => {
-        el.classList.remove('active');
-    });
-    
-    // Show selected tab content
-    const tabContent = document.getElementById('tab-' + tabId);
-    if (tabContent) {
-        tabContent.style.display = 'block';
-        tabContent.classList.add('active');
-    }
-    
-    // Activate clicked tab
-    button.classList.add('active');
-}
-
-function showAuditDetail(id) {
-    htmx.ajax('GET', '@Url.Action("Detail", "Audit")/' + id, {
-        target: '#audit-detail-content',
-        swap: 'innerHTML'
-    }).then(function() {
-        document.getElementById('audit-detail-modal').style.display = 'flex';
-    });
-}
-
-function closeAuditModal() {
-    document.getElementById('audit-detail-modal').style.display = 'none';
-}
-
-// Close modal on escape key
-document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-        closeAuditModal();
-    }
-});
-
-// Close modal on overlay click
-document.getElementById('audit-detail-modal')?.addEventListener('click', function(e) {
-    if (e.target === this) {
-        closeAuditModal();
+    // Store the detail URL for use by showAuditDetail
+    const modal = document.getElementById('audit-detail-modal');
+    if (modal) {
+        window.auditDetailUrl = modal.dataset.detailUrl;
     }
 });
 </script>

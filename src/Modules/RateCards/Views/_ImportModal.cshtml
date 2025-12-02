@@ -59,20 +59,6 @@
 </div>
 
 <script>
-    // Drag and drop support
-    const dropZone = document.getElementById('file-drop-zone');
-    
-    ['dragenter', 'dragover'].forEach(eventName => {
-        dropZone.addEventListener(eventName, (e) => {
-            e.preventDefault();
-            dropZone.classList.add('dragover');
-        });
-    });
-    
-    ['dragleave', 'drop'].forEach(eventName => {
-        dropZone.addEventListener(eventName, (e) => {
-            e.preventDefault();
-            dropZone.classList.remove('dragover');
-        });
-    });
+    // Initialize drag and drop support from external JS
+    initializeFileDropZones();
 </script>

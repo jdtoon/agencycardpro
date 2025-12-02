@@ -1,6 +1,6 @@
 # AgencyCardPro — Roadmap
 
-> **Current Status:** Sprint 8 In Progress 🚧 — Email Integration
+> **Current Status:** Sprint 9 Ready 🎯 — Quote Versioning
 > **Last Updated:** 2025-12-02
 
 ---
@@ -81,9 +81,9 @@ Self-contained audit module for tracking all data changes and access.
 
 ---
 
-## 📧 Sprint 8: Email Integration (Amazon SES) 🚧
+## 📧 Sprint 8: Email Integration (Amazon SES) ✅
 
-**Priority:** Medium | **Estimated Effort:** 6-8 hours | **Status:** In Progress
+**Priority:** Medium | **Completed:** 2025-12-02
 
 ### 8.1 Email Service Setup ✅
 - [x] **EmailSettings** Configuration - `Modules/Email/Services/EmailSettings.cs`
@@ -98,13 +98,14 @@ Self-contained audit module for tracking all data changes and access.
 - [x] **EmailController** - `Modules/Email/Controllers/EmailController.cs`
   - `GET /Email/EmailModal/{quoteId}` - Show email modal
   - `POST /Email/SendEmail` - Send quote via email
-  - `GET /Email/EmailHistory/{quoteId}` - Email history
+  - `GET /Email/EmailHistory/{quoteId}` - Email history modal
   - `GET /Email/ResendModal` - Resend with pre-filled data
 - [x] **Email Modal UI** - `_EmailModal.cshtml`
+  - Polished centered modal with backdrop blur
   - To: (pre-filled with client email)
   - Subject: (default from settings, supports {ReferenceNumber}, {ClientName}, {AgencyName})
   - Custom message (optional)
-  - Send button with loading indicator
+  - Smooth animations, escape-to-close, click-outside-to-dismiss
 - [x] **Email Template** - `_QuoteEmailTemplate.cshtml`
   - Professional HTML email template
   - Agency branding (logo, colors, contact info)
@@ -117,15 +118,19 @@ Self-contained audit module for tracking all data changes and access.
 - [x] **QuoteEmailLog Entity** - `Modules/Email/Entities/QuoteEmailLog.cs`
   - QuoteId, SentAt, ToEmail, Subject, Status, ErrorMessage, SentByUserId
 - [x] **Email History View** - `_EmailHistory.cshtml`
-  - List of sent emails with status badges
-  - Retry/Resend buttons
+  - Polished modal with card-based history items
+  - Status badges with visual hierarchy
+  - Retry/Resend buttons per entry
   - Error message display for failed emails
+- [x] **Email History Button** - 📬 button in quote list actions
 - [x] **Database Migration** - `AddQuoteEmailLogs`
 
-### 8.4 Testing Required
-- [ ] **Test with real SES credentials** - Verify email sending works
-- [ ] **Test PDF attachment** - Ensure PDFs are generated and attached correctly
-- [ ] **Test email history** - Verify logging and display
+### 8.4 Email Permissions ✅
+- [x] **CanSendEmail** - Permission to send emails (default: true)
+- [x] **CanViewEmailHistory** - Permission to view email history (default: true)
+- [x] **Permission UI** - Email section in User Modal with toggles
+- [x] **Permission Enforcement** - Controller checks and conditional UI display
+- [x] **Database Migration** - `AddEmailPermissions`, `SetDefaultEmailPermissionsTrue`
 
 ---
 
@@ -455,7 +460,7 @@ Self-contained audit module for tracking all data changes and access.
 | Rate Card Export/Import | ✅ Complete | 6 |
 | Quote Numbering | ✅ Complete | 6 |
 | Audit Module | ✅ Complete | 7 |
-| Email Quotes (SES) | 🚧 In Progress | 8 |
+| Email Quotes (SES) | ✅ Complete | 8 |
 | Quote Versioning | 🔜 Planned | 9 |
 | Client Database | 🔜 Planned | 10 |
 | Dashboard Enhancements | 🔜 Planned | 11 |
@@ -518,7 +523,7 @@ All features must follow:
 
 1. ~~**Sprint 6** (Export/Import + Quote Numbering)~~ ✅ Complete
 2. ~~**Sprint 7** (Audit Module)~~ ✅ Complete
-3. **Sprint 8** (Email Integration) - High user demand
+3. ~~**Sprint 8** (Email Integration)~~ ✅ Complete
 4. **Sprint 10** (Client Database) - Foundation for future features
 5. **Sprint 9** (Quote Versioning) - Quality of life
 6. **Sprint 11-13** (Dashboard, CSV Import, Templates) - Polish

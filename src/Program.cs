@@ -72,16 +72,17 @@ if (r2Settings != null && !string.IsNullOrEmpty(r2Settings.AccessKey) && !string
 
 // Add services to the container.
 builder.Services.AddHttpContextAccessor();
+
+// === MODULE: Audit (must be registered BEFORE AppDbContext so interceptor is available) ===
+builder.Services.AddAuditModule(builder.Configuration);
+
 builder.Services.AddDbContext<AppDbContext>((serviceProvider, options) =>
 {
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"));
     
     // Add audit interceptor for tracking data changes
-    var auditInterceptor = serviceProvider.GetService<AgencyCardPro.Modules.Audit.Services.AuditSaveChangesInterceptor>();
-    if (auditInterceptor != null)
-    {
-        options.AddInterceptors(auditInterceptor);
-    }
+    var auditInterceptor = serviceProvider.GetRequiredService<AgencyCardPro.Modules.Audit.Services.AuditSaveChangesInterceptor>();
+    options.AddInterceptors(auditInterceptor);
 });
 
 // Health Checks
@@ -106,8 +107,7 @@ builder.Services.AddQuotesModule();
 // === MODULE: Settings (Master Data) ===
 builder.Services.AddSettingsModule();
 
-// === MODULE: Audit (Audit Logging) ===
-builder.Services.AddAuditModule(builder.Configuration);
+// NOTE: Audit module registered earlier (before AppDbContext) so interceptor is available
 
 // WebOptimizer - CSS and JS bundling and minification
 builder.Services.AddWebOptimizer(pipeline =>

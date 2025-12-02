@@ -91,6 +91,26 @@ public class LoginAuditDto
     
     public string StatusBadgeClass => Success ? "badge-success" : "badge-danger";
     public string StatusIcon => Success ? "✓" : "✗";
+    
+    public string ActionBadgeClass => Action switch
+    {
+        LoginAction.Login => "badge-success",
+        LoginAction.Logout => "badge-secondary",
+        LoginAction.FailedLogin => "badge-danger",
+        LoginAction.PasswordChanged => "badge-warning",
+        LoginAction.AccountLocked => "badge-danger",
+        _ => "badge-secondary"
+    };
+    
+    public string ActionIcon => Action switch
+    {
+        LoginAction.Login => "🔓",
+        LoginAction.Logout => "🚪",
+        LoginAction.FailedLogin => "❌",
+        LoginAction.PasswordChanged => "🔑",
+        LoginAction.AccountLocked => "🔒",
+        _ => "📋"
+    };
 }
 
 public class AuditStatsDto

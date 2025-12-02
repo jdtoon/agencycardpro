@@ -1,0 +1,122 @@
+@model AgencyCardPro.Modules.Audit.Controllers.LoginTableViewModel
+
+<!-- Results Summary -->
+<div class="audit-summary">
+    <span>@Model.TotalCount.ToString("N0") records found</span>
+    @if (Model.TotalPages > 1)
+    {
+        <span class="audit-page-info">Page @Model.Page of @Model.TotalPages</span>
+    }
+</div>
+
+<!-- Login Audit Table -->
+<div class="audit-table-container">
+    <table class="audit-table">
+        <thead>
+            <tr>
+                <th style="width: 160px;">Timestamp</th>
+                <th style="width: 120px;">Action</th>
+                <th style="width: 80px;">Status</th>
+                <th style="width: 180px;">User</th>
+                <th style="width: 120px;">IP Address</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Logs.Count == 0)
+            {
+                <tr>
+                    <td colspan="6" class="no-results">No login events found</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var log in Model.Logs)
+                {
+                    <tr class="audit-row @(log.Success ? "" : "audit-row-warning")">
+                        <td class="timestamp">@log.TimestampDisplay</td>
+                        <td>
+                            <span class="badge @log.ActionBadgeClass">
+                                @log.ActionIcon @log.ActionDisplay
+                            </span>
+                        </td>
+                        <td>
+                            @if (log.Success)
+                            {
+                                <span class="badge badge-success">✓ Success</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-danger">✗ Failed</span>
+                            }
+                        </td>
+                        <td class="user-name" title="@log.UserId">@(log.UserName ?? "Unknown")</td>
+                        <td class="ip-address">@log.IpAddress</td>
+                        <td class="fail-reason">
+                            @if (!string.IsNullOrEmpty(log.FailReason))
+                            {
+                                <span class="text-danger">@log.FailReason</span>
+                            }
+                            @if (log.TwoFactorUsed)
+                            {
+                                <span class="badge badge-info">🔐 2FA</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+@if (Model.TotalPages > 1)
+{
+    <div class="audit-pagination">
+        @if (Model.Page > 1)
+        {
+            <button class="btn btn-outline"
+                    hx-get="@Url.Action("LoginTable", "Audit")?Page=@(Model.Page - 1)"
+                    hx-target="#login-audit-table"
+                    hx-swap="innerHTML"
+                    hx-include="#login-audit-filters">
+                ← Previous
+            </button>
+        }
+        
+        <span class="page-numbers">
+            @{
+                var startPage = Math.Max(1, Model.Page - 2);
+                var endPage = Math.Min(Model.TotalPages, Model.Page + 2);
+            }
+            @for (var i = startPage; i <= endPage; i++)
+            {
+                if (i == Model.Page)
+                {
+                    <span class="page-number current">@i</span>
+                }
+                else
+                {
+                    <button class="page-number"
+                            hx-get="@Url.Action("LoginTable", "Audit")?Page=@i"
+                            hx-target="#login-audit-table"
+                            hx-swap="innerHTML"
+                            hx-include="#login-audit-filters">
+                        @i
+                    </button>
+                }
+            }
+        </span>
+        
+        @if (Model.Page < Model.TotalPages)
+        {
+            <button class="btn btn-outline"
+                    hx-get="@Url.Action("LoginTable", "Audit")?Page=@(Model.Page + 1)"
+                    hx-target="#login-audit-table"
+                    hx-swap="innerHTML"
+                    hx-include="#login-audit-filters">
+                Next →
+            </button>
+        }
+    </div>
+}

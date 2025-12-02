@@ -3,6 +3,8 @@
     ViewData["Title"] = "Audit Logs";
 }
 
+<div class="audit-page">
+
 <div class="page-header">
     <h1 class="page-title">📋 Audit Logs</h1>
 </div>
@@ -61,9 +63,17 @@
 
 <!-- Data Changes Tab -->
 <div id="tab-data-changes" class="audit-tab-content active">
-    <div id="audit-list"
-         hx-get="@Url.Action("List", "Audit")"
+    <!-- Filters (separate, doesn't reload with table) -->
+    <div id="audit-filters"
+         hx-get="@Url.Action("Filters", "Audit")"
          hx-trigger="load"
+         hx-swap="innerHTML">
+    </div>
+    
+    <!-- Table only (reloads on filter change) -->
+    <div id="audit-table"
+         hx-get="@Url.Action("Table", "Audit")"
+         hx-trigger="load, auditFiltersChanged from:body"
          hx-swap="innerHTML">
         <div class="loading-placeholder">
             <span class="loading-spinner"></span> Loading audit logs...
@@ -73,9 +83,17 @@
 
 <!-- Login History Tab -->
 <div id="tab-login-history" class="audit-tab-content" style="display: none;">
-    <div id="login-audit-list"
-         hx-get="@Url.Action("LoginList", "Audit")"
+    <!-- Filters -->
+    <div id="login-audit-filters"
+         hx-get="@Url.Action("LoginFilters", "Audit")"
          hx-trigger="revealed"
+         hx-swap="innerHTML">
+    </div>
+    
+    <!-- Table only -->
+    <div id="login-audit-table"
+         hx-get="@Url.Action("LoginTable", "Audit")"
+         hx-trigger="revealed, loginFiltersChanged from:body"
          hx-swap="innerHTML">
         <div class="loading-placeholder">
             <span class="loading-spinner"></span> Loading login history...
@@ -141,3 +159,5 @@ document.getElementById('audit-detail-modal')?.addEventListener('click', functio
     }
 });
 </script>
+
+</div><!-- .audit-page -->

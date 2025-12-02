@@ -1,0 +1,74 @@
+@model AgencyCardPro.Modules.Audit.Controllers.AuditFiltersViewModel
+
+<div class="audit-filters">
+    <div class="filter-row">
+        <div class="filter-group">
+            <label>Entity Type</label>
+            <select id="audit-filter-entityType"
+                    hx-get="@Url.Action("Table", "Audit")"
+                    hx-target="#audit-table"
+                    hx-swap="innerHTML"
+                    hx-include="#audit-filters"
+                    name="EntityType">
+                <option value="">All Types</option>
+                @foreach (var entityType in Model.EntityTypes)
+                {
+                    <option value="@entityType" selected="@(Model.EntityType == entityType)">@entityType</option>
+                }
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label>Action</label>
+            <select id="audit-filter-action"
+                    hx-get="@Url.Action("Table", "Audit")"
+                    hx-target="#audit-table"
+                    hx-swap="innerHTML"
+                    hx-include="#audit-filters"
+                    name="Action">
+                <option value="">All Actions</option>
+                <option value="1" selected="@(Model.Action == AgencyCardPro.Modules.Audit.Entities.AuditAction.Create)">Create</option>
+                <option value="2" selected="@(Model.Action == AgencyCardPro.Modules.Audit.Entities.AuditAction.Update)">Update</option>
+                <option value="3" selected="@(Model.Action == AgencyCardPro.Modules.Audit.Entities.AuditAction.Delete)">Delete</option>
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label>From Date</label>
+            <input type="date" 
+                   id="audit-filter-fromDate"
+                   name="FromDate" 
+                   value="@Model.FromDate?.ToString("yyyy-MM-dd")"
+                   hx-get="@Url.Action("Table", "Audit")"
+                   hx-target="#audit-table"
+                   hx-swap="innerHTML"
+                   hx-include="#audit-filters" />
+        </div>
+        
+        <div class="filter-group">
+            <label>To Date</label>
+            <input type="date" 
+                   id="audit-filter-toDate"
+                   name="ToDate" 
+                   value="@Model.ToDate?.ToString("yyyy-MM-dd")"
+                   hx-get="@Url.Action("Table", "Audit")"
+                   hx-target="#audit-table"
+                   hx-swap="innerHTML"
+                   hx-include="#audit-filters" />
+        </div>
+        
+        <div class="filter-group filter-search">
+            <label>Search</label>
+            <input type="text" 
+                   id="audit-filter-search"
+                   name="Search" 
+                   placeholder="Search entity, user..." 
+                   value="@Model.Search"
+                   hx-get="@Url.Action("Table", "Audit")"
+                   hx-target="#audit-table"
+                   hx-swap="innerHTML"
+                   hx-include="#audit-filters"
+                   hx-trigger="input changed delay:300ms" />
+        </div>
+    </div>
+</div>

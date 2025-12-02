@@ -1,5 +1,10 @@
 /* ===== AUDIT MODULE STYLES ===== */
 
+/* Page Container */
+.audit-page {
+    padding: 2rem;
+}
+
 /* Stats Cards */
 .audit-stats {
     display: grid;

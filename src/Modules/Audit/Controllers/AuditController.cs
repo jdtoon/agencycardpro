@@ -36,11 +36,26 @@ public class AuditController : SwapController
         return SwapView(stats);
     }
     
+    // ===== AUDIT LOG FILTERS + TABLE (separate partials) =====
+    
     /// <summary>
-    /// Returns the audit log list partial with filtering.
+    /// Returns just the filters partial (doesn't reload with table).
     /// </summary>
     [HttpGet]
-    public async Task<IActionResult> List([FromQuery] AuditFilterDto filter)
+    public async Task<IActionResult> Filters()
+    {
+        var model = new AuditFiltersViewModel
+        {
+            EntityTypes = await GetEntityTypesAsync()
+        };
+        return PartialView(AuditViews.Partials.AuditFilters, model);
+    }
+    
+    /// <summary>
+    /// Returns just the table partial (reloads on filter change).
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> Table([FromQuery] AuditFilterDto filter)
     {
         var query = _auditDb.AuditLogs.AsQueryable();
         
@@ -97,23 +112,34 @@ public class AuditController : SwapController
             })
             .ToListAsync();
             
-        var model = new AuditListViewModel
+        var model = new AuditTableViewModel
         {
             Logs = logs,
-            Filter = filter,
             TotalCount = totalCount,
             TotalPages = (int)Math.Ceiling(totalCount / (double)filter.PageSize),
-            EntityTypes = await GetEntityTypesAsync()
+            Page = filter.Page
         };
         
-        return PartialView(AuditViews.Partials.AuditList, model);
+        return PartialView(AuditViews.Partials.AuditTable, model);
+    }
+    
+    // ===== LOGIN AUDIT FILTERS + TABLE (separate partials) =====
+    
+    /// <summary>
+    /// Returns just the login filters partial.
+    /// </summary>
+    [HttpGet]
+    public IActionResult LoginFilters()
+    {
+        var model = new LoginFiltersViewModel();
+        return PartialView(AuditViews.Partials.LoginFilters, model);
     }
     
     /// <summary>
-    /// Returns the login audit list partial with filtering.
+    /// Returns just the login table partial.
     /// </summary>
     [HttpGet]
-    public async Task<IActionResult> LoginList([FromQuery] LoginAuditFilterDto filter)
+    public async Task<IActionResult> LoginTable([FromQuery] LoginAuditFilterDto filter)
     {
         var query = _auditDb.LoginAudits.AsQueryable();
         
@@ -163,15 +189,15 @@ public class AuditController : SwapController
             })
             .ToListAsync();
             
-        var model = new LoginAuditListViewModel
+        var model = new LoginTableViewModel
         {
             Logs = logs,
-            Filter = filter,
             TotalCount = totalCount,
-            TotalPages = (int)Math.Ceiling(totalCount / (double)filter.PageSize)
+            TotalPages = (int)Math.Ceiling(totalCount / (double)filter.PageSize),
+            Page = filter.Page
         };
         
-        return PartialView(AuditViews.Partials.LoginAuditList, model);
+        return PartialView(AuditViews.Partials.LoginTable, model);
     }
     
     /// <summary>
@@ -263,25 +289,51 @@ public class AuditController : SwapController
     }
 }
 
+// ===== VIEW MODELS =====
+
 /// <summary>
-/// View model for the audit log list.
+/// View model for audit filters partial.
 /// </summary>
-public class AuditListViewModel
+public class AuditFiltersViewModel
 {
-    public List<AuditLogDto> Logs { get; set; } = new();
-    public AuditFilterDto Filter { get; set; } = new();
-    public int TotalCount { get; set; }
-    public int TotalPages { get; set; }
+    public string? EntityType { get; set; }
+    public AuditAction? Action { get; set; }
+    public DateTime? FromDate { get; set; }
+    public DateTime? ToDate { get; set; }
+    public string? Search { get; set; }
     public List<string> EntityTypes { get; set; } = new();
 }
 
 /// <summary>
-/// View model for the login audit list.
+/// View model for audit table partial.
 /// </summary>
-public class LoginAuditListViewModel
+public class AuditTableViewModel
 {
-    public List<LoginAuditDto> Logs { get; set; } = new();
-    public LoginAuditFilterDto Filter { get; set; } = new();
+    public List<AuditLogDto> Logs { get; set; } = new();
     public int TotalCount { get; set; }
     public int TotalPages { get; set; }
+    public int Page { get; set; } = 1;
+}
+
+/// <summary>
+/// View model for login filters partial.
+/// </summary>
+public class LoginFiltersViewModel
+{
+    public LoginAction? Action { get; set; }
+    public bool? Success { get; set; }
+    public DateTime? FromDate { get; set; }
+    public DateTime? ToDate { get; set; }
+    public string? Search { get; set; }
+}
+
+/// <summary>
+/// View model for login table partial.
+/// </summary>
+public class LoginTableViewModel
+{
+    public List<LoginAuditDto> Logs { get; set; } = new();
+    public int TotalCount { get; set; }
+    public int TotalPages { get; set; }
+    public int Page { get; set; } = 1;
 }

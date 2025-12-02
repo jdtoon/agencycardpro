@@ -41,6 +41,10 @@ public class UserDto
     public bool CanAccessSettings { get; set; }
     public bool CanManageMasterData { get; set; }
     public bool CanManageUsers { get; set; }
+    
+    // Email Permissions
+    public bool CanSendEmail { get; set; } = true;
+    public bool CanViewEmailHistory { get; set; } = true;
 }
 
 /// <summary>

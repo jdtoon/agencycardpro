@@ -49,8 +49,16 @@ public class ViewRenderService
                 var parts = viewName.Split('/');
                 if (parts.Length == 2)
                 {
+                    // First try with 's' suffix (Quote -> Quotes)
                     var modulePath = $"~/Modules/{parts[0]}s/Views/{parts[1]}.cshtml";
                     viewResult = _viewEngine.GetView(null, modulePath, false);
+                    
+                    // If not found, try without 's' suffix (Email -> Email)
+                    if (viewResult.View == null)
+                    {
+                        modulePath = $"~/Modules/{parts[0]}/Views/{parts[1]}.cshtml";
+                        viewResult = _viewEngine.GetView(null, modulePath, false);
+                    }
                 }
             }
 

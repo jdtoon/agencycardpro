@@ -39,6 +39,10 @@ public interface IPermissionService
     bool CanEditQuote(string? createdByUserId);
     bool CanDeleteQuote(Quote quote);
     bool CanDeleteQuote(string? createdByUserId);
+    
+    // Email permissions
+    bool CanSendEmail();
+    bool CanViewEmailHistory();
 }
 
 public class PermissionService : IPermissionService
@@ -220,5 +224,21 @@ public class PermissionService : IPermissionService
         // Otherwise, can only delete own
         var currentUserId = GetCurrentUserId();
         return currentUserId != null && currentUserId == createdByUserId;
+    }
+    
+    // === Email Permissions ===
+    
+    public bool CanSendEmail()
+    {
+        if (!IsAuthenticated) return false;
+        if (IsAdmin) return true;
+        return User?.HasClaim("CanSendEmail", "true") ?? true; // Default to true
+    }
+    
+    public bool CanViewEmailHistory()
+    {
+        if (!IsAuthenticated) return false;
+        if (IsAdmin) return true;
+        return User?.HasClaim("CanViewEmailHistory", "true") ?? true; // Default to true
     }
 }

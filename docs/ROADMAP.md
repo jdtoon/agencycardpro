@@ -1,6 +1,6 @@
 # AgencyCardPro — Roadmap
 
-> **Current Status:** Sprint 7 Complete ✅ — Audit Module
+> **Current Status:** Sprint 9 Ready 🎯 — Quote Versioning
 > **Last Updated:** 2025-12-02
 
 ---
@@ -81,55 +81,56 @@ Self-contained audit module for tracking all data changes and access.
 
 ---
 
-## 📧 Sprint 8: Email Integration (Amazon SES)
+## 📧 Sprint 8: Email Integration (Amazon SES) ✅
 
-**Priority:** Medium | **Estimated Effort:** 6-8 hours
+**Priority:** Medium | **Completed:** 2025-12-02
 
-### 8.1 Email Service Setup
-- [ ] **EmailSettings** Configuration
-  ```csharp
-  public class EmailSettings
-  {
-      public string Provider { get; set; } = "SES"; // SES, SMTP
-      public string FromEmail { get; set; } = "";
-      public string FromName { get; set; } = "";
-      public string AwsRegion { get; set; } = "eu-west-1";
-      public string? AwsAccessKey { get; set; } // Optional, uses IAM role if empty
-      public string? AwsSecretKey { get; set; }
-  }
-  ```
-- [ ] **IEmailService Interface**
-  ```csharp
-  Task<bool> SendEmailAsync(string to, string subject, string htmlBody, List<EmailAttachment>? attachments = null);
-  Task<bool> SendQuoteEmailAsync(int quoteId, string toEmail, string? customMessage = null);
-  ```
-- [ ] **SesEmailService Implementation**
+### 8.1 Email Service Setup ✅
+- [x] **EmailSettings** Configuration - `Modules/Email/Services/EmailSettings.cs`
+- [x] **IEmailService Interface** - `SendEmailAsync()`, `SendQuoteEmailAsync()`, `GetEmailHistoryAsync()`
+- [x] **SesEmailService Implementation**
   - AWS SDK for .NET (AWSSDK.SimpleEmail)
-  - HTML email templates
+  - MimeKit for MIME message building
   - PDF attachment support
+  - HTML email templates
 
-### 8.2 Email Quote Feature
-- [ ] **QuoteController Additions**
-  - `GET /Quote/EmailModal/{id}` - Show email modal
-  - `POST /Quote/SendEmail/{id}` - Send quote via email
-- [ ] **Email Modal UI**
+### 8.2 Email Quote Feature ✅
+- [x] **EmailController** - `Modules/Email/Controllers/EmailController.cs`
+  - `GET /Email/EmailModal/{quoteId}` - Show email modal
+  - `POST /Email/SendEmail` - Send quote via email
+  - `GET /Email/EmailHistory/{quoteId}` - Email history modal
+  - `GET /Email/ResendModal` - Resend with pre-filled data
+- [x] **Email Modal UI** - `_EmailModal.cshtml`
+  - Polished centered modal with backdrop blur
   - To: (pre-filled with client email)
-  - Subject: (default: "Your Rate Quote {ReferenceNumber}")
+  - Subject: (default from settings, supports {ReferenceNumber}, {ClientName}, {AgencyName})
   - Custom message (optional)
-  - Preview of email
-  - Send button with loading state
-- [ ] **Email Template**
+  - Smooth animations, escape-to-close, click-outside-to-dismiss
+- [x] **Email Template** - `_QuoteEmailTemplate.cshtml`
   - Professional HTML email template
-  - Agency branding (logo, colors)
+  - Agency branding (logo, colors, contact info)
   - PDF attached automatically
-  - Link to view online (future)
+  - Responsive design
+- [x] **Quote List Integration** - Email button (📧) added to quote actions
+- [x] **Quote Builder Integration** - Email button in header for saved quotes
 
-### 8.3 Email History
-- [ ] **QuoteEmailLog Entity**
-  - QuoteId, SentAt, ToEmail, Subject, Status, ErrorMessage
-- [ ] **Email History in Quote Detail**
-  - Show list of sent emails
-  - Resend option
+### 8.3 Email History ✅
+- [x] **QuoteEmailLog Entity** - `Modules/Email/Entities/QuoteEmailLog.cs`
+  - QuoteId, SentAt, ToEmail, Subject, Status, ErrorMessage, SentByUserId
+- [x] **Email History View** - `_EmailHistory.cshtml`
+  - Polished modal with card-based history items
+  - Status badges with visual hierarchy
+  - Retry/Resend buttons per entry
+  - Error message display for failed emails
+- [x] **Email History Button** - 📬 button in quote list actions
+- [x] **Database Migration** - `AddQuoteEmailLogs`
+
+### 8.4 Email Permissions ✅
+- [x] **CanSendEmail** - Permission to send emails (default: true)
+- [x] **CanViewEmailHistory** - Permission to view email history (default: true)
+- [x] **Permission UI** - Email section in User Modal with toggles
+- [x] **Permission Enforcement** - Controller checks and conditional UI display
+- [x] **Database Migration** - `AddEmailPermissions`, `SetDefaultEmailPermissionsTrue`
 
 ---
 
@@ -459,7 +460,7 @@ Self-contained audit module for tracking all data changes and access.
 | Rate Card Export/Import | ✅ Complete | 6 |
 | Quote Numbering | ✅ Complete | 6 |
 | Audit Module | ✅ Complete | 7 |
-| Email Quotes (SES) | 🔜 Planned | 8 |
+| Email Quotes (SES) | ✅ Complete | 8 |
 | Quote Versioning | 🔜 Planned | 9 |
 | Client Database | 🔜 Planned | 10 |
 | Dashboard Enhancements | 🔜 Planned | 11 |
@@ -522,7 +523,7 @@ All features must follow:
 
 1. ~~**Sprint 6** (Export/Import + Quote Numbering)~~ ✅ Complete
 2. ~~**Sprint 7** (Audit Module)~~ ✅ Complete
-3. **Sprint 8** (Email Integration) - High user demand
+3. ~~**Sprint 8** (Email Integration)~~ ✅ Complete
 4. **Sprint 10** (Client Database) - Foundation for future features
 5. **Sprint 9** (Quote Versioning) - Quality of life
 6. **Sprint 11-13** (Dashboard, CSV Import, Templates) - Polish

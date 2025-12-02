@@ -39,6 +39,12 @@ public class ApplicationUser : IdentityUser
     /// <summary>Create/edit/deactivate users</summary>
     public bool CanManageUsers { get; set; }
     
+    /// <summary>Send emails for quotes</summary>
+    public bool CanSendEmail { get; set; } = true;
+    
+    /// <summary>View email history for quotes</summary>
+    public bool CanViewEmailHistory { get; set; } = true;
+    
     // === Audit ===
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? LastLoginAt { get; set; }

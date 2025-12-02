@@ -18,6 +18,7 @@ using AgencyCardPro.Modules.Quotes;
 using AgencyCardPro.Modules.Branding;
 using AgencyCardPro.Modules.Settings;
 using AgencyCardPro.Modules.Audit;
+using AgencyCardPro.Modules.Email;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using WebOptimizer;
@@ -146,6 +147,9 @@ builder.Services.AddQuotesModule();
 // === MODULE: Settings (Master Data) ===
 builder.Services.AddSettingsModule();
 
+// === MODULE: Email (Amazon SES) ===
+builder.Services.AddEmailModule(builder.Configuration);
+
 // NOTE: Audit module registered earlier (before AppDbContext) so interceptor is available
 
 // WebOptimizer - CSS and JS bundling and minification
@@ -198,6 +202,7 @@ builder.Services.AddControllersWithViews(options =>
     RateCardsModule.ConfigureRateCardsViews(options);
     QuotesModule.ConfigureQuotesViews(options);
     AuditModule.ConfigureAuditViews(options);
+    EmailModule.ConfigureEmailViews(options);
 });
 builder.Services.AddSwapHtmx(options =>
 {
@@ -208,6 +213,7 @@ builder.Services.AddSwapHtmx(options =>
     options.AddConfig<AgencyCardPro.Modules.Settings.Events.SettingsEventConfig>();
     options.AddConfig<AgencyCardPro.Modules.Branding.Events.BrandingEventConfig>();
     options.AddConfig<AgencyCardPro.Modules.Audit.Events.AuditEventConfig>();
+    options.AddConfig<AgencyCardPro.Modules.Email.Events.EmailEventConfig>();
 });
 
 var app = builder.Build();

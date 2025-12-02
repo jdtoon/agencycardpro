@@ -21,6 +21,16 @@
         </span>
     </div>
     <div class="header-actions">
+        @if (quoteId.HasValue)
+        {
+            <button type="button"
+                    class="btn btn-outline"
+                    hx-get="@Url.Action("EmailModal", "Email", new { quoteId = quoteId.Value })"
+                    hx-target="#modal-container"
+                    title="Send via email">
+                📧 Email
+            </button>
+        }
         <button type="button" 
                 id="preview-pdf-btn"
                 class="btn btn-outline">
@@ -546,6 +556,9 @@ document.addEventListener('DOMContentLoaded', function() {
     startAutoSave();
 });
 </script>
+
+<!-- Modal container for email modal -->
+<div id="modal-container"></div>
 
 @functions {
     string GetTypeIcon(InventoryType type) => type switch

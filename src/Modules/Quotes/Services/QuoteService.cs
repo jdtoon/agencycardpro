@@ -59,14 +59,15 @@ public class QuoteService : IQuoteService
             query = query.Where(q => q.Status == status);
         }
 
-        // Search filter
+        // Search filter - also search in linked Client's email
         if (!string.IsNullOrWhiteSpace(filter.Search))
         {
             var term = filter.Search.ToLower();
             query = query.Where(q => 
                 q.ReferenceNumber.ToLower().Contains(term) ||
                 (q.ClientName != null && q.ClientName.ToLower().Contains(term)) ||
-                (q.ClientEmail != null && q.ClientEmail.ToLower().Contains(term)));
+                (q.ClientEmail != null && q.ClientEmail.ToLower().Contains(term)) ||
+                (q.Client != null && q.Client.Email != null && q.Client.Email.ToLower().Contains(term)));
         }
 
         var totalCount = await query.CountAsync();

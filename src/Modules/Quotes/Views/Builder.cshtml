@@ -280,9 +280,7 @@
                                autocomplete="off"
                                hx-get="@Url.Action("SelectList", "Client")"
                                hx-target="#client-dropdown-list"
-                               hx-trigger="keyup changed delay:300ms, focus"
-                               hx-include="[name='clientSearch']"
-                               onfocus="showClientDropdown()"
+                               hx-trigger="input changed delay:500ms, clientSearch"
                                name="clientSearch" />
                         <input type="hidden" id="selected-client-id" value="@Model.ClientId" />
                         <div id="client-dropdown" class="client-dropdown" style="display: none;">
@@ -602,6 +600,19 @@ document.addEventListener('DOMContentLoaded', function() {
     restoreCollapseState();
     startAutoSave();
     
+    // Setup client search focus handler
+    var clientSearchInput = document.getElementById('client-search-input');
+    if (clientSearchInput) {
+        clientSearchInput.addEventListener('focus', function() {
+            showClientDropdown();
+            // Trigger HTMX to load clients if dropdown is empty
+            var dropdownList = document.getElementById('client-dropdown-list');
+            if (dropdownList && dropdownList.children.length === 0) {
+                htmx.trigger(clientSearchInput, 'clientSearch');
+            }
+        });
+    }
+    
     // Close client dropdown when clicking outside
     document.addEventListener('click', function(e) {
         var dropdown = document.getElementById('client-dropdown');
@@ -615,6 +626,13 @@ document.addEventListener('DOMContentLoaded', function() {
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
             hideClientDropdown();
+        }
+    });
+    
+    // Show dropdown when client search results arrive
+    document.body.addEventListener('htmx:afterSwap', function(e) {
+        if (e.detail.target && e.detail.target.id === 'client-dropdown-list') {
+            showClientDropdown();
         }
     });
 });

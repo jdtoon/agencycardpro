@@ -1,10 +1,14 @@
 @model ClientFormDto
 
-<div class="modal-backdrop" onclick="closeModal()">
-    <div class="modal-content modal-sm" onclick="event.stopPropagation()">
+<div class="modal-backdrop" id="quick-create-modal" onclick="if(event.target === this) closeQuickCreateModal()">
+    <div class="modal-dialog">
         <div class="modal-header">
             <h3 class="modal-title">➕ Quick Add Client</h3>
-            <button type="button" class="modal-close" onclick="closeModal()">×</button>
+            <button type="button" class="modal-close" onclick="closeQuickCreateModal()" aria-label="Close">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+            </button>
         </div>
         <form id="quick-create-client-form" onsubmit="submitQuickCreateClient(event)">
             <div class="modal-body">
@@ -18,34 +22,147 @@
                     <input type="text" name="Company" class="form-input" placeholder="Company name (optional)" />
                 </div>
                 
-                <div class="form-group">
-                    <label class="form-label">Email</label>
-                    <input type="email" name="Email" class="form-input" placeholder="client@example.com" />
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label">Phone</label>
-                    <input type="tel" name="Phone" class="form-input" placeholder="+27 XX XXX XXXX" />
+                <div class="form-row">
+                    <div class="form-group" style="flex: 1;">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="Email" class="form-input" placeholder="client@example.com" />
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label class="form-label">Phone</label>
+                        <input type="tel" name="Phone" class="form-input" placeholder="+27 XX XXX XXXX" />
+                    </div>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
-                <button type="submit" class="btn btn-primary">Create & Select</button>
+                <button type="button" class="btn btn-outline" onclick="closeQuickCreateModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">✓ Create & Select</button>
             </div>
         </form>
     </div>
 </div>
 
+<style>
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 1rem;
+    animation: fadeIn 0.15s ease-out;
+}
+
+.modal-dialog {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.05);
+    width: 100%;
+    max-width: 480px;
+    max-height: calc(100vh - 2rem);
+    display: flex;
+    flex-direction: column;
+    animation: slideUp 0.2s ease-out;
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--gray-200);
+    flex-shrink: 0;
+}
+
+.modal-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin: 0;
+}
+
+.modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    color: var(--gray-500);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.modal-close:hover {
+    background: var(--gray-100);
+    color: var(--gray-700);
+}
+
+.modal-body {
+    padding: 1.5rem;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--gray-200);
+    background: var(--gray-50);
+    border-radius: 0 0 12px 12px;
+    flex-shrink: 0;
+}
+
+.form-row {
+    display: flex;
+    gap: 1rem;
+}
+
+@@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+</style>
+
 <script>
-function closeModal() {
-    document.getElementById('modal-container').innerHTML = '';
+function closeQuickCreateModal() {
+    const modal = document.getElementById('quick-create-modal');
+    if (modal) {
+        modal.style.animation = 'fadeIn 0.1s ease-out reverse';
+        setTimeout(() => {
+            document.getElementById('modal-container').innerHTML = '';
+        }, 100);
+    }
 }
 
 async function submitQuickCreateClient(event) {
     event.preventDefault();
     
     var form = document.getElementById('quick-create-client-form');
+    var submitBtn = form.querySelector('button[type="submit"]');
     var formData = new FormData(form);
+    
+    // Disable button during submit
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '⏳ Creating...';
     
     try {
         var response = await fetch('@Url.Action("QuickCreate", "Client")', {
@@ -61,10 +178,10 @@ async function submitQuickCreateClient(event) {
         
         if (data.success) {
             // Close modal
-            closeModal();
+            closeQuickCreateModal();
             
             // Select the newly created client
-            selectClient(data.id, data.name, data.email, data.phone);
+            selectClient(data.id, data.name, data.email || '', data.phone || '');
             
             // Show success toast
             if (window.showToast) {
@@ -73,9 +190,19 @@ async function submitQuickCreateClient(event) {
         }
     } catch (error) {
         console.error('Error creating client:', error);
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '✓ Create & Select';
         if (window.showToast) {
             showToast('Failed to create client', 'error');
         }
     }
 }
+
+// Close on Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeQuickCreateModal();
+});
+
+// Focus first input
+document.querySelector('#quick-create-modal input[name="Name"]')?.focus();
 </script>

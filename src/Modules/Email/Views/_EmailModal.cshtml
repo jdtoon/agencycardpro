@@ -2,6 +2,13 @@
 
 <div class="modal-backdrop" id="email-modal" onclick="if(event.target === this) closeEmailModal()">
     <div class="modal-dialog">
+        <!-- Loading Overlay -->
+        <div id="email-sending-overlay" class="email-sending-overlay" style="display: none;">
+            <div class="sending-spinner"></div>
+            <div class="sending-message">Sending your email...</div>
+            <div class="sending-submessage">This may take a moment while we generate the PDF</div>
+        </div>
+        
         <div class="modal-header">
             <h3 class="modal-title">📧 Send Quote via Email</h3>
             <button type="button" class="modal-close" onclick="closeEmailModal()" aria-label="Close">
@@ -11,11 +18,12 @@
             </button>
         </div>
         <div class="modal-body">
-            <form hx-post="@Url.Action("SendEmail", "Email")"
+            <form id="email-form" 
+                  hx-post="@Url.Action("SendEmail", "Email")"
                   hx-target="#modal-container"
                   hx-disabled-elt="find button[type='submit']"
-                  hx-indicator="#send-email-indicator"
-                  hx-on::after-request="if(event.detail.successful && event.detail.xhr.status === 200) closeEmailModal()">
+                  hx-on::before-request="showEmailSendingOverlay()"
+                  hx-on::after-request="hideEmailSendingOverlay(); if(event.detail.successful && event.detail.xhr.status === 200) closeEmailModal()">
                 
                 <input type="hidden" name="quoteId" value="@Model.QuoteId" />
                 
@@ -63,9 +71,8 @@
         </div>
         <div class="modal-footer">
             <button type="button" class="btn btn-outline" onclick="closeEmailModal()">Cancel</button>
-            <button type="submit" class="btn btn-primary" form="" onclick="this.closest('.modal-dialog').querySelector('form').requestSubmit()">
-                <span class="htmx-indicator" id="send-email-indicator">⏳</span>
-                <span class="btn-text">Send Email</span>
+            <button type="submit" class="btn btn-primary" form="email-form" id="send-email-btn">
+                📤 Send Email
             </button>
         </div>
     </div>
@@ -95,6 +102,47 @@
     display: flex;
     flex-direction: column;
     animation: slideUp 0.2s ease-out;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Email Sending Overlay */
+.email-sending-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.97);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    border-radius: 12px;
+}
+
+.sending-spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid var(--gray-200);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 1.25rem;
+}
+
+.sending-message {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--gray-800);
+    margin-bottom: 0.5rem;
+}
+
+.sending-submessage {
+    font-size: 0.875rem;
+    color: var(--gray-500);
+}
+
+@@keyframes spin {
+    to { transform: rotate(360deg); }
 }
 
 .modal-header {
@@ -200,18 +248,6 @@
     font-weight: normal;
 }
 
-.btn .htmx-indicator {
-    display: none;
-}
-
-.btn.htmx-request .htmx-indicator {
-    display: inline;
-}
-
-.btn.htmx-request .btn-text {
-    opacity: 0.7;
-}
-
 @@keyframes fadeIn {
     from { opacity: 0; }
     to { opacity: 1; }
@@ -236,6 +272,20 @@ function closeEmailModal() {
         modal.style.animation = 'fadeIn 0.1s ease-out reverse';
         setTimeout(() => modal.remove(), 100);
     }
+}
+
+function showEmailSendingOverlay() {
+    const overlay = document.getElementById('email-sending-overlay');
+    const btn = document.getElementById('send-email-btn');
+    if (overlay) overlay.style.display = 'flex';
+    if (btn) btn.disabled = true;
+}
+
+function hideEmailSendingOverlay() {
+    const overlay = document.getElementById('email-sending-overlay');
+    const btn = document.getElementById('send-email-btn');
+    if (overlay) overlay.style.display = 'none';
+    if (btn) btn.disabled = false;
 }
 
 // Close on Escape key

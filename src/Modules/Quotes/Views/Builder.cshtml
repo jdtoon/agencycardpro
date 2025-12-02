@@ -605,9 +605,16 @@ document.addEventListener('DOMContentLoaded', function() {
     // Close client dropdown when clicking outside
     document.addEventListener('click', function(e) {
         var dropdown = document.getElementById('client-dropdown');
-        var searchInput = document.getElementById('client-search-input');
-        if (dropdown && !dropdown.contains(e.target) && e.target !== searchInput) {
+        var wrapper = document.querySelector('.client-selector-wrapper');
+        if (dropdown && wrapper && !wrapper.contains(e.target)) {
             dropdown.style.display = 'none';
+        }
+    });
+    
+    // Also close on Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            hideClientDropdown();
         }
     });
 });

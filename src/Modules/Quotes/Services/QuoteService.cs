@@ -84,7 +84,9 @@ public class QuoteService : IQuoteService
                 Id = q.Id,
                 ReferenceNumber = q.ReferenceNumber,
                 ClientName = q.ClientName,
-                ClientEmail = q.ClientEmail,
+                // Fall back to Client.Email if Quote.ClientEmail is empty
+                ClientEmail = !string.IsNullOrEmpty(q.ClientEmail) ? q.ClientEmail 
+                    : (q.Client != null ? q.Client.Email : null),
                 Status = q.Status,
                 CreatedAt = q.CreatedAt,
                 RateCardCount = q.QuoteRateCards.Count,

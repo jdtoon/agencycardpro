@@ -236,9 +236,9 @@ public class ClientController : SwapController
     /// Get clients for selector dropdown in Quote Builder.
     /// </summary>
     [HttpGet]
-    public async Task<IActionResult> SelectList([FromQuery] string? search)
+    public async Task<IActionResult> SelectList([FromQuery] string? clientSearch)
     {
-        var clients = await _clientService.GetForSelectAsync(search);
+        var clients = await _clientService.GetForSelectAsync(clientSearch);
         return PartialView(ClientViews.Partials.ClientSelectList, clients);
     }
 

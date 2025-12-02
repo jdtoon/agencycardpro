@@ -242,7 +242,9 @@ public class SesEmailService : IEmailService
     
     public async Task<QuoteEmailModalDto?> GetEmailModalDataAsync(int quoteId)
     {
-        var quote = await _db.Quotes.FindAsync(quoteId);
+        var quote = await _db.Quotes
+            .Include(q => q.Client)
+            .FirstOrDefaultAsync(q => q.Id == quoteId);
         if (quote == null) return null;
         
         var agencySettings = await _db.AgencySettings.FirstOrDefaultAsync() ?? new AgencySettings();
@@ -252,12 +254,17 @@ public class SesEmailService : IEmailService
             .Replace("{ClientName}", quote.ClientName)
             .Replace("{AgencyName}", agencySettings.AgencyName);
         
+        // Fall back to Client.Email if Quote.ClientEmail is empty
+        var clientEmail = !string.IsNullOrEmpty(quote.ClientEmail) 
+            ? quote.ClientEmail 
+            : quote.Client?.Email;
+        
         return new QuoteEmailModalDto
         {
             QuoteId = quote.Id,
             ReferenceNumber = quote.ReferenceNumber,
             ClientName = quote.ClientName,
-            ClientEmail = quote.ClientEmail,
+            ClientEmail = clientEmail,
             DefaultSubject = subject,
             DefaultMessage = null
         };

@@ -35,8 +35,12 @@
                    hx-get="@Url.Action("List")"
                    hx-target="#client-list"
                    hx-swap="outerHTML"
-                   hx-trigger="keyup changed delay:300ms"
+                   hx-trigger="keyup changed delay:300ms, search"
                    hx-include="#client-country-filter" />
+            @if (!string.IsNullOrEmpty(filter.Search))
+            {
+                <button type="button" class="search-clear-btn" onclick="clearClientSearch()" title="Clear search">✕</button>
+            }
         </div>
         <div class="filter-group">
             <select id="client-country-filter"
@@ -87,4 +91,37 @@
 .filter-select {
     min-width: 160px;
 }
+
+.search-box {
+    position: relative;
+}
+
+.search-clear-btn {
+    position: absolute;
+    right: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--gray-400);
+    cursor: pointer;
+    font-size: 0.875rem;
+    padding: 0.25rem;
+    line-height: 1;
+    border-radius: 50%;
+    transition: all 0.15s;
+}
+
+.search-clear-btn:hover {
+    background: var(--gray-100);
+    color: var(--gray-600);
+}
 </style>
+
+<script>
+function clearClientSearch() {
+    var input = document.getElementById('client-search');
+    input.value = '';
+    htmx.trigger(input, 'search');
+}
+</script>

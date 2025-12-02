@@ -1,4 +1,5 @@
 @model ClientPaginationDto
+@using AgencyCardPro.Modules.Clients.Events
 @inject AgencyCardPro.Modules.Auth.Services.IPermissionService Permissions
 
 @{
@@ -6,7 +7,10 @@
     var hasFilters = !string.IsNullOrEmpty(filter.Search) || !string.IsNullOrEmpty(filter.Country);
 }
 
-<div class="card" id="client-list">
+<div class="card" id="client-list"
+     hx-get="@Url.Action("List")"
+     hx-trigger="@ClientEvents.Client.Created from:body, @ClientEvents.Client.Updated from:body, @ClientEvents.Client.Deleted from:body"
+     hx-swap="outerHTML">
     @if (!Model.Items.Any())
     {
         <div class="empty-state">

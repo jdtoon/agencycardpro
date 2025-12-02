@@ -38,7 +38,8 @@ else
             <button type="button" 
                     class="btn btn-primary"
                     hx-post="/RateCard/ExecuteCsvImport"
-                    hx-swap="none">
+                    hx-swap="none"
+                    onclick="this.disabled=true; this.innerHTML='⏳ Importing...'; setTimeout(() => { const modal = document.getElementById('import-csv-modal'); if(modal) modal.remove(); }, 500);">
                 ✅ Confirm Import
             </button>
         </div>

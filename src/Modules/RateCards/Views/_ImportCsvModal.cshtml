@@ -91,8 +91,8 @@
         </div>
         
         <div class="modal-footer">
-            <a href="/RateCard/ExportCsv/@rateCardId" class="btn btn-outline" style="margin-right: auto;">
-                📥 Download Template
+            <a href="/RateCard/ExportCsv/@rateCardId" class="btn btn-secondary" style="margin-right: auto; background: var(--primary-light); border-color: var(--primary);">
+                📥 Download Template CSV
             </a>
             <button type="button" class="btn btn-outline" onclick="document.getElementById('import-csv-modal').remove()">Cancel</button>
             <button type="submit" class="btn btn-primary" id="csv-preview-btn">
@@ -207,19 +207,35 @@
     }
     
     // Drag and drop support
-    const csvDropZone = document.getElementById('csv-file-drop-zone');
-    
-    ['dragenter', 'dragover'].forEach(eventName => {
-        csvDropZone.addEventListener(eventName, (e) => {
-            e.preventDefault();
-            csvDropZone.classList.add('dragover');
+    (function() {
+        const csvDropZone = document.getElementById('csv-file-drop-zone');
+        const csvInput = document.getElementById('csv-import-file');
+        
+        ['dragenter', 'dragover'].forEach(eventName => {
+            csvDropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                csvDropZone.classList.add('dragover');
+            });
         });
-    });
-    
-    ['dragleave', 'drop'].forEach(eventName => {
-        csvDropZone.addEventListener(eventName, (e) => {
+        
+        csvDropZone.addEventListener('dragleave', (e) => {
             e.preventDefault();
+            e.stopPropagation();
             csvDropZone.classList.remove('dragover');
         });
-    });
+        
+        csvDropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            csvDropZone.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                // Transfer the dropped file to the input element
+                csvInput.files = files;
+                handleCsvFileSelect(csvInput);
+            }
+        });
+    })();
 </script>

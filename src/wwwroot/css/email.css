@@ -1,0 +1,174 @@
+/* ===== EMAIL MODULE STYLES ===== */
+/* Extracted from inline styles in Email module views */
+
+/* ===== EMAIL SENDING OVERLAY ===== */
+.email-sending-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.95);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    border-radius: var(--radius);
+}
+
+.sending-spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 1rem;
+}
+
+.sending-message {
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 0.25rem;
+}
+
+.sending-submessage {
+    font-size: 0.875rem;
+    color: var(--text-light);
+}
+
+/* ===== EMAIL MODAL COMPONENTS ===== */
+.modal-info-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: var(--bg-light);
+    border-radius: var(--radius);
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+}
+
+.modal-attachment-notice {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    border-radius: var(--radius);
+    font-size: 0.8125rem;
+    margin-bottom: 1rem;
+}
+
+.optional {
+    font-weight: 400;
+    color: var(--text-light);
+    font-size: 0.75rem;
+}
+
+/* ===== EMAIL HISTORY ===== */
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.history-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.15s ease;
+}
+
+.history-item:hover {
+    border-color: var(--primary);
+}
+
+.history-item--failed {
+    border-color: var(--danger);
+    background: var(--danger-light, #FEF2F2);
+}
+
+.history-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    background: var(--bg-light);
+    border-bottom: 1px solid var(--border);
+}
+
+.history-item-body {
+    padding: 0.75rem 1rem;
+}
+
+.history-item-actions {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: var(--bg-light);
+    border-top: 1px solid var(--border);
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    border-radius: 1rem;
+}
+
+.status-badge.sent {
+    background: var(--success-light, #D1FAE5);
+    color: var(--success-dark, #065F46);
+}
+
+.status-badge.failed {
+    background: var(--danger-light, #FEE2E2);
+    color: var(--danger-dark, #991B1B);
+}
+
+.status-badge.pending {
+    background: var(--warning-light, #FEF3C7);
+    color: var(--warning-dark, #92400E);
+}
+
+.history-time {
+    font-size: 0.75rem;
+    color: var(--text-light);
+}
+
+.history-label {
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-light);
+    margin-bottom: 0.25rem;
+}
+
+.history-value {
+    font-size: 0.875rem;
+    color: var(--text-dark);
+}
+
+.history-subject {
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.history-error {
+    padding: 0.5rem 0.75rem;
+    background: var(--danger-light, #FEF2F2);
+    color: var(--danger-dark, #991B1B);
+    font-size: 0.8125rem;
+    border-radius: var(--radius);
+    margin-top: 0.5rem;
+}

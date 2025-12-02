@@ -1,0 +1,266 @@
+/* ===== RATE CARDS MODULE STYLES ===== */
+/* Extracted from inline styles in RateCards module views */
+
+/* ===== Import Preview Stats ===== */
+.stat-box {
+    background: var(--bg-light, var(--gray-50));
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    text-align: center;
+    flex: 1;
+}
+
+.stat-box.stat-success {
+    background: #D1FAE5;
+}
+
+.stat-box.stat-warning {
+    background: #FEF3C7;
+}
+
+.stat-value {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.stat-label {
+    font-size: 0.75rem;
+    color: var(--text-muted, var(--gray-500));
+    text-transform: uppercase;
+}
+
+/* ===== Import Preview Table ===== */
+.duplicate-row {
+    background: #FEF3C7;
+}
+
+.form-input-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8125rem;
+}
+
+/* ===== Alerts ===== */
+.alert {
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+}
+
+.alert-error,
+.alert-danger {
+    background: #FEE2E2;
+    color: #991B1B;
+}
+
+.alert-warning {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.alert-success {
+    background: #D1FAE5;
+    color: #065F46;
+}
+
+/* ===== File Upload Zone ===== */
+.file-upload-zone {
+    border: 2px dashed var(--border-color, var(--gray-300));
+    border-radius: 8px;
+    padding: 2rem;
+    text-align: center;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.file-upload-zone:hover,
+.file-upload-zone.dragover {
+    border-color: var(--primary);
+    background: var(--primary-light, var(--primary-50));
+}
+
+.file-upload-zone input[type="file"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.file-upload-icon {
+    font-size: 2.5rem;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.file-upload-hint p {
+    margin: 0.25rem 0;
+}
+
+#selected-file-info,
+#csv-selected-file-info {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+/* ===== Info Boxes and Callouts ===== */
+.info-box {
+    background: var(--bg-light, var(--gray-50));
+    border-radius: 6px;
+    padding: 1rem;
+    font-size: 0.875rem;
+}
+
+.info-callout {
+    background: var(--primary-light, var(--primary-50));
+    border-left: 4px solid var(--primary);
+    padding: 0.75rem 1rem;
+    border-radius: 0 6px 6px 0;
+}
+
+/* ===== CSV Format Table ===== */
+.csv-format-table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.8rem;
+    margin: 0.5rem 0;
+}
+
+.csv-format-table th,
+.csv-format-table td {
+    padding: 0.35rem 0.5rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color, var(--gray-200));
+}
+
+.csv-format-table th {
+    background: var(--bg-dark, var(--gray-100));
+    font-weight: 600;
+}
+
+.csv-format-table code {
+    background: var(--bg-dark, var(--gray-100));
+    padding: 0.15rem 0.35rem;
+    border-radius: 3px;
+    font-size: 0.75rem;
+}
+
+/* ===== CSV Import Preview ===== */
+.import-preview {
+    background: var(--bg-light, var(--gray-50));
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.preview-header h4 {
+    margin: 0 0 1rem 0;
+    font-size: 1rem;
+}
+
+.preview-summary {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.summary-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    background: white;
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.summary-stat .stat-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.summary-stat .stat-label {
+    font-size: 0.75rem;
+    color: var(--text-muted, var(--gray-500));
+    text-transform: uppercase;
+}
+
+.warnings-section {
+    background: #fff3cd;
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    margin-top: 1rem;
+}
+
+.warnings-section h5 {
+    margin: 0 0 0.5rem 0;
+    font-size: 0.9rem;
+}
+
+.warning-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    font-size: 0.85rem;
+}
+
+.warning-list li {
+    margin-bottom: 0.25rem;
+}
+
+.import-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* ===== Date Shift Options ===== */
+.date-shift-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.radio-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border-color, var(--gray-200));
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.radio-option:hover {
+    background: var(--bg-light, var(--gray-50));
+}
+
+.radio-option input:checked + span {
+    font-weight: 500;
+}
+
+.radio-option:has(input:checked) {
+    border-color: var(--primary);
+    background: var(--primary-light, var(--primary-50));
+}
+
+/* ===== Stats Row ===== */
+.stats-row {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+/* ===== Preview Table Container ===== */
+.preview-table-container {
+    max-height: 300px;
+    overflow-y: auto;
+    border: 1px solid var(--border-color, var(--gray-200));
+    border-radius: 6px;
+}
+
+.preview-table-container .table {
+    margin: 0;
+}

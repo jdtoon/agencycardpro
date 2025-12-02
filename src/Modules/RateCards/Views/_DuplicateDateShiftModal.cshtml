@@ -76,53 +76,7 @@
     </div>
 </div>
 
-<style>
-    .date-shift-options {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-    }
-    
-    .radio-option {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.5rem 0.75rem;
-        border: 1px solid var(--border-color);
-        border-radius: 6px;
-        cursor: pointer;
-        transition: all 0.15s ease;
-    }
-    
-    .radio-option:hover {
-        background: var(--bg-light);
-    }
-    
-    .radio-option input:checked + span {
-        font-weight: 500;
-    }
-    
-    .radio-option:has(input:checked) {
-        border-color: var(--primary);
-        background: var(--primary-light);
-    }
-    
-    .info-box {
-        background: var(--bg-light);
-        border-radius: 6px;
-        padding: 1rem;
-        font-size: 0.875rem;
-        margin-top: 1rem;
-    }
-</style>
-
 <script>
-    function clearRadioSelection() {
-        document.querySelectorAll('.date-shift-options input[type="radio"]').forEach(r => {
-            r.checked = false;
-        });
-    }
-    
     // Re-enable radios when clicked
     document.querySelectorAll('.date-shift-options input[type="radio"]').forEach(r => {
         r.addEventListener('change', () => {

@@ -58,79 +58,7 @@
     </div>
 </div>
 
-<style>
-    .file-upload-zone {
-        border: 2px dashed var(--border-color);
-        border-radius: 8px;
-        padding: 2rem;
-        text-align: center;
-        transition: all 0.2s ease;
-        position: relative;
-    }
-    
-    .file-upload-zone:hover,
-    .file-upload-zone.dragover {
-        border-color: var(--primary);
-        background: var(--primary-light);
-    }
-    
-    .file-upload-zone input[type="file"] {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        opacity: 0;
-        cursor: pointer;
-    }
-    
-    .file-upload-icon {
-        font-size: 2.5rem;
-        display: block;
-        margin-bottom: 0.5rem;
-    }
-    
-    .file-upload-hint p {
-        margin: 0.25rem 0;
-    }
-    
-    #selected-file-info {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.5rem;
-    }
-    
-    .info-box {
-        background: var(--bg-light);
-        border-radius: 6px;
-        padding: 1rem;
-        font-size: 0.875rem;
-    }
-</style>
-
 <script>
-    function handleFileSelect(input) {
-        const fileInfo = document.getElementById('selected-file-info');
-        const hint = document.querySelector('.file-upload-hint');
-        
-        if (input.files && input.files[0]) {
-            fileInfo.querySelector('.file-name').textContent = input.files[0].name;
-            fileInfo.style.display = 'flex';
-            hint.style.display = 'none';
-        }
-    }
-    
-    function clearFileSelection() {
-        const input = document.getElementById('import-file');
-        const fileInfo = document.getElementById('selected-file-info');
-        const hint = document.querySelector('.file-upload-hint');
-        
-        input.value = '';
-        fileInfo.style.display = 'none';
-        hint.style.display = 'block';
-    }
-    
     // Drag and drop support
     const dropZone = document.getElementById('file-drop-zone');
     

@@ -47,6 +47,13 @@
                     hx-swap="innerHTML">
                 📅 Duplicate with Date Shift
             </button>
+            <hr class="dropdown-divider">
+            <button class="dropdown-item"
+                    hx-get="/RateCard/SaveAsTemplateModal/@Model.Id"
+                    hx-target="#@RateCardElements.ModalContainer"
+                    hx-swap="innerHTML">
+                📋 Save as Template
+            </button>
         </div>
     </details>
     <details class="dropdown">

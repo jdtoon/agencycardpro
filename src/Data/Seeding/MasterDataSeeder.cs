@@ -1,5 +1,6 @@
 using AgencyCardPro.Modules.Branding.Entities;
 using AgencyCardPro.Modules.Inventory.Entities;
+using AgencyCardPro.Modules.RateCards.Entities;
 using AgencyCardPro.Modules.Settings.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,6 +18,7 @@ public static class MasterDataSeeder
         SeedCurrencies(modelBuilder);
         SeedRateCategories(modelBuilder);
         SeedAgencySettings(modelBuilder);
+        SeedRateCardTemplates(modelBuilder);
     }
 
     private static void SeedRoomTypes(ModelBuilder modelBuilder)
@@ -103,6 +105,201 @@ public static class MasterDataSeeder
                 PdfFooterText = "Terms & Conditions Apply. Rates are subject to availability.",
                 CreatedAt = new DateTime(2025, 11, 28, 0, 0, 0, DateTimeKind.Utc),
                 UpdatedAt = new DateTime(2025, 11, 28, 0, 0, 0, DateTimeKind.Utc)
+            }
+        );
+    }
+
+    private static void SeedRateCardTemplates(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<RateCardTemplate>().HasData(
+            // Hotel Templates
+            new RateCardTemplate
+            {
+                Id = 1,
+                Name = "4-Season Standard",
+                ForType = InventoryType.Hotel,
+                Description = "Peak, High, Shoulder, and Low seasons - typical for most hotels",
+                IsSystem = true,
+                CreatedAt = new DateTime(2025, 12, 3, 0, 0, 0, DateTimeKind.Utc),
+                SeasonsJson = """
+                [
+                    {"name":"Peak Season","monthStart":12,"dayStart":15,"monthEnd":1,"dayEnd":10,"sortOrder":1,"notes":"Christmas/New Year period"},
+                    {"name":"High Season","monthStart":6,"dayStart":15,"monthEnd":8,"dayEnd":31,"sortOrder":2,"notes":"Winter peak (Southern Hemisphere)"},
+                    {"name":"Shoulder Season","monthStart":9,"dayStart":1,"monthEnd":11,"dayEnd":30,"sortOrder":3,"notes":"Moderate demand period"},
+                    {"name":"Low Season","monthStart":2,"dayStart":1,"monthEnd":5,"dayEnd":31,"sortOrder":4,"notes":"Off-peak rates"}
+                ]
+                """
+            },
+            new RateCardTemplate
+            {
+                Id = 2,
+                Name = "2-Season Simple",
+                ForType = InventoryType.Hotel,
+                Description = "Peak and Regular seasons - for resorts with simple pricing",
+                IsSystem = true,
+                CreatedAt = new DateTime(2025, 12, 3, 0, 0, 0, DateTimeKind.Utc),
+                SeasonsJson = """
+                [
+                    {"name":"Peak Season","monthStart":12,"dayStart":1,"monthEnd":2,"dayEnd":28,"sortOrder":1,"notes":"High demand period"},
+                    {"name":"Regular Season","monthStart":3,"dayStart":1,"monthEnd":11,"dayEnd":30,"sortOrder":2,"notes":"Standard rates"}
+                ]
+                """
+            },
+            new RateCardTemplate
+            {
+                Id = 3,
+                Name = "Year-Round Fixed",
+                ForType = InventoryType.Hotel,
+                Description = "Single rate all year - for properties with static pricing",
+                IsSystem = true,
+                CreatedAt = new DateTime(2025, 12, 3, 0, 0, 0, DateTimeKind.Utc),
+                SeasonsJson = """
+                [
+                    {"name":"Standard Rate","monthStart":1,"dayStart":1,"monthEnd":12,"dayEnd":31,"sortOrder":1,"notes":"Fixed rate throughout the year"}
+                ]
+                """
+            },
+            new RateCardTemplate
+            {
+                Id = 4,
+                Name = "Safari Lodge (5-Season)",
+                ForType = InventoryType.Hotel,
+                Description = "Green, Shoulder, High, Peak, and Festive - typical for African lodges",
+                IsSystem = true,
+                CreatedAt = new DateTime(2025, 12, 3, 0, 0, 0, DateTimeKind.Utc),
+                SeasonsJson = """
+                [
+                    {"name":"Festive Season","monthStart":12,"dayStart":20,"monthEnd":1,"dayEnd":5,"sortOrder":1,"notes":"Christmas & New Year premium"},
+                    {"name":"Peak Season","monthStart":7,"dayStart":1,"monthEnd":10,"dayEnd":31,"sortOrder":2,"notes":"Dry season - best wildlife viewing"},
+                    {"name":"High Season","monthStart":6,"dayStart":1,"monthEnd":6,"dayEnd":30,"sortOrder":3,"notes":"Early dry season"},
+                    {"name":"Shoulder Season","monthStart":11,"dayStart":1,"monthEnd":12,"dayEnd":19,"sortOrder":4,"notes":"Transition period"},
+                    {"name":"Green Season","monthStart":1,"dayStart":6,"monthEnd":5,"dayEnd":31,"sortOrder":5,"notes":"Rainy season - lower rates"}
+                ]
+                """
+            },
+            
+            // Flight Templates
+            new RateCardTemplate
+            {
+                Id = 5,
+                Name = "3-Class Airline",
+                ForType = InventoryType.Flight,
+                Description = "Economy, Business, and First Class tiers",
+                IsSystem = true,
+                CreatedAt = new DateTime(2025, 12, 3, 0, 0, 0, DateTimeKind.Utc),
+                SeasonsJson = """
+                [
+                    {"name":"Economy Class","sortOrder":1},
+                    {"name":"Business Class","sortOrder":2},
+                    {"name":"First Class","sortOrder":3}
+                ]
+                """
+            },
+            new RateCardTemplate
+            {
+                Id = 6,
+                Name = "Budget Airline",
+                ForType = InventoryType.Flight,
+                Description = "Economy only with fare types",
+                IsSystem = true,
+                CreatedAt = new DateTime(2025, 12, 3, 0, 0, 0, DateTimeKind.Utc),
+                SeasonsJson = """
+                [
+                    {"name":"Basic Economy","sortOrder":1,"notes":"No baggage, no changes"},
+                    {"name":"Standard Economy","sortOrder":2,"notes":"Includes baggage"},
+                    {"name":"Flex Economy","sortOrder":3,"notes":"Changeable/refundable"}
+                ]
+                """
+            },
+            
+            // Excursion Templates
+            new RateCardTemplate
+            {
+                Id = 7,
+                Name = "Adult/Child Pricing",
+                ForType = InventoryType.Excursion,
+                Description = "Standard adult and child rates",
+                IsSystem = true,
+                CreatedAt = new DateTime(2025, 12, 3, 0, 0, 0, DateTimeKind.Utc),
+                SeasonsJson = """
+                [
+                    {"name":"Adult","sortOrder":1,"notes":"12+ years"},
+                    {"name":"Child","sortOrder":2,"notes":"2-11 years"},
+                    {"name":"Infant","sortOrder":3,"notes":"0-2 years (usually free)"}
+                ]
+                """
+            },
+            new RateCardTemplate
+            {
+                Id = 8,
+                Name = "Group Tour Pricing",
+                ForType = InventoryType.Excursion,
+                Description = "Shared group vs private tour options",
+                IsSystem = true,
+                CreatedAt = new DateTime(2025, 12, 3, 0, 0, 0, DateTimeKind.Utc),
+                SeasonsJson = """
+                [
+                    {"name":"Shared Group - Adult","sortOrder":1},
+                    {"name":"Shared Group - Child","sortOrder":2},
+                    {"name":"Private Tour (per person)","sortOrder":3},
+                    {"name":"Private Tour (per vehicle)","sortOrder":4}
+                ]
+                """
+            },
+            
+            // Transfer Templates
+            new RateCardTemplate
+            {
+                Id = 9,
+                Name = "Vehicle Fleet",
+                ForType = InventoryType.Transfer,
+                Description = "Standard vehicle types from sedan to coach",
+                IsSystem = true,
+                CreatedAt = new DateTime(2025, 12, 3, 0, 0, 0, DateTimeKind.Utc),
+                SeasonsJson = """
+                [
+                    {"name":"Sedan (1-3 pax)","sortOrder":1},
+                    {"name":"SUV (1-5 pax)","sortOrder":2},
+                    {"name":"Van (1-7 pax)","sortOrder":3},
+                    {"name":"Minibus (8-14 pax)","sortOrder":4},
+                    {"name":"Coach (15-45 pax)","sortOrder":5}
+                ]
+                """
+            },
+            new RateCardTemplate
+            {
+                Id = 10,
+                Name = "Luxury Transfers",
+                ForType = InventoryType.Transfer,
+                Description = "Premium and luxury vehicle options",
+                IsSystem = true,
+                CreatedAt = new DateTime(2025, 12, 3, 0, 0, 0, DateTimeKind.Utc),
+                SeasonsJson = """
+                [
+                    {"name":"Executive Sedan","sortOrder":1,"notes":"Mercedes E-Class or similar"},
+                    {"name":"Luxury SUV","sortOrder":2,"notes":"Range Rover or similar"},
+                    {"name":"VIP Van","sortOrder":3,"notes":"Mercedes V-Class or similar"},
+                    {"name":"Limousine","sortOrder":4,"notes":"Stretch limo"}
+                ]
+                """
+            },
+            
+            // Visa Templates
+            new RateCardTemplate
+            {
+                Id = 11,
+                Name = "Visa Processing",
+                ForType = InventoryType.Visa,
+                Description = "Standard, Express, and Urgent processing tiers",
+                IsSystem = true,
+                CreatedAt = new DateTime(2025, 12, 3, 0, 0, 0, DateTimeKind.Utc),
+                SeasonsJson = """
+                [
+                    {"name":"Standard Processing","sortOrder":1,"notes":"5-7 working days"},
+                    {"name":"Express Processing","sortOrder":2,"notes":"2-3 working days"},
+                    {"name":"Urgent Processing","sortOrder":3,"notes":"24-48 hours"}
+                ]
+                """
             }
         );
     }

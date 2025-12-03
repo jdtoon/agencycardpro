@@ -15,6 +15,7 @@ public static class RateCardsModule
     {
         services.AddScoped<IRateCardService, RateCardService>();
         services.AddScoped<IRateCardExportService, RateCardExportService>();
+        services.AddScoped<IRateCardTemplateService, RateCardTemplateService>();
         return services;
     }
 }

@@ -46,6 +46,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<RateCard> RateCards { get; set; }
     public DbSet<RateSeason> RateSeasons { get; set; }
     public DbSet<RoomRate> RoomRates { get; set; }
+    public DbSet<RateCardTemplate> RateCardTemplates { get; set; }
 
     // Quotes
     public DbSet<Quote> Quotes { get; set; }

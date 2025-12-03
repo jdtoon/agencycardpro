@@ -1,0 +1,12 @@
+@model List<RateCardTemplate>
+@* Template dropdown options - loaded via HTMX when inventory type changes *@
+
+<select name="templateId" class="form-input">
+    <option value="">No template (add seasons manually)</option>
+    @foreach (var template in Model)
+    {
+        <option value="@template.Id" title="@template.Description">
+            @(template.IsSystem ? "📋" : "📁") @template.Name
+        </option>
+    }
+</select>

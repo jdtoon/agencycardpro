@@ -143,7 +143,7 @@ public class RateCardController : SwapController
 
         return SwapResponse()
             .WithTrigger(RateCardEvents.Ratecard.Created)
-            .WithRedirect($"/RateCard/Edit/{rateCard.Id}")
+            .WithNavigation($"/RateCard/Edit/{rateCard.Id}", target: ".main-content")
             .Build();
     }
 
@@ -428,7 +428,8 @@ public class RateCardController : SwapController
 
         return SwapResponse()
             .WithTrigger(RateCardEvents.Ratecard.Deleted)
-            .WithRedirect("/RateCard")
+            .WithSuccessToast("Rate card deleted!")
+            .WithNavigation("/RateCard", target: ".main-content")
             .Build();
     }
 
@@ -442,7 +443,7 @@ public class RateCardController : SwapController
         return SwapResponse()
             .WithTrigger(RateCardEvents.Ratecard.Created)
             .WithSuccessToast("Rate card duplicated!")
-            .WithRedirect($"/RateCard/Edit/{newRateCard.Id}")
+            .WithNavigation($"/RateCard/Edit/{newRateCard.Id}", target: ".main-content")
             .Build();
     }
 
@@ -463,7 +464,7 @@ public class RateCardController : SwapController
         return SwapResponse()
             .WithTrigger(RateCardEvents.Ratecard.Created)
             .WithSuccessToast($"Rate card duplicated with dates shifted by {monthsToShift} months!")
-            .WithRedirect($"/RateCard/Edit/{newRateCard.Id}")
+            .WithNavigation($"/RateCard/Edit/{newRateCard.Id}", target: ".main-content")
             .Build();
     }
 

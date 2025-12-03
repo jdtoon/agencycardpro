@@ -66,7 +66,11 @@
                         <td class="user-name" title="@log.UserId">@(log.UserName ?? "System")</td>
                         <td class="ip-address">@log.IpAddress</td>
                         <td>
-                            <button class="btn btn-sm btn-outline" onclick="showAuditDetail(@log.Id)" title="View Details">
+                            <button class="btn btn-sm btn-outline" 
+                                    hx-get="@Url.Action("Detail", "Audit", new { id = log.Id })"
+                                    hx-target="#modal-container"
+                                    hx-swap="innerHTML"
+                                    title="View Details">
                                 👁️
                             </button>
                         </td>

@@ -108,6 +108,15 @@ document.addEventListener('focus', function(e) {
     }
 }, true);
 
+// ===== CLOSE DETAILS DROPDOWNS ON OUTSIDE CLICK =====
+
+document.addEventListener('click', function(e) {
+    // Close all open <details class="dropdown"> when clicking outside
+    if (!e.target.closest('details.dropdown')) {
+        document.querySelectorAll('details.dropdown[open]').forEach(d => d.removeAttribute('open'));
+    }
+});
+
 // ===== NAV MENU ACTIVE STATE =====
 
 document.addEventListener('DOMContentLoaded', function() {

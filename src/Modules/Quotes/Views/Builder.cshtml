@@ -65,6 +65,7 @@
             <swap-state state="Model" id="quote-builder-state" />
             
             <!-- Explicit hidden inputs for fields that may not render when null/false -->
+            <!-- These are OUTSIDE swap-state but inside the form, so selectors can find them -->
             <input type="hidden" name="ClientId" value="@Model.ClientId" />
             <input type="hidden" name="FilterByTravelDates" value="@Model.FilterByTravelDates.ToString().ToLower()" />
             <input type="hidden" name="TravelStartDate" value="@Model.TravelStartDate?.ToString("yyyy-MM-dd")" />

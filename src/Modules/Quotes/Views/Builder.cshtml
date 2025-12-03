@@ -532,82 +532,14 @@
     // Set quote ID for auto-save (external JS uses window.quoteId)
     window.quoteId = @(ViewData["QuoteId"] ?? "null");
     
-    // Initialize quote builder with Razor-generated IDs
-    var ids = {
-        rateCardList: '@QuoteElements.RateCardList',
-        quoteBuilderState: '@QuoteElements.QuoteBuilderState',
-        quotePreview: '@QuoteElements.QuotePreview',
-        selectedCount: '@QuoteElements.SelectedCount',
-        pdfReferenceNumber: '@QuoteElements.PdfReferenceNumber',
-        validityHint: '@QuoteElements.ValidityHint',
-        inputValidUntil: '@QuoteElements.InputValidUntil',
-        travelDateInputs: '@QuoteElements.TravelDateInputs',
-        inputTravelStart: '@QuoteElements.InputTravelStart',
-        inputTravelEnd: '@QuoteElements.InputTravelEnd',
-        travelDateSummary: '@QuoteElements.TravelDateSummary',
-        zoomDisplay: '@QuoteElements.ZoomDisplay',
-        previewScrollArea: '@QuoteElements.PreviewScrollArea',
-        autosaveIndicator: '@QuoteElements.AutosaveIndicator',
-        markupDisplay: '@QuoteElements.MarkupDisplay'
-    };
-    
     // Initialize external quote builder JS
-    if (typeof initQuoteBuilderWithIds === 'function') {
-        initQuoteBuilderWithIds(ids);
+    if (typeof initQuoteBuilder === 'function') {
+        initQuoteBuilder(window.quoteId);
     }
-    
-    // Update hidden state when rate card checkboxes change
-    document.addEventListener('change', function(e) {
-        var rateCardList = document.getElementById(ids.rateCardList);
-        if (!rateCardList || !rateCardList.contains(e.target)) return;
-        if (e.target.type !== 'checkbox' || e.target.name !== 'rateCard') return;
-        
-        // Get current IDs from state to maintain order
-        var swapState = document.getElementById(ids.quoteBuilderState);
-        var stateRateCards = swapState ? swapState.querySelector('[name="RateCardIds"]') : null;
-        var currentIds = stateRateCards ? stateRateCards.value.split(',').filter(Boolean) : [];
-        var changedId = e.target.value;
-        
-        if (e.target.checked) {
-            if (currentIds.indexOf(changedId) === -1) {
-                currentIds.push(changedId);
-            }
-        } else {
-            currentIds = currentIds.filter(function(id) { return id !== changedId; });
-        }
-        
-        if (stateRateCards) stateRateCards.value = currentIds.join(',');
-        
-        var countSpan = document.getElementById(ids.selectedCount);
-        if (countSpan) countSpan.textContent = currentIds.length;
-        
-        var previewContainer = document.getElementById(ids.quotePreview);
-        if (previewContainer) htmx.trigger(previewContainer, 'rateCardsChanged');
-        
-        htmx.trigger(document.body, '@QuoteEvents.Quote.Selection.Changed');
-    });
-    
-    // After rate card list loads, restore selections from state
-    document.body.addEventListener('htmx:afterSwap', function(e) {
-        if (e.detail.target.id === ids.rateCardList) {
-            syncCheckboxStateWithIds(ids);
-        }
-        
-        if (e.detail.target.id === 'selected-rate-cards-container' || e.detail.target.id === 'selected-rate-cards') {
-            syncCheckboxStateWithIds(ids);
-            initSortableItems();
-            var previewContainer = document.getElementById(ids.quotePreview);
-            if (previewContainer) htmx.trigger(previewContainer, 'configChanged');
-        }
-        
-        if (e.detail.target.id === ids.quotePreview) {
-            setTimeout(updatePageBreakIndicators, 150);
-        }
-    });
     
     // Handle PDF preview button click
     document.getElementById('@QuoteElements.PreviewPdfBtn').addEventListener('click', function(e) {
-        handlePdfPreviewClick(e, '@Url.Action("PreviewPdf")', ids);
+        handlePdfPreviewClick(e, '@Url.Action("PreviewPdf")');
     });
 
     // --- PAGE INITIALIZATION ---

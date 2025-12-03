@@ -10,11 +10,11 @@ public static class WebOptimizerExtensions
     /// <summary>
     /// Configures CSS and JavaScript bundling and minification.
     /// </summary>
-    public static IServiceCollection AddWebOptimizerConfig(this IServiceCollection services)
+    public static IServiceCollection AddWebOptimizerConfig(this IServiceCollection services, IWebHostEnvironment environment)
     {
         services.AddWebOptimizer(pipeline =>
         {
-            // Bundle all CSS files into a single minified file
+            // Main app CSS bundle (used in _Layout.cshtml)
             pipeline.AddCssBundle("/css/bundle.css",
                 "css/base.css",
                 "css/layout.css",
@@ -26,22 +26,55 @@ public static class WebOptimizerExtensions
                 "css/dashboard.css",
                 "css/users.css",
                 "css/branding.css",
-                "css/audit.css"
+                "css/audit.css",
+                "css/clients.css",
+                "css/email.css",
+                "css/ratecards.css",
+                "css/backup.css"
             ).MinifyCss();
 
-            // Bundle all JS files into a single minified file
+            // Main app JS bundle (used in _Layout.cshtml)
             pipeline.AddJavaScriptBundle("/js/bundle.js",
                 "js/layout.js",
                 "js/rate-cards.js",
                 "js/settings.js",
                 "js/quote-builder.js",
-                "js/branding.js"
+                "js/branding.js",
+                "js/clients.js",
+                "js/email.js",
+                "js/ratecards-import.js",
+                "js/audit.js"
             ).MinifyJavaScript();
 
-            // Separate auth CSS bundle (used only on auth pages)
-            pipeline.AddCssBundle("/css/auth.css",
+            // Auth-only CSS bundle (used in _AuthLayout.cshtml)
+            // Lightweight: only base styles + auth-specific styles
+            pipeline.AddCssBundle("/css/auth-bundle.css",
+                "css/base.css",
+                "css/forms.css",
                 "css/auth.css"
             ).MinifyCss();
+        },
+        options =>
+        {
+            // IMPORTANT: Always bundle (don't unbundle into individual files)
+            // This prevents relative path issues when on /Account/Login etc.
+            options.EnableTagHelperBundling = true;
+            
+            if (environment.IsDevelopment())
+            {
+                // Disable caching for easier debugging (changes reflect immediately)
+                options.EnableCaching = false;
+                options.EnableMemoryCache = false;
+                options.EnableDiskCache = false;
+            }
+            else
+            {
+                // Production: enable caching for performance
+                options.EnableCaching = true;
+                options.EnableMemoryCache = true;
+                // Disable disk cache in Docker to avoid stale cache issues
+                options.EnableDiskCache = false;
+            }
         });
 
         return services;

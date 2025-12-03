@@ -9,19 +9,21 @@
     <meta name="referrer" content="no-referrer" />
     <title>@ViewData["Title"] - AgencyCardPro</title>
     <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
-    <link rel="stylesheet" href="~/css/bundle.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+    <!-- Auth-only CSS bundle (lightweight: base + forms + auth styles) -->
+    <link rel="stylesheet" href="/css/auth-bundle.css" />
+    <!-- Dynamic theme (must be separate for real-time branding updates) -->
     <link rel="stylesheet" href="/branding/theme.css?v=@DateTime.UtcNow.Ticks" />
+    <!-- Third-party CSS -->
     <link rel="stylesheet" href="~/_content/Swap.Htmx/css/swap.css" asp-append-version="true" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 </head>
 <body hx-boost="false" class="auth-page">
     @RenderBody()
 
     <script src="~/lib/htmx/dist/htmx.min.js" asp-append-version="true"></script>
     <script src="~/_content/Swap.Htmx/js/swap.client.js" asp-append-version="true"></script>
-    <script src="~/js/bundle.js" asp-append-version="true"></script>
+    <!-- Auth pages don't need the full JS bundle, minimal scripts only -->
 </body>
 </html>

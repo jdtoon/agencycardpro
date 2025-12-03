@@ -9,27 +9,15 @@
     <meta name="referrer" content="no-referrer" />
     <title>@ViewData["Title"] - AgencyCardPro</title>
     <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
-    <!-- Individual CSS files (Docker compatible) -->
-    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/forms.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/quote-builder.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/responsive.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/shortcuts.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/users.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/branding.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/audit.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/clients.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/email.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/ratecards.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/backup.css" asp-append-version="true" />
+    <!-- Bundled CSS (WebOptimizer handles cache busting) -->
+    <link rel="stylesheet" href="/css/bundle.css" />
+    <!-- Dynamic theme (must be separate for real-time branding updates) -->
     <link rel="stylesheet" href="/branding/theme.css?v=@DateTime.UtcNow.Ticks" />
+    <!-- Third-party CSS -->
     <link rel="stylesheet" href="~/_content/Swap.Htmx/css/swap.css" asp-append-version="true" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 </head>
 @inject AgencyCardPro.Modules.Auth.Services.IPermissionService Permissions
 @{
@@ -198,16 +186,8 @@
     <script src="~/lib/htmx/dist/htmx.min.js" asp-append-version="true"></script>
     <script src="~/lib/htmx/ext/sse.js" asp-append-version="true"></script>
     <script src="~/_content/Swap.Htmx/js/swap.client.js" asp-append-version="true"></script>
-    <!-- Individual JS files (Docker compatible) -->
-    <script src="~/js/layout.js" asp-append-version="true"></script>
-    <script src="~/js/rate-cards.js" asp-append-version="true"></script>
-    <script src="~/js/settings.js" asp-append-version="true"></script>
-    <script src="~/js/quote-builder.js" asp-append-version="true"></script>
-    <script src="~/js/branding.js" asp-append-version="true"></script>
-    <script src="~/js/clients.js" asp-append-version="true"></script>
-    <script src="~/js/email.js" asp-append-version="true"></script>
-    <script src="~/js/ratecards-import.js" asp-append-version="true"></script>
-    <script src="~/js/audit.js" asp-append-version="true"></script>
+    <!-- Bundled JS (WebOptimizer handles cache busting) -->
+    <script src="/js/bundle.js"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>

@@ -46,7 +46,7 @@ builder.Services.AddClientsModule();
 // MVC & WEB
 // =============================================================================
 
-builder.Services.AddWebOptimizerConfig();
+builder.Services.AddWebOptimizerConfig(builder.Environment);
 builder.Services.AddMvcConfig();
 builder.Services.AddSwapHtmxConfig();
 

@@ -2,32 +2,6 @@
 /* Extracted from inline scripts in Email module views */
 
 /**
- * Close the email modal with animation
- */
-function closeEmailModal() {
-    var modal = document.querySelector('.modal-backdrop');
-    if (modal) {
-        modal.classList.add('closing');
-        setTimeout(function() {
-            modal.remove();
-        }, 200);
-    }
-}
-
-/**
- * Close the email history modal with animation
- */
-function closeHistoryModal() {
-    var modal = document.querySelector('.modal-backdrop');
-    if (modal) {
-        modal.classList.add('closing');
-        setTimeout(function() {
-            modal.remove();
-        }, 200);
-    }
-}
-
-/**
  * Show the email sending overlay
  */
 function showEmailSendingOverlay() {
@@ -136,7 +110,7 @@ async function submitEmailForm(event) {
         
         if (result.success) {
             hideEmailSendingOverlay();
-            closeEmailModal();
+            closeModal();
             
             if (typeof showToast === 'function') {
                 showToast('Email sent successfully', 'success');
@@ -210,21 +184,12 @@ async function resendEmail(emailId) {
 document.addEventListener('htmx:afterSwap', function(e) {
     var modal = e.detail.target.querySelector('.modal-backdrop');
     if (modal) {
-        if (modal.querySelector('.email-form') || modal.querySelector('#email-modal-form')) {
-            document.addEventListener('keydown', function handler(evt) {
-                if (evt.key === 'Escape') {
-                    closeEmailModal();
-                    document.removeEventListener('keydown', handler);
-                }
-            });
-        } else if (modal.querySelector('.history-list')) {
-            document.addEventListener('keydown', function handler(evt) {
-                if (evt.key === 'Escape') {
-                    closeHistoryModal();
-                    document.removeEventListener('keydown', handler);
-                }
-            });
-        }
+        document.addEventListener('keydown', function handler(evt) {
+            if (evt.key === 'Escape') {
+                closeModal();
+                document.removeEventListener('keydown', handler);
+            }
+        });
     }
 });
 

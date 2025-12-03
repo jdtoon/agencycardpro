@@ -210,14 +210,6 @@ function showAuditDetail(id, detailUrl) {
     });
 }
 
-/**
- * Close audit modal
- */
-function closeAuditModal() {
-    const modal = document.getElementById('audit-detail-modal');
-    if (modal) modal.style.display = 'none';
-}
-
 // Initialize settings components when they're loaded via HTMX
 document.addEventListener('htmx:afterSwap', function(e) {
     // Check if agency settings were loaded
@@ -232,13 +224,14 @@ document.addEventListener('htmx:afterSwap', function(e) {
         // Setup escape key handler
         document.addEventListener('keydown', function handler(evt) {
             if (evt.key === 'Escape') {
-                closeAuditModal();
+                var modal = document.getElementById('audit-detail-modal');
+                if (modal) modal.style.display = 'none';
             }
         });
         // Setup overlay click handler
         document.getElementById('audit-detail-modal')?.addEventListener('click', function(evt) {
             if (evt.target === this) {
-                closeAuditModal();
+                this.style.display = 'none';
             }
         });
     }

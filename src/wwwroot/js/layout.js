@@ -41,6 +41,37 @@ window.addEventListener('resize', function() {
     }
 });
 
+// ===== MODAL CLOSE (Universal) =====
+
+/**
+ * Close any modal with animation
+ * Works with both .modal-backdrop and .modal-overlay patterns
+ * @param {HTMLElement|string} modalOrId - Modal element, ID string, or null to find automatically
+ */
+function closeModal(modalOrId) {
+    let modal;
+    
+    if (typeof modalOrId === 'string') {
+        modal = document.getElementById(modalOrId);
+    } else if (modalOrId instanceof HTMLElement) {
+        modal = modalOrId;
+    } else {
+        // Auto-find: check for modal-backdrop first (animated), then modal-overlay
+        modal = document.querySelector('.modal-backdrop') || document.querySelector('.modal-overlay[style*="display: flex"]');
+    }
+    
+    if (!modal) return;
+    
+    // If it has closing animation support, use it
+    if (modal.classList.contains('modal-backdrop')) {
+        modal.classList.add('closing');
+        setTimeout(() => modal.remove(), 200);
+    } else {
+        // Direct remove for modal-overlay or other patterns
+        modal.remove();
+    }
+}
+
 // ===== PASSWORD VISIBILITY TOGGLE =====
 
 function togglePassword(inputId, button) {

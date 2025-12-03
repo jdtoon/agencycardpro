@@ -44,16 +44,6 @@ function showAuditDetail(id) {
 }
 
 /**
- * Close the audit detail modal
- */
-function closeAuditModal() {
-    const modal = document.getElementById('audit-detail-modal');
-    if (modal) {
-        modal.style.display = 'none';
-    }
-}
-
-/**
  * Initialize audit page event handlers
  * Call this after the audit page loads
  */
@@ -61,7 +51,10 @@ function initAuditPage() {
     // Close modal on escape key
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
-            closeAuditModal();
+            var modal = document.getElementById('audit-detail-modal');
+            if (modal && modal.style.display !== 'none') {
+                modal.style.display = 'none';
+            }
         }
     });
     
@@ -70,7 +63,7 @@ function initAuditPage() {
     if (modal) {
         modal.addEventListener('click', function(e) {
             if (e.target === this) {
-                closeAuditModal();
+                this.style.display = 'none';
             }
         });
     }

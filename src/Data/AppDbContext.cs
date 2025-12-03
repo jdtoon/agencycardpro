@@ -6,6 +6,7 @@ using AgencyCardPro.Modules.Clients.Entities;
 using AgencyCardPro.Modules.Email.Entities;
 using AgencyCardPro.Modules.Inventory.Entities;
 using AgencyCardPro.Modules.Quotes.Entities;
+using AgencyCardPro.Modules.QuoteTemplates.Entities;
 using AgencyCardPro.Modules.RateCards.Entities;
 using AgencyCardPro.Modules.Settings.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -57,6 +58,9 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
 
     // Clients
     public DbSet<Client> Clients { get; set; }
+
+    // Quote Templates
+    public DbSet<QuotePdfTemplate> QuotePdfTemplates { get; set; }
 
     #endregion
 

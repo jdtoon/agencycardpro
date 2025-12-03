@@ -51,6 +51,9 @@ public class ApplicationUser : IdentityUser
     /// <summary>Create/edit/delete clients</summary>
     public bool CanManageClients { get; set; } = true;
     
+    /// <summary>Create/edit/delete quote PDF templates</summary>
+    public bool CanManageTemplates { get; set; } = true;
+    
     // === Audit ===
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? LastLoginAt { get; set; }

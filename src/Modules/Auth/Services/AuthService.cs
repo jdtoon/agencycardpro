@@ -72,6 +72,7 @@ public class UserPermissions
     public bool CanViewEmailHistory { get; set; } = true;
     public bool CanViewClients { get; set; } = true;
     public bool CanManageClients { get; set; } = true;
+    public bool CanManageTemplates { get; set; } = true;
 }
 
 public class AuthService : IAuthService
@@ -323,6 +324,10 @@ public class AuthService : IAuthService
             
         if (user.IsAdmin || user.CanManageClients)
             claims.Add(new Claim("CanManageClients", "true"));
+            
+        // Template permissions - default to true (opt-out model)
+        if (user.IsAdmin || user.CanManageTemplates)
+            claims.Add(new Claim("CanManageTemplates", "true"));
 
         return claims;
     }

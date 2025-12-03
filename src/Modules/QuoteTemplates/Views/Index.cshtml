@@ -1,0 +1,34 @@
+@model List<QuoteTemplateListDto>
+@{
+    ViewData["Title"] = "Quote Templates";
+    ViewData["PageIcon"] = "🎨";
+}
+
+<div class="page-header">
+    <div class="page-title">
+        <span class="page-icon">🎨</span>
+        <div>
+            <h1>Quote Templates</h1>
+            <p class="page-subtitle">Customize PDF output styles for your quotes</p>
+        </div>
+    </div>
+    <div class="page-actions">
+        <button type="button" 
+                class="btn btn-primary"
+                hx-get="/QuoteTemplate/CreateModal"
+                hx-target="#@QuoteTemplateElements.ModalContainer"
+                hx-swap="innerHTML">
+            ➕ New Template
+        </button>
+    </div>
+</div>
+
+<!-- Template List -->
+<div id="@QuoteTemplateElements.TemplateList"
+     hx-get="/QuoteTemplate/List"
+     hx-trigger="@QuoteTemplateEvents.Template.Created from:body, @QuoteTemplateEvents.Template.Updated from:body, @QuoteTemplateEvents.Template.Deleted from:body, @QuoteTemplateEvents.Template.Duplicated from:body, @QuoteTemplateEvents.Template.Toggled from:body">
+    <partial name="@QuoteTemplateViews.Partials.TemplateList" model="Model" />
+</div>
+
+<!-- Modal Container -->
+<div id="@QuoteTemplateElements.ModalContainer"></div>

@@ -1,0 +1,228 @@
+@model List<QuoteTemplateListDto>
+
+@if (Model.Count == 0)
+{
+    <div class="empty-state">
+        <div class="empty-icon">🎨</div>
+        <h3>No Custom Templates</h3>
+        <p>Create a custom PDF template to personalize your quote output.</p>
+        <button type="button" 
+                class="btn btn-primary"
+                hx-get="/QuoteTemplate/CreateModal"
+                hx-target="#@QuoteTemplateElements.ModalContainer"
+                hx-swap="innerHTML">
+            ➕ Create Your First Template
+        </button>
+    </div>
+}
+else
+{
+    <div class="template-grid">
+        @foreach (var template in Model)
+        {
+            <div class="template-card @(template.IsActive ? "" : "inactive")">
+                <div class="template-thumbnail">
+                    @if (!string.IsNullOrEmpty(template.ThumbnailBase64))
+                    {
+                        <img src="data:image/png;base64,@template.ThumbnailBase64" alt="@template.Name preview" />
+                    }
+                    else
+                    {
+                        <div class="template-placeholder">
+                            <span>📄</span>
+                        </div>
+                    }
+                    @if (template.IsSystem)
+                    {
+                        <span class="template-badge badge-info">System</span>
+                    }
+                    @if (!template.IsActive)
+                    {
+                        <span class="template-badge badge-warning">Inactive</span>
+                    }
+                </div>
+                <div class="template-info">
+                    <h3 class="template-name">@template.Name</h3>
+                    @if (!string.IsNullOrEmpty(template.Description))
+                    {
+                        <p class="template-description">@template.Description</p>
+                    }
+                    <div class="template-meta">
+                        <span class="meta-item">
+                            📅 @template.CreatedAt.ToString("dd MMM yyyy")
+                        </span>
+                        @if (!string.IsNullOrEmpty(template.CreatedByName))
+                        {
+                            <span class="meta-item">
+                                👤 @template.CreatedByName
+                            </span>
+                        }
+                    </div>
+                </div>
+                <div class="template-actions">
+                    @if (!template.IsSystem)
+                    {
+                        <a href="/QuoteTemplate/Designer/@template.Id" 
+                           class="btn btn-sm btn-primary"
+                           title="Edit template design">
+                            ✏️ Design
+                        </a>
+                        <button type="button"
+                                class="btn btn-sm btn-secondary"
+                                hx-get="/QuoteTemplate/EditModal/@template.Id"
+                                hx-target="#@QuoteTemplateElements.ModalContainer"
+                                hx-swap="innerHTML"
+                                title="Edit template info">
+                            ⚙️
+                        </button>
+                    }
+                    <button type="button"
+                            class="btn btn-sm btn-secondary"
+                            onclick="showDuplicatePrompt(@template.Id, '@template.Name')"
+                            title="Duplicate template">
+                        📋
+                    </button>
+                    <button type="button"
+                            class="btn btn-sm @(template.IsActive ? "btn-warning" : "btn-success")"
+                            hx-post="/QuoteTemplate/ToggleActive/@template.Id"
+                            hx-swap="none"
+                            title="@(template.IsActive ? "Deactivate" : "Activate")">
+                        @(template.IsActive ? "🚫" : "✅")
+                    </button>
+                    @if (!template.IsSystem)
+                    {
+                        <button type="button"
+                                class="btn btn-sm btn-danger"
+                                hx-delete="/QuoteTemplate/Delete/@template.Id"
+                                hx-swap="none"
+                                hx-confirm="Delete template '@template.Name'? This cannot be undone."
+                                title="Delete template">
+                            🗑️
+                        </button>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<style>
+    .template-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.5rem;
+        padding: 1rem 0;
+    }
+    
+    .template-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        transition: box-shadow 0.2s, transform 0.2s;
+    }
+    
+    .template-card:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transform: translateY(-2px);
+    }
+    
+    .template-card.inactive {
+        opacity: 0.7;
+    }
+    
+    .template-thumbnail {
+        position: relative;
+        height: 160px;
+        background: var(--bg-secondary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .template-thumbnail img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .template-placeholder {
+        font-size: 3rem;
+        color: var(--text-muted);
+    }
+    
+    .template-badge {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        font-size: 0.7rem;
+        padding: 2px 8px;
+        border-radius: 4px;
+    }
+    
+    .template-info {
+        padding: 1rem;
+    }
+    
+    .template-name {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+        color: var(--text-primary);
+    }
+    
+    .template-description {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+        line-height: 1.4;
+    }
+    
+    .template-meta {
+        display: flex;
+        gap: 1rem;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+    
+    .template-actions {
+        display: flex;
+        gap: 0.5rem;
+        padding: 0.75rem 1rem;
+        background: var(--bg-secondary);
+        border-top: 1px solid var(--border);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: var(--text-secondary);
+    }
+    
+    .empty-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+    }
+    
+    .empty-state h3 {
+        margin-bottom: 0.5rem;
+        color: var(--text-primary);
+    }
+    
+    .empty-state p {
+        margin-bottom: 1.5rem;
+    }
+</style>
+
+<script>
+    function showDuplicatePrompt(templateId, currentName) {
+        const newName = prompt('Enter name for the duplicate:', currentName + ' (Copy)');
+        if (newName && newName.trim()) {
+            htmx.ajax('POST', '/QuoteTemplate/Duplicate/' + templateId, {
+                target: 'body',
+                swap: 'none',
+                values: { newName: newName.trim() }
+            });
+        }
+    }
+</script>

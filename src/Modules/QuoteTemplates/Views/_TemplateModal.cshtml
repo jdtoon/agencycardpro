@@ -1,0 +1,97 @@
+@model QuoteTemplateDetailDto
+@{
+    var isEdit = Model.Id > 0;
+    var title = isEdit ? "Edit Template" : "New Template";
+    var action = isEdit ? $"/QuoteTemplate/Update/{Model.Id}" : "/QuoteTemplate/Create";
+}
+
+<div class="modal-backdrop" onclick="if(event.target === this) this.remove()">
+    <div class="modal-dialog modal-md">
+        <div class="modal-header">
+            <h3>@title</h3>
+            <button type="button" class="btn-close" onclick="this.closest('.modal-backdrop').remove()">✕</button>
+        </div>
+        <form hx-post="@action"
+              hx-swap="none"
+              hx-on::after-request="if(event.detail.successful) this.closest('.modal-backdrop').remove()">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="name">Template Name *</label>
+                    <input type="text" 
+                           id="name" 
+                           name="name" 
+                           class="form-input"
+                           value="@Model.Name"
+                           required
+                           placeholder="e.g., Modern Clean, Executive Bold"
+                           @(Model.IsSystem ? "readonly" : "")>
+                    @if (Model.IsSystem)
+                    {
+                        <span class="form-hint">System templates cannot be renamed</span>
+                    }
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" 
+                              name="description" 
+                              class="form-input"
+                              rows="2"
+                              placeholder="Brief description of the template style"
+                              @(Model.IsSystem ? "readonly" : "")>@Model.Description</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="toggle-label">
+                        <input type="checkbox" 
+                               name="isActive" 
+                               value="true"
+                               @(Model.IsActive ? "checked" : "")>
+                        <span class="toggle-switch"></span>
+                        <span class="toggle-text">Active (available for selection)</span>
+                    </label>
+                </div>
+                
+                @if (isEdit && !Model.IsSystem)
+                {
+                    <div class="info-box">
+                        <strong>💡 Tip:</strong> Use the <a href="/QuoteTemplate/Designer/@Model.Id">Template Designer</a> to customize the visual layout.
+                    </div>
+                }
+                @if (Model.IsSystem)
+                {
+                    <div class="info-box warning">
+                        <strong>⚠️ System Template:</strong> You can only toggle the active status. Duplicate this template to create an editable copy.
+                    </div>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="this.closest('.modal-backdrop').remove()">Cancel</button>
+                <button type="submit" class="btn btn-primary">
+                    @(isEdit ? "Save Changes" : "Create Template")
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .info-box {
+        padding: 0.75rem 1rem;
+        background: var(--bg-secondary);
+        border-radius: 6px;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        margin-top: 1rem;
+    }
+    
+    .info-box a {
+        color: var(--primary);
+        font-weight: 500;
+    }
+    
+    .info-box.warning {
+        background: rgba(245, 158, 11, 0.1);
+        border-left: 3px solid #F59E0B;
+    }
+</style>

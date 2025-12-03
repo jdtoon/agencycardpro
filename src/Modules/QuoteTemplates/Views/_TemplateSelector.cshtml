@@ -1,0 +1,145 @@
+@model List<QuoteTemplateSelectDto>
+@{
+    var selectedLayout = ViewData["SelectedLayout"] as string;
+    var selectedTemplateId = ViewData["SelectedTemplateId"] as int?;
+}
+
+<div class="template-selector-grid">
+    @foreach (var template in Model)
+    {
+        var isSelected = template.IsLegacy 
+            ? template.LegacyLayout == selectedLayout 
+            : template.Id == selectedTemplateId;
+        
+        <label class="template-option @(isSelected ? "selected" : "")">
+            <input type="radio" 
+                   name="templateLayout"
+                   value="@(template.IsLegacy ? template.LegacyLayout : $"custom:{template.Id}")"
+                   @(isSelected ? "checked" : "")
+                   hx-trigger="change"
+                   hx-post="/Quote/UpdateConfig"
+                   hx-include="#quote-builder-state"
+                   hx-swap="none">
+            <div class="template-option-content">
+                @if (!string.IsNullOrEmpty(template.ThumbnailBase64))
+                {
+                    <img src="data:image/png;base64,@template.ThumbnailBase64" alt="@template.Name" class="template-thumb" />
+                }
+                else
+                {
+                    <div class="template-thumb-placeholder">
+                        @if (template.IsLegacy)
+                        {
+                            @switch (template.LegacyLayout)
+                            {
+                                case "grid":
+                                    <span>📊</span>
+                                    break;
+                                case "list":
+                                    <span>📃</span>
+                                    break;
+                                case "compact":
+                                    <span>📋</span>
+                                    break;
+                                case "modern":
+                                    <span>✨</span>
+                                    break;
+                                case "elegant":
+                                    <span>🎨</span>
+                                    break;
+                                case "executive":
+                                    <span>💼</span>
+                                    break;
+                                default:
+                                    <span>📄</span>
+                                    break;
+                            }
+                        }
+                        else
+                        {
+                            <span>🎨</span>
+                        }
+                    </div>
+                }
+                <span class="template-option-name">@template.Name</span>
+                @if (template.IsLegacy)
+                {
+                    <span class="template-option-badge">Built-in</span>
+                }
+            </div>
+        </label>
+    }
+</div>
+
+<style>
+    .template-selector-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 0.75rem;
+    }
+    
+    .template-option {
+        cursor: pointer;
+    }
+    
+    .template-option input[type="radio"] {
+        display: none;
+    }
+    
+    .template-option-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 0.75rem 0.5rem;
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        transition: all 0.2s;
+        text-align: center;
+    }
+    
+    .template-option:hover .template-option-content {
+        border-color: var(--primary);
+        background: var(--primary-light);
+    }
+    
+    .template-option.selected .template-option-content,
+    .template-option input:checked + .template-option-content {
+        border-color: var(--primary);
+        background: var(--primary-light);
+        box-shadow: 0 0 0 2px var(--primary);
+    }
+    
+    .template-thumb {
+        width: 60px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 4px;
+        margin-bottom: 0.5rem;
+        border: 1px solid var(--border);
+    }
+    
+    .template-thumb-placeholder {
+        width: 60px;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--bg-secondary);
+        border-radius: 4px;
+        margin-bottom: 0.5rem;
+        font-size: 1.5rem;
+    }
+    
+    .template-option-name {
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--text-primary);
+        line-height: 1.2;
+    }
+    
+    .template-option-badge {
+        font-size: 0.6rem;
+        color: var(--text-muted);
+        margin-top: 0.25rem;
+    }
+</style>

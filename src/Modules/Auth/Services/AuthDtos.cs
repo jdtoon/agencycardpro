@@ -49,6 +49,9 @@ public class UserDto
     // Client Permissions
     public bool CanViewClients { get; set; } = true;
     public bool CanManageClients { get; set; } = true;
+    
+    // Template Permissions
+    public bool CanManageTemplates { get; set; } = true;
 }
 
 /// <summary>

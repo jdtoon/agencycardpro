@@ -49,6 +49,9 @@ namespace AgencyCardPro.Migrations
                     b.Property<bool>("CanManageMasterData")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("CanManageTemplates")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool>("CanManageUsers")
                         .HasColumnType("INTEGER");
 
@@ -398,6 +401,66 @@ namespace AgencyCardPro.Migrations
                     b.HasIndex("SupplierId");
 
                     b.ToTable("InventoryItems");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Modules.QuoteTemplates.Entities.QuotePdfTemplate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CreatedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsSystem")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ModifiedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TemplateDefinition")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("{}");
+
+                    b.Property<string>("ThumbnailBase64")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("IsSystem");
+
+                    b.HasIndex("ModifiedByUserId");
+
+                    b.HasIndex("SortOrder");
+
+                    b.ToTable("QuotePdfTemplates");
                 });
 
             modelBuilder.Entity("AgencyCardPro.Modules.Quotes.Entities.Quote", b =>
@@ -1692,6 +1755,23 @@ namespace AgencyCardPro.Migrations
                     b.Navigation("Destination");
 
                     b.Navigation("SupplierEntity");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Modules.QuoteTemplates.Entities.QuotePdfTemplate", b =>
+                {
+                    b.HasOne("AgencyCardPro.Modules.Auth.Entities.ApplicationUser", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("AgencyCardPro.Modules.Auth.Entities.ApplicationUser", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
                 });
 
             modelBuilder.Entity("AgencyCardPro.Modules.Quotes.Entities.Quote", b =>

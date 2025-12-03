@@ -18,6 +18,7 @@ public static class ModelBuilderExtensions
         QuoteConfiguration.Configure(modelBuilder);
         ClientConfiguration.Configure(modelBuilder);
         EmailConfiguration.Configure(modelBuilder);
+        QuotePdfTemplateConfiguration.Configure(modelBuilder);
         
         return modelBuilder;
     }

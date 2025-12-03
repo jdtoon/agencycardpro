@@ -47,6 +47,9 @@ public interface IPermissionService
     // Client permissions
     bool CanViewClients();
     bool CanManageClients();
+    
+    // Template permissions
+    bool CanManageTemplates();
 }
 
 public class PermissionService : IPermissionService
@@ -260,5 +263,14 @@ public class PermissionService : IPermissionService
         if (!IsAuthenticated) return false;
         if (IsAdmin) return true;
         return User?.HasClaim("CanManageClients", "true") ?? true; // Default to true
+    }
+    
+    // === Template Permissions ===
+    
+    public bool CanManageTemplates()
+    {
+        if (!IsAuthenticated) return false;
+        if (IsAdmin) return true;
+        return User?.HasClaim("CanManageTemplates", "true") ?? true; // Default to true
     }
 }

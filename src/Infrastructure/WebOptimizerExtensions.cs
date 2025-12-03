@@ -53,6 +53,11 @@ public static class WebOptimizerExtensions
                 "css/forms.css",
                 "css/auth.css"
             ).MinifyCss();
+
+            // Auth-only JS bundle (used in _AuthLayout.cshtml)
+            pipeline.AddJavaScriptBundle("/js/auth-bundle.js",
+                "js/auth.js"
+            ).MinifyJavaScript();
         },
         options =>
         {

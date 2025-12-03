@@ -4,7 +4,7 @@ namespace AgencyCardPro.Modules.Quotes;
 
 /// <summary>
 /// Module registration for Quotes functionality.
-/// Handles: Quote builder, PDF generation, quote management.
+/// Handles: Quote builder, PDF generation, quote management, versioning.
 /// </summary>
 public static class QuotesModule
 {
@@ -16,6 +16,7 @@ public static class QuotesModule
         services.AddScoped<IQuoteViewModelBuilder, QuoteViewModelBuilder>();
         services.AddScoped<IQuoteService, QuoteService>();
         services.AddScoped<IQuoteNumberingService, QuoteNumberingService>();
+        services.AddScoped<IQuoteVersionService, QuoteVersionService>();
         return services;
     }
 }

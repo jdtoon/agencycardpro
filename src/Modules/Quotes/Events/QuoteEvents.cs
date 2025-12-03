@@ -21,4 +21,8 @@ public static partial class QuoteEvents
     public const string Quote_Ratecards_Reordered = "quote.ratecards.reordered";
     public const string Quote_State_Changed = "quote.state.changed";
     public const string Quote_Selection_Changed = "quote.selection.changed";
+    
+    // Version events (Sprint 9)
+    public const string Quote_Version_Created = "quote.version.created";
+    public const string Quote_Version_Restored = "quote.version.restored";
 }

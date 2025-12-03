@@ -1,0 +1,374 @@
+@model QuoteVersionDiffDto
+@using AgencyCardPro.Modules.Quotes.Services
+
+<div class="modal-backdrop" id="version-diff-modal" onclick="if(event.target === this) closeModal()">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-header">
+            <h3 class="modal-title">🔍 Compare Versions</h3>
+            <button type="button" class="modal-close" onclick="closeModal()" aria-label="Close">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="diff-header">
+                <span class="quote-ref">@Model.ReferenceNumber</span>
+            </div>
+            
+            <!-- Version Comparison Headers -->
+            <div class="diff-versions">
+                <div class="diff-version diff-version--older">
+                    <div class="diff-version-label">
+                        <span class="version-badge badge-secondary">@Model.OlderVersion?.VersionLabel</span>
+                        <span class="version-type">Older</span>
+                    </div>
+                    <div class="diff-version-meta">
+                        <span class="version-date">@Model.OlderVersion?.CreatedAt.ToString("MMM d, yyyy HH:mm")</span>
+                        <span class="version-user">👤 @Model.OlderVersion?.CreatedByName</span>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.OlderVersion?.VersionNotes))
+                    {
+                        <div class="diff-version-notes">📝 @Model.OlderVersion.VersionNotes</div>
+                    }
+                </div>
+                
+                <div class="diff-arrow">→</div>
+                
+                <div class="diff-version diff-version--newer">
+                    <div class="diff-version-label">
+                        <span class="version-badge badge-success">@Model.NewerVersion?.VersionLabel</span>
+                        <span class="version-type">Newer</span>
+                    </div>
+                    <div class="diff-version-meta">
+                        <span class="version-date">@Model.NewerVersion?.CreatedAt.ToString("MMM d, yyyy HH:mm")</span>
+                        <span class="version-user">👤 @Model.NewerVersion?.CreatedByName</span>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.NewerVersion?.VersionNotes))
+                    {
+                        <div class="diff-version-notes">📝 @Model.NewerVersion.VersionNotes</div>
+                    }
+                </div>
+            </div>
+            
+            <!-- Changes List -->
+            @if (!Model.HasChanges)
+            {
+                <div class="empty-state">
+                    <div class="empty-icon">✅</div>
+                    <h4>No changes detected</h4>
+                    <p>These two versions have identical configurations.</p>
+                </div>
+            }
+            else
+            {
+                var groupedChanges = Model.Changes.GroupBy(c => c.Category).OrderBy(g => g.Key);
+                
+                <div class="diff-summary">
+                    <span class="diff-count">@Model.Changes.Count change@(Model.Changes.Count != 1 ? "s" : "") detected</span>
+                </div>
+                
+                <div class="diff-changes">
+                    @foreach (var group in groupedChanges)
+                    {
+                        <div class="diff-category">
+                            <h4 class="diff-category-title">
+                                @GetCategoryIcon(group.Key) @group.Key
+                                <span class="category-count">(@group.Count())</span>
+                            </h4>
+                            <div class="diff-items">
+                                @foreach (var change in group)
+                                {
+                                    <div class="diff-item diff-item--@change.ChangeType.ToString().ToLower()">
+                                        <div class="diff-item-header">
+                                            <span class="change-icon">@change.ChangeIcon</span>
+                                            <span class="field-name">@change.FieldName</span>
+                                            <span class="change-badge @change.ChangeBadgeClass">@change.ChangeType</span>
+                                        </div>
+                                        <div class="diff-item-values">
+                                            @if (change.ChangeType == DiffChangeType.Modified)
+                                            {
+                                                <div class="diff-value diff-value--old">
+                                                    <span class="value-label">Before:</span>
+                                                    <span class="value-text">@(change.OldValue ?? "(empty)")</span>
+                                                </div>
+                                                <div class="diff-value diff-value--new">
+                                                    <span class="value-label">After:</span>
+                                                    <span class="value-text">@(change.NewValue ?? "(empty)")</span>
+                                                </div>
+                                            }
+                                            else if (change.ChangeType == DiffChangeType.Added)
+                                            {
+                                                <div class="diff-value diff-value--new">
+                                                    <span class="value-label">Value:</span>
+                                                    <span class="value-text">@change.NewValue</span>
+                                                </div>
+                                            }
+                                            else if (change.ChangeType == DiffChangeType.Removed)
+                                            {
+                                                <div class="diff-value diff-value--old">
+                                                    <span class="value-label">Was:</span>
+                                                    <span class="value-text">@change.OldValue</span>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline"
+                    hx-get="@Url.Action("VersionHistory", "Quote", new { id = Model.QuoteId })"
+                    hx-target="#modal-container"
+                    hx-swap="innerHTML">
+                ← Back to History
+            </button>
+            @if (Model.OlderVersion != null)
+            {
+                <button class="btn btn-primary"
+                        hx-post="@Url.Action("RestoreVersion", "Quote", new { quoteId = Model.QuoteId, versionId = Model.OlderVersion.Id })"
+                        hx-swap="none"
+                        hx-confirm="Are you sure you want to restore @Model.OlderVersion.VersionLabel? This will create a new version with the restored configuration.">
+                    ↩️ Restore @Model.OlderVersion.VersionLabel
+                </button>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .diff-header {
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
+        margin-bottom: 1rem;
+    }
+    
+    .diff-header .quote-ref {
+        font-weight: 600;
+        font-size: 1.1rem;
+        color: var(--text-primary, #1a202c);
+    }
+    
+    .diff-versions {
+        display: flex;
+        align-items: stretch;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .diff-version {
+        flex: 1;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--border-color, #e2e8f0);
+    }
+    
+    .diff-version--older {
+        background: rgba(239, 68, 68, 0.05);
+        border-color: rgba(239, 68, 68, 0.2);
+    }
+    
+    .diff-version--newer {
+        background: rgba(72, 187, 120, 0.05);
+        border-color: rgba(72, 187, 120, 0.2);
+    }
+    
+    .diff-arrow {
+        display: flex;
+        align-items: center;
+        font-size: 1.5rem;
+        color: var(--text-muted, #718096);
+    }
+    
+    .diff-version-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .version-badge {
+        padding: 0.25rem 0.625rem;
+        border-radius: 1rem;
+        font-weight: 600;
+        font-size: 0.8125rem;
+    }
+    
+    .version-badge.badge-success {
+        background: var(--success-bg, #c6f6d5);
+        color: var(--success-text, #276749);
+    }
+    
+    .version-badge.badge-secondary {
+        background: var(--secondary-bg, #e2e8f0);
+        color: var(--secondary-text, #4a5568);
+    }
+    
+    .version-type {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted, #718096);
+    }
+    
+    .diff-version-meta {
+        font-size: 0.8125rem;
+        color: var(--text-muted, #718096);
+        display: flex;
+        gap: 0.75rem;
+    }
+    
+    .diff-version-notes {
+        margin-top: 0.5rem;
+        font-size: 0.875rem;
+        color: var(--text-secondary, #4a5568);
+    }
+    
+    .diff-summary {
+        margin-bottom: 1rem;
+    }
+    
+    .diff-count {
+        font-weight: 500;
+        color: var(--text-primary, #1a202c);
+    }
+    
+    .diff-changes {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+    
+    .diff-category-title {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--text-primary, #1a202c);
+        margin: 0 0 0.75rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+    }
+    
+    .category-count {
+        font-weight: 400;
+        color: var(--text-muted, #718096);
+        font-size: 0.8125rem;
+    }
+    
+    .diff-items {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .diff-item {
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 0.375rem;
+        padding: 0.75rem;
+        background: var(--bg-secondary, #f7fafc);
+    }
+    
+    .diff-item--added {
+        border-left: 3px solid var(--success-color, #48bb78);
+    }
+    
+    .diff-item--removed {
+        border-left: 3px solid var(--danger-color, #e53e3e);
+    }
+    
+    .diff-item--modified {
+        border-left: 3px solid var(--warning-color, #ed8936);
+    }
+    
+    .diff-item-header {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .change-icon {
+        font-size: 0.875rem;
+    }
+    
+    .field-name {
+        font-weight: 500;
+        flex: 1;
+    }
+    
+    .change-badge {
+        padding: 0.125rem 0.5rem;
+        border-radius: 0.25rem;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+    
+    .change-badge.badge-success {
+        background: var(--success-bg, #c6f6d5);
+        color: var(--success-text, #276749);
+    }
+    
+    .change-badge.badge-danger {
+        background: rgba(239, 68, 68, 0.1);
+        color: #c53030;
+    }
+    
+    .change-badge.badge-warning {
+        background: rgba(237, 137, 54, 0.1);
+        color: #c05621;
+    }
+    
+    .diff-item-values {
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+        font-size: 0.875rem;
+    }
+    
+    .diff-value {
+        display: flex;
+        gap: 0.5rem;
+        padding: 0.375rem 0.5rem;
+        border-radius: 0.25rem;
+    }
+    
+    .diff-value--old {
+        background: rgba(239, 68, 68, 0.08);
+    }
+    
+    .diff-value--new {
+        background: rgba(72, 187, 120, 0.08);
+    }
+    
+    .value-label {
+        font-weight: 500;
+        color: var(--text-muted, #718096);
+        min-width: 50px;
+    }
+    
+    .value-text {
+        color: var(--text-primary, #1a202c);
+        word-break: break-word;
+    }
+</style>
+
+@functions {
+    string GetCategoryIcon(string category)
+    {
+        return category switch
+        {
+            "Client" => "👤",
+            "Pricing" => "💰",
+            "Display" => "🎨",
+            "Content" => "📝",
+            "Travel" => "✈️",
+            "RateCards" => "📋",
+            _ => "•"
+        };
+    }
+}

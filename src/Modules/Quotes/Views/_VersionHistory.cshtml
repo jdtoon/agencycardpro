@@ -1,0 +1,236 @@
+@model QuoteVersionHistoryViewModel
+@using AgencyCardPro.Modules.Quotes.Services
+
+<div class="modal-backdrop" id="version-history-modal" onclick="if(event.target === this) closeModal()">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-header">
+            <h3 class="modal-title">📜 Version History</h3>
+            <button type="button" class="modal-close" onclick="closeModal()" aria-label="Close">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="version-header">
+                <span class="quote-ref">@Model.ReferenceNumber</span>
+                <span class="version-count">@Model.Versions.Count version@(Model.Versions.Count != 1 ? "s" : "")</span>
+            </div>
+            
+            @if (!Model.HasVersions)
+            {
+                <div class="empty-state">
+                    <div class="empty-icon">📭</div>
+                    <h4>No versions yet</h4>
+                    <p>Version history will appear here after you save the quote.</p>
+                </div>
+            }
+            else
+            {
+                <div class="version-list">
+                    @foreach (var version in Model.Versions)
+                    {
+                        <div class="version-item @(version.IsCurrent ? "version-item--current" : "")">
+                            <div class="version-item-header">
+                                <div class="version-info">
+                                    <span class="version-label @(version.IsCurrent ? "badge-success" : "badge-secondary")">
+                                        @version.VersionLabel
+                                        @if (version.IsCurrent)
+                                        {
+                                            <span class="current-tag">current</span>
+                                        }
+                                    </span>
+                                    <span class="version-time" title="@version.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss")">
+                                        @FormatRelativeTime(version.CreatedAt)
+                                    </span>
+                                </div>
+                                <div class="version-meta">
+                                    <span class="version-user">👤 @version.CreatedByName</span>
+                                    <span class="version-cards">📋 @version.RateCardCount rate card@(version.RateCardCount != 1 ? "s" : "")</span>
+                                </div>
+                            </div>
+                            
+                            @if (!string.IsNullOrEmpty(version.VersionNotes))
+                            {
+                                <div class="version-notes">
+                                    <span class="notes-icon">📝</span>
+                                    <span>@version.VersionNotes</span>
+                                </div>
+                            }
+                            
+                            <div class="version-actions">
+                                @if (!version.IsCurrent && Model.Versions.Count > 1)
+                                {
+                                    <button class="btn btn-sm btn-outline"
+                                            hx-get="@Url.Action("CompareVersions", "Quote", new { quoteId = Model.QuoteId, versionId = version.Id, compareToId = Model.Versions.First().Id })"
+                                            hx-target="#modal-container"
+                                            hx-swap="innerHTML"
+                                            title="Compare with current version">
+                                        🔍 Compare
+                                    </button>
+                                    <button class="btn btn-sm btn-primary"
+                                            hx-post="@Url.Action("RestoreVersion", "Quote", new { quoteId = Model.QuoteId, versionId = version.Id })"
+                                            hx-swap="none"
+                                            hx-confirm="Are you sure you want to restore this version? This will create a new version with the restored configuration."
+                                            title="Restore this version">
+                                        ↩️ Restore
+                                    </button>
+                                }
+                                @if (version.IsCurrent)
+                                {
+                                    <span class="version-status">✓ Latest version</span>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .version-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
+        margin-bottom: 1rem;
+    }
+    
+    .version-header .quote-ref {
+        font-weight: 600;
+        font-size: 1.1rem;
+        color: var(--text-primary, #1a202c);
+    }
+    
+    .version-header .version-count {
+        color: var(--text-muted, #718096);
+        font-size: 0.875rem;
+    }
+    
+    .version-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    
+    .version-item {
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 0.5rem;
+        padding: 1rem;
+        background: var(--bg-secondary, #f7fafc);
+        transition: border-color 0.2s;
+    }
+    
+    .version-item:hover {
+        border-color: var(--primary-color, #3182ce);
+    }
+    
+    .version-item--current {
+        border-color: var(--success-color, #48bb78);
+        background: rgba(72, 187, 120, 0.05);
+    }
+    
+    .version-item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .version-info {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .version-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.25rem 0.625rem;
+        border-radius: 1rem;
+        font-weight: 600;
+        font-size: 0.8125rem;
+    }
+    
+    .version-label.badge-success {
+        background: var(--success-bg, #c6f6d5);
+        color: var(--success-text, #276749);
+    }
+    
+    .version-label.badge-secondary {
+        background: var(--secondary-bg, #e2e8f0);
+        color: var(--secondary-text, #4a5568);
+    }
+    
+    .current-tag {
+        font-size: 0.6875rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+    }
+    
+    .version-time {
+        color: var(--text-muted, #718096);
+        font-size: 0.8125rem;
+    }
+    
+    .version-meta {
+        display: flex;
+        gap: 0.75rem;
+        font-size: 0.8125rem;
+        color: var(--text-muted, #718096);
+    }
+    
+    .version-notes {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.375rem;
+        margin: 0.5rem 0;
+        padding: 0.5rem 0.75rem;
+        background: rgba(0, 0, 0, 0.03);
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+        color: var(--text-secondary, #4a5568);
+    }
+    
+    .notes-icon {
+        flex-shrink: 0;
+    }
+    
+    .version-actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--border-color, #e2e8f0);
+    }
+    
+    .version-status {
+        color: var(--success-color, #48bb78);
+        font-size: 0.8125rem;
+        font-weight: 500;
+    }
+</style>
+
+@functions {
+    string FormatRelativeTime(DateTime dt)
+    {
+        var now = DateTime.UtcNow;
+        var diff = now - dt;
+        
+        if (diff.TotalMinutes < 1) return "just now";
+        if (diff.TotalMinutes < 60) return $"{(int)diff.TotalMinutes}m ago";
+        if (diff.TotalHours < 24) return $"{(int)diff.TotalHours}h ago";
+        if (diff.TotalDays < 7) return $"{(int)diff.TotalDays}d ago";
+        
+        return dt.ToString("MMM d, yyyy");
+    }
+}

@@ -16,17 +16,20 @@ public class QuoteController : SwapController
 {
     private readonly IQuoteService _quoteService;
     private readonly IQuoteNumberingService _numberingService;
+    private readonly IQuoteVersionService _versionService;
     private readonly BrowserService _browserService;
     private readonly ViewRenderService _viewRenderService;
 
     public QuoteController(
         IQuoteService quoteService, 
         IQuoteNumberingService numberingService,
+        IQuoteVersionService versionService,
         BrowserService browserService, 
         ViewRenderService viewRenderService)
     {
         _quoteService = quoteService;
         _numberingService = numberingService;
+        _versionService = versionService;
         _browserService = browserService;
         _viewRenderService = viewRenderService;
     }
@@ -230,7 +233,8 @@ public class QuoteController : SwapController
     public async Task<IActionResult> Save(
         [FromSwapState] QuoteBuilderState state,
         [FromForm] int? quoteId,
-        [FromForm] string? referenceNumber)
+        [FromForm] string? referenceNumber,
+        [FromForm] string? versionNotes)
     {
         if (string.IsNullOrWhiteSpace(state.ClientName))
         {
@@ -248,11 +252,15 @@ public class QuoteController : SwapController
         }
         
         var quote = await _quoteService.SaveQuoteAsync(config, quoteId, referenceNumber);
+        
+        // Create version snapshot (Sprint 9)
+        await _versionService.CreateVersionAsync(quote.Id, config, versionNotes);
 
         // Return success toast and include quote ID for client-side state update
         var response = SwapResponse()
             .WithTrigger(isNewQuote ? QuoteEvents.Quote.Created : QuoteEvents.Quote.Updated, 
                          new { quoteId = quote.Id, referenceNumber = quote.ReferenceNumber })
+            .WithTrigger(QuoteEvents.Quote.Version.Created)
             .WithSuccessToast(isNewQuote ? "Quote saved" : "Quote updated");
         
         return response.Build();
@@ -275,15 +283,19 @@ public class QuoteController : SwapController
         try
         {
             var config = state.ToConfigDto();
+            var isNewQuote = !quoteId.HasValue;
             
             // For new quotes, always generate a fresh reference number at save time
             // The referenceNumber from the form is just a preview and may be stale
-            if (!quoteId.HasValue)
+            if (isNewQuote)
             {
                 referenceNumber = await _numberingService.GenerateNextReferenceAsync();
             }
             
             var quote = await _quoteService.SaveQuoteAsync(config, quoteId, referenceNumber);
+            
+            // Create version snapshot for auto-save too (Sprint 9)
+            await _versionService.CreateVersionAsync(quote.Id, config, "Auto-save");
             
             return Json(new { success = true, quoteId = quote.Id, referenceNumber = quote.ReferenceNumber });
         }
@@ -432,5 +444,51 @@ public class QuoteController : SwapController
             .WithTrigger(QuoteEvents.Quote.State.Changed)
             .WithSuccessToast($"Quote status updated to {parsedStatus}")
             .Build();
+    }
+
+    // ===== VERSION HISTORY (Sprint 9) =====
+
+    /// <summary>
+    /// Shows the version history modal for a quote.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> VersionHistory(int id)
+    {
+        var model = await _versionService.GetVersionHistoryAsync(id);
+        return PartialView(QuoteViews.Partials.VersionHistory, model);
+    }
+
+    /// <summary>
+    /// Compares two versions and shows the diff modal.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> CompareVersions(int quoteId, int versionId, int compareToId)
+    {
+        var diff = await _versionService.CompareVersionsAsync(versionId, compareToId);
+        return PartialView(QuoteViews.Partials.VersionDiff, diff);
+    }
+
+    /// <summary>
+    /// Restores a quote to a previous version.
+    /// Creates a new version with the restored configuration.
+    /// </summary>
+    [HttpPost]
+    public async Task<IActionResult> RestoreVersion(int quoteId, int versionId)
+    {
+        try
+        {
+            var version = await _versionService.GetVersionDetailAsync(versionId);
+            var quote = await _versionService.RestoreVersionAsync(quoteId, versionId, 
+                $"Restored from v{version?.VersionNumber}");
+            
+            return SwapResponse()
+                .WithTrigger(QuoteEvents.Quote.Version.Restored, new { quoteId, versionId })
+                .WithSuccessToast($"Restored to v{version?.VersionNumber}")
+                .Build();
+        }
+        catch (Exception ex)
+        {
+            return SwapResponse().WithErrorToast($"Failed to restore: {ex.Message}").Build();
+        }
     }
 }

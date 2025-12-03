@@ -66,6 +66,9 @@ public class Quote : IAuditableEntity
     // Navigation properties - Rate Cards (new approach)
     public ICollection<QuoteRateCard> QuoteRateCards { get; set; } = new List<QuoteRateCard>();
     
+    // Version history
+    public ICollection<QuoteVersion> Versions { get; set; } = new List<QuoteVersion>();
+    
     // Legacy line items (kept for backward compatibility)
     public ICollection<QuoteLineItem> LineItems { get; set; } = new List<QuoteLineItem>();
     

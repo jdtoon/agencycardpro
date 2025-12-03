@@ -667,7 +667,7 @@ public class SettingsController : SwapController
     public async Task<IActionResult> SearchCountries(string q = "")
     {
         var countries = await _countryService.SearchCountriesAsync(q);
-        return Json(countries);
+        return PartialView("_CountryResults", countries);
     }
 
     // ===== SUPPLIERS =====

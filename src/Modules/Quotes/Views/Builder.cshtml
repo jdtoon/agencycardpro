@@ -65,7 +65,8 @@
                   hx-post="@Url.Action("Save")" 
                   hx-vals='{"quoteId": "@quoteId", "referenceNumber": "@referenceNumber"}'
                   hx-include="#quote-builder-state"
-                  hx-swap="none">
+                  hx-swap="none"
+                  novalidate>
             
             <!-- ========== SWAP STATE ========== -->
             <!-- Uses Swap.Htmx tag helper for proper state management -->

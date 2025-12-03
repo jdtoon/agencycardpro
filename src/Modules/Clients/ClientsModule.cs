@@ -1,5 +1,4 @@
 using AgencyCardPro.Modules.Clients.Services;
-using Microsoft.AspNetCore.Mvc.Razor;
 
 namespace AgencyCardPro.Modules.Clients;
 
@@ -15,13 +14,5 @@ public static class ClientsModule
     {
         services.AddScoped<IClientService, ClientService>();
         return services;
-    }
-
-    /// <summary>
-    /// Configures Razor view engine to find Clients module views.
-    /// </summary>
-    public static void ConfigureClientsViews(RazorViewEngineOptions options)
-    {
-        options.ViewLocationExpanders.Add(new ClientsViewLocationExpander());
     }
 }

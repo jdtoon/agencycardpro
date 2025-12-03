@@ -1,5 +1,4 @@
 using AgencyCardPro.Modules.RateCards.Services;
-using Microsoft.AspNetCore.Mvc.Razor;
 
 namespace AgencyCardPro.Modules.RateCards;
 
@@ -17,13 +16,5 @@ public static class RateCardsModule
         services.AddScoped<IRateCardService, RateCardService>();
         services.AddScoped<IRateCardExportService, RateCardExportService>();
         return services;
-    }
-    
-    /// <summary>
-    /// Configures Razor view engine to find RateCards module views.
-    /// </summary>
-    public static void ConfigureRateCardsViews(RazorViewEngineOptions options)
-    {
-        options.ViewLocationExpanders.Add(new RateCardsViewLocationExpander());
     }
 }

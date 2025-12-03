@@ -1,5 +1,4 @@
 using AgencyCardPro.Modules.Email.Services;
-using Microsoft.AspNetCore.Mvc.Razor;
 
 namespace AgencyCardPro.Modules.Email;
 
@@ -20,13 +19,5 @@ public static class EmailModule
         services.AddScoped<IEmailService, SesEmailService>();
         
         return services;
-    }
-    
-    /// <summary>
-    /// Configures Razor view engine to find Email module views.
-    /// </summary>
-    public static void ConfigureEmailViews(RazorViewEngineOptions options)
-    {
-        options.ViewLocationExpanders.Add(new EmailViewLocationExpander());
     }
 }

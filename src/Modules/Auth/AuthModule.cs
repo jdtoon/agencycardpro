@@ -1,7 +1,6 @@
 using AgencyCardPro.Modules.Auth.Entities;
 using AgencyCardPro.Modules.Auth.Services;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc.Razor;
 
 namespace AgencyCardPro.Modules.Auth;
 
@@ -55,13 +54,5 @@ public static class AuthModule
         services.AddScoped<IPermissionService, PermissionService>();
 
         return services;
-    }
-    
-    /// <summary>
-    /// Configures Razor view engine to find Auth module views.
-    /// </summary>
-    public static void ConfigureAuthViews(RazorViewEngineOptions options)
-    {
-        options.ViewLocationExpanders.Add(new AuthViewLocationExpander());
     }
 }

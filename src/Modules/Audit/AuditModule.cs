@@ -1,6 +1,5 @@
 using AgencyCardPro.Modules.Audit.Data;
 using AgencyCardPro.Modules.Audit.Services;
-using Microsoft.AspNetCore.Mvc.Razor;
 using Microsoft.EntityFrameworkCore;
 
 namespace AgencyCardPro.Modules.Audit;
@@ -37,14 +36,6 @@ public static class AuditModule
         services.AddHostedService<AuditArchivalService>();
         
         return services;
-    }
-    
-    /// <summary>
-    /// Configures Razor view engine to find Audit module views.
-    /// </summary>
-    public static void ConfigureAuditViews(RazorViewEngineOptions options)
-    {
-        options.ViewLocationExpanders.Add(new AuditViewLocationExpander());
     }
     
     /// <summary>

@@ -1,6 +1,7 @@
 using Swap.Htmx;
 using AgencyCardPro.Data;
 using AgencyCardPro.Data.Seeding;
+using AgencyCardPro.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.ResponseCompression;
@@ -199,16 +200,8 @@ builder.Services.AddControllersWithViews(options =>
     BrandingModule.ConfigureBrandingMvc(options);
 }).AddRazorOptions(options =>
 {
-    // === MODULE: Views ===
-    AuthModule.ConfigureAuthViews(options);
-    BrandingModule.ConfigureBrandingViews(options);
-    SettingsModule.ConfigureSettingsViews(options);
-    InventoryModule.ConfigureInventoryViews(options);
-    RateCardsModule.ConfigureRateCardsViews(options);
-    QuotesModule.ConfigureQuotesViews(options);
-    AuditModule.ConfigureAuditViews(options);
-    EmailModule.ConfigureEmailViews(options);
-    ClientsModule.ConfigureClientsViews(options);
+    // === MODULE: Views (unified expander for all modules) ===
+    options.AddModuleViewLocations();
 });
 builder.Services.AddSwapHtmx(options =>
 {

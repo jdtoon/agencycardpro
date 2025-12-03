@@ -1,5 +1,4 @@
 using AgencyCardPro.Modules.Settings.Services;
-using Microsoft.AspNetCore.Mvc.Razor;
 
 namespace AgencyCardPro.Modules.Settings;
 
@@ -16,13 +15,5 @@ public static class SettingsModule
     {
         services.AddScoped<ISettingsService, SettingsService>();
         return services;
-    }
-    
-    /// <summary>
-    /// Configures Razor view engine to find Settings module views.
-    /// </summary>
-    public static void ConfigureSettingsViews(RazorViewEngineOptions options)
-    {
-        options.ViewLocationExpanders.Add(new SettingsViewLocationExpander());
     }
 }

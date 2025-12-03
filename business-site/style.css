@@ -1257,6 +1257,11 @@ ul {
     color: #03543F;
 }
 
+.roadmap-tag.in-progress {
+    background: #FEF3C7;
+    color: #D97706;
+}
+
 .roadmap-tag.coming-soon {
     background: var(--bg-light);
     color: var(--primary-dark);
@@ -1275,6 +1280,17 @@ ul {
 .roadmap-dot.completed {
     background: var(--primary);
     border-color: var(--primary);
+}
+
+.roadmap-dot.in-progress {
+    background: #F59E0B;
+    border-color: #F59E0B;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
 }
 
 .roadmap-dot.completed::after {

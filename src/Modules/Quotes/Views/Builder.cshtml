@@ -199,15 +199,20 @@
                     📄 Template Layout
                 </h4>
                 <div class="config-section-content">
-                @{
-                    var isCustomTemplate = Model.TemplateLayout?.StartsWith("custom:") == true;
-                    var customTemplateId = isCustomTemplate ? int.Parse(Model.TemplateLayout!.Replace("custom:", "")) : (int?)null;
-                }
-                <div id="template-selector-container"
-                     hx-get="/QuoteTemplate/Selector?selectedLayout=@(isCustomTemplate ? "" : Model.TemplateLayout)&selectedTemplateId=@customTemplateId"
-                     hx-trigger="load"
-                     hx-swap="innerHTML">
-                    <div style="text-align: center; padding: 1rem; color: var(--text-muted);">Loading templates...</div>
+
+                <div class="template-options">
+                    @foreach (var layout in new[] { ("grid", "📊", "Grid"), ("list", "📋", "List"), ("compact", "📝", "Compact"), ("modern", "🎨", "Modern"), ("elegant", "✨", "Elegant"), ("executive", "💼", "Executive") })
+                    {
+                        <label class="template-option @(Model.TemplateLayout == layout.Item1 ? "selected" : "")">
+                            <input type="radio" name="templateLayoutInput" value="@layout.Item1"
+                                   @(Model.TemplateLayout == layout.Item1 ? "checked" : "")
+                                   hx-on:change="document.querySelector('[name=TemplateLayout]').value = this.value; this.closest('.template-options').querySelectorAll('.template-option').forEach(o => o.classList.remove('selected')); this.closest('.template-option').classList.add('selected'); htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
+                            <div class="template-preview">
+                                <span style="font-size: 1.5rem;">@layout.Item2</span>
+                                <span>@layout.Item3</span>
+                            </div>
+                        </label>
+                    }
                 </div>
                 </div><!-- End config-section-content -->
             </div>

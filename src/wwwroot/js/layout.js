@@ -3,6 +3,15 @@
  * Extracted from _Layout.cshtml inline scripts
  */
 
+// ===== BROWSER TITLE UPDATE ON HTMX NAVIGATION =====
+
+document.body.addEventListener('htmx:afterSettle', function(e) {
+    var titleEl = e.detail.elt.querySelector('[data-page-title]');
+    if (titleEl) {
+        document.title = titleEl.dataset.pageTitle + ' - AgencyCardPro';
+    }
+});
+
 // ===== SIDEBAR FUNCTIONALITY =====
 
 // Sidebar toggle - works on all screen sizes

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Background rounded square -->
+  <rect width="32" height="32" rx="6" fill="#064E3B"/>
+  
+  <!-- Card/document shape -->
+  <rect x="6" y="4" width="20" height="24" rx="2" fill="#ffffff" opacity="0.95"/>
+  
+  <!-- Stylized "A" letterform -->
+  <path d="M16 8 L22 22 L19.5 22 L18.2 19 L13.8 19 L12.5 22 L10 22 L16 8 Z M16 12 L14.5 17 L17.5 17 L16 12 Z" fill="#10B981"/>
+  
+  <!-- Small accent lines (like rate card lines) -->
+  <rect x="10" y="23" width="12" height="1.5" rx="0.75" fill="#10B981" opacity="0.5"/>
+</svg>

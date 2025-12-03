@@ -1,0 +1,38 @@
+@model EmailStatsDto
+
+<div class="dashboard-section dashboard-section-compact">
+    <div class="section-header">
+        <h2 class="section-title">📧 Emails</h2>
+    </div>
+    <div class="mini-stats-row">
+        <div class="mini-stat">
+            <div class="mini-stat-value">@Model.EmailsThisMonth</div>
+            <div class="mini-stat-label">This Month</div>
+        </div>
+        <div class="mini-stat @(Model.SuccessRate >= 90 ? "mini-stat-success" : Model.SuccessRate >= 70 ? "mini-stat-warning" : "mini-stat-danger")">
+            <div class="mini-stat-value">@Model.SuccessRate.ToString("0")%</div>
+            <div class="mini-stat-label">Success Rate</div>
+        </div>
+    </div>
+    @if (Model.RecentEmails.Any())
+    {
+        <div class="recent-emails-list">
+            @foreach (var email in Model.RecentEmails.Take(3))
+            {
+                <div class="recent-email-item">
+                    <div class="recent-email-info">
+                        <span class="recent-email-ref">@email.QuoteReference</span>
+                        <span class="recent-email-to">→ @email.ToEmail</span>
+                    </div>
+                    <span class="badge @email.StatusBadgeClass badge-sm">@email.Status</span>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state-mini">
+            <p>No emails sent yet</p>
+        </div>
+    }
+</div>

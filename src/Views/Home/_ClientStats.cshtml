@@ -1,0 +1,33 @@
+@model ClientStatsDto
+
+<div class="dashboard-section dashboard-section-compact">
+    <div class="section-header">
+        <h2 class="section-title">👥 Clients</h2>
+        <a hx-get="@Url.Action("Index", "Client")" 
+           hx-target=".main-content" 
+           hx-push-url="true"
+           class="section-link">View All →</a>
+    </div>
+    <div class="mini-stats-row">
+        <div class="mini-stat">
+            <div class="mini-stat-value">@Model.TotalClients</div>
+            <div class="mini-stat-label">Total</div>
+        </div>
+        <div class="mini-stat mini-stat-highlight">
+            <div class="mini-stat-value">+@Model.NewThisMonth</div>
+            <div class="mini-stat-label">This Month</div>
+        </div>
+    </div>
+    @if (!string.IsNullOrEmpty(Model.TopClientName) && Model.TopClientQuoteCount > 0)
+    {
+        <div class="top-client-card">
+            <div class="top-client-badge">🏆 Top Client</div>
+            <div class="top-client-name">@Model.TopClientName</div>
+            @if (!string.IsNullOrEmpty(Model.TopClientCompany))
+            {
+                <div class="top-client-company">@Model.TopClientCompany</div>
+            }
+            <div class="top-client-quotes">@Model.TopClientQuoteCount quotes</div>
+        </div>
+    }
+</div>

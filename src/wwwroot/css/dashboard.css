@@ -75,6 +75,72 @@
 .stat-card-info { border-left-color: var(--info); }
 .stat-card-warning { border-left-color: var(--warning); }
 
+/* Clickable stat cards */
+a.stat-card-link {
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+a.stat-card-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+a.stat-card-link:hover .stat-arrow {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.stat-arrow {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateX(-8px) translateY(-50%);
+    opacity: 0;
+    color: var(--gray-400);
+    font-size: 1.25rem;
+    transition: all 0.2s ease;
+}
+
+/* Mini badges in stat details */
+.badge-success-sm {
+    display: inline-block;
+    padding: 0.125rem 0.375rem;
+    border-radius: 4px;
+    font-size: 0.625rem;
+    font-weight: 600;
+    background: #D1FAE5;
+    color: #065F46;
+    margin-right: 0.25rem;
+}
+
+.badge-info-sm {
+    display: inline-block;
+    padding: 0.125rem 0.375rem;
+    border-radius: 4px;
+    font-size: 0.625rem;
+    font-weight: 600;
+    background: #DBEAFE;
+    color: #1E40AF;
+}
+
+.stat-link-item {
+    cursor: pointer;
+}
+
+.stat-link-item:hover {
+    text-decoration: underline;
+}
+
+.conversion-rate {
+    color: var(--success);
+    font-weight: 500;
+    margin-left: 0.25rem;
+}
+
 .stat-icon {
     font-size: 2rem;
     line-height: 1;
@@ -224,6 +290,39 @@
 
 @media (max-width: 1024px) {
     .dashboard-columns {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Three column grid for enhanced dashboard */
+.dashboard-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1rem;
+}
+
+@media (max-width: 1200px) {
+    .dashboard-grid-3 {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .dashboard-grid-3 {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Two-item row within a column */
+.dashboard-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+@media (max-width: 480px) {
+    .dashboard-row-2 {
         grid-template-columns: 1fr;
     }
 }
@@ -404,4 +503,338 @@
     50% {
         opacity: 0.5;
     }
+}
+
+/* ===== Activity Feed Styles ===== */
+.activity-feed {
+    display: flex;
+    flex-direction: column;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.activity-feed-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0.5rem;
+    border-radius: 6px;
+    text-decoration: none;
+    color: inherit;
+    transition: background-color 0.15s;
+    border-bottom: 1px solid var(--gray-100);
+}
+
+.activity-feed-item:last-child {
+    border-bottom: none;
+}
+
+.activity-feed-item:hover {
+    background: var(--gray-50);
+}
+
+.activity-feed-icon {
+    font-size: 1.125rem;
+    width: 2rem;
+    height: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gray-100);
+    border-radius: 6px;
+}
+
+.activity-feed-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.activity-feed-title {
+    font-weight: 500;
+    font-size: 0.8125rem;
+    color: var(--gray-900);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.activity-feed-subtitle {
+    font-size: 0.6875rem;
+    color: var(--gray-500);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.activity-feed-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+}
+
+.activity-feed-time {
+    font-size: 0.625rem;
+    color: var(--gray-400);
+    white-space: nowrap;
+}
+
+.section-badge {
+    font-size: 0.625rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    background: #D1FAE5;
+    color: #065F46;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+/* ===== Mini Stats (for compact sections) ===== */
+.dashboard-section-compact {
+    padding: 1rem;
+}
+
+.mini-stats-row {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.mini-stat {
+    flex: 1;
+    text-align: center;
+    padding: 0.5rem;
+    background: var(--gray-50);
+    border-radius: 8px;
+}
+
+.mini-stat-highlight {
+    background: #D1FAE5;
+}
+
+.mini-stat-success {
+    background: #D1FAE5;
+}
+
+.mini-stat-warning {
+    background: #FEF3C7;
+}
+
+.mini-stat-danger {
+    background: #FEE2E2;
+}
+
+.mini-stat-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--gray-900);
+}
+
+.mini-stat-label {
+    font-size: 0.625rem;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    font-weight: 500;
+}
+
+/* Top Client Card */
+.top-client-card {
+    background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+    border-radius: 8px;
+    padding: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+.top-client-badge {
+    font-size: 0.625rem;
+    font-weight: 600;
+    color: #92400E;
+    margin-bottom: 0.25rem;
+}
+
+.top-client-name {
+    font-weight: 600;
+    color: var(--gray-900);
+    font-size: 0.875rem;
+}
+
+.top-client-company {
+    font-size: 0.75rem;
+    color: var(--gray-600);
+}
+
+.top-client-quotes {
+    font-size: 0.6875rem;
+    color: var(--gray-500);
+    margin-top: 0.25rem;
+}
+
+/* Recent Emails List */
+.recent-emails-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.recent-email-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.375rem 0;
+    border-bottom: 1px solid var(--gray-100);
+}
+
+.recent-email-item:last-child {
+    border-bottom: none;
+}
+
+.recent-email-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.recent-email-ref {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--gray-900);
+}
+
+.recent-email-to {
+    font-size: 0.625rem;
+    color: var(--gray-500);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 140px;
+}
+
+.badge-sm {
+    font-size: 0.5625rem;
+    padding: 0.0625rem 0.375rem;
+}
+
+.badge-danger {
+    background: #FEE2E2;
+    color: #991B1B;
+}
+
+.badge-primary {
+    background: #DBEAFE;
+    color: #1E40AF;
+}
+
+.empty-state-mini {
+    text-align: center;
+    padding: 0.75rem;
+    color: var(--gray-400);
+    font-size: 0.75rem;
+}
+
+.empty-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+
+/* ===== System Health Panel (Admin) ===== */
+.dashboard-section-admin {
+    background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);
+    border: 1px solid #BAE6FD;
+    margin-top: 1rem;
+}
+
+.admin-badge {
+    font-size: 0.625rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    background: #0EA5E9;
+    color: white;
+}
+
+.system-health-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+@media (max-width: 640px) {
+    .system-health-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.health-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+.health-icon {
+    font-size: 1.25rem;
+}
+
+.health-content {
+    flex: 1;
+}
+
+.health-value {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    line-height: 1;
+}
+
+.health-label {
+    font-size: 0.625rem;
+    color: var(--gray-500);
+    text-transform: uppercase;
+}
+
+.health-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgba(0,0,0,0.05);
+}
+
+.health-status {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--gray-700);
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+.status-dot-success {
+    background: #10B981;
+}
+
+.status-dot-warning {
+    background: #F59E0B;
+}
+
+.status-dot-danger {
+    background: #EF4444;
+}
+
+.health-timestamp {
+    font-size: 0.625rem;
+    color: var(--gray-400);
 }

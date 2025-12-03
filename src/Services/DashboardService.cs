@@ -1,4 +1,6 @@
 using AgencyCardPro.Data;
+using AgencyCardPro.Modules.Clients.Entities;
+using AgencyCardPro.Modules.Email.Entities;
 using AgencyCardPro.Modules.Inventory.Entities;
 using AgencyCardPro.Modules.Quotes.Entities;
 using AgencyCardPro.Modules.RateCards.Entities;
@@ -227,6 +229,211 @@ public class DashboardService
             TotalVisas = counts.FirstOrDefault(x => x.Type == InventoryType.Visa)?.Count ?? 0
         };
     }
+
+    /// <summary>
+    /// Get unified activity feed from multiple sources
+    /// </summary>
+    public async Task<List<ActivityFeedItemDto>> GetActivityFeedAsync(int count = 10)
+    {
+        var activities = new List<ActivityFeedItemDto>();
+        var cutoff = DateTime.UtcNow.AddDays(-7); // Last 7 days
+
+        // Recent quotes
+        var recentQuotes = await _db.Quotes
+            .Where(q => q.UpdatedAt >= cutoff)
+            .OrderByDescending(q => q.UpdatedAt)
+            .Take(count)
+            .Select(q => new ActivityFeedItemDto
+            {
+                Type = ActivityType.Quote,
+                Title = q.ReferenceNumber,
+                Subtitle = q.ClientName ?? "No client",
+                Timestamp = q.UpdatedAt,
+                Icon = "📄",
+                Status = q.Status.ToString(),
+                LinkUrl = $"/Quote/Builder/{q.Id}",
+                EntityId = q.Id
+            })
+            .ToListAsync();
+        activities.AddRange(recentQuotes);
+
+        // Recent rate cards
+        var recentRateCards = await _db.RateCards
+            .Include(r => r.InventoryItem)
+            .Where(r => r.UpdatedAt >= cutoff)
+            .OrderByDescending(r => r.UpdatedAt)
+            .Take(count)
+            .Select(r => new ActivityFeedItemDto
+            {
+                Type = ActivityType.RateCard,
+                Title = r.Name,
+                Subtitle = r.InventoryItem!.Name,
+                Timestamp = r.UpdatedAt,
+                Icon = r.InventoryItem.Type == InventoryType.Hotel ? "🏨" : 
+                       r.InventoryItem.Type == InventoryType.Flight ? "✈️" :
+                       r.InventoryItem.Type == InventoryType.Excursion ? "🎯" :
+                       r.InventoryItem.Type == InventoryType.Transfer ? "🚐" : "📄",
+                Status = r.Status.ToString(),
+                LinkUrl = $"/RateCard/Edit/{r.Id}",
+                EntityId = r.Id
+            })
+            .ToListAsync();
+        activities.AddRange(recentRateCards);
+
+        // Recent emails
+        var recentEmails = await _db.QuoteEmailLogs
+            .Include(e => e.Quote)
+            .Where(e => e.SentAt >= cutoff)
+            .OrderByDescending(e => e.SentAt)
+            .Take(count)
+            .Select(e => new ActivityFeedItemDto
+            {
+                Type = ActivityType.Email,
+                Title = $"Email: {e.Quote!.ReferenceNumber}",
+                Subtitle = e.ToEmail,
+                Timestamp = e.SentAt,
+                Icon = "📧",
+                Status = e.Status.ToString(),
+                LinkUrl = $"/Quote/Builder/{e.QuoteId}",
+                EntityId = e.Id
+            })
+            .ToListAsync();
+        activities.AddRange(recentEmails);
+
+        // Recent clients
+        var recentClients = await _db.Clients
+            .Where(c => c.CreatedAt >= cutoff)
+            .OrderByDescending(c => c.CreatedAt)
+            .Take(count)
+            .Select(c => new ActivityFeedItemDto
+            {
+                Type = ActivityType.Client,
+                Title = c.Name,
+                Subtitle = c.Company ?? c.Email ?? "New client",
+                Timestamp = c.CreatedAt,
+                Icon = "👤",
+                Status = "Created",
+                LinkUrl = $"/Client",
+                EntityId = c.Id
+            })
+            .ToListAsync();
+        activities.AddRange(recentClients);
+
+        // Sort all by timestamp and take top N
+        return activities
+            .OrderByDescending(a => a.Timestamp)
+            .Take(count)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Get client statistics for dashboard
+    /// </summary>
+    public async Task<ClientStatsDto> GetClientStatsAsync()
+    {
+        var now = DateTime.UtcNow;
+        var startOfMonth = new DateTime(now.Year, now.Month, 1);
+
+        var totalClients = await _db.Clients.CountAsync();
+        var newThisMonth = await _db.Clients.CountAsync(c => c.CreatedAt >= startOfMonth);
+
+        // Top client by quotes
+        var topClient = await _db.Clients
+            .Select(c => new
+            {
+                c.Id,
+                c.Name,
+                c.Company,
+                QuoteCount = c.Quotes.Count
+            })
+            .OrderByDescending(c => c.QuoteCount)
+            .FirstOrDefaultAsync();
+
+        return new ClientStatsDto
+        {
+            TotalClients = totalClients,
+            NewThisMonth = newThisMonth,
+            TopClientName = topClient?.Name,
+            TopClientCompany = topClient?.Company,
+            TopClientQuoteCount = topClient?.QuoteCount ?? 0
+        };
+    }
+
+    /// <summary>
+    /// Get email statistics for dashboard
+    /// </summary>
+    public async Task<EmailStatsDto> GetEmailStatsAsync()
+    {
+        var now = DateTime.UtcNow;
+        var startOfMonth = new DateTime(now.Year, now.Month, 1);
+
+        var emailsThisMonth = await _db.QuoteEmailLogs
+            .Where(e => e.SentAt >= startOfMonth)
+            .GroupBy(e => e.Status)
+            .Select(g => new { Status = g.Key, Count = g.Count() })
+            .ToListAsync();
+
+        var totalSent = emailsThisMonth.Sum(e => e.Count);
+        var successful = emailsThisMonth.FirstOrDefault(e => e.Status == EmailStatus.Sent)?.Count ?? 0;
+        var failed = emailsThisMonth.FirstOrDefault(e => e.Status == EmailStatus.Failed)?.Count ?? 0;
+
+        // Recent emails
+        var recentEmails = await _db.QuoteEmailLogs
+            .Include(e => e.Quote)
+            .OrderByDescending(e => e.SentAt)
+            .Take(5)
+            .Select(e => new RecentEmailDto
+            {
+                QuoteReference = e.Quote!.ReferenceNumber,
+                ToEmail = e.ToEmail,
+                Status = e.Status,
+                SentAt = e.SentAt
+            })
+            .ToListAsync();
+
+        return new EmailStatsDto
+        {
+            EmailsThisMonth = totalSent,
+            SuccessfulEmails = successful,
+            FailedEmails = failed,
+            SuccessRate = totalSent > 0 ? (successful / (decimal)totalSent) * 100 : 0,
+            RecentEmails = recentEmails
+        };
+    }
+
+    /// <summary>
+    /// Get system health stats for admins
+    /// </summary>
+    public async Task<SystemHealthDto> GetSystemHealthAsync()
+    {
+        var now = DateTime.UtcNow;
+        var today = now.Date;
+
+        // Get recent user activity (users with quotes/rate cards updated today)
+        var activeUsersToday = await _db.Quotes
+            .Where(q => q.UpdatedAt >= today)
+            .Select(q => q.ModifiedByUserId ?? q.CreatedByUserId)
+            .Union(_db.RateCards
+                .Where(r => r.UpdatedAt >= today)
+                .Select(r => r.ModifiedByUserId ?? r.CreatedByUserId))
+            .Where(u => u != null)
+            .Distinct()
+            .CountAsync();
+
+        // Database stats
+        var totalQuotes = await _db.Quotes.CountAsync();
+        var totalRateCards = await _db.RateCards.CountAsync();
+        var totalClients = await _db.Clients.CountAsync();
+
+        return new SystemHealthDto
+        {
+            ActiveUsersToday = activeUsersToday,
+            TotalQuotes = totalQuotes,
+            TotalRateCards = totalRateCards,
+            TotalClients = totalClients,
+            LastChecked = now
+        };
+    }
 }
 
 #region DTOs
@@ -257,6 +464,11 @@ public class DashboardStatsDto
     public int QuotesLastMonth { get; set; }
     public decimal QuoteTrendPercentage { get; set; }
     public string QuoteTrendDirection => QuoteTrendPercentage >= 0 ? "up" : "down";
+    
+    // Conversion metrics
+    public decimal ConversionRate => SentQuotes + AcceptedQuotes > 0 
+        ? (AcceptedQuotes / (decimal)(SentQuotes + AcceptedQuotes)) * 100 
+        : 0;
 }
 
 public class DashboardInventoryDto
@@ -337,6 +549,94 @@ public class TopInventoryDto
     public int TotalRateCards { get; set; }
     
     public string StarsDisplay => Rating.HasValue ? new string('★', Rating.Value) : "";
+}
+
+public enum ActivityType
+{
+    Quote,
+    RateCard,
+    Email,
+    Client,
+    Login
+}
+
+public class ActivityFeedItemDto
+{
+    public ActivityType Type { get; set; }
+    public string Title { get; set; } = "";
+    public string Subtitle { get; set; } = "";
+    public DateTime Timestamp { get; set; }
+    public string Icon { get; set; } = "";
+    public string Status { get; set; } = "";
+    public string LinkUrl { get; set; } = "";
+    public int EntityId { get; set; }
+    
+    public string TimeAgo
+    {
+        get
+        {
+            var span = DateTime.UtcNow - Timestamp;
+            if (span.TotalMinutes < 1) return "just now";
+            if (span.TotalMinutes < 60) return $"{(int)span.TotalMinutes}m ago";
+            if (span.TotalHours < 24) return $"{(int)span.TotalHours}h ago";
+            if (span.TotalDays < 7) return $"{(int)span.TotalDays}d ago";
+            return Timestamp.ToString("MMM d");
+        }
+    }
+    
+    public string StatusBadgeClass => Status switch
+    {
+        "Draft" => "badge-warning",
+        "Active" => "badge-success",
+        "Sent" => "badge-info",
+        "Accepted" => "badge-success",
+        "Failed" => "badge-danger",
+        "Created" => "badge-primary",
+        _ => "badge-secondary"
+    };
+}
+
+public class ClientStatsDto
+{
+    public int TotalClients { get; set; }
+    public int NewThisMonth { get; set; }
+    public string? TopClientName { get; set; }
+    public string? TopClientCompany { get; set; }
+    public int TopClientQuoteCount { get; set; }
+}
+
+public class EmailStatsDto
+{
+    public int EmailsThisMonth { get; set; }
+    public int SuccessfulEmails { get; set; }
+    public int FailedEmails { get; set; }
+    public decimal SuccessRate { get; set; }
+    public List<RecentEmailDto> RecentEmails { get; set; } = new();
+}
+
+public class RecentEmailDto
+{
+    public string QuoteReference { get; set; } = "";
+    public string ToEmail { get; set; } = "";
+    public EmailStatus Status { get; set; }
+    public DateTime SentAt { get; set; }
+    
+    public string StatusBadgeClass => Status switch
+    {
+        EmailStatus.Sent => "badge-success",
+        EmailStatus.Failed => "badge-danger",
+        EmailStatus.Pending => "badge-warning",
+        _ => "badge-secondary"
+    };
+}
+
+public class SystemHealthDto
+{
+    public int ActiveUsersToday { get; set; }
+    public int TotalQuotes { get; set; }
+    public int TotalRateCards { get; set; }
+    public int TotalClients { get; set; }
+    public DateTime LastChecked { get; set; }
 }
 
 #endregion

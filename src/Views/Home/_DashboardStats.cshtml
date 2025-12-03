@@ -1,24 +1,48 @@
 @model DashboardStatsDto
 
 <div class="stats-grid">
-    <div class="stat-card stat-card-primary">
+    <!-- Rate Cards - Click to view filtered list -->
+    <a hx-get="@Url.Action("Index", "RateCard", new { status = "Active" })" 
+       hx-target=".main-content" 
+       hx-push-url="true"
+       class="stat-card stat-card-primary stat-card-link">
         <div class="stat-icon">📋</div>
         <div class="stat-content">
             <div class="stat-value">@Model.ActiveRateCards</div>
             <div class="stat-label">Active Rate Cards</div>
-            <div class="stat-detail">@Model.DraftRateCards draft, @Model.ArchivedRateCards archived</div>
+            <div class="stat-detail">
+                <span class="stat-link-item" title="View drafts">@Model.DraftRateCards draft</span>, 
+                <span class="stat-link-item" title="View archived">@Model.ArchivedRateCards archived</span>
+            </div>
         </div>
-    </div>
+        <div class="stat-arrow">→</div>
+    </a>
     
-    <div class="stat-card stat-card-success">
+    <!-- Quotes - Click to view all quotes -->
+    <a hx-get="@Url.Action("Index", "Quote")" 
+       hx-target=".main-content" 
+       hx-push-url="true"
+       class="stat-card stat-card-success stat-card-link">
         <div class="stat-icon">📄</div>
         <div class="stat-content">
             <div class="stat-value">@Model.TotalQuotes</div>
             <div class="stat-label">Total Quotes</div>
-            <div class="stat-detail">@Model.AcceptedQuotes accepted, @Model.SentQuotes sent</div>
+            <div class="stat-detail">
+                @if (Model.AcceptedQuotes > 0 || Model.SentQuotes > 0)
+                {
+                    <span class="badge badge-success-sm">@Model.AcceptedQuotes accepted</span>
+                    <span class="badge badge-info-sm">@Model.SentQuotes sent</span>
+                }
+                else
+                {
+                    <text>No quotes sent yet</text>
+                }
+            </div>
         </div>
-    </div>
+        <div class="stat-arrow">→</div>
+    </a>
     
+    <!-- Quotes This Month with Conversion Rate -->
     <div class="stat-card stat-card-info">
         <div class="stat-icon">📈</div>
         <div class="stat-content">
@@ -36,16 +60,25 @@
                 {
                     <text>Same as last month</text>
                 }
+                @if (Model.ConversionRate > 0)
+                {
+                    <span class="conversion-rate" title="Sent to Accepted conversion">• @Model.ConversionRate.ToString("0")% converted</span>
+                }
             </div>
         </div>
     </div>
     
-    <div class="stat-card stat-card-warning">
+    <!-- Inventory - Click to view inventory -->
+    <a hx-get="@Url.Action("Index", "Inventory")" 
+       hx-target=".main-content" 
+       hx-push-url="true"
+       class="stat-card stat-card-warning stat-card-link">
         <div class="stat-icon">🏨</div>
         <div class="stat-content">
             <div class="stat-value">@Model.TotalInventory</div>
             <div class="stat-label">Inventory Items</div>
             <div class="stat-detail">@Model.TotalHotels hotels, @Model.TotalFlights flights, @(Model.TotalExcursions + Model.TotalTransfers + Model.TotalVisas) other</div>
         </div>
-    </div>
+        <div class="stat-arrow">→</div>
+    </a>
 </div>

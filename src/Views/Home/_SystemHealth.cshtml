@@ -1,0 +1,45 @@
+@model SystemHealthDto
+
+<div class="dashboard-section dashboard-section-admin">
+    <div class="section-header">
+        <h2 class="section-title">🛡️ System Status</h2>
+        <span class="admin-badge">Admin</span>
+    </div>
+    <div class="system-health-grid">
+        <div class="health-item">
+            <div class="health-icon">👥</div>
+            <div class="health-content">
+                <div class="health-value">@Model.ActiveUsersToday</div>
+                <div class="health-label">Active Today</div>
+            </div>
+        </div>
+        <div class="health-item">
+            <div class="health-icon">📄</div>
+            <div class="health-content">
+                <div class="health-value">@Model.TotalQuotes</div>
+                <div class="health-label">Total Quotes</div>
+            </div>
+        </div>
+        <div class="health-item">
+            <div class="health-icon">📋</div>
+            <div class="health-content">
+                <div class="health-value">@Model.TotalRateCards</div>
+                <div class="health-label">Rate Cards</div>
+            </div>
+        </div>
+        <div class="health-item">
+            <div class="health-icon">👤</div>
+            <div class="health-content">
+                <div class="health-value">@Model.TotalClients</div>
+                <div class="health-label">Clients</div>
+            </div>
+        </div>
+    </div>
+    <div class="health-footer">
+        <span class="health-status">
+            <span class="status-dot status-dot-success"></span>
+            System Healthy
+        </span>
+        <span class="health-timestamp">Updated @Model.LastChecked.ToString("HH:mm")</span>
+    </div>
+</div>

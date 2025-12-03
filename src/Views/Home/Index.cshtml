@@ -1,5 +1,8 @@
+@using AgencyCardPro.Modules.Auth.Services
+@inject IPermissionService Permissions
 @{
     ViewData["Title"] = "Dashboard";
+    var isAdmin = Permissions.IsAdmin;
 }
 
 <div class="content-scroll">
@@ -7,7 +10,7 @@
     <!-- Header -->
     <div class="page-header">
         <div>
-            <h1 class="page-title">Dashboard</h1>
+            <h1 class="page-title">📊 Dashboard</h1>
             <p class="page-subtitle">Welcome back! Here's what's happening with your agency.</p>
         </div>
         <div class="header-actions">
@@ -46,11 +49,22 @@
          hx-swap="innerHTML">
     </div>
 
-    <!-- Two Column Layout -->
-    <div class="dashboard-columns">
-        <!-- Left Column -->
+    <!-- Three Column Layout for main content -->
+    <div class="dashboard-grid-3">
+        <!-- Column 1: Activity Feed -->
         <div class="dashboard-column">
-            <!-- Recent Rate Cards - loads independently -->
+            <!-- Activity Feed - Real-time updates -->
+            <div id="dashboard-activity"
+                 hx-get="@Url.Action("ActivityFeed")"
+                 hx-trigger="load, every 15s"
+                 hx-swap="innerHTML">
+                <div class="dashboard-section skeleton-section" style="min-height: 300px;"></div>
+            </div>
+        </div>
+
+        <!-- Column 2: Recent Items -->
+        <div class="dashboard-column">
+            <!-- Recent Rate Cards -->
             <div id="dashboard-recent-ratecards"
                  hx-get="@Url.Action("RecentRateCards")"
                  hx-trigger="load, every 30s"
@@ -58,29 +72,40 @@
                 <div class="dashboard-section skeleton-section"></div>
             </div>
 
-            <!-- Top Hotels - loads independently -->
-            <div id="dashboard-top-hotels"
-                 hx-get="@Url.Action("TopHotels")"
-                 hx-trigger="load, every 30s"
-                 hx-swap="innerHTML">
-                <div class="dashboard-section skeleton-section"></div>
-            </div>
-        </div>
-
-        <!-- Right Column -->
-        <div class="dashboard-column">
-            <!-- Recent Quotes - loads independently -->
+            <!-- Recent Quotes -->
             <div id="dashboard-recent-quotes"
                  hx-get="@Url.Action("RecentQuotes")"
                  hx-trigger="load, every 30s"
                  hx-swap="innerHTML">
                 <div class="dashboard-section skeleton-section"></div>
             </div>
+        </div>
+
+        <!-- Column 3: Stats & Quick Actions -->
+        <div class="dashboard-column">
+            <!-- Client & Email Stats Row -->
+            <div class="dashboard-row-2">
+                <!-- Client Stats -->
+                <div id="dashboard-client-stats"
+                     hx-get="@Url.Action("ClientStats")"
+                     hx-trigger="load, every 60s"
+                     hx-swap="innerHTML">
+                    <div class="dashboard-section skeleton-section" style="min-height: 120px;"></div>
+                </div>
+
+                <!-- Email Stats -->
+                <div id="dashboard-email-stats"
+                     hx-get="@Url.Action("EmailStats")"
+                     hx-trigger="load, every 60s"
+                     hx-swap="innerHTML">
+                    <div class="dashboard-section skeleton-section" style="min-height: 120px;"></div>
+                </div>
+            </div>
 
             <!-- Quick Actions (static, no loading needed) -->
             <div class="dashboard-section">
                 <div class="section-header">
-                    <h2 class="section-title">Quick Actions</h2>
+                    <h2 class="section-title">⚡ Quick Actions</h2>
                 </div>
                 <div class="quick-actions-grid">
                     <a hx-get="@Url.Action("Index", "RateCard")" 
@@ -88,7 +113,7 @@
                        hx-push-url="true"
                        class="quick-action">
                         <div class="quick-action-icon">📋</div>
-                        <div class="quick-action-label">New Rate Card</div>
+                        <div class="quick-action-label">Rate Cards</div>
                     </a>
                     <a hx-get="@Url.Action("Builder", "Quote")" 
                        hx-target=".main-content" 
@@ -97,6 +122,13 @@
                         <div class="quick-action-icon">📄</div>
                         <div class="quick-action-label">New Quote</div>
                     </a>
+                    <a hx-get="@Url.Action("Index", "Client")" 
+                       hx-target=".main-content" 
+                       hx-push-url="true"
+                       class="quick-action">
+                        <div class="quick-action-icon">👥</div>
+                        <div class="quick-action-label">Clients</div>
+                    </a>
                     <a hx-get="@Url.Action("Index", "Inventory")" 
                        hx-target=".main-content" 
                        hx-push-url="true"
@@ -104,24 +136,35 @@
                         <div class="quick-action-icon">🏨</div>
                         <div class="quick-action-label">Inventory</div>
                     </a>
-                    <a hx-get="@Url.Action("Index", "Settings")" 
-                       hx-target=".main-content" 
-                       hx-push-url="true"
-                       class="quick-action">
-                        <div class="quick-action-icon">⚙️</div>
-                        <div class="quick-action-label">Settings</div>
-                    </a>
                 </div>
             </div>
 
-            <!-- Inventory Breakdown - loads independently -->
+            <!-- Top Hotels -->
+            <div id="dashboard-top-hotels"
+                 hx-get="@Url.Action("TopHotels")"
+                 hx-trigger="load, every 60s"
+                 hx-swap="innerHTML">
+                <div class="dashboard-section skeleton-section"></div>
+            </div>
+
+            <!-- Inventory Breakdown -->
             <div id="dashboard-inventory"
                  hx-get="@Url.Action("InventoryBreakdown")"
-                 hx-trigger="load, every 30s"
+                 hx-trigger="load, every 60s"
                  hx-swap="innerHTML">
                 <div class="dashboard-section skeleton-section"></div>
             </div>
         </div>
     </div>
+
+    <!-- Admin-Only System Health Panel -->
+    @if (isAdmin)
+    {
+        <div id="dashboard-system-health"
+             hx-get="@Url.Action("SystemHealth")"
+             hx-trigger="load, every 60s"
+             hx-swap="innerHTML">
+        </div>
+    }
 </div>
 </div>

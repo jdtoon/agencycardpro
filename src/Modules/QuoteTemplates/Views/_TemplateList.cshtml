@@ -69,49 +69,52 @@ else
                             <span>👤 @template.CreatedByName</span>
                         }
                     </div>
-                    <div style="display: flex; gap: 0.5rem; border-top: 1px solid var(--border); padding-top: 0.75rem; margin-top: 0.5rem;">
+                    <div style="display: flex; gap: 0.25rem; border-top: 1px solid var(--border); padding-top: 0.5rem; margin-top: 0.5rem;">
                         @if (!template.IsSystem)
                         {
                             <a hx-get="/QuoteTemplate/Designer/@template.Id" 
                                hx-target=".main-content" 
                                hx-push-url="true"
-                               class="btn btn-primary" 
-                               style="flex: 1; justify-content: center; cursor: pointer;">
+                               class="btn btn-primary btn-sm" 
+                               style="flex: 1; justify-content: center; cursor: pointer; padding: 0.35rem 0.5rem; font-size: 0.75rem;">
                                 ✏️ Design
                             </a>
-                            <button class="btn btn-outline"
+                            <button class="btn btn-outline btn-sm"
                                     hx-get="/QuoteTemplate/EditModal/@template.Id"
                                     hx-target="#@QuoteTemplateElements.ModalContainer"
                                     hx-swap="innerHTML"
+                                    style="padding: 0.35rem 0.5rem;"
                                     title="Edit Info">
                                 ⚙️
                             </button>
                         }
                         else
                         {
-                            <button class="btn btn-outline" style="flex: 1; justify-content: center;" disabled title="System templates cannot be edited">
-                                🔒 System Template
-                            </button>
+                            <span class="btn btn-outline btn-sm" style="flex: 1; justify-content: center; padding: 0.35rem 0.5rem; font-size: 0.7rem; opacity: 0.6;">
+                                🔒 System
+                            </span>
                         }
-                        <button class="btn btn-outline"
+                        <button class="btn btn-outline btn-sm"
                                 hx-post="/QuoteTemplate/Duplicate/@template.Id"
                                 hx-swap="none"
+                                style="padding: 0.35rem 0.5rem;"
                                 title="Duplicate">
                             📋
                         </button>
-                        <button class="btn btn-outline"
+                        <button class="btn btn-outline btn-sm"
                                 hx-post="/QuoteTemplate/ToggleActive/@template.Id"
                                 hx-swap="none"
+                                style="padding: 0.35rem 0.5rem;"
                                 title="@(template.IsActive ? "Deactivate" : "Activate")">
                             @(template.IsActive ? "🚫" : "✅")
                         </button>
                         @if (!template.IsSystem)
                         {
-                            <button class="btn btn-outline"
+                            <button class="btn btn-outline btn-sm"
                                     hx-delete="/QuoteTemplate/Delete/@template.Id"
                                     hx-swap="none"
                                     hx-confirm="Delete '@template.Name'? This cannot be undone."
-                                    style="color: #EF4444;"
+                                    style="color: #EF4444; padding: 0.35rem 0.5rem;"
                                     title="Delete">
                                 🗑️
                             </button>

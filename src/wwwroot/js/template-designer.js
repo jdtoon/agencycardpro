@@ -9,9 +9,6 @@
     // Template state
     let templateDefinition = {};
     let selectedBlock = null;
-    let draggedBlock = null;
-    let dragSourceSection = null;
-    let dragSourceIndex = null;
     
     // Initialize when DOM is ready
     document.addEventListener('DOMContentLoaded', function() {
@@ -70,9 +67,9 @@
     
     // Initialize drag and drop
     function initDragAndDrop() {
-        // Block palette items - drag to create new
+        // Block palette items - drag to add new blocks
         document.querySelectorAll('.block-item[draggable="true"]').forEach(item => {
-            item.addEventListener('dragstart', handlePaletteDragStart);
+            item.addEventListener('dragstart', handleDragStart);
             item.addEventListener('dragend', handleDragEnd);
         });
         
@@ -82,196 +79,83 @@
             zone.addEventListener('dragleave', handleDragLeave);
             zone.addEventListener('drop', handleDrop);
         });
-    }
-    
-    function initCanvasBlocksDrag() {
-        // Canvas blocks - drag to reorder
+        
+        // Canvas blocks - for reordering
         document.querySelectorAll('.canvas-block').forEach(block => {
             block.setAttribute('draggable', 'true');
             block.addEventListener('dragstart', handleBlockDragStart);
             block.addEventListener('dragend', handleDragEnd);
-            block.addEventListener('dragover', handleBlockDragOver);
-            block.addEventListener('drop', handleBlockDrop);
         });
     }
     
-    function handlePaletteDragStart(e) {
-        draggedBlock = null;
-        dragSourceSection = null;
-        dragSourceIndex = null;
-        
+    function handleDragStart(e) {
         e.dataTransfer.setData('text/plain', e.target.dataset.blockType);
-        e.dataTransfer.setData('source', 'palette');
         e.dataTransfer.effectAllowed = 'copy';
         e.target.classList.add('dragging');
     }
     
     function handleBlockDragStart(e) {
-        e.stopPropagation();
-        
-        const blockElement = e.target.closest('.canvas-block');
-        dragSourceSection = blockElement.closest('.drop-zone').dataset.section;
-        dragSourceIndex = parseInt(blockElement.dataset.index);
-        draggedBlock = blockElement;
-        
-        e.dataTransfer.setData('text/plain', blockElement.dataset.blockType);
-        e.dataTransfer.setData('source', 'canvas');
+        e.dataTransfer.setData('text/plain', e.target.dataset.blockType);
+        e.dataTransfer.setData('application/json', JSON.stringify({
+            isExisting: true,
+            section: e.target.closest('.drop-zone').dataset.section,
+            index: Array.from(e.target.parentNode.children).indexOf(e.target)
+        }));
         e.dataTransfer.effectAllowed = 'move';
-        blockElement.classList.add('dragging');
-        
-        // Hide the original while dragging
-        setTimeout(() => blockElement.style.opacity = '0.4', 0);
+        e.target.classList.add('dragging');
     }
     
     function handleDragEnd(e) {
         e.target.classList.remove('dragging');
-        e.target.style.opacity = '';
-        
         document.querySelectorAll('.drop-zone').forEach(zone => {
             zone.classList.remove('drag-over');
         });
-        document.querySelectorAll('.canvas-block').forEach(block => {
-            block.classList.remove('drag-over-before', 'drag-over-after');
-        });
-        
-        draggedBlock = null;
-        dragSourceSection = null;
-        dragSourceIndex = null;
     }
     
     function handleDragOver(e) {
         e.preventDefault();
-        const source = e.dataTransfer.types.includes('source') ? 'canvas' : 'palette';
-        e.dataTransfer.dropEffect = source === 'canvas' ? 'move' : 'copy';
+        e.dataTransfer.dropEffect = 'copy';
         e.currentTarget.classList.add('drag-over');
     }
     
     function handleDragLeave(e) {
-        // Only remove if leaving the zone, not entering a child
         if (!e.currentTarget.contains(e.relatedTarget)) {
             e.currentTarget.classList.remove('drag-over');
         }
-    }
-    
-    function handleBlockDragOver(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        
-        const blockElement = e.target.closest('.canvas-block');
-        if (!blockElement || blockElement === draggedBlock) return;
-        
-        const rect = blockElement.getBoundingClientRect();
-        const midpoint = rect.top + rect.height / 2;
-        
-        // Remove existing indicators
-        document.querySelectorAll('.canvas-block').forEach(b => {
-            b.classList.remove('drag-over-before', 'drag-over-after');
-        });
-        
-        // Show drop indicator
-        if (e.clientY < midpoint) {
-            blockElement.classList.add('drag-over-before');
-        } else {
-            blockElement.classList.add('drag-over-after');
-        }
-    }
-    
-    function handleBlockDrop(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        
-        const blockElement = e.target.closest('.canvas-block');
-        if (!blockElement) return;
-        
-        const targetSection = blockElement.closest('.drop-zone').dataset.section;
-        const targetIndex = parseInt(blockElement.dataset.index);
-        
-        const rect = blockElement.getBoundingClientRect();
-        const midpoint = rect.top + rect.height / 2;
-        const insertAfter = e.clientY >= midpoint;
-        
-        const source = e.dataTransfer.getData('source');
-        const blockType = e.dataTransfer.getData('text/plain');
-        
-        if (source === 'canvas' && dragSourceSection && dragSourceIndex !== null) {
-            // Moving existing block
-            moveBlock(dragSourceSection, dragSourceIndex, targetSection, insertAfter ? targetIndex + 1 : targetIndex);
-        } else {
-            // New block from palette
-            const newBlock = createBlockDefinition(blockType);
-            insertBlockAt(targetSection, insertAfter ? targetIndex + 1 : targetIndex, newBlock);
-        }
-        
-        // Re-render affected sections
-        if (dragSourceSection && dragSourceSection !== targetSection) {
-            renderSection(dragSourceSection);
-        }
-        renderSection(targetSection);
-        initCanvasBlocksDrag();
-        initBlockSelection();
     }
     
     function handleDrop(e) {
         e.preventDefault();
         e.currentTarget.classList.remove('drag-over');
         
-        // If dropped on a block, handleBlockDrop handles it
-        if (e.target.closest('.canvas-block')) return;
-        
         const blockType = e.dataTransfer.getData('text/plain');
-        const source = e.dataTransfer.getData('source');
         const section = e.currentTarget.dataset.section;
         
-        if (source === 'canvas' && dragSourceSection && dragSourceIndex !== null) {
-            // Moving to end of section
-            moveBlock(dragSourceSection, dragSourceIndex, section, -1);
-            if (dragSourceSection !== section) {
-                renderSection(dragSourceSection);
+        // Check if this is moving an existing block
+        let existingData = null;
+        try {
+            existingData = JSON.parse(e.dataTransfer.getData('application/json'));
+        } catch (ex) { /* New block from palette */ }
+        
+        if (existingData && existingData.isExisting) {
+            // Moving existing block - remove from old position
+            removeBlockFromDefinition(existingData.section, existingData.index);
+            
+            // If moving within same section and removed before target, adjust
+            if (existingData.section !== section) {
+                renderSection(existingData.section);
             }
-        } else {
-            // Add new block from palette to end of section
-            addBlockToSection(section, blockType);
         }
         
+        // Add new block to section
+        addBlockToSection(section, blockType);
+        
+        // Update the canvas
         renderSection(section);
-        initCanvasBlocksDrag();
+        
+        // Reinitialize drag and drop and selection for new elements
+        initDragAndDrop();
         initBlockSelection();
-    }
-    
-    function moveBlock(fromSection, fromIndex, toSection, toIndex) {
-        // Get the block
-        const blocks = templateDefinition[fromSection]?.blocks || [];
-        if (fromIndex >= blocks.length) return;
-        
-        const [block] = blocks.splice(fromIndex, 1);
-        
-        // Handle same section moves
-        if (fromSection === toSection && toIndex > fromIndex) {
-            toIndex--; // Adjust for removed item
-        }
-        
-        // Insert at new position
-        if (!templateDefinition[toSection]) {
-            templateDefinition[toSection] = { blocks: [] };
-        }
-        
-        if (toIndex < 0 || toIndex >= templateDefinition[toSection].blocks.length) {
-            templateDefinition[toSection].blocks.push(block);
-        } else {
-            templateDefinition[toSection].blocks.splice(toIndex, 0, block);
-        }
-    }
-    
-    function insertBlockAt(section, index, block) {
-        if (!templateDefinition[section]) {
-            templateDefinition[section] = { blocks: [] };
-        }
-        
-        if (index < 0 || index >= templateDefinition[section].blocks.length) {
-            templateDefinition[section].blocks.push(block);
-        } else {
-            templateDefinition[section].blocks.splice(index, 0, block);
-        }
     }
     
     function addBlockToSection(section, blockType) {
@@ -329,8 +213,6 @@
                 <button type="button" class="block-remove" onclick="window.removeBlock(this, event)">✕</button>
             </div>
         `).join('');
-        
-        initCanvasBlocksDrag();
     }
     
     function escapeHtml(text) {
@@ -488,6 +370,7 @@
         
         removeBlockFromDefinition(section, index);
         renderSection(section);
+        initDragAndDrop();
         initBlockSelection();
         
         // Clear properties panel
@@ -500,6 +383,7 @@
     window.removeBlockByIndex = function(section, index) {
         removeBlockFromDefinition(section, index);
         renderSection(section);
+        initDragAndDrop();
         initBlockSelection();
         
         // Clear properties panel
@@ -513,6 +397,7 @@
         if (templateDefinition[section]?.blocks?.[index]) {
             templateDefinition[section].blocks[index][property] = value;
             renderSection(section);
+            initDragAndDrop();
             initBlockSelection();
             
             // Re-select the block to refresh properties
@@ -559,11 +444,22 @@
             body: JSON.stringify(templateDefinition)
         })
         .then(response => {
-            if (response.ok) {
-                // Show success toast
-                showToast('Template saved successfully', 'success');
-            } else {
+            if (!response.ok) {
                 showToast('Failed to save template', 'error');
+                return;
+            }
+            // Server returns HX-Trigger with toast, process it
+            const trigger = response.headers.get('HX-Trigger');
+            if (trigger && typeof htmx !== 'undefined') {
+                try {
+                    const events = JSON.parse(trigger);
+                    Object.keys(events).forEach(eventName => {
+                        htmx.trigger(document.body, eventName, events[eventName]);
+                    });
+                } catch (e) {
+                    // If not JSON, just trigger it as a simple event
+                    htmx.trigger(document.body, trigger);
+                }
             }
         })
         .catch(err => {

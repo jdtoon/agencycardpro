@@ -68,6 +68,7 @@ public static class ApplicationBuilderExtensions
         app.UseAuthentication();
         app.UseAuthorization();
 
+        app.UseSession(); // Session for TempData (import files)
         app.UseSwapHtmx();
 
         return app;

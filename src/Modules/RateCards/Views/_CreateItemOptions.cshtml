@@ -1,0 +1,42 @@
+@model (string Type, List<AgencyCardPro.Modules.Inventory.Entities.InventoryItem> Items, bool IsHotel)
+@{
+    var typeLabels = new Dictionary<string, string>
+    {
+        { "Hotel", "🏨 Hotel" },
+        { "Flight", "✈️ Flight" },
+        { "Excursion", "🎯 Excursion" },
+        { "Transfer", "🚐 Transfer" },
+        { "Visa", "📄 Visa" },
+        { "Other", "📦 Other" }
+    };
+    var label = typeLabels.GetValueOrDefault(Model.Type, Model.Type);
+    var typeLower = Model.Type.ToLower();
+    var placeholder = Model.Type == "Other" ? "an item" : $"a {typeLower}";
+}
+
+<!-- Item Select - label and options updated together -->
+<div class="form-group">
+    <label class="form-label">@label *</label>
+    <select name="InventoryItemId" class="form-input" required id="create-item-select">
+        <option value="">Select @placeholder...</option>
+        @foreach (var item in Model.Items)
+        {
+            <option value="@item.Id">@item.Name</option>
+        }
+    </select>
+</div>
+
+<!-- Meal Plan Select - shown/hidden based on type -->
+<div class="form-group" style="@(Model.IsHotel ? "" : "display: none;")">
+    <label class="form-label">Default Meal Plan</label>
+    <select name="DefaultMealPlanId" class="form-input" id="create-mealplan-select" @(Model.IsHotel ? "" : "disabled")>
+        <option value="">None</option>
+        @if (Model.IsHotel && ViewData["MealPlans"] is List<AgencyCardPro.Modules.Settings.Entities.MealPlan> mealPlans)
+        {
+            @foreach (var mp in mealPlans)
+            {
+                <option value="@mp.Id">@mp.Code - @mp.Name</option>
+            }
+        }
+    </select>
+</div>

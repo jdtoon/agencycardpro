@@ -172,6 +172,16 @@ public static class ServiceCollectionExtensions
         services.AddHttpClient<ICountryService, CountryService>();
         services.AddScoped<IPricingService, PricingService>();
 
+        // Session for TempData (avoids cookie size issues with large imports)
+        services.AddDistributedMemoryCache();
+        services.AddSession(options =>
+        {
+            options.IdleTimeout = TimeSpan.FromMinutes(30);
+            options.Cookie.HttpOnly = true;
+            options.Cookie.IsEssential = true;
+            options.Cookie.Name = ".AgencyCardPro.Session";
+        });
+
         return services;
     }
 }

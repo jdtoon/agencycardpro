@@ -77,6 +77,28 @@ public class RateCardController : SwapController
         return PartialView(RateCardViews.Partials.ItemOptions, (Type: type, Items: items));
     }
 
+    /// <summary>
+    /// Get inventory items for the Create modal's cascading dropdown (server-driven).
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> CreateItemOptions(string type)
+    {
+        if (string.IsNullOrEmpty(type) || !Enum.TryParse<InventoryType>(type, out var inventoryType))
+        {
+            return PartialView(RateCardViews.Partials.CreateItemOptions, (Type: "Hotel", Items: new List<InventoryItem>(), IsHotel: true));
+        }
+
+        var items = await _rateCardService.GetInventoryItemsByTypeAsync(inventoryType);
+        
+        // Include meal plans for hotel type
+        if (inventoryType == InventoryType.Hotel)
+        {
+            ViewData["MealPlans"] = await _rateCardService.GetActiveMealPlansAsync();
+        }
+        
+        return PartialView(RateCardViews.Partials.CreateItemOptions, (Type: type, Items: items, IsHotel: inventoryType == InventoryType.Hotel));
+    }
+
     // ===== CREATE =====
     
     [HttpGet]

@@ -1,0 +1,21 @@
+@model List<AgencyCardPro.Services.CountryInfo>
+
+@if (Model.Count == 0)
+{
+    <div class="country-item" style="color: #6b7280;">No countries found</div>
+}
+else
+{
+    @foreach (var c in Model)
+    {
+        <div class="country-item" 
+             onclick="selectCountry('@c.Code', '@c.Name.Replace("'", "\\'")', '@c.Region.Replace("'", "\\'")', '@c.FlagEmoji')">
+            <span class="country-flag">@c.FlagEmoji</span>
+            <div class="country-details">
+                <div class="country-name">@c.Name</div>
+                <div class="country-region">@c.Region @(c.Subregion != null ? $"• {c.Subregion}" : "")</div>
+            </div>
+            <span class="country-code">@c.Code</span>
+        </div>
+    }
+}

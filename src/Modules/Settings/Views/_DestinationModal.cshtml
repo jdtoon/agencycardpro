@@ -30,13 +30,18 @@
                         <input type="text" 
                                id="country-search" 
                                class="form-input" 
+                               name="_countrySearch"
                                value="@Model.CountryName"
                                placeholder="Search for a country..."
-                               autocomplete="off">
+                               autocomplete="off"
+                               hx-get="@Url.Action("SearchCountries")"
+                               hx-trigger="input changed delay:200ms, focus[target.value.length==0]"
+                               hx-target="#country-results"
+                               hx-vals='js:{q: document.getElementById("country-search").value}'>
                         <input type="hidden" name="CountryCode" id="country-code" value="@Model.CountryCode">
                         <input type="hidden" name="CountryName" id="country-name" value="@Model.CountryName">
                         <input type="hidden" name="Region" id="country-region" value="@Model.Region">
-                        <div id="country-results" class="country-dropdown" style="display: none;"></div>
+                        <div id="country-results" class="country-dropdown"></div>
                     </div>
                     @if (!string.IsNullOrEmpty(Model.CountryCode))
                     {
@@ -61,10 +66,3 @@
         </div>
     </div>
 </div>
-
-<script>
-// Initialize country search for this modal instance
-(function() {
-    initCountrySearch();
-})();
-</script>

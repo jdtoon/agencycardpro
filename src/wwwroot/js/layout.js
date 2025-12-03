@@ -161,10 +161,16 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Close modal on Escape - prioritize modals over sidebar
         if (e.key === 'Escape') {
-            // First check for any visible modal
+            // Check for modal-backdrop first (HTMX-loaded modals)
+            const backdrop = document.querySelector('.modal-backdrop');
+            if (backdrop) {
+                closeModal(backdrop);
+                e.preventDefault();
+                return;
+            }
+            // Then check for modal-overlay (older pattern)
             const visibleModal = document.querySelector('.modal-overlay[style*="display: flex"], .modal-overlay[style*="display:flex"], #shortcuts-modal[style*="display: flex"]');
             if (visibleModal) {
-                // Try to find and click close button, or just hide it
                 const closeBtn = visibleModal.querySelector('.modal-header button');
                 if (closeBtn) {
                     closeBtn.click();

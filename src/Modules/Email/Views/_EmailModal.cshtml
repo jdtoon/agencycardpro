@@ -1,6 +1,6 @@
 @model QuoteEmailModalDto
 
-<div class="modal-backdrop" id="email-modal" onclick="if(event.target === this) closeEmailModal()">
+<div class="modal-backdrop" id="email-modal" onclick="if(event.target === this) closeModal(this)">
     <div class="modal-dialog">
         <!-- Loading Overlay -->
         <div id="email-sending-overlay" class="email-sending-overlay" style="display: none;">
@@ -23,7 +23,7 @@
                   hx-target="#modal-container"
                   hx-disabled-elt="find button[type='submit']"
                   hx-on::before-request="showEmailSendingOverlay()"
-                  hx-on::after-request="hideEmailSendingOverlay(); if(event.detail.successful && event.detail.xhr.status === 200) closeEmailModal()">
+                  hx-on::after-request="hideEmailSendingOverlay(); if(event.detail.successful && event.detail.xhr.status === 200) closeModal()">
                 
                 <input type="hidden" name="quoteId" value="@Model.QuoteId" />
                 

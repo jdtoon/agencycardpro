@@ -4,7 +4,7 @@
     var quoteName = ViewData["QuoteName"] as string ?? "Quote";
 }
 
-<div class="modal-backdrop" id="email-history-modal" onclick="if(event.target === this) closeHistoryModal()">
+<div class="modal-backdrop" id="email-history-modal" onclick="if(event.target === this) closeModal(this)">
     <div class="modal-dialog modal-lg">
         <div class="modal-header">
             <h3 class="modal-title">📬 Email History</h3>

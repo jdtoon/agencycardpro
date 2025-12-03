@@ -4,7 +4,7 @@
     var title = isEdit ? "Edit Client" : "Add Client";
 }
 
-<div class="modal-backdrop" id="client-modal" onclick="if(event.target === this) closeClientModal()">
+<div class="modal-backdrop" id="client-modal" onclick="if(event.target === this) closeModal(this)">
     <div class="modal-dialog">
         <div class="modal-header">
             <h3 class="modal-title">@(isEdit ? "✏️" : "➕") @title</h3>
@@ -18,7 +18,7 @@
             <form hx-post="@(isEdit ? Url.Action("Edit") : Url.Action("Create"))"
                   hx-target="#modal-container"
                   hx-disabled-elt="find button[type='submit']"
-                  hx-on::after-request="if(event.detail.successful && event.detail.xhr.status === 200) closeClientModal()">
+                  hx-on::after-request="if(event.detail.successful && event.detail.xhr.status === 200) closeModal()">
                 
                 @if (isEdit)
                 {

@@ -49,6 +49,13 @@ public class BackupController : SwapController
     {
         var model = new BackupStatusModel();
 
+        if (!_r2StorageService.IsConfigured)
+        {
+            model.IsConfigured = false;
+            model.ErrorMessage = "R2 storage is not configured. Backups are disabled in local development.";
+            return SwapView(model);
+        }
+
         try
         {
             // List main database backups

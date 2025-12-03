@@ -114,7 +114,7 @@ public static class ServiceCollectionExtensions
 
     /// <summary>
     /// Configures Cloudflare R2 storage and database backup services.
-    /// Only registers if R2 configuration is present in appsettings.
+    /// Registers NullR2StorageService when R2 is not configured (local development).
     /// </summary>
     public static IServiceCollection AddCloudStorageConfig(this IServiceCollection services, IConfiguration configuration, IWebHostEnvironment environment)
     {
@@ -132,6 +132,11 @@ public static class ServiceCollectionExtensions
             {
                 services.AddHostedService(sp => sp.GetRequiredService<DatabaseBackupService>());
             }
+        }
+        else
+        {
+            // Register null implementation for local development without R2
+            services.AddSingleton<IR2StorageService, NullR2StorageService>();
         }
 
         return services;

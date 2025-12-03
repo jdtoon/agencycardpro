@@ -11,6 +11,11 @@ namespace AgencyCardPro.Services.Storage;
 public interface IR2StorageService
 {
     /// <summary>
+    /// Returns true if R2 storage is configured and available.
+    /// </summary>
+    bool IsConfigured { get; }
+
+    /// <summary>
     /// Uploads a file from disk to R2 storage.
     /// </summary>
     Task<R2UploadResult> UploadFileAsync(string fileName, string filePath, string prefix = "");
@@ -42,6 +47,32 @@ public interface IR2StorageService
 }
 
 /// <summary>
+/// No-op implementation used when R2 storage is not configured (e.g., local development).
+/// </summary>
+public class NullR2StorageService : IR2StorageService
+{
+    public bool IsConfigured => false;
+
+    public Task<R2UploadResult> UploadFileAsync(string fileName, string filePath, string prefix = "")
+        => Task.FromResult(new R2UploadResult { Success = false, Message = "R2 storage is not configured" });
+
+    public Task<R2UploadResult> UploadFileAsync(string fileName, Stream fileStream, string prefix = "", string contentType = "application/octet-stream")
+        => Task.FromResult(new R2UploadResult { Success = false, Message = "R2 storage is not configured" });
+
+    public Task<Stream> DownloadFileAsync(string key)
+        => throw new InvalidOperationException("R2 storage is not configured");
+
+    public Task DeleteFileAsync(string key)
+        => Task.CompletedTask;
+
+    public Task<List<string>> ListFilesAsync(string prefix)
+        => Task.FromResult(new List<string>());
+
+    public Task ManageBackupsAsync(string prefix, int keepCount)
+        => Task.CompletedTask;
+}
+
+/// <summary>
 /// R2 storage implementation using Amazon S3 SDK (Cloudflare R2 is S3-compatible).
 /// </summary>
 public class R2StorageService : IR2StorageService
@@ -49,6 +80,8 @@ public class R2StorageService : IR2StorageService
     private readonly ILogger<R2StorageService> _logger;
     private readonly CloudflareR2Settings _r2Settings;
     private readonly IAmazonS3 _s3Client;
+
+    public bool IsConfigured => true;
 
     public R2StorageService(
         ILogger<R2StorageService> logger,

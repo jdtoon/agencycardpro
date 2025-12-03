@@ -31,47 +31,42 @@
             📝 Set to Draft
         </button>
     }
-    <div class="dropdown" style="display: inline-block; position: relative;">
-        <button class="btn btn-outline" onclick="toggleDuplicateDropdown(event)">
+    <details class="dropdown">
+        <summary class="btn btn-outline">
             📋 Duplicate ▾
-        </button>
-        <div id="duplicate-dropdown" class="dropdown-menu" style="display: none; position: absolute; right: 0; top: 100%; background: white; border: 1px solid var(--border-color); border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); min-width: 200px; z-index: 100;">
+        </summary>
+        <div class="dropdown-menu">
             <button class="dropdown-item"
-                    style="display: block; width: 100%; text-align: left; padding: 0.75rem 1rem; border: none; background: none; cursor: pointer;"
                     hx-post="/RateCard/Duplicate/@Model.Id"
                     hx-swap="none">
                 📋 Simple Duplicate
             </button>
             <button class="dropdown-item"
-                    style="display: block; width: 100%; text-align: left; padding: 0.75rem 1rem; border: none; background: none; cursor: pointer;"
                     hx-get="/RateCard/DuplicateWithDateShiftModal/@Model.Id"
                     hx-target="#@RateCardElements.ModalContainer"
                     hx-swap="innerHTML">
                 📅 Duplicate with Date Shift
             </button>
         </div>
-    </div>
-    <div class="dropdown" style="display: inline-block; position: relative;">
-        <button class="btn btn-outline" onclick="toggleExportDropdown(event)">
+    </details>
+    <details class="dropdown">
+        <summary class="btn btn-outline">
             📤 Export ▾
-        </button>
-        <div id="export-dropdown" class="dropdown-menu" style="display: none; position: absolute; right: 0; top: 100%; background: white; border: 1px solid var(--border-color); border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); min-width: 180px; z-index: 100;">
-            <a href="/RateCard/ExportCsv/@Model.Id" class="dropdown-item"
-               style="display: block; padding: 0.75rem 1rem; text-decoration: none; color: inherit;">
+        </summary>
+        <div class="dropdown-menu">
+            <a href="/RateCard/ExportCsv/@Model.Id" class="dropdown-item">
                 📊 Export to CSV
             </a>
-            <a href="/RateCard/Export/@Model.Id" class="dropdown-item"
-               style="display: block; padding: 0.75rem 1rem; text-decoration: none; color: inherit;">
+            <a href="/RateCard/Export/@Model.Id" class="dropdown-item">
                 📁 Export to JSON
             </a>
-            <hr style="margin: 0.25rem 0; border-color: var(--border-color);">
+            <hr class="dropdown-divider">
             <button class="dropdown-item"
-                    style="display: block; width: 100%; text-align: left; padding: 0.75rem 1rem; border: none; background: none; cursor: pointer;"
                     hx-get="/RateCard/ImportCsvModal/@Model.Id"
                     hx-target="#@RateCardElements.ModalContainer"
                     hx-swap="innerHTML">
                 📥 Import Rates from CSV
             </button>
         </div>
-    </div>
+    </details>
 </div>

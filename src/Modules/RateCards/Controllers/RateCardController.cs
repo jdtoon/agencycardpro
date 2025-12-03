@@ -70,17 +70,11 @@ public class RateCardController : SwapController
     {
         if (string.IsNullOrEmpty(type) || !Enum.TryParse<InventoryType>(type, out var inventoryType))
         {
-            return Content("<option value=\"\">Select a type first</option>", "text/html");
+            return PartialView(RateCardViews.Partials.ItemOptions, (Type: (string?)null, Items: new List<InventoryItem>()));
         }
 
         var items = await _rateCardService.GetInventoryItemsByTypeAsync(inventoryType);
-        var options = new System.Text.StringBuilder();
-        options.Append($"<option value=\"\">All {type}</option>");
-        foreach (var item in items)
-        {
-            options.Append($"<option value=\"{item.Id}\">{System.Net.WebUtility.HtmlEncode(item.Name)}</option>");
-        }
-        return Content(options.ToString(), "text/html");
+        return PartialView(RateCardViews.Partials.ItemOptions, (Type: type, Items: items));
     }
 
     // ===== CREATE =====

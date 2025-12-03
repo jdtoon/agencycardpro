@@ -34,12 +34,14 @@
             }
         }
         
-        initDragAndDrop();
-        initBlockSelection();
         initTabSwitching();
         
-        // Render all sections from the loaded definition
+        // Render all sections from the loaded definition FIRST
         ['header', 'body', 'footer'].forEach(section => renderSection(section));
+        
+        // THEN initialize drag/drop and selection on the rendered blocks
+        initDragAndDrop();
+        initBlockSelection();
     }
     
     // Default template definition

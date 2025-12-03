@@ -13,6 +13,7 @@ public static class QuotesModule
     /// </summary>
     public static IServiceCollection AddQuotesModule(this IServiceCollection services)
     {
+        services.AddScoped<IQuoteViewModelBuilder, QuoteViewModelBuilder>();
         services.AddScoped<IQuoteService, QuoteService>();
         services.AddScoped<IQuoteNumberingService, QuoteNumberingService>();
         return services;

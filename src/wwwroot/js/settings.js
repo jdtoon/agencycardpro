@@ -171,32 +171,7 @@ function initColorPreview() {
 }
 
 // ===== AUDIT MODULE =====
-
-/**
- * Switch between audit tabs
- */
-function switchAuditTab(tabId, button) {
-    // Hide all tab contents
-    document.querySelectorAll('.audit-tab-content').forEach(el => {
-        el.style.display = 'none';
-        el.classList.remove('active');
-    });
-    
-    // Deactivate all tabs
-    document.querySelectorAll('.audit-tab').forEach(el => {
-        el.classList.remove('active');
-    });
-    
-    // Show selected tab content
-    const tabContent = document.getElementById('tab-' + tabId);
-    if (tabContent) {
-        tabContent.style.display = 'block';
-        tabContent.classList.add('active');
-    }
-    
-    // Activate clicked tab
-    button.classList.add('active');
-}
+// Tab switching now handled inline via hx-on:click in the view
 
 /**
  * Show audit detail modal

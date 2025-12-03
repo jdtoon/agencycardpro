@@ -1,33 +1,6 @@
 /* ===== AUDIT MODULE JAVASCRIPT ===== */
 /* Extracted from inline scripts in Audit module views */
-
-/**
- * Switch between audit tabs (Data Changes / Login History)
- * @param {string} tabId - The tab identifier
- * @param {HTMLElement} button - The clicked tab button
- */
-function switchAuditTab(tabId, button) {
-    // Hide all tab contents
-    document.querySelectorAll('.audit-tab-content').forEach(el => {
-        el.style.display = 'none';
-        el.classList.remove('active');
-    });
-    
-    // Deactivate all tabs
-    document.querySelectorAll('.audit-tab').forEach(el => {
-        el.classList.remove('active');
-    });
-    
-    // Show selected tab content
-    const tabContent = document.getElementById('tab-' + tabId);
-    if (tabContent) {
-        tabContent.style.display = 'block';
-        tabContent.classList.add('active');
-    }
-    
-    // Activate clicked tab
-    button.classList.add('active');
-}
+/* Tab switching now handled inline via hx-on:click */
 
 /**
  * Show audit detail modal

@@ -135,6 +135,7 @@ public class QuoteTemplateListDto
     public bool IsSystem { get; set; }
     public bool IsActive { get; set; }
     public string? ThumbnailBase64 { get; set; }
+    public string? Icon { get; set; }
     public int SortOrder { get; set; }
     public DateTime CreatedAt { get; set; }
     public string? CreatedByName { get; set; }
@@ -167,6 +168,7 @@ public class QuoteTemplateCreateDto
 {
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
+    public string Icon { get; set; } = "📄";
     public bool IsActive { get; set; } = true;
     public QuoteTemplateDefinition Definition { get; set; } = new();
 }
@@ -179,6 +181,7 @@ public class QuoteTemplateDetailDto
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
+    public string Icon { get; set; } = "📄";
     public bool IsSystem { get; set; }
     public bool IsActive { get; set; }
     public QuoteTemplateDefinition Definition { get; set; } = new();

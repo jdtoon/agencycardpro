@@ -1,3 +1,4 @@
+using AgencyCardPro.Data;
 using AgencyCardPro.Infrastructure;
 using AgencyCardPro.Modules.QuoteTemplates.Events;
 using AgencyCardPro.Modules.QuoteTemplates.Services;
@@ -33,9 +34,25 @@ public class QuoteTemplateController : SwapController
     /// Main template list page.
     /// </summary>
     [HttpGet]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(
+        [FromQuery] string? search = null,
+        [FromQuery] string? status = null,
+        [FromQuery] string? type = null,
+        [FromQuery] int page = 1)
     {
-        var templates = await _templateService.GetTemplatesAsync();
+        var filter = new QuoteTemplateFilterDto
+        {
+            Search = search,
+            IsActive = status switch { "active" => true, "inactive" => false, _ => null },
+            IsSystem = type switch { "system" => true, "custom" => false, _ => null }
+        };
+        
+        var templates = await _templateService.GetTemplatesPaginatedAsync(filter, page, 12);
+        
+        ViewData["SearchTerm"] = search ?? "";
+        ViewData["StatusFilter"] = status ?? "";
+        ViewData["TypeFilter"] = type ?? "";
+        
         return SwapView(templates);
     }
 
@@ -43,9 +60,25 @@ public class QuoteTemplateController : SwapController
     /// Partial view for template list (for HTMX refresh).
     /// </summary>
     [HttpGet]
-    public async Task<IActionResult> List([FromQuery] QuoteTemplateFilterDto? filter = null)
+    public async Task<IActionResult> List(
+        [FromQuery] string? search = null,
+        [FromQuery] string? status = null,
+        [FromQuery] string? type = null,
+        [FromQuery] int page = 1)
     {
-        var templates = await _templateService.GetTemplatesAsync(filter);
+        var filter = new QuoteTemplateFilterDto
+        {
+            Search = search,
+            IsActive = status switch { "active" => true, "inactive" => false, _ => null },
+            IsSystem = type switch { "system" => true, "custom" => false, _ => null }
+        };
+        
+        var templates = await _templateService.GetTemplatesPaginatedAsync(filter, page, 12);
+        
+        ViewData["SearchTerm"] = search ?? "";
+        ViewData["StatusFilter"] = status ?? "";
+        ViewData["TypeFilter"] = type ?? "";
+        
         return PartialView(QuoteTemplateViews.Partials.TemplateList, templates);
     }
 
@@ -82,7 +115,7 @@ public class QuoteTemplateController : SwapController
     /// Creates a new template.
     /// </summary>
     [HttpPost]
-    public async Task<IActionResult> Create([FromForm] string name, [FromForm] string? description, [FromForm] bool isActive = true)
+    public async Task<IActionResult> Create([FromForm] string name, [FromForm] string? description, [FromForm] string icon = "📄", [FromForm] bool isActive = true)
     {
         if (string.IsNullOrWhiteSpace(name))
             return SwapResponse().WithErrorToast("Template name is required").Build();
@@ -91,6 +124,7 @@ public class QuoteTemplateController : SwapController
         {
             Name = name,
             Description = description,
+            Icon = icon,
             IsActive = isActive,
             Definition = _templateService.GetDefaultDefinition()
         };
@@ -107,7 +141,7 @@ public class QuoteTemplateController : SwapController
     /// Updates an existing template's basic info.
     /// </summary>
     [HttpPost]
-    public async Task<IActionResult> Update(int id, [FromForm] string name, [FromForm] string? description, [FromForm] bool isActive = true)
+    public async Task<IActionResult> Update(int id, [FromForm] string name, [FromForm] string? description, [FromForm] string icon = "📄", [FromForm] bool isActive = true)
     {
         if (string.IsNullOrWhiteSpace(name))
             return SwapResponse().WithErrorToast("Template name is required").Build();
@@ -120,6 +154,7 @@ public class QuoteTemplateController : SwapController
         {
             Name = name,
             Description = description,
+            Icon = icon,
             IsActive = isActive,
             Definition = existing.Definition
         };

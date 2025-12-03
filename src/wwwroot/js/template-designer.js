@@ -9,9 +9,23 @@
     // Template state
     let templateDefinition = {};
     let selectedBlock = null;
+    let draggedBlock = null;
+    let dragSourceSection = null;
+    let dragSourceIndex = null;
     
     // Initialize when DOM is ready
     document.addEventListener('DOMContentLoaded', function() {
+        initDesigner();
+    });
+    
+    // Also reinitialize on HTMX content swap (for SPA navigation)
+    document.body.addEventListener('htmx:afterSettle', function() {
+        if (document.getElementById('template-definition')) {
+            initDesigner();
+        }
+    });
+    
+    function initDesigner() {
         // Load initial definition from hidden input
         const defInput = document.getElementById('template-definition');
         if (defInput && defInput.value) {
@@ -26,7 +40,10 @@
         initDragAndDrop();
         initBlockSelection();
         initTabSwitching();
-    });
+        
+        // Render all sections from the loaded definition
+        ['header', 'body', 'footer'].forEach(section => renderSection(section));
+    }
     
     // Default template definition
     function getDefaultDefinition() {
@@ -53,9 +70,9 @@
     
     // Initialize drag and drop
     function initDragAndDrop() {
-        // Block palette items
+        // Block palette items - drag to create new
         document.querySelectorAll('.block-item[draggable="true"]').forEach(item => {
-            item.addEventListener('dragstart', handleDragStart);
+            item.addEventListener('dragstart', handlePaletteDragStart);
             item.addEventListener('dragend', handleDragEnd);
         });
         
@@ -65,75 +82,196 @@
             zone.addEventListener('dragleave', handleDragLeave);
             zone.addEventListener('drop', handleDrop);
         });
-        
-        // Canvas blocks (for reordering)
+    }
+    
+    function initCanvasBlocksDrag() {
+        // Canvas blocks - drag to reorder
         document.querySelectorAll('.canvas-block').forEach(block => {
             block.setAttribute('draggable', 'true');
             block.addEventListener('dragstart', handleBlockDragStart);
             block.addEventListener('dragend', handleDragEnd);
+            block.addEventListener('dragover', handleBlockDragOver);
+            block.addEventListener('drop', handleBlockDrop);
         });
     }
     
-    function handleDragStart(e) {
+    function handlePaletteDragStart(e) {
+        draggedBlock = null;
+        dragSourceSection = null;
+        dragSourceIndex = null;
+        
         e.dataTransfer.setData('text/plain', e.target.dataset.blockType);
+        e.dataTransfer.setData('source', 'palette');
         e.dataTransfer.effectAllowed = 'copy';
         e.target.classList.add('dragging');
     }
     
     function handleBlockDragStart(e) {
-        e.dataTransfer.setData('text/plain', e.target.dataset.blockType);
-        e.dataTransfer.setData('application/json', JSON.stringify({
-            isExisting: true,
-            section: e.target.closest('.drop-zone').dataset.section,
-            index: Array.from(e.target.parentNode.children).indexOf(e.target)
-        }));
+        e.stopPropagation();
+        
+        const blockElement = e.target.closest('.canvas-block');
+        dragSourceSection = blockElement.closest('.drop-zone').dataset.section;
+        dragSourceIndex = parseInt(blockElement.dataset.index);
+        draggedBlock = blockElement;
+        
+        e.dataTransfer.setData('text/plain', blockElement.dataset.blockType);
+        e.dataTransfer.setData('source', 'canvas');
         e.dataTransfer.effectAllowed = 'move';
-        e.target.classList.add('dragging');
+        blockElement.classList.add('dragging');
+        
+        // Hide the original while dragging
+        setTimeout(() => blockElement.style.opacity = '0.4', 0);
     }
     
     function handleDragEnd(e) {
         e.target.classList.remove('dragging');
+        e.target.style.opacity = '';
+        
         document.querySelectorAll('.drop-zone').forEach(zone => {
             zone.classList.remove('drag-over');
         });
+        document.querySelectorAll('.canvas-block').forEach(block => {
+            block.classList.remove('drag-over-before', 'drag-over-after');
+        });
+        
+        draggedBlock = null;
+        dragSourceSection = null;
+        dragSourceIndex = null;
     }
     
     function handleDragOver(e) {
         e.preventDefault();
-        e.dataTransfer.dropEffect = 'copy';
+        const source = e.dataTransfer.types.includes('source') ? 'canvas' : 'palette';
+        e.dataTransfer.dropEffect = source === 'canvas' ? 'move' : 'copy';
         e.currentTarget.classList.add('drag-over');
     }
     
     function handleDragLeave(e) {
-        e.currentTarget.classList.remove('drag-over');
+        // Only remove if leaving the zone, not entering a child
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+            e.currentTarget.classList.remove('drag-over');
+        }
+    }
+    
+    function handleBlockDragOver(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        const blockElement = e.target.closest('.canvas-block');
+        if (!blockElement || blockElement === draggedBlock) return;
+        
+        const rect = blockElement.getBoundingClientRect();
+        const midpoint = rect.top + rect.height / 2;
+        
+        // Remove existing indicators
+        document.querySelectorAll('.canvas-block').forEach(b => {
+            b.classList.remove('drag-over-before', 'drag-over-after');
+        });
+        
+        // Show drop indicator
+        if (e.clientY < midpoint) {
+            blockElement.classList.add('drag-over-before');
+        } else {
+            blockElement.classList.add('drag-over-after');
+        }
+    }
+    
+    function handleBlockDrop(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        const blockElement = e.target.closest('.canvas-block');
+        if (!blockElement) return;
+        
+        const targetSection = blockElement.closest('.drop-zone').dataset.section;
+        const targetIndex = parseInt(blockElement.dataset.index);
+        
+        const rect = blockElement.getBoundingClientRect();
+        const midpoint = rect.top + rect.height / 2;
+        const insertAfter = e.clientY >= midpoint;
+        
+        const source = e.dataTransfer.getData('source');
+        const blockType = e.dataTransfer.getData('text/plain');
+        
+        if (source === 'canvas' && dragSourceSection && dragSourceIndex !== null) {
+            // Moving existing block
+            moveBlock(dragSourceSection, dragSourceIndex, targetSection, insertAfter ? targetIndex + 1 : targetIndex);
+        } else {
+            // New block from palette
+            const newBlock = createBlockDefinition(blockType);
+            insertBlockAt(targetSection, insertAfter ? targetIndex + 1 : targetIndex, newBlock);
+        }
+        
+        // Re-render affected sections
+        if (dragSourceSection && dragSourceSection !== targetSection) {
+            renderSection(dragSourceSection);
+        }
+        renderSection(targetSection);
+        initCanvasBlocksDrag();
+        initBlockSelection();
     }
     
     function handleDrop(e) {
         e.preventDefault();
         e.currentTarget.classList.remove('drag-over');
         
+        // If dropped on a block, handleBlockDrop handles it
+        if (e.target.closest('.canvas-block')) return;
+        
         const blockType = e.dataTransfer.getData('text/plain');
+        const source = e.dataTransfer.getData('source');
         const section = e.currentTarget.dataset.section;
         
-        // Check if this is moving an existing block
-        let existingData = null;
-        try {
-            existingData = JSON.parse(e.dataTransfer.getData('application/json'));
-        } catch (ex) { /* New block from palette */ }
-        
-        if (existingData && existingData.isExisting) {
-            // Moving existing block - remove from old position
-            removeBlockFromDefinition(existingData.section, existingData.index);
+        if (source === 'canvas' && dragSourceSection && dragSourceIndex !== null) {
+            // Moving to end of section
+            moveBlock(dragSourceSection, dragSourceIndex, section, -1);
+            if (dragSourceSection !== section) {
+                renderSection(dragSourceSection);
+            }
+        } else {
+            // Add new block from palette to end of section
+            addBlockToSection(section, blockType);
         }
         
-        // Add new block to section
-        addBlockToSection(section, blockType);
-        
-        // Update the canvas
         renderSection(section);
+        initCanvasBlocksDrag();
+        initBlockSelection();
+    }
+    
+    function moveBlock(fromSection, fromIndex, toSection, toIndex) {
+        // Get the block
+        const blocks = templateDefinition[fromSection]?.blocks || [];
+        if (fromIndex >= blocks.length) return;
         
-        // Reinitialize drag and drop for new elements
-        initDragAndDrop();
+        const [block] = blocks.splice(fromIndex, 1);
+        
+        // Handle same section moves
+        if (fromSection === toSection && toIndex > fromIndex) {
+            toIndex--; // Adjust for removed item
+        }
+        
+        // Insert at new position
+        if (!templateDefinition[toSection]) {
+            templateDefinition[toSection] = { blocks: [] };
+        }
+        
+        if (toIndex < 0 || toIndex >= templateDefinition[toSection].blocks.length) {
+            templateDefinition[toSection].blocks.push(block);
+        } else {
+            templateDefinition[toSection].blocks.splice(toIndex, 0, block);
+        }
+    }
+    
+    function insertBlockAt(section, index, block) {
+        if (!templateDefinition[section]) {
+            templateDefinition[section] = { blocks: [] };
+        }
+        
+        if (index < 0 || index >= templateDefinition[section].blocks.length) {
+            templateDefinition[section].blocks.push(block);
+        } else {
+            templateDefinition[section].blocks.splice(index, 0, block);
+        }
     }
     
     function addBlockToSection(section, blockType) {
@@ -170,7 +308,7 @@
             pageNumber: { type: 'pageNumber', position: 'center' }
         };
         
-        return { ...defaults[type] } || { type, position: 'full' };
+        return { ...(defaults[type] || { type, position: 'full' }) };
     }
     
     function renderSection(section) {
@@ -180,13 +318,25 @@
         const blocks = templateDefinition[section]?.blocks || [];
         
         container.innerHTML = blocks.map((block, index) => `
-            <div class="canvas-block ${block.position}" data-block-type="${block.type}" data-index="${index}" draggable="true">
+            <div class="canvas-block ${block.position || ''}" 
+                 data-block-type="${block.type}" 
+                 data-index="${index}" 
+                 data-section="${section}"
+                 draggable="true">
                 <span class="block-handle">⋮⋮</span>
                 <span class="block-type-label">${getBlockLabel(block.type)}</span>
-                ${block.content ? `<span class="block-preview">${block.content}</span>` : ''}
-                <button class="block-remove" onclick="removeBlock(this)">✕</button>
+                ${block.content ? `<span class="block-preview">${escapeHtml(block.content)}</span>` : ''}
+                <button type="button" class="block-remove" onclick="window.removeBlock(this, event)">✕</button>
             </div>
         `).join('');
+        
+        initCanvasBlocksDrag();
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
     }
     
     function getBlockLabel(type) {
@@ -231,12 +381,15 @@
     }
     
     function showBlockProperties(blockElement) {
-        const section = blockElement.closest('.drop-zone').dataset.section;
+        const section = blockElement.dataset.section || blockElement.closest('.drop-zone')?.dataset.section;
         const index = parseInt(blockElement.dataset.index);
         const block = templateDefinition[section]?.blocks?.[index];
         
+        const propsPanel = document.getElementById('block-properties');
+        if (!propsPanel) return;
+        
         if (!block) {
-            document.getElementById('block-properties').innerHTML = '<div class="no-selection"><p>Block not found</p></div>';
+            propsPanel.innerHTML = '<div class="no-selection"><p>Block not found</p></div>';
             return;
         }
         
@@ -248,7 +401,7 @@
                 </div>
                 <div class="form-group">
                     <label>Position</label>
-                    <select class="form-input" onchange="updateBlockProperty('${section}', ${index}, 'position', this.value)">
+                    <select class="form-input" onchange="window.updateBlockProperty('${section}', ${index}, 'position', this.value)">
                         <option value="left" ${block.position === 'left' ? 'selected' : ''}>Left</option>
                         <option value="center" ${block.position === 'center' ? 'selected' : ''}>Center</option>
                         <option value="right" ${block.position === 'right' ? 'selected' : ''}>Right</option>
@@ -258,7 +411,7 @@
                 ${block.type === 'text' ? `
                 <div class="form-group">
                     <label>Content</label>
-                    <textarea class="form-input" rows="3" onchange="updateBlockProperty('${section}', ${index}, 'content', this.value)">${block.content || ''}</textarea>
+                    <textarea class="form-input" rows="3" onchange="window.updateBlockProperty('${section}', ${index}, 'content', this.value)">${escapeHtml(block.content || '')}</textarea>
                     <span class="form-hint">Variables: {{AgencyName}}, {{ClientName}}, {{ReferenceNumber}}, {{Date}}</span>
                 </div>
                 ` : ''}
@@ -266,13 +419,20 @@
                 <div class="form-group">
                     <label>Height (px)</label>
                     <input type="number" class="form-input" value="${block.settings?.height || 20}" min="5" max="100"
-                           onchange="updateBlockSetting('${section}', ${index}, 'height', parseInt(this.value))">
+                           onchange="window.updateBlockSetting('${section}', ${index}, 'height', parseInt(this.value))">
                 </div>
                 ` : ''}
-                ${block.showWhen !== undefined ? `
+                ${block.type === 'logo' ? `
+                <div class="form-group">
+                    <label>Max Height (px)</label>
+                    <input type="number" class="form-input" value="${block.settings?.maxHeight || 50}" min="20" max="100"
+                           onchange="window.updateBlockSetting('${section}', ${index}, 'maxHeight', parseInt(this.value))">
+                </div>
+                ` : ''}
+                ${block.showWhen !== undefined || block.type === 'notes' ? `
                 <div class="form-group">
                     <label>Show When</label>
-                    <select class="form-input" onchange="updateBlockProperty('${section}', ${index}, 'showWhen', this.value)">
+                    <select class="form-input" onchange="window.updateBlockProperty('${section}', ${index}, 'showWhen', this.value)">
                         <option value="" ${!block.showWhen ? 'selected' : ''}>Always</option>
                         <option value="hasNotes" ${block.showWhen === 'hasNotes' ? 'selected' : ''}>Has Notes</option>
                         <option value="hasImages" ${block.showWhen === 'hasImages' ? 'selected' : ''}>Has Images</option>
@@ -284,19 +444,24 @@
                 <div class="form-group">
                     <label>CSS Class</label>
                     <input type="text" class="form-input" value="${block.cssClass || ''}" 
-                           onchange="updateBlockProperty('${section}', ${index}, 'cssClass', this.value)"
+                           onchange="window.updateBlockProperty('${section}', ${index}, 'cssClass', this.value)"
                            placeholder="Optional custom class">
                 </div>
+                <hr style="margin: 1rem 0; border: none; border-top: 1px solid var(--border);">
+                <button type="button" class="btn btn-outline btn-sm" style="color: var(--danger); width: 100%;"
+                        onclick="window.removeBlockByIndex('${section}', ${index})">
+                    🗑️ Delete Block
+                </button>
             </div>
         `;
         
-        document.getElementById('block-properties').innerHTML = propsHtml;
+        propsPanel.innerHTML = propsHtml;
         
         // Switch to properties tab
         document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-        document.querySelector('.tab-btn[data-tab="properties"]').classList.add('active');
+        document.querySelector('.tab-btn[data-tab="properties"]')?.classList.add('active');
         document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
-        document.getElementById('block-properties').classList.add('active');
+        propsPanel.classList.add('active');
     }
     
     // Tab switching
@@ -309,30 +474,50 @@
                 this.classList.add('active');
                 
                 document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-                document.querySelector(`.tab-content[data-tab="${tab}"]`).classList.add('active');
+                document.querySelector(`.tab-content[data-tab="${tab}"]`)?.classList.add('active');
             });
         });
     }
     
     // Global functions (called from HTML)
-    window.removeBlock = function(buttonElement) {
+    window.removeBlock = function(buttonElement, event) {
+        event?.stopPropagation();
         const blockElement = buttonElement.closest('.canvas-block');
-        const section = blockElement.closest('.drop-zone').dataset.section;
+        const section = blockElement.dataset.section || blockElement.closest('.drop-zone')?.dataset.section;
         const index = parseInt(blockElement.dataset.index);
         
         removeBlockFromDefinition(section, index);
         renderSection(section);
-        initDragAndDrop();
+        initBlockSelection();
         
         // Clear properties panel
-        document.getElementById('block-properties').innerHTML = '<div class="no-selection"><p>Select a block to edit its properties</p></div>';
+        const propsPanel = document.getElementById('block-properties');
+        if (propsPanel) {
+            propsPanel.innerHTML = '<div class="no-selection"><p>Select a block to edit its properties</p></div>';
+        }
+    };
+    
+    window.removeBlockByIndex = function(section, index) {
+        removeBlockFromDefinition(section, index);
+        renderSection(section);
+        initBlockSelection();
+        
+        // Clear properties panel
+        const propsPanel = document.getElementById('block-properties');
+        if (propsPanel) {
+            propsPanel.innerHTML = '<div class="no-selection"><p>Select a block to edit its properties</p></div>';
+        }
     };
     
     window.updateBlockProperty = function(section, index, property, value) {
         if (templateDefinition[section]?.blocks?.[index]) {
             templateDefinition[section].blocks[index][property] = value;
             renderSection(section);
-            initDragAndDrop();
+            initBlockSelection();
+            
+            // Re-select the block to refresh properties
+            const block = document.querySelector(`.canvas-block[data-section="${section}"][data-index="${index}"]`);
+            if (block) selectBlock(block);
         }
     };
     
@@ -360,7 +545,11 @@
     };
     
     window.saveTemplate = function() {
-        const templateId = document.getElementById('template-id').value;
+        const templateId = document.getElementById('template-id')?.value;
+        if (!templateId) {
+            console.error('Template ID not found');
+            return;
+        }
         
         fetch(`/QuoteTemplate/SaveDefinition/${templateId}`, {
             method: 'POST',
@@ -371,20 +560,22 @@
         })
         .then(response => {
             if (response.ok) {
-                // Trigger HTMX event for toast
-                htmx.trigger(document.body, 'showToast', { message: 'Template saved', type: 'success' });
+                // Show success toast
+                showToast('Template saved successfully', 'success');
             } else {
-                htmx.trigger(document.body, 'showToast', { message: 'Failed to save template', type: 'error' });
+                showToast('Failed to save template', 'error');
             }
         })
         .catch(err => {
             console.error('Save failed:', err);
-            htmx.trigger(document.body, 'showToast', { message: 'Failed to save template', type: 'error' });
+            showToast('Failed to save template', 'error');
         });
     };
     
     window.previewTemplate = function() {
-        const templateId = document.getElementById('template-id').value;
+        const templateId = document.getElementById('template-id')?.value;
+        if (!templateId) return;
+        
         const modal = document.getElementById('preview-modal');
         const frame = document.getElementById('preview-frame');
         
@@ -400,13 +591,24 @@
                 .then(response => response.text())
                 .then(html => {
                     frame.srcdoc = html;
-                    modal.style.display = 'block';
+                    modal.style.display = 'flex';
                 });
         });
     };
     
     window.closePreview = function() {
-        document.getElementById('preview-modal').style.display = 'none';
+        const modal = document.getElementById('preview-modal');
+        if (modal) modal.style.display = 'none';
     };
+    
+    function showToast(message, type) {
+        // Try to use HTMX toast system
+        if (typeof htmx !== 'undefined') {
+            htmx.trigger(document.body, 'showToast', { message, type });
+        } else {
+            // Fallback to alert
+            alert(message);
+        }
+    }
     
 })();

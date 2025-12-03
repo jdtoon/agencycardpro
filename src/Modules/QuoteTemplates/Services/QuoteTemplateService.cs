@@ -15,6 +15,9 @@ public interface IQuoteTemplateService
     /// <summary>Gets all templates matching the filter.</summary>
     Task<List<QuoteTemplateListDto>> GetTemplatesAsync(QuoteTemplateFilterDto? filter = null);
     
+    /// <summary>Gets paginated templates matching the filter.</summary>
+    Task<PaginatedList<QuoteTemplateListDto>> GetTemplatesPaginatedAsync(QuoteTemplateFilterDto? filter, int page, int pageSize);
+    
     /// <summary>Gets templates available for selection in Quote Builder (active only).</summary>
     Task<List<QuoteTemplateSelectDto>> GetTemplatesForSelectionAsync();
     
@@ -96,11 +99,46 @@ public class QuoteTemplateService : IQuoteTemplateService
                 IsSystem = t.IsSystem,
                 IsActive = t.IsActive,
                 ThumbnailBase64 = t.ThumbnailBase64,
+                Icon = t.Icon,
                 SortOrder = t.SortOrder,
                 CreatedAt = t.CreatedAt,
                 CreatedByName = t.CreatedBy != null ? t.CreatedBy.Email : null
             })
             .ToListAsync();
+    }
+
+    public async Task<PaginatedList<QuoteTemplateListDto>> GetTemplatesPaginatedAsync(QuoteTemplateFilterDto? filter, int page, int pageSize)
+    {
+        var query = _db.QuotePdfTemplates.AsQueryable();
+        
+        if (filter?.IsActive.HasValue == true)
+            query = query.Where(t => t.IsActive == filter.IsActive.Value);
+            
+        if (filter?.IsSystem.HasValue == true)
+            query = query.Where(t => t.IsSystem == filter.IsSystem.Value);
+            
+        if (!string.IsNullOrWhiteSpace(filter?.Search))
+            query = query.Where(t => t.Name.Contains(filter.Search) || 
+                                     (t.Description != null && t.Description.Contains(filter.Search)));
+        
+        var orderedQuery = query
+            .OrderBy(t => t.SortOrder)
+            .ThenBy(t => t.Name)
+            .Select(t => new QuoteTemplateListDto
+            {
+                Id = t.Id,
+                Name = t.Name,
+                Description = t.Description,
+                IsSystem = t.IsSystem,
+                IsActive = t.IsActive,
+                ThumbnailBase64 = t.ThumbnailBase64,
+                Icon = t.Icon,
+                SortOrder = t.SortOrder,
+                CreatedAt = t.CreatedAt,
+                CreatedByName = t.CreatedBy != null ? t.CreatedBy.Email : null
+            });
+        
+        return await PaginatedList<QuoteTemplateListDto>.CreateAsync(orderedQuery, page, pageSize);
     }
 
     public async Task<List<QuoteTemplateSelectDto>> GetTemplatesForSelectionAsync()
@@ -142,6 +180,7 @@ public class QuoteTemplateService : IQuoteTemplateService
             Id = template.Id,
             Name = template.Name,
             Description = template.Description,
+            Icon = template.Icon,
             IsSystem = template.IsSystem,
             IsActive = template.IsActive,
             Definition = definition,
@@ -160,6 +199,7 @@ public class QuoteTemplateService : IQuoteTemplateService
         {
             Name = dto.Name,
             Description = dto.Description,
+            Icon = dto.Icon,
             IsSystem = false,
             IsActive = dto.IsActive,
             TemplateDefinition = SerializeDefinition(dto.Definition),
@@ -188,6 +228,7 @@ public class QuoteTemplateService : IQuoteTemplateService
         {
             template.Name = dto.Name;
             template.Description = dto.Description;
+            template.Icon = dto.Icon;
             template.IsActive = dto.IsActive;
             template.TemplateDefinition = SerializeDefinition(dto.Definition);
         }

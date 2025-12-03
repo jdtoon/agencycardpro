@@ -1,34 +1,80 @@
-@model List<QuoteTemplateListDto>
+@using AgencyCardPro.Data
+@model PaginatedList<QuoteTemplateListDto>
 @{
     ViewData["Title"] = "Quote Templates";
-    ViewData["PageIcon"] = "🎨";
+    var searchTerm = ViewData["SearchTerm"] as string ?? "";
+    var statusFilter = ViewData["StatusFilter"] as string ?? "";
+    var typeFilter = ViewData["TypeFilter"] as string ?? "";
 }
 
-<div class="page-header">
-    <div class="page-title">
-        <span class="page-icon">🎨</span>
-        <div>
-            <h1>Quote Templates</h1>
-            <p class="page-subtitle">Customize PDF output styles for your quotes</p>
-        </div>
-    </div>
-    <div class="page-actions">
-        <button type="button" 
-                class="btn btn-primary"
-                hx-get="/QuoteTemplate/CreateModal"
-                hx-target="#@QuoteTemplateElements.ModalContainer"
+<header>
+    <h1 class="page-title">Quote Templates</h1>
+    <div class="header-actions">
+        <button class="btn btn-primary" 
+                hx-get="/QuoteTemplate/CreateModal" 
+                hx-target="#@QuoteTemplateElements.ModalContainer" 
                 hx-swap="innerHTML">
-            ➕ New Template
+            + New Template
         </button>
     </div>
+</header>
+
+<div class="content-scroll">
+    <!-- Filters -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+        <div style="padding: 1rem 1.5rem;">
+            <form id="template-filter-form"
+                  hx-get="/QuoteTemplate/List" 
+                  hx-target="#@QuoteTemplateElements.TemplateList" 
+                  hx-trigger="change from:select, submit"
+                  style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+                <!-- Hidden field for pagination -->
+                <input type="hidden" name="page" id="template-page" value="1" />
+                
+                <div class="form-group" style="margin-bottom: 0; min-width: 150px;">
+                    <label class="form-label">Type</label>
+                    <select name="type" class="form-input" onchange="resetTemplatePage();">
+                        <option value="" selected="@(string.IsNullOrEmpty(typeFilter))">📦 All Types</option>
+                        <option value="system" selected="@(typeFilter == "system")">🔒 System</option>
+                        <option value="custom" selected="@(typeFilter == "custom")">✏️ Custom</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0; min-width: 150px;">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-input" onchange="resetTemplatePage();">
+                        <option value="" selected="@(string.IsNullOrEmpty(statusFilter))">All Statuses</option>
+                        <option value="active" selected="@(statusFilter == "active")">✅ Active</option>
+                        <option value="inactive" selected="@(statusFilter == "inactive")">🚫 Inactive</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 200px;">
+                    <label class="form-label">Search</label>
+                    <input type="text" name="search" id="template-search" class="form-input" 
+                           placeholder="Search templates..." value="@searchTerm"
+                           hx-get="/QuoteTemplate/List"
+                           hx-target="#@QuoteTemplateElements.TemplateList"
+                           hx-trigger="keyup changed delay:300ms"
+                           hx-include="#template-filter-form"
+                           oninput="resetTemplatePage();" />
+                </div>
+                <button type="submit" class="btn btn-outline" onclick="resetTemplatePage();">
+                    🔍 Filter
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Template List -->
+    <div id="@QuoteTemplateElements.TemplateList"
+         hx-get="/QuoteTemplate/List?search=@(searchTerm)&status=@(statusFilter)&type=@(typeFilter)"
+         hx-trigger="load, @QuoteTemplateEvents.Template.Created from:body, @QuoteTemplateEvents.Template.Updated from:body, @QuoteTemplateEvents.Template.Deleted from:body, @QuoteTemplateEvents.Template.Duplicated from:body, @QuoteTemplateEvents.Template.Toggled from:body">
+    </div>
 </div>
 
-<!-- Template List -->
-<div id="@QuoteTemplateElements.TemplateList"
-     hx-get="/QuoteTemplate/List"
-     hx-trigger="@QuoteTemplateEvents.Template.Created from:body, @QuoteTemplateEvents.Template.Updated from:body, @QuoteTemplateEvents.Template.Deleted from:body, @QuoteTemplateEvents.Template.Duplicated from:body, @QuoteTemplateEvents.Template.Toggled from:body">
-    <partial name="@QuoteTemplateViews.Partials.TemplateList" model="Model" />
-</div>
-
-<!-- Modal Container -->
 <div id="@QuoteTemplateElements.ModalContainer"></div>
+
+<script>
+    function resetTemplatePage() {
+        document.getElementById('template-page').value = '1';
+    }
+</script>

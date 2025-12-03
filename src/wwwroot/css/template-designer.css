@@ -188,6 +188,20 @@
     background: rgba(37, 99, 235, 0.1);
 }
 
+.canvas-block.dragging {
+    opacity: 0.5;
+}
+
+.canvas-block.drag-over-before {
+    border-top: 3px solid var(--primary);
+    margin-top: -2px;
+}
+
+.canvas-block.drag-over-after {
+    border-bottom: 3px solid var(--primary);
+    margin-bottom: -2px;
+}
+
 .canvas-block.left {
     justify-content: flex-start;
 }
@@ -203,6 +217,10 @@
 .block-handle {
     color: var(--text-muted);
     cursor: grab;
+}
+
+.block-handle:active {
+    cursor: grabbing;
 }
 
 .block-type-label {

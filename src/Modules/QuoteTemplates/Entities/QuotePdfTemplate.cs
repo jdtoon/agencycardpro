@@ -17,6 +17,9 @@ public class QuotePdfTemplate : IAuditableEntity
     /// <summary>Brief description of template style</summary>
     public string? Description { get; set; }
     
+    /// <summary>Emoji icon for visual identification</summary>
+    public string Icon { get; set; } = "📄";
+    
     /// <summary>True for built-in templates, false for user-created</summary>
     public bool IsSystem { get; set; }
     

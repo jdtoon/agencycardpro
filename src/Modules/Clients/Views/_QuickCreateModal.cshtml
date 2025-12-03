@@ -1,6 +1,6 @@
 @model ClientFormDto
 
-<div class="modal-backdrop" id="quick-create-modal" onclick="if(event.target === this) closeQuickCreateModal()">
+<div class="modal-backdrop" id="quick-create-modal" onclick="if(event.target === this) closeModal(this)">
     <div class="modal-dialog">
         <div class="modal-header">
             <h3 class="modal-title">➕ Quick Add Client</h3>
@@ -10,7 +10,11 @@
                 </svg>
             </button>
         </div>
-        <form id="quick-create-client-form" onsubmit="submitQuickCreateClientForm(event)">
+        <form id="quick-create-client-form" 
+              hx-post="@Url.Action("QuickCreate", "Client")"
+              hx-swap="none"
+              hx-on::before-request="this.querySelector('button[type=submit]').disabled = true; this.querySelector('button[type=submit]').innerHTML = '⏳ Creating...'"
+              hx-on::after-request="if(!event.detail.successful) { this.querySelector('button[type=submit]').disabled = false; this.querySelector('button[type=submit]').innerHTML = '✓ Create & Select'; }">
             <div class="modal-body">
                 <div class="form-group">
                     <label class="form-label">Client Name <span class="text-danger">*</span></label>
@@ -42,52 +46,6 @@
 </div>
 
 <script>
-// Page-specific quick create submission handler
-async function submitQuickCreateClientForm(event) {
-    event.preventDefault();
-    
-    var form = document.getElementById('quick-create-client-form');
-    var submitBtn = form.querySelector('button[type="submit"]');
-    var formData = new FormData(form);
-    
-    // Disable button during submit
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = '⏳ Creating...';
-    
-    try {
-        var response = await fetch('@Url.Action("QuickCreate", "Client")', {
-            method: 'POST',
-            body: formData
-        });
-        
-        if (!response.ok) {
-            throw new Error('Failed to create client');
-        }
-        
-        var data = await response.json();
-        
-        if (data.success) {
-            // Close modal
-            closeQuickCreateModal();
-            
-            // Select the newly created client
-            selectClient(data.id, data.name, data.email || '', data.phone || '');
-            
-            // Show success toast
-            if (window.showToast) {
-                showToast('Client created successfully', 'success');
-            }
-        }
-    } catch (error) {
-        console.error('Error creating client:', error);
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '✓ Create & Select';
-        if (window.showToast) {
-            showToast('Failed to create client', 'error');
-        }
-    }
-}
-
-// Focus first input
+// Focus first input on load
 document.querySelector('#quick-create-modal input[name="Name"]')?.focus();
 </script>

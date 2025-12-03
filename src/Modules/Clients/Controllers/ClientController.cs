@@ -302,14 +302,16 @@ public class ClientController : SwapController
 
         var client = await _clientService.CreateAsync(dto);
 
-        // Return JSON with client data for auto-selection
-        return Json(new
-        {
-            success = true,
-            id = client.Id,
-            name = client.Name,
-            email = client.Email,
-            phone = client.Phone
-        });
+        // Return empty response with HX-Trigger containing client data for auto-selection
+        return SwapResponse()
+            .WithSuccessToast("Client created successfully")
+            .WithTrigger("clientCreated", new
+            {
+                id = client.Id,
+                name = client.Name,
+                email = client.Email ?? "",
+                phone = client.Phone ?? ""
+            })
+            .Build();
     }
 }

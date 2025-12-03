@@ -1,45 +1,6 @@
 /* ===== CLIENTS MODULE JAVASCRIPT ===== */
 /* Extracted from inline scripts in Client module views */
-
-/**
- * Submit quick create client form via AJAX
- * @param {Event} event - The form submit event
- */
-async function submitQuickCreateClient(event) {
-    event.preventDefault();
-    var form = event.target;
-    var formData = new FormData(form);
-    
-    try {
-        var response = await fetch(form.action, {
-            method: 'POST',
-            body: formData
-        });
-        
-        var result = await response.json();
-        
-        if (result.success) {
-            // Auto-select the new client
-            selectClient(result.id, result.name, result.email, result.phone);
-            closeModal();
-            
-            // Show success toast if available
-            if (typeof showToast === 'function') {
-                showToast('Client created successfully', 'success');
-            }
-        } else {
-            // Show error toast if available
-            if (typeof showToast === 'function') {
-                showToast(result.message || 'Error creating client', 'error');
-            }
-        }
-    } catch (error) {
-        console.error('Error submitting quick create form:', error);
-        if (typeof showToast === 'function') {
-            showToast('Error creating client', 'error');
-        }
-    }
-}
+/* Quick create submission now handled via HTMX in _QuickCreateModal.cshtml */
 
 /**
  * Clear client search input and trigger search

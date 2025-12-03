@@ -1,8 +1,8 @@
 # AgencyCardPro — Roadmap
 
-> **Current Status:** Sprint 12 Ready 🎯 — Bulk Rate Card Import
+> **Current Status:** Sprint 14 Ready 🎯 — Quote Template Builder
 > **Last Updated:** 2025-12-03
-> **Branch:** `fix/reduce-js` — Sprint 11 complete ✅
+> **Branch:** `fix/reduce-js` — Sprint 13 complete ✅
 
 ---
 
@@ -339,44 +339,38 @@ Self-contained audit module for tracking all data changes and access.
 
 ---
 
-## 📄 Sprint 13: Rate Card Templates
+## 📋 Sprint 13: Rate Card Templates ✅
 
-**Priority:** Low | **Estimated Effort:** 6-8 hours
+**Priority:** Low | **Completed:** 2025-12-03
 
-### 13.1 Template System
-- [ ] **RateCardTemplate Entity**
-  ```csharp
-  public class RateCardTemplate
-  {
-      public int Id { get; set; }
-      public string Name { get; set; } = string.Empty;
-      public InventoryType Type { get; set; }
-      public string Description { get; set; } = string.Empty;
-      
-      // Template structure
-      public string SeasonsTemplate { get; set; } = "[]"; // JSON array of season names/date patterns
-      public string RoomTypesTemplate { get; set; } = "[]"; // JSON array of room type codes/names
-      public string CategoriesTemplate { get; set; } = "[]"; // JSON array of category codes/names
-      
-      public bool IsSystem { get; set; } // Built-in vs user-created
-      public DateTime CreatedAt { get; set; }
-  }
-  ```
+### 13.1 Template System ✅
+- [x] **RateCardTemplate Entity** - Stores template definitions with JSON season patterns
+- [x] **RateCardTemplateService** - CRUD operations and template application
+- [x] **Database Migration** - `AddRateCardTemplates`
 
-### 13.2 Template Management
-- [ ] **System Templates**
-  - "Standard 4-Season Hotel" (Peak, High, Shoulder, Low)
-  - "2-Season Resort" (Peak, Regular)
-  - "Year-Round Fixed" (Single season)
-- [ ] **Custom Templates**
-  - Create from existing rate card
-  - Name and save for reuse
+### 13.2 System Templates ✅
+- [x] **Hotel Templates (4)**
+  - 4-Season Standard (Peak, High, Shoulder, Low)
+  - 2-Season Simple (Peak, Regular)
+  - Year-Round Fixed (Single season)
+  - Safari Lodge 5-Season (Festive, Peak, High, Shoulder, Green)
+- [x] **Flight Templates (2)**
+  - 3-Class Airline (Economy, Business, First)
+  - Budget Airline (Basic, Standard, Flex)
+- [x] **Excursion Templates (2)**
+  - Adult/Child Pricing
+  - Group Tour Pricing
+- [x] **Transfer Templates (2)**
+  - Vehicle Fleet (Sedan to Coach)
+  - Luxury Transfers (Executive, VIP)
+- [x] **Visa Templates (1)**
+  - Visa Processing (Standard, Express, Urgent)
 
-### 13.3 Template Application
-- [ ] **Apply Template on Rate Card Create**
-  - Select template in create flow
-  - Pre-populate seasons, room types, categories
-  - Fill in rates manually
+### 13.3 Template Application ✅
+- [x] **Template Selector in Create Modal** - Dropdown with all templates for selected type
+- [x] **Auto-load Templates on Type Change** - HTMX cascading dropdown
+- [x] **Apply Template to Year** - Converts date patterns to actual season dates
+- [x] **Save as Template** - Create custom template from existing rate card's season structure
 
 ---
 
@@ -483,8 +477,8 @@ Self-contained audit module for tracking all data changes and access.
 | Quote Versioning | ✅ Complete | 9 |
 | Client Database | ✅ Complete | 10 |
 | Dashboard Enhancements | ✅ Complete | 11 |
-| Bulk CSV Import | 🔜 Planned | 12 |
-| Rate Card Templates | 🔜 Planned | 13 |
+| Bulk CSV Import | ⏭️ Skipped | 12 |
+| Rate Card Templates | ✅ Complete | 13 |
 | Quote Template Builder | 🔜 Planned | 14 |
 
 ---
@@ -546,5 +540,5 @@ All features must follow:
 4. ~~**Sprint 10** (Client Database)~~ ✅ Complete
 5. ~~**Sprint 9** (Quote Versioning)~~ ✅ Complete
 6. ~~**Sprint 11** (Dashboard Enhancements)~~ ✅ Complete
-7. **Sprint 12-13** (CSV Import, Templates) - Polish
+7. ~~**Sprint 13** (Rate Card Templates)~~ ✅ Complete
 8. **Sprint 14** (Template Builder) - Major feature, do last

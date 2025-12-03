@@ -16,11 +16,16 @@ public class RateCardController : SwapController
 {
     private readonly IRateCardService _rateCardService;
     private readonly IRateCardExportService _exportService;
+    private readonly IRateCardTemplateService _templateService;
 
-    public RateCardController(IRateCardService rateCardService, IRateCardExportService exportService)
+    public RateCardController(
+        IRateCardService rateCardService, 
+        IRateCardExportService exportService,
+        IRateCardTemplateService templateService)
     {
         _rateCardService = rateCardService;
         _exportService = exportService;
+        _templateService = templateService;
     }
 
     // ===== LIST VIEW =====
@@ -105,11 +110,12 @@ public class RateCardController : SwapController
     public async Task<IActionResult> Create()
     {
         await LoadFormDropdowns();
+        ViewData["Templates"] = await _templateService.GetTemplatesForTypeAsync(InventoryType.Hotel);
         return PartialView(RateCardViews.Partials.CreateModal, new RateCard { Name = "", ContractCurrency = "ZAR" });
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create(RateCard model)
+    public async Task<IActionResult> Create(RateCard model, int? templateId)
     {
         if (string.IsNullOrWhiteSpace(model.Name))
         {
@@ -118,15 +124,80 @@ public class RateCardController : SwapController
 
         if (model.InventoryItemId <= 0)
         {
-            return SwapResponse().WithErrorToast("Please select a hotel").Build();
+            return SwapResponse().WithErrorToast("Please select an inventory item").Build();
         }
 
         var rateCard = await _rateCardService.CreateAsync(model);
+
+        // Apply template if selected
+        if (templateId.HasValue && templateId.Value > 0)
+        {
+            var templateDefs = await _templateService.GetSeasonsFromTemplateAsync(templateId.Value, DateTime.UtcNow.Year);
+            var seasons = RateCardTemplateService.ApplyTemplateToYear(templateDefs, rateCard.Id, DateTime.UtcNow.Year);
+            
+            foreach (var season in seasons)
+            {
+                await _rateCardService.CreateSeasonAsync(season);
+            }
+        }
 
         return SwapResponse()
             .WithTrigger(RateCardEvents.Ratecard.Created)
             .WithRedirect($"/RateCard/Edit/{rateCard.Id}")
             .Build();
+    }
+
+    // ===== TEMPLATES =====
+
+    /// <summary>
+    /// Get templates for a specific inventory type (HTMX endpoint for cascading).
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> TemplatesForType(string type)
+    {
+        if (string.IsNullOrEmpty(type) || !Enum.TryParse<InventoryType>(type, out var inventoryType))
+        {
+            return PartialView(RateCardViews.Partials.TemplateOptions, new List<RateCardTemplate>());
+        }
+
+        var templates = await _templateService.GetTemplatesForTypeAsync(inventoryType);
+        return PartialView(RateCardViews.Partials.TemplateOptions, templates);
+    }
+
+    /// <summary>
+    /// Show modal to save current rate card as a template.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> SaveAsTemplateModal(int id)
+    {
+        var rateCard = await _rateCardService.GetWithSeasonsAsync(id);
+        if (rateCard == null) return NotFound();
+
+        return PartialView(RateCardViews.Partials.SaveAsTemplateModal, rateCard);
+    }
+
+    /// <summary>
+    /// Create a new template from an existing rate card's season structure.
+    /// </summary>
+    [HttpPost]
+    public async Task<IActionResult> SaveAsTemplate(int rateCardId, string name, string? description)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return SwapResponse().WithErrorToast("Template name is required").Build();
+        }
+
+        try
+        {
+            await _templateService.CreateFromRateCardAsync(rateCardId, name, description);
+            return SwapResponse()
+                .WithSuccessToast($"Template '{name}' created successfully")
+                .Build();
+        }
+        catch (Exception ex)
+        {
+            return SwapResponse().WithErrorToast($"Error creating template: {ex.Message}").Build();
+        }
     }
 
     // ===== EDIT (Grid Editor) =====

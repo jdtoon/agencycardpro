@@ -1235,6 +1235,7 @@ ul {
     margin: 0 1.5rem 1.5rem;
     display: block;
     text-align: center;
+    width: calc(100% - 3rem);
 }
 
 .btn-outline {

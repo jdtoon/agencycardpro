@@ -4,9 +4,8 @@
     var mealPlans = ViewData["MealPlans"] as List<MealPlan> ?? new();
     var currencies = ViewData["Currencies"] as List<Currency> ?? new();
     
-    // Group items by type for cascading dropdown
-    var itemsByType = inventoryItems.GroupBy(x => x.Type).ToDictionary(g => g.Key.ToString(), g => g.OrderBy(x => x.Name).ToList());
-    var hotels = itemsByType.ContainsKey("Hotel") ? itemsByType["Hotel"] : new List<InventoryItem>();
+    // Get hotels for initial load
+    var hotels = inventoryItems.Where(x => x.Type == InventoryType.Hotel).OrderBy(x => x.Name).ToList();
     
     string GetTypeIcon(InventoryType type) => type switch
     {
@@ -19,11 +18,15 @@
     };
 }
 
-<div class="modal-overlay" style="display: flex;" id="create-rate-card-modal">
-    <div class="modal" style="max-width: 650px;">
+<div class="modal-backdrop" onclick="if(event.target === this) closeModal(this)">
+    <div class="modal-dialog" style="max-width: 650px;">
         <div class="modal-header">
-            <h3 class="card-title">Create Rate Card</h3>
-            <button class="btn btn-outline" style="border:none;" onclick="document.getElementById('@RateCardElements.CreateRateCardModal').remove()">✕</button>
+            <h3 class="modal-title">Create Rate Card</h3>
+            <button type="button" class="modal-close" onclick="closeModal()" aria-label="Close">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+            </button>
         </div>
         <div class="modal-body">
             <form hx-post="/RateCard/Create" hx-swap="none" hx-disabled-elt="find button[type='submit']">
@@ -35,7 +38,11 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label">Inventory Type</label>
-                        <select class="form-input" id="create-type-select" onchange="updateCreateItems(this.value)">
+                        <select class="form-input" id="create-type-select" name="type"
+                                hx-get="@Url.Action("CreateItemOptions", "RateCard")"
+                                hx-target="#create-item-options"
+                                hx-swap="innerHTML"
+                                hx-trigger="change">
                             @foreach (InventoryType type in Enum.GetValues(typeof(InventoryType)))
                             {
                                 <option value="@type" selected="@(type == InventoryType.Hotel)">
@@ -46,7 +53,8 @@
                     </div>
                 </div>
                 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <!-- Server-driven cascading dropdowns -->
+                <div id="create-item-options" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                     <div class="form-group">
                         <label class="form-label">🏨 Hotel *</label>
                         <select name="InventoryItemId" class="form-input" required id="create-item-select">
@@ -109,23 +117,11 @@
                     💡 After creating the rate card, you'll add seasons and enter rates in the grid editor.
                 </div>
 
-                <div class="action-bar">
-                    <button type="button" class="btn btn-outline" 
-                            onclick="document.getElementById('@RateCardElements.CreateRateCardModal').remove()">Cancel</button>
+                <div class="modal-footer" style="padding: 0;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
                     <button type="submit" class="btn btn-primary">+ Create Rate Card</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
-
-<script>
-    // Initialize items data for cascading dropdown (server-side data)
-    window.createItemsByType = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(itemsByType.ToDictionary(
-        kvp => kvp.Key, 
-        kvp => kvp.Value.Select(i => new { i.Id, i.Name }).ToList()
-    )));
-    
-    // Set up escape key handler for this modal
-    setupModalEscapeHandler('@RateCardElements.CreateRateCardModal');
-</script>

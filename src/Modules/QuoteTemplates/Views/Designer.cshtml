@@ -275,7 +275,7 @@
 
 <!-- Hidden form for template state -->
 <input type="hidden" id="template-id" value="@Model.Id">
-<input type="hidden" id="template-definition" value="@System.Text.Json.JsonSerializer.Serialize(Model.Definition)">
+<input type="hidden" id="template-definition" value="@System.Text.Json.JsonSerializer.Serialize(Model.Definition, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase })">
 
 @functions {
     string GetBlockLabel(string type) => type switch

@@ -95,8 +95,9 @@ else
                             </span>
                         }
                         <button class="btn btn-outline btn-sm"
-                                hx-post="/QuoteTemplate/Duplicate/@template.Id"
-                                hx-swap="none"
+                                hx-get="/QuoteTemplate/DuplicateModal/@template.Id"
+                                hx-target="#@QuoteTemplateElements.ModalContainer"
+                                hx-swap="innerHTML"
                                 style="padding: 0.35rem 0.5rem;"
                                 title="Duplicate">
                             📋

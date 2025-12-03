@@ -85,24 +85,29 @@
             block.setAttribute('draggable', 'true');
             block.addEventListener('dragstart', handleBlockDragStart);
             block.addEventListener('dragend', handleDragEnd);
+            block.addEventListener('dragover', handleBlockDragOver);
+            block.addEventListener('dragleave', handleBlockDragLeave);
         });
     }
     
     function handleDragStart(e) {
         e.dataTransfer.setData('text/plain', e.target.dataset.blockType);
+        e.dataTransfer.setData('source', 'palette');
         e.dataTransfer.effectAllowed = 'copy';
         e.target.classList.add('dragging');
     }
     
     function handleBlockDragStart(e) {
-        e.dataTransfer.setData('text/plain', e.target.dataset.blockType);
+        const block = e.target.closest('.canvas-block');
+        e.dataTransfer.setData('text/plain', block.dataset.blockType);
+        e.dataTransfer.setData('source', 'canvas');
         e.dataTransfer.setData('application/json', JSON.stringify({
             isExisting: true,
-            section: e.target.closest('.drop-zone').dataset.section,
-            index: Array.from(e.target.parentNode.children).indexOf(e.target)
+            section: block.closest('.drop-zone').dataset.section,
+            index: parseInt(block.dataset.index)
         }));
         e.dataTransfer.effectAllowed = 'move';
-        e.target.classList.add('dragging');
+        block.classList.add('dragging');
     }
     
     function handleDragEnd(e) {
@@ -110,12 +115,45 @@
         document.querySelectorAll('.drop-zone').forEach(zone => {
             zone.classList.remove('drag-over');
         });
+        document.querySelectorAll('.canvas-block').forEach(block => {
+            block.classList.remove('drag-over-before', 'drag-over-after');
+        });
     }
     
     function handleDragOver(e) {
         e.preventDefault();
-        e.dataTransfer.dropEffect = 'copy';
+        e.dataTransfer.dropEffect = e.dataTransfer.getData('source') === 'canvas' ? 'move' : 'copy';
         e.currentTarget.classList.add('drag-over');
+    }
+    
+    function handleBlockDragOver(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        const block = e.target.closest('.canvas-block');
+        if (!block || block.classList.contains('dragging')) return;
+        
+        // Clear all indicators
+        document.querySelectorAll('.canvas-block').forEach(b => {
+            b.classList.remove('drag-over-before', 'drag-over-after');
+        });
+        
+        // Show drop position indicator
+        const rect = block.getBoundingClientRect();
+        const midpoint = rect.top + rect.height / 2;
+        
+        if (e.clientY < midpoint) {
+            block.classList.add('drag-over-before');
+        } else {
+            block.classList.add('drag-over-after');
+        }
+    }
+    
+    function handleBlockDragLeave(e) {
+        const block = e.target.closest('.canvas-block');
+        if (block && !block.contains(e.relatedTarget)) {
+            block.classList.remove('drag-over-before', 'drag-over-after');
+        }
     }
     
     function handleDragLeave(e) {
@@ -129,7 +167,21 @@
         e.currentTarget.classList.remove('drag-over');
         
         const blockType = e.dataTransfer.getData('text/plain');
-        const section = e.currentTarget.dataset.section;
+        const targetSection = e.currentTarget.dataset.section;
+        const source = e.dataTransfer.getData('source');
+        
+        // Determine drop position based on which block has the indicator
+        let targetIndex = -1; // -1 means append to end
+        const blocks = e.currentTarget.querySelectorAll('.canvas-block');
+        
+        blocks.forEach((block, idx) => {
+            if (block.classList.contains('drag-over-before')) {
+                targetIndex = idx;
+            } else if (block.classList.contains('drag-over-after')) {
+                targetIndex = idx + 1;
+            }
+            block.classList.remove('drag-over-before', 'drag-over-after');
+        });
         
         // Check if this is moving an existing block
         let existingData = null;
@@ -138,20 +190,54 @@
         } catch (ex) { /* New block from palette */ }
         
         if (existingData && existingData.isExisting) {
-            // Moving existing block - remove from old position
-            removeBlockFromDefinition(existingData.section, existingData.index);
+            // Moving existing block
+            const fromSection = existingData.section;
+            const fromIndex = existingData.index;
             
-            // If moving within same section and removed before target, adjust
-            if (existingData.section !== section) {
-                renderSection(existingData.section);
+            // Get the block data before removing
+            const blockData = templateDefinition[fromSection]?.blocks?.[fromIndex];
+            if (!blockData) return;
+            
+            // Remove from old position
+            templateDefinition[fromSection].blocks.splice(fromIndex, 1);
+            
+            // Adjust target index if moving within same section and from earlier position
+            if (fromSection === targetSection && targetIndex > fromIndex) {
+                targetIndex--;
             }
+            
+            // Insert at new position
+            if (!templateDefinition[targetSection]) {
+                templateDefinition[targetSection] = { blocks: [] };
+            }
+            
+            if (targetIndex < 0 || targetIndex >= templateDefinition[targetSection].blocks.length) {
+                templateDefinition[targetSection].blocks.push(blockData);
+            } else {
+                templateDefinition[targetSection].blocks.splice(targetIndex, 0, blockData);
+            }
+            
+            // Re-render affected sections
+            renderSection(targetSection);
+            if (fromSection !== targetSection) {
+                renderSection(fromSection);
+            }
+        } else {
+            // New block from palette
+            const newBlock = createBlockDefinition(blockType);
+            
+            if (!templateDefinition[targetSection]) {
+                templateDefinition[targetSection] = { blocks: [] };
+            }
+            
+            if (targetIndex < 0 || targetIndex >= templateDefinition[targetSection].blocks.length) {
+                templateDefinition[targetSection].blocks.push(newBlock);
+            } else {
+                templateDefinition[targetSection].blocks.splice(targetIndex, 0, newBlock);
+            }
+            
+            renderSection(targetSection);
         }
-        
-        // Add new block to section
-        addBlockToSection(section, blockType);
-        
-        // Update the canvas
-        renderSection(section);
         
         // Reinitialize drag and drop and selection for new elements
         initDragAndDrop();

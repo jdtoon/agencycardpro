@@ -191,6 +191,21 @@ public class QuoteTemplateController : SwapController
     }
 
     /// <summary>
+    /// Returns the duplicate modal for a template.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> DuplicateModal(int id)
+    {
+        var template = await _templateService.GetTemplateByIdAsync(id);
+        if (template == null)
+            return SwapResponse().WithErrorToast("Template not found").Build();
+
+        ViewData["SourceTemplateId"] = template.Id;
+        ViewData["SuggestedName"] = $"{template.Name} (Copy)";
+        return PartialView(QuoteTemplateViews.Partials.DuplicateModal);
+    }
+
+    /// <summary>
     /// Duplicates a template.
     /// </summary>
     [HttpPost]

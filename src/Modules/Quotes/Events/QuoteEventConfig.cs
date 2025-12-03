@@ -31,5 +31,11 @@ public class QuoteEventConfig : ISwapEventConfiguration
         
         // Rate Cards Changed in quote builder
         events.When(QuoteEvents.Quote.Ratecards.Changed);
+        
+        // Version Created - no additional action needed
+        events.When(QuoteEvents.Quote.Version.Created);
+        
+        // Version Restored - modal refresh handled by controller returning partial view
+        events.When(QuoteEvents.Quote.Version.Restored);
     }
 }

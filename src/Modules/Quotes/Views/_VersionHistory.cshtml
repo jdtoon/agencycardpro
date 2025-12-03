@@ -70,7 +70,8 @@
                                     </button>
                                     <button class="btn btn-sm btn-primary"
                                             hx-post="@Url.Action("RestoreVersion", "Quote", new { quoteId = Model.QuoteId, versionId = version.Id })"
-                                            hx-swap="none"
+                                            hx-target="#modal-container"
+                                            hx-swap="innerHTML"
                                             hx-confirm="Are you sure you want to restore this version? This will create a new version with the restored configuration."
                                             title="Restore this version">
                                         ↩️ Restore

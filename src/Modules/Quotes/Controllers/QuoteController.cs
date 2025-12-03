@@ -478,13 +478,17 @@ public class QuoteController : SwapController
         try
         {
             var version = await _versionService.GetVersionDetailAsync(versionId);
-            var quote = await _versionService.RestoreVersionAsync(quoteId, versionId, 
+            await _versionService.RestoreVersionAsync(quoteId, versionId, 
                 $"Restored from v{version?.VersionNumber}");
             
-            return SwapResponse()
-                .WithTrigger(QuoteEvents.Quote.Version.Restored, new { quoteId, versionId })
-                .WithSuccessToast($"Restored to v{version?.VersionNumber}")
-                .Build();
+            // Return refreshed version history modal with toast
+            var history = await _versionService.GetVersionHistoryAsync(quoteId);
+            
+            Response.Headers.Append("HX-Trigger", System.Text.Json.JsonSerializer.Serialize(new { 
+                showToast = new { message = $"Restored to v{version?.VersionNumber}", type = "success" }
+            }));
+            
+            return PartialView(QuoteViews.Partials.VersionHistory, history);
         }
         catch (Exception ex)
         {

@@ -305,7 +305,7 @@ public class ClientController : SwapController
         // Return empty response with HX-Trigger containing client data for auto-selection
         return SwapResponse()
             .WithSuccessToast("Client created successfully")
-            .WithTrigger("clientCreated", new
+            .WithTrigger(ClientEvents.ClientCreated, new
             {
                 id = client.Id,
                 name = client.Name,

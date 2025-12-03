@@ -36,5 +36,9 @@ public class ClientEventConfig : ISwapEventConfiguration
                 var service = ctx.RequestServices.GetRequiredService<IClientService>();
                 return await service.GetPaginatedAsync(new ClientFilterDto { Page = 1 });
             });
+        
+        // clientCreated event is handled by JavaScript in Quote Builder for auto-selection
+        // Register it so the analyzer doesn't warn (no server-side action needed)
+        events.When(ClientEvents.ClientCreated);
     }
 }

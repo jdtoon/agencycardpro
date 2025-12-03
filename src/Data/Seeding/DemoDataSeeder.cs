@@ -1,9 +1,8 @@
-using AgencyCardPro.Data;
 using AgencyCardPro.Modules.Inventory.Entities;
 using AgencyCardPro.Modules.Settings.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace AgencyCardPro.Services;
+namespace AgencyCardPro.Data.Seeding;
 
 /// <summary>
 /// Seeds demo data for development/testing purposes.

@@ -1,5 +1,6 @@
 using Swap.Htmx;
 using AgencyCardPro.Data;
+using AgencyCardPro.Data.Seeding;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.ResponseCompression;

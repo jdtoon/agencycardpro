@@ -45,7 +45,8 @@ src/
 │   │   ├── ClientConfiguration.cs     # Client
 │   │   └── EmailConfiguration.cs      # QuoteEmailLog
 │   └── Seeding/                  # Database seed data
-│       └── MasterDataSeeder.cs   # Seeds RoomTypes, MealPlans, Currencies, etc.
+│       ├── MasterDataSeeder.cs   # Seeds RoomTypes, MealPlans, Currencies (migrations)
+│       └── DemoDataSeeder.cs     # Seeds demo data for development (runtime)
 │
 ├── Modules/                      # Feature modules (self-contained)
 │   │
@@ -161,8 +162,7 @@ src/
 │   ├── ViewRenderService.cs      # Render Razor views to string
 │   ├── CurrencyService.cs        # Currency conversion logic
 │   ├── CountryService.cs         # Country data helper
-│   ├── PricingService.cs         # Pricing calculations
-│   └── DemoDataSeeder.cs         # Development seed data
+│   └── PricingService.cs         # Pricing calculations
 │
 ├── Infrastructure/               # Cross-cutting concerns
 │   ├── InvariantDecimalModelBinder.cs
@@ -494,7 +494,8 @@ Data/
 │   ├── ClientConfiguration.cs
 │   └── EmailConfiguration.cs
 └── Seeding/
-    └── MasterDataSeeder.cs
+    ├── MasterDataSeeder.cs      # EF Core HasData() - runs in migrations
+    └── DemoDataSeeder.cs        # Runtime seeding - runs on app startup
 ```
 
 **AppDbContext** is kept lean:

@@ -280,8 +280,10 @@
                                autocomplete="off"
                                hx-get="@Url.Action("SelectList", "Client")"
                                hx-target="#client-dropdown-list"
+                               hx-swap="innerHTML"
                                hx-trigger="focus once, input changed delay:300ms"
                                hx-indicator="#client-dropdown-loading"
+                               hx-params="clientSearch"
                                name="clientSearch" />
                         <input type="hidden" id="selected-client-id" value="@Model.ClientId" />
                         
@@ -627,13 +629,21 @@
     if (!window._quoteBuilderListenersAttached) {
         window._quoteBuilderListenersAttached = true;
         
+        // Track if we're in an HTMX request for client search
+        window._clientSearchActive = false;
+        
         document.addEventListener('click', function(e) {
+            // Don't close during HTMX request
+            if (window._clientSearchActive) return;
+            
             var dropdown = document.getElementById('client-dropdown');
             var wrapper = document.querySelector('.client-selector-wrapper');
+            var input = document.getElementById('client-search-input');
             
-            // Don't close if clicking inside the wrapper or dropdown
-            if (dropdown && wrapper && !wrapper.contains(e.target) && !dropdown.contains(e.target)) {
-                if (dropdown.style.display !== 'none') {
+            // Don't close if clicking inside the wrapper, dropdown, or input
+            if (dropdown && wrapper) {
+                var clickedInside = wrapper.contains(e.target) || dropdown.contains(e.target);
+                if (!clickedInside && dropdown.style.display !== 'none') {
                     hideClientDropdown('click outside');
                 }
             }
@@ -647,13 +657,24 @@
         
         document.body.addEventListener('htmx:beforeRequest', function(e) {
             if (e.detail.elt && e.detail.elt.id === 'client-search-input') {
+                window._clientSearchActive = true;
                 showClientDropdown();
             }
         });
         
         document.body.addEventListener('htmx:afterSwap', function(e) {
             if (e.detail.target && e.detail.target.id === 'client-dropdown-list') {
-                showClientDropdown();
+                window._clientSearchActive = false;
+                // Small delay to ensure DOM is ready
+                setTimeout(function() {
+                    showClientDropdown();
+                }, 10);
+            }
+        });
+        
+        document.body.addEventListener('htmx:afterRequest', function(e) {
+            if (e.detail.elt && e.detail.elt.id === 'client-search-input') {
+                window._clientSearchActive = false;
             }
         });
     }
@@ -663,7 +684,12 @@
 function showClientDropdown() {
     var dropdown = document.getElementById('client-dropdown');
     var input = document.getElementById('client-search-input');
-    console.log('showClientDropdown called', { dropdown: !!dropdown, input: !!input });
+    var list = document.getElementById('client-dropdown-list');
+    console.log('showClientDropdown called', { 
+        dropdown: !!dropdown, 
+        input: !!input,
+        listContent: list ? list.innerHTML.substring(0, 100) : 'no list'
+    });
     if (dropdown && input) {
         // Position the fixed dropdown below the input
         var rect = input.getBoundingClientRect();

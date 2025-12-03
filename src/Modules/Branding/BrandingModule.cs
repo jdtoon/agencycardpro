@@ -1,6 +1,5 @@
 using AgencyCardPro.Modules.Branding.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Razor;
 
 namespace AgencyCardPro.Modules.Branding;
 
@@ -27,13 +26,5 @@ public static class BrandingModule
     {
         // Add the branding filter globally
         options.Filters.Add<AgencyBrandingFilter>();
-    }
-    
-    /// <summary>
-    /// Configures Razor view engine to find Branding module views.
-    /// </summary>
-    public static void ConfigureBrandingViews(RazorViewEngineOptions options)
-    {
-        options.ViewLocationExpanders.Add(new BrandingViewLocationExpander());
     }
 }

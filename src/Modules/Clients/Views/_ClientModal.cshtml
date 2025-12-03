@@ -8,7 +8,7 @@
     <div class="modal-dialog">
         <div class="modal-header">
             <h3 class="modal-title">@(isEdit ? "✏️" : "➕") @title</h3>
-            <button type="button" class="modal-close" onclick="closeClientModal()" aria-label="Close">
+            <button type="button" class="modal-close" onclick="closeModal()" aria-label="Close">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M18 6L6 18M6 6l12 12"/>
                 </svg>
@@ -104,7 +104,7 @@
             </form>
         </div>
         <div class="modal-footer">
-            <button type="button" class="btn btn-outline" onclick="closeClientModal()">Cancel</button>
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
             <button type="submit" class="btn btn-primary" onclick="this.closest('.modal-dialog').querySelector('form').requestSubmit()">
                 @(isEdit ? "Save Changes" : "Create Client")
             </button>

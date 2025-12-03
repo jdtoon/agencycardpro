@@ -65,6 +65,7 @@
             <swap-state state="Model" id="quote-builder-state" />
             
             <!-- Explicit hidden inputs for fields that may not render when null/false -->
+            <!-- These are OUTSIDE swap-state but inside the form, so selectors can find them -->
             <input type="hidden" name="ClientId" value="@Model.ClientId" />
             <input type="hidden" name="FilterByTravelDates" value="@Model.FilterByTravelDates.ToString().ToLower()" />
             <input type="hidden" name="TravelStartDate" value="@Model.TravelStartDate?.ToString("yyyy-MM-dd")" />
@@ -786,6 +787,13 @@ function showInlineClientCreate() {
         swap: 'innerHTML'
     });
 }
+
+// Listen for clientCreated event from Quick Create modal
+document.body.addEventListener('clientCreated', function(e) {
+    var client = e.detail;
+    closeModal(); // Close the quick create modal
+    selectClient(client.id, client.name, client.email, client.phone);
+});
 </script>
 
 <!-- Modal container for email modal -->

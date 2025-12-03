@@ -29,7 +29,7 @@
     <!-- Stats Cards - loads independently -->
     <div id="dashboard-stats"
          hx-get="@Url.Action("Stats")"
-         hx-trigger="load"
+         hx-trigger="load, every 30s"
          hx-swap="innerHTML">
         <div class="stats-grid">
             <div class="stat-card skeleton"></div>
@@ -42,7 +42,7 @@
     <!-- Alerts Section - loads independently -->
     <div id="dashboard-alerts"
          hx-get="@Url.Action("Alerts")"
-         hx-trigger="load"
+         hx-trigger="load, every 30s"
          hx-swap="innerHTML">
     </div>
 
@@ -53,7 +53,7 @@
             <!-- Recent Rate Cards - loads independently -->
             <div id="dashboard-recent-ratecards"
                  hx-get="@Url.Action("RecentRateCards")"
-                 hx-trigger="load"
+                 hx-trigger="load, every 30s"
                  hx-swap="innerHTML">
                 <div class="dashboard-section skeleton-section"></div>
             </div>
@@ -61,7 +61,7 @@
             <!-- Top Hotels - loads independently -->
             <div id="dashboard-top-hotels"
                  hx-get="@Url.Action("TopHotels")"
-                 hx-trigger="load"
+                 hx-trigger="load, every 30s"
                  hx-swap="innerHTML">
                 <div class="dashboard-section skeleton-section"></div>
             </div>
@@ -72,7 +72,7 @@
             <!-- Recent Quotes - loads independently -->
             <div id="dashboard-recent-quotes"
                  hx-get="@Url.Action("RecentQuotes")"
-                 hx-trigger="load"
+                 hx-trigger="load, every 30s"
                  hx-swap="innerHTML">
                 <div class="dashboard-section skeleton-section"></div>
             </div>
@@ -117,7 +117,7 @@
             <!-- Inventory Breakdown - loads independently -->
             <div id="dashboard-inventory"
                  hx-get="@Url.Action("InventoryBreakdown")"
-                 hx-trigger="load"
+                 hx-trigger="load, every 30s"
                  hx-swap="innerHTML">
                 <div class="dashboard-section skeleton-section"></div>
             </div>

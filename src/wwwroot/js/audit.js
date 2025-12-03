@@ -1,33 +1,6 @@
 /* ===== AUDIT MODULE JAVASCRIPT ===== */
 /* Extracted from inline scripts in Audit module views */
-
-/**
- * Switch between audit tabs (Data Changes / Login History)
- * @param {string} tabId - The tab identifier
- * @param {HTMLElement} button - The clicked tab button
- */
-function switchAuditTab(tabId, button) {
-    // Hide all tab contents
-    document.querySelectorAll('.audit-tab-content').forEach(el => {
-        el.style.display = 'none';
-        el.classList.remove('active');
-    });
-    
-    // Deactivate all tabs
-    document.querySelectorAll('.audit-tab').forEach(el => {
-        el.classList.remove('active');
-    });
-    
-    // Show selected tab content
-    const tabContent = document.getElementById('tab-' + tabId);
-    if (tabContent) {
-        tabContent.style.display = 'block';
-        tabContent.classList.add('active');
-    }
-    
-    // Activate clicked tab
-    button.classList.add('active');
-}
+/* Tab switching now handled inline via hx-on:click */
 
 /**
  * Show audit detail modal
@@ -44,16 +17,6 @@ function showAuditDetail(id) {
 }
 
 /**
- * Close the audit detail modal
- */
-function closeAuditModal() {
-    const modal = document.getElementById('audit-detail-modal');
-    if (modal) {
-        modal.style.display = 'none';
-    }
-}
-
-/**
  * Initialize audit page event handlers
  * Call this after the audit page loads
  */
@@ -61,7 +24,10 @@ function initAuditPage() {
     // Close modal on escape key
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
-            closeAuditModal();
+            var modal = document.getElementById('audit-detail-modal');
+            if (modal && modal.style.display !== 'none') {
+                modal.style.display = 'none';
+            }
         }
     });
     
@@ -70,7 +36,7 @@ function initAuditPage() {
     if (modal) {
         modal.addEventListener('click', function(e) {
             if (e.target === this) {
-                closeAuditModal();
+                this.style.display = 'none';
             }
         });
     }

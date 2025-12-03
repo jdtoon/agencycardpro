@@ -33,8 +33,20 @@ src/
 │   └── HomeController.cs         # Dashboard
 │
 ├── Data/                         # Database layer
-│   ├── AppDbContext.cs           # EF Core DbContext (references module entities)
-│   └── PaginatedList.cs          # Pagination helper
+│   ├── AppDbContext.cs           # EF Core DbContext (DbSets, audit tracking)
+│   ├── IAuditableEntity.cs       # Interface for audit fields
+│   ├── PaginatedList.cs          # Pagination helper
+│   ├── Configurations/           # EF Core entity configurations
+│   │   ├── ModelBuilderExtensions.cs  # Wires all configurations
+│   │   ├── MasterDataConfiguration.cs # RoomType, MealPlan, Currency, etc.
+│   │   ├── InventoryConfiguration.cs  # InventoryItem
+│   │   ├── RateCardConfiguration.cs   # RateCard, RateSeason, RoomRate
+│   │   ├── QuoteConfiguration.cs      # Quote, QuoteLineItem, QuoteRateCard
+│   │   ├── ClientConfiguration.cs     # Client
+│   │   └── EmailConfiguration.cs      # QuoteEmailLog
+│   └── Seeding/                  # Database seed data
+│       ├── MasterDataSeeder.cs   # Seeds RoomTypes, MealPlans, Currencies (migrations)
+│       └── DemoDataSeeder.cs     # Seeds demo data for development (runtime)
 │
 ├── Modules/                      # Feature modules (self-contained)
 │   │
@@ -150,8 +162,7 @@ src/
 │   ├── ViewRenderService.cs      # Render Razor views to string
 │   ├── CurrencyService.cs        # Currency conversion logic
 │   ├── CountryService.cs         # Country data helper
-│   ├── PricingService.cs         # Pricing calculations
-│   └── DemoDataSeeder.cs         # Development seed data
+│   └── PricingService.cs         # Pricing calculations
 │
 ├── Infrastructure/               # Cross-cutting concerns
 │   ├── InvariantDecimalModelBinder.cs
@@ -431,9 +442,17 @@ app.UseWebOptimizer(pipeline => {
 
 ### New Entity in Existing Module
 1. Create entity in `Modules/[Feature]/Entities/`
-2. Add `DbSet<>` to `AppDbContext.cs` with using alias if needed
-3. Run `dotnet ef migrations add MigrationName`
-4. Create DTOs in `Modules/[Feature]/Services/`
+2. Add `DbSet<>` to `AppDbContext.cs`
+3. Add configuration in `Data/Configurations/[Feature]Configuration.cs` (or create new file)
+4. If new configuration file, register in `ModelBuilderExtensions.ApplyAppConfigurations()`
+5. Run `dotnet ef migrations add MigrationName`
+6. Create DTOs in `Modules/[Feature]/Services/`
+
+### New Entity Configuration File
+1. Create `Data/Configurations/[Feature]Configuration.cs`
+2. Add static `Configure(ModelBuilder modelBuilder)` method
+3. Add call to `ModelBuilderExtensions.ApplyAppConfigurations()`
+4. Include indexes, relationships, precision settings, and delete behaviors
 
 ### New Page in Existing Module
 1. Add action to module's controller
@@ -456,6 +475,101 @@ app.UseWebOptimizer(pipeline => {
 - **Provider:** SQLite (file: `agencycardpro.db`)
 - **ORM:** Entity Framework Core 9.0
 - **Migrations:** Code-first, stored in `Migrations/`
+
+### Data Layer Organization
+
+The `Data/` folder follows a clean separation of concerns:
+
+```
+Data/
+├── AppDbContext.cs              # DbSets, SaveChangesAsync override, OnModelCreating
+├── IAuditableEntity.cs          # Audit interface (CreatedAt, UpdatedAt, etc.)
+├── PaginatedList.cs             # Pagination helper
+├── Configurations/              # Entity configurations (split by domain)
+│   ├── ModelBuilderExtensions.cs
+│   ├── MasterDataConfiguration.cs
+│   ├── InventoryConfiguration.cs
+│   ├── RateCardConfiguration.cs
+│   ├── QuoteConfiguration.cs
+│   ├── ClientConfiguration.cs
+│   └── EmailConfiguration.cs
+└── Seeding/
+    ├── MasterDataSeeder.cs      # EF Core HasData() - runs in migrations
+    └── DemoDataSeeder.cs        # Runtime seeding - runs on app startup
+```
+
+**AppDbContext** is kept lean:
+- DbSet declarations (grouped by domain)
+- `SaveChangesAsync` override for audit field tracking
+- `OnModelCreating` calls extension methods:
+
+```csharp
+protected override void OnModelCreating(ModelBuilder modelBuilder)
+{
+    base.OnModelCreating(modelBuilder);
+    modelBuilder.ApplyAppConfigurations();  // All entity configs
+    MasterDataSeeder.Seed(modelBuilder);    // Seed data
+}
+```
+
+**Configurations** use static classes with `Configure(ModelBuilder)` methods:
+
+```csharp
+// Data/Configurations/ClientConfiguration.cs
+public static class ClientConfiguration
+{
+    public static void Configure(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Client>()
+            .HasIndex(x => x.Email);
+        
+        modelBuilder.Entity<Client>()
+            .HasOne(x => x.CreatedBy)
+            .WithMany()
+            .HasForeignKey(x => x.CreatedByUserId)
+            .OnDelete(DeleteBehavior.SetNull);
+    }
+}
+```
+
+**ModelBuilderExtensions** wires all configurations:
+
+```csharp
+public static ModelBuilder ApplyAppConfigurations(this ModelBuilder modelBuilder)
+{
+    MasterDataConfiguration.Configure(modelBuilder);
+    InventoryConfiguration.Configure(modelBuilder);
+    RateCardConfiguration.Configure(modelBuilder);
+    QuoteConfiguration.Configure(modelBuilder);
+    ClientConfiguration.Configure(modelBuilder);
+    EmailConfiguration.Configure(modelBuilder);
+    return modelBuilder;
+}
+```
+
+**MasterDataSeeder** organizes seed data by entity:
+
+```csharp
+public static class MasterDataSeeder
+{
+    public static void Seed(ModelBuilder modelBuilder)
+    {
+        SeedRoomTypes(modelBuilder);
+        SeedMealPlans(modelBuilder);
+        SeedCurrencies(modelBuilder);
+        SeedRateCategories(modelBuilder);
+        SeedAgencySettings(modelBuilder);
+    }
+    
+    private static void SeedRoomTypes(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<RoomType>().HasData(
+            new RoomType { Id = 1, Code = "SGL", Name = "Single Room", SortOrder = 1 },
+            // ...
+        );
+    }
+}
+```
 
 ### Key Relationships
 ```

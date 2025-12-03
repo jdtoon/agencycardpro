@@ -1,48 +1,6 @@
 /* ===== RATE CARDS MODULE JAVASCRIPT ===== */
 /* Extracted from inline scripts in RateCards module views */
-
-/* ===== DROPDOWN TOGGLES ===== */
-
-/**
- * Toggle duplicate dropdown and close export dropdown
- * @param {Event} e - The click event
- */
-function toggleDuplicateDropdown(e) {
-    e.stopPropagation();
-    const dropdown = document.getElementById('duplicate-dropdown');
-    const exportDropdown = document.getElementById('export-dropdown');
-    if (exportDropdown) exportDropdown.style.display = 'none';
-    if (dropdown) dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
-}
-
-/**
- * Toggle export dropdown and close duplicate dropdown
- * @param {Event} e - The click event
- */
-function toggleExportDropdown(e) {
-    e.stopPropagation();
-    const dropdown = document.getElementById('export-dropdown');
-    const duplicateDropdown = document.getElementById('duplicate-dropdown');
-    if (duplicateDropdown) duplicateDropdown.style.display = 'none';
-    if (dropdown) dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
-}
-
-/**
- * Close all dropdowns when clicking outside
- */
-function closeAllDropdowns() {
-    const duplicateDropdown = document.getElementById('duplicate-dropdown');
-    const exportDropdown = document.getElementById('export-dropdown');
-    if (duplicateDropdown) duplicateDropdown.style.display = 'none';
-    if (exportDropdown) exportDropdown.style.display = 'none';
-}
-
-// Global click handler to close dropdowns
-document.addEventListener('click', function(e) {
-    if (!e.target.closest('.dropdown')) {
-        closeAllDropdowns();
-    }
-});
+/* Dropdown toggles removed - now using CSS <details> elements */
 
 /* ===== FILE UPLOAD FUNCTIONS ===== */
 

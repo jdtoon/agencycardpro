@@ -19,6 +19,7 @@ public interface IRateCardService
     
     // Dropdown data
     Task<List<InventoryItem>> GetInventoryItemsAsync();
+    Task<List<InventoryItem>> GetInventoryItemsByTypeAsync(InventoryType type);
     Task<List<RoomType>> GetActiveRoomTypesAsync();
     Task<List<MealPlan>> GetActiveMealPlansAsync();
     Task<List<Currency>> GetActiveCurrenciesAsync();
@@ -162,6 +163,14 @@ public class RateCardService : IRateCardService
         return await _db.InventoryItems
             .OrderBy(x => x.Type)
             .ThenBy(x => x.Name)
+            .ToListAsync();
+    }
+
+    public async Task<List<InventoryItem>> GetInventoryItemsByTypeAsync(InventoryType type)
+    {
+        return await _db.InventoryItems
+            .Where(x => x.Type == type)
+            .OrderBy(x => x.Name)
             .ToListAsync();
     }
 

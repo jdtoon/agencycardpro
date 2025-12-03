@@ -1,5 +1,4 @@
 using AgencyCardPro.Modules.Inventory.Services;
-using Microsoft.AspNetCore.Mvc.Razor;
 
 namespace AgencyCardPro.Modules.Inventory;
 
@@ -16,13 +15,5 @@ public static class InventoryModule
     {
         services.AddScoped<IInventoryService, InventoryService>();
         return services;
-    }
-    
-    /// <summary>
-    /// Configures Razor view engine to find Inventory module views.
-    /// </summary>
-    public static void ConfigureInventoryViews(RazorViewEngineOptions options)
-    {
-        options.ViewLocationExpanders.Add(new InventoryViewLocationExpander());
     }
 }

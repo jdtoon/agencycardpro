@@ -53,10 +53,12 @@
 
 <!-- Tabs -->
 <div class="audit-tabs">
-    <button class="audit-tab active" data-tab="data-changes" onclick="switchAuditTab('data-changes', this)">
+    <button class="audit-tab active" data-tab="data-changes" 
+            hx-on:click="document.querySelectorAll('.audit-tab').forEach(t => t.classList.remove('active')); this.classList.add('active'); document.querySelectorAll('.audit-tab-content').forEach(c => c.style.display = 'none'); document.getElementById('tab-data-changes').style.display = 'block';">
         📝 Data Changes
     </button>
-    <button class="audit-tab" data-tab="login-history" onclick="switchAuditTab('login-history', this)">
+    <button class="audit-tab" data-tab="login-history"
+            hx-on:click="document.querySelectorAll('.audit-tab').forEach(t => t.classList.remove('active')); this.classList.add('active'); document.querySelectorAll('.audit-tab-content').forEach(c => c.style.display = 'none'); document.getElementById('tab-login-history').style.display = 'block';">
         🔐 Login History
     </button>
 </div>
@@ -103,8 +105,8 @@
 
 <!-- Detail Modal -->
 <div id="audit-detail-modal" class="modal-overlay" style="display: none;" data-detail-url="@Url.Action("Detail", "Audit")">
-    <div class="modal" style="max-width: 700px;">
-        <div id="audit-detail-content"></div>
+    <div class="modal" style="max-width: 850px;">
+        <div id="audit-detail-content" style="max-height: 80vh; overflow-y: auto;"></div>
     </div>
 </div>
 

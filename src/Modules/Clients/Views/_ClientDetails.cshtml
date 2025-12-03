@@ -1,10 +1,10 @@
 @model ClientDetailsDto
 
-<div class="modal-backdrop" id="client-details-modal" onclick="if(event.target === this) closeDetailsModal()">
+<div class="modal-backdrop" id="client-details-modal" onclick="if(event.target === this) closeModal()">
     <div class="modal-dialog modal-lg">
         <div class="modal-header">
             <h3 class="modal-title">👤 Client Details</h3>
-            <button type="button" class="modal-close" onclick="closeDetailsModal()" aria-label="Close">
+            <button type="button" class="modal-close" onclick="closeModal()" aria-label="Close">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M18 6L6 18M6 6l12 12"/>
                 </svg>
@@ -88,7 +88,7 @@
                                        hx-target=".main-content"
                                        hx-swap="innerHTML"
                                        hx-push-url="true"
-                                       onclick="closeDetailsModal()"
+                                       onclick="closeModal()"
                                        class="quote-ref">
                                         @quote.ReferenceNumber
                                     </a>
@@ -118,7 +118,7 @@
             </div>
         </div>
         <div class="modal-footer">
-            <button type="button" class="btn btn-outline" onclick="closeDetailsModal()">Close</button>
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Close</button>
             <button class="btn btn-primary"
                     hx-get="@Url.Action("Edit", new { id = Model.Id })"
                     hx-target="#modal-container"

@@ -3,19 +3,6 @@
  * Extracted from Settings views inline scripts
  */
 
-// ===== USER MODAL - PERMISSION TOGGLE =====
-
-function togglePermissions(checkbox) {
-    const section = document.getElementById('permissions-section');
-    if (section) {
-        if (checkbox.checked) {
-            section.classList.add('hidden');
-        } else {
-            section.classList.remove('hidden');
-        }
-    }
-}
-
 // ===== DESTINATION MODAL - COUNTRY SEARCH =====
 
 function initCountrySearch() {
@@ -184,32 +171,7 @@ function initColorPreview() {
 }
 
 // ===== AUDIT MODULE =====
-
-/**
- * Switch between audit tabs
- */
-function switchAuditTab(tabId, button) {
-    // Hide all tab contents
-    document.querySelectorAll('.audit-tab-content').forEach(el => {
-        el.style.display = 'none';
-        el.classList.remove('active');
-    });
-    
-    // Deactivate all tabs
-    document.querySelectorAll('.audit-tab').forEach(el => {
-        el.classList.remove('active');
-    });
-    
-    // Show selected tab content
-    const tabContent = document.getElementById('tab-' + tabId);
-    if (tabContent) {
-        tabContent.style.display = 'block';
-        tabContent.classList.add('active');
-    }
-    
-    // Activate clicked tab
-    button.classList.add('active');
-}
+// Tab switching now handled inline via hx-on:click in the view
 
 /**
  * Show audit detail modal
@@ -221,14 +183,6 @@ function showAuditDetail(id, detailUrl) {
     }).then(function() {
         document.getElementById('audit-detail-modal').style.display = 'flex';
     });
-}
-
-/**
- * Close audit modal
- */
-function closeAuditModal() {
-    const modal = document.getElementById('audit-detail-modal');
-    if (modal) modal.style.display = 'none';
 }
 
 // Initialize settings components when they're loaded via HTMX
@@ -245,13 +199,14 @@ document.addEventListener('htmx:afterSwap', function(e) {
         // Setup escape key handler
         document.addEventListener('keydown', function handler(evt) {
             if (evt.key === 'Escape') {
-                closeAuditModal();
+                var modal = document.getElementById('audit-detail-modal');
+                if (modal) modal.style.display = 'none';
             }
         });
         // Setup overlay click handler
         document.getElementById('audit-detail-modal')?.addEventListener('click', function(evt) {
             if (evt.target === this) {
-                closeAuditModal();
+                this.style.display = 'none';
             }
         });
     }

@@ -65,6 +65,18 @@ public class RateCardController : SwapController
         return PartialView(RateCardViews.Partials.RateCardList, rateCards);
     }
 
+    [HttpGet]
+    public async Task<IActionResult> ItemOptions(string? type)
+    {
+        if (string.IsNullOrEmpty(type) || !Enum.TryParse<InventoryType>(type, out var inventoryType))
+        {
+            return PartialView(RateCardViews.Partials.ItemOptions, (Type: (string?)null, Items: new List<InventoryItem>()));
+        }
+
+        var items = await _rateCardService.GetInventoryItemsByTypeAsync(inventoryType);
+        return PartialView(RateCardViews.Partials.ItemOptions, (Type: type, Items: items));
+    }
+
     // ===== CREATE =====
     
     [HttpGet]

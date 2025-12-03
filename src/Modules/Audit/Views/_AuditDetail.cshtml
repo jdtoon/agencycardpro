@@ -2,7 +2,7 @@
 
 <div class="modal-header">
     <h3 class="card-title">📋 Audit Log Detail</h3>
-    <button class="btn btn-outline" style="border:none;" onclick="closeAuditModal()">✕</button>
+    <button class="btn btn-outline" style="border:none;" onclick="document.getElementById('audit-detail-modal').style.display='none'">✕</button>
 </div>
 
 <div class="modal-body audit-detail">
@@ -92,7 +92,7 @@
 </div>
 
 <div class="modal-footer">
-    <button class="btn btn-outline" onclick="closeAuditModal()">Close</button>
+    <button class="btn btn-outline" onclick="document.getElementById('audit-detail-modal').style.display='none'">Close</button>
 </div>
 
 @functions {

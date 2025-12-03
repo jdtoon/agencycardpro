@@ -1,0 +1,14 @@
+@model (string? Type, List<AgencyCardPro.Modules.Inventory.Entities.InventoryItem> Items)
+
+@if (string.IsNullOrEmpty(Model.Type))
+{
+    <option value="">Select a type first</option>
+}
+else
+{
+    <option value="">All @Model.Type</option>
+    @foreach (var item in Model.Items)
+    {
+        <option value="@item.Id">@item.Name</option>
+    }
+}

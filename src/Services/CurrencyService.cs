@@ -1,17 +1,25 @@
 using System.Text.Json;
 using AgencyCardPro.Data;
-using AgencyCardPro.Modules.Settings.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace AgencyCardPro.Services;
 
+/// <summary>
+/// Service for fetching and updating currency exchange rates from external API.
+/// For pricing calculations (conversion, markup, rounding), use IPricingService.
+/// </summary>
 public interface ICurrencyService
 {
+    /// <summary>
+    /// Fetches latest exchange rates from Frankfurter API.
+    /// </summary>
     Task<Dictionary<string, decimal>?> FetchLatestRatesAsync(string baseCurrency = "USD");
+    
+    /// <summary>
+    /// Updates all currencies in database with latest rates from API.
+    /// Returns count of currencies updated.
+    /// </summary>
     Task<int> UpdateRatesFromApiAsync();
-    decimal Convert(decimal amount, string fromCurrency, string toCurrency);
-    decimal ApplyMarkup(decimal amount, decimal markupPercent);
-    decimal ApplyRounding(decimal amount, RoundingRule rule);
 }
 
 public class CurrencyService : ICurrencyService
@@ -109,57 +117,6 @@ public class CurrencyService : ICurrencyService
         _logger.LogInformation("Updated {Count} currency rates from API", updated);
         
         return updated;
-    }
-
-    /// <summary>
-    /// Converts an amount from one currency to another using stored rates
-    /// </summary>
-    public decimal Convert(decimal amount, string fromCurrency, string toCurrency)
-    {
-        if (fromCurrency == toCurrency) return amount;
-
-        var currencies = _context.Currencies
-            .Where(c => c.Code == fromCurrency || c.Code == toCurrency)
-            .ToDictionary(c => c.Code);
-
-        if (!currencies.TryGetValue(fromCurrency, out var from) || 
-            !currencies.TryGetValue(toCurrency, out var to))
-        {
-            throw new InvalidOperationException($"Currency not found: {fromCurrency} or {toCurrency}");
-        }
-
-        // Convert to base currency, then to target
-        var inBase = amount / from.ExchangeRate;
-        return inBase * to.ExchangeRate;
-    }
-
-    /// <summary>
-    /// Applies markup percentage to an amount
-    /// </summary>
-    public decimal ApplyMarkup(decimal amount, decimal markupPercent)
-    {
-        return amount * (1 + markupPercent / 100);
-    }
-
-    /// <summary>
-    /// Applies rounding rule to an amount
-    /// </summary>
-    public decimal ApplyRounding(decimal amount, RoundingRule rule)
-    {
-        return rule switch
-        {
-            RoundingRule.None => amount,
-            RoundingRule.Nearest1 => Math.Round(amount, 0, MidpointRounding.AwayFromZero),
-            RoundingRule.Nearest5 => Math.Round(amount / 5) * 5,
-            RoundingRule.Nearest10 => Math.Round(amount / 10) * 10,
-            RoundingRule.Nearest50 => Math.Round(amount / 50) * 50,
-            RoundingRule.Nearest100 => Math.Round(amount / 100) * 100,
-            RoundingRule.Up1 => Math.Ceiling(amount),
-            RoundingRule.Up5 => Math.Ceiling(amount / 5) * 5,
-            RoundingRule.Up10 => Math.Ceiling(amount / 10) * 10,
-            RoundingRule.Up100 => Math.Ceiling(amount / 100) * 100,
-            _ => amount
-        };
     }
 }
 

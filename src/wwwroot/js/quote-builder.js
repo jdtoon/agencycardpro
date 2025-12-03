@@ -157,7 +157,7 @@ function initQuoteBuilder(initialQuoteId) {
         
         var preview = document.getElementById('quote-preview');
         if (preview) htmx.trigger(preview, 'rateCardsChanged');
-        htmx.trigger(document.body, 'quote-selection-changed');
+        htmx.trigger(document.body, 'quote.selection.changed');
     });
     
     // Handle quote.created event for new quotes

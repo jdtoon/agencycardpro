@@ -1,6 +1,6 @@
 @* Import Rate Cards Modal *@
 <div class="modal-overlay" style="display: flex;" id="import-modal">
-    <div class="modal" style="max-width: 600px;">
+    <div class="modal" style="max-width: 750px; max-height: 85vh; display: flex; flex-direction: column;">
         <div class="modal-header">
             <h3>📥 Import Rate Cards</h3>
             <button type="button" class="btn btn-outline" style="border:none;" onclick="document.getElementById('import-modal').remove()">&times;</button>
@@ -9,8 +9,9 @@
     <form hx-post="/RateCard/ImportPreview"
           hx-target="#import-preview-container"
           hx-swap="innerHTML"
-          hx-encoding="multipart/form-data">
-        <div class="modal-body">
+          hx-encoding="multipart/form-data"
+          style="display: flex; flex-direction: column; flex: 1; min-height: 0;">
+        <div class="modal-body" style="flex: 1; overflow-y: auto;">
             <div class="form-group">
                 <label class="form-label">Select JSON File</label>
                 <div class="file-upload-zone" id="file-drop-zone">
@@ -33,22 +34,20 @@
                 </div>
             </div>
             
-            <div class="info-box" style="margin-top: 1rem;">
-                <p><strong>📋 Import Info:</strong></p>
-                <ul style="margin: 0.5rem 0; padding-left: 1.5rem;">
-                    <li>Import files created by the Export feature</li>
-                    <li>New inventory items will be created if needed</li>
-                    <li>Duplicate rate cards can be skipped or renamed</li>
-                    <li>All imports start as Draft status</li>
-                </ul>
-            </div>
-            
-            <div id="import-preview-container" style="margin-top: 1rem;">
-                <!-- Preview will be loaded here -->
+            <div id="import-preview-container">
+                <div class="info-box" style="margin-top: 1rem;">
+                    <p><strong>📋 Import Info:</strong></p>
+                    <ul style="margin: 0.5rem 0; padding-left: 1.5rem;">
+                        <li>Import files created by the Export feature</li>
+                        <li>New inventory items will be created if needed</li>
+                        <li>Duplicate rate cards can be skipped or renamed</li>
+                        <li>All imports start as Draft status</li>
+                    </ul>
+                </div>
             </div>
         </div>
         
-        <div class="modal-footer">
+        <div class="modal-footer" id="import-footer">
             <button type="button" class="btn btn-outline" onclick="document.getElementById('import-modal').remove()">Cancel</button>
             <button type="submit" class="btn btn-primary" id="preview-btn">
                 🔍 Preview Import
@@ -57,8 +56,3 @@
         </form>
     </div>
 </div>
-
-<script>
-    // Initialize drag and drop support from external JS
-    initializeFileDropZones();
-</script>

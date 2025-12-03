@@ -45,9 +45,9 @@ else
             }
         </div>
         
-        <div class="preview-table-container" style="max-height: 300px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 6px;">
+        <div class="preview-table-container" style="max-height: 250px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 6px;">
             <table class="table table-compact" style="margin: 0;">
-                <thead>
+                <thead style="position: sticky; top: 0; background: var(--bg-secondary);">
                     <tr>
                         <th style="width: 30%;">Rate Card</th>
                         <th style="width: 25%;">Property</th>
@@ -66,12 +66,12 @@ else
                             <td>
                                 @switch (item.InventoryType)
                                 {
-                                    case InventoryType.Hotel: <span>🏨 Hotel</span> break;
-                                    case InventoryType.Flight: <span>✈️ Flight</span> break;
-                                    case InventoryType.Excursion: <span>🎯 Excursion</span> break;
-                                    case InventoryType.Transfer: <span>🚐 Transfer</span> break;
-                                    case InventoryType.Visa: <span>📄 Visa</span> break;
-                                    default: <span>📦 Other</span> break;
+                                    case InventoryType.Hotel: <span>🏨</span> break;
+                                    case InventoryType.Flight: <span>✈️</span> break;
+                                    case InventoryType.Excursion: <span>🎯</span> break;
+                                    case InventoryType.Transfer: <span>🚐</span> break;
+                                    case InventoryType.Visa: <span>📄</span> break;
+                                    default: <span>📦</span> break;
                                 }
                             </td>
                             <td>@item.SeasonCount</td>
@@ -80,8 +80,8 @@ else
                                 {
                                     <select name="action-@idx" class="form-input form-input-sm duplicate-action" data-idx="@idx">
                                         <option value="skip" selected>⏭️ Skip</option>
-                                        <option value="rename">📝 Import as copy</option>
-                                        <option value="replace">🔄 Replace existing</option>
+                                        <option value="rename">📝 Copy</option>
+                                        <option value="replace">🔄 Replace</option>
                                     </select>
                                 }
                                 else
@@ -94,19 +94,29 @@ else
                 </tbody>
             </table>
         </div>
-        
-        <div class="modal-footer" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
-            <button type="button" class="btn btn-outline" onclick="document.getElementById('import-modal').remove()">Cancel</button>
-            <button type="button" 
-                    class="btn btn-primary" 
-                    id="execute-import-btn"
-                    hx-post="/RateCard/ExecuteImport"
-                    hx-target="#@RateCardElements.ModalContainer"
-                    hx-swap="innerHTML"
-                    hx-vals='js:{duplicateActions: JSON.stringify(Object.fromEntries([...document.querySelectorAll(".duplicate-action")].map(s => [s.dataset.idx, s.value])))}'
-                    onclick="this.disabled=true; this.innerHTML='⏳ Importing...';">
-                📥 Import @Model.NewItems Rate Card(s)
-            </button>
-        </div>
     </div>
 }
+
+@* Update footer via OOB swap *@
+<div id="import-footer" hx-swap-oob="innerHTML">
+    <button type="button" class="btn btn-outline" onclick="document.getElementById('import-modal').remove()">Cancel</button>
+    @if (Model.IsValid)
+    {
+        <button type="button" 
+                class="btn btn-primary" 
+                id="execute-import-btn"
+                hx-post="/RateCard/ExecuteImport"
+                hx-target="#@RateCardElements.ModalContainer"
+                hx-swap="innerHTML"
+                hx-vals='js:{duplicateActions: JSON.stringify(Object.fromEntries([...document.querySelectorAll(".duplicate-action")].map(s => [s.dataset.idx, s.value])))}'
+                onclick="this.disabled=true; this.innerHTML='⏳ Importing...';">
+            📥 Import @Model.NewItems Rate Card(s)
+        </button>
+    }
+    else
+    {
+        <button type="submit" class="btn btn-primary" id="preview-btn">
+            🔍 Preview Import
+        </button>
+    }
+</div>

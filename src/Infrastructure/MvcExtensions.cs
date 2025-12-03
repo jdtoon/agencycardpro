@@ -19,6 +19,7 @@ public static class MvcExtensions
 {
     /// <summary>
     /// Configures MVC controllers with views, model binders, branding, and module view locations.
+    /// Uses session-based TempData to avoid cookie size issues with large imports.
     /// </summary>
     public static IServiceCollection AddMvcConfig(this IServiceCollection services)
     {
@@ -33,7 +34,7 @@ public static class MvcExtensions
         {
             // === MODULE: Views (unified expander for all modules) ===
             options.AddModuleViewLocations();
-        });
+        }).AddSessionStateTempDataProvider(); // Use session instead of cookies for TempData
 
         return services;
     }

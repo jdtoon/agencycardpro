@@ -65,7 +65,8 @@
                 
                 <div class="form-group">
                     <label class="form-label">
-                        <input type="checkbox" name="IsAdmin" value="true" @(Model.IsAdmin ? "checked" : "") onchange="togglePermissions(this)" />
+                        <input type="checkbox" name="IsAdmin" value="true" @(Model.IsAdmin ? "checked" : "") 
+                               hx-on:change="document.getElementById('permissions-section').classList.toggle('hidden', this.checked)" />
                         Administrator (Full access to all features)
                     </label>
                 </div>

@@ -3,19 +3,6 @@
  * Extracted from Settings views inline scripts
  */
 
-// ===== USER MODAL - PERMISSION TOGGLE =====
-
-function togglePermissions(checkbox) {
-    const section = document.getElementById('permissions-section');
-    if (section) {
-        if (checkbox.checked) {
-            section.classList.add('hidden');
-        } else {
-            section.classList.remove('hidden');
-        }
-    }
-}
-
 // ===== DESTINATION MODAL - COUNTRY SEARCH =====
 
 function initCountrySearch() {

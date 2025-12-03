@@ -1082,15 +1082,54 @@ ul {
     background: var(--white);
 }
 
-.pricing-card {
-    max-width: 500px;
+.pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    max-width: 1100px;
     margin: 0 auto;
+    align-items: start;
+}
+
+@media (max-width: 992px) {
+    .pricing-grid {
+        grid-template-columns: 1fr;
+        max-width: 450px;
+    }
+}
+
+.pricing-card {
     background: var(--white);
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-xl);
+    box-shadow: var(--shadow-lg);
     overflow: hidden;
     position: relative;
+    border: 1px solid var(--border);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.pricing-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-xl);
+}
+
+.pricing-card.featured {
     border: 2px solid var(--primary);
+    transform: scale(1.05);
+    box-shadow: var(--shadow-xl);
+}
+
+.pricing-card.featured:hover {
+    transform: scale(1.05) translateY(-4px);
+}
+
+@media (max-width: 992px) {
+    .pricing-card.featured {
+        transform: none;
+    }
+    .pricing-card.featured:hover {
+        transform: translateY(-4px);
+    }
 }
 
 .pricing-badge {
@@ -1099,22 +1138,28 @@ ul {
     right: 0;
     background: var(--primary);
     color: var(--white);
-    padding: 8px 24px;
-    font-size: 0.8rem;
+    padding: 8px 20px;
+    font-size: 0.75rem;
     font-weight: 600;
     border-radius: 0 0 0 var(--radius);
 }
 
 .pricing-header {
     text-align: center;
-    padding: 3rem 2rem 2rem;
+    padding: 2.5rem 1.5rem 1.5rem;
     background: linear-gradient(135deg, var(--bg-light) 0%, var(--white) 100%);
 }
 
 .pricing-header h3 {
-    font-size: 1.5rem;
+    font-size: 1.4rem;
     font-weight: 700;
     color: var(--secondary);
+    margin-bottom: 0.25rem;
+}
+
+.pricing-desc {
+    font-size: 0.9rem;
+    color: var(--text-light);
     margin-bottom: 1rem;
 }
 
@@ -1126,40 +1171,47 @@ ul {
 }
 
 .price .currency {
-    font-size: 1.5rem;
+    font-size: 1.25rem;
     font-weight: 700;
     color: var(--primary);
-    margin-top: 8px;
+    margin-top: 6px;
 }
 
 .price .amount {
-    font-size: 4rem;
+    font-size: 3rem;
     font-weight: 800;
     color: var(--secondary);
     line-height: 1;
 }
 
+.price .amount-text {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--secondary);
+    line-height: 1;
+}
+
 .price .period {
-    font-size: 1.25rem;
+    font-size: 1rem;
     color: var(--text-light);
-    margin-top: 1.5rem;
+    margin-top: 1.25rem;
 }
 
 .price-note {
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     color: var(--text-light);
     margin-top: 0.5rem;
 }
 
 .pricing-features {
-    padding: 2rem;
+    padding: 1.5rem;
 }
 
 .pricing-feature {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
-    padding: 12px 0;
+    gap: 10px;
+    padding: 10px 0;
     border-bottom: 1px solid var(--border);
 }
 
@@ -1170,23 +1222,44 @@ ul {
 .pricing-feature .check {
     color: var(--primary);
     font-weight: 700;
-    font-size: 1.1rem;
+    font-size: 1rem;
 }
 
 .pricing-feature span {
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     color: var(--text-main);
 }
 
-.pricing-card .btn-primary {
-    margin: 0 2rem 1rem;
+.pricing-card .btn-primary,
+.pricing-card .btn-outline {
+    margin: 0 1.5rem 1.5rem;
+    display: block;
+    text-align: center;
 }
 
-.pricing-guarantee {
+.btn-outline {
+    background: transparent;
+    border: 2px solid var(--primary);
+    color: var(--primary);
+    padding: 14px 28px;
+    border-radius: var(--radius);
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+
+.btn-outline:hover {
+    background: var(--primary);
+    color: var(--white);
+}
+
+.pricing .pricing-guarantee {
     text-align: center;
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     color: var(--text-light);
-    padding-bottom: 2rem;
+    margin-top: 2rem;
 }
 
 /* ===== ROADMAP ===== */

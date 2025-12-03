@@ -81,6 +81,11 @@ SwapResponseBuilder
     .AlsoUpdateIf(bool condition, string targetId, string viewName, object? model = null, SwapMode swapMode = SwapMode.OuterHTML)
     .AlsoUpdateIfExists(string targetId, string viewName, object? model = null, SwapMode swapMode = SwapMode.OuterHTML)
     
+    // Navigation (v1.0.1 - SPA-style via HX-Location)
+    .WithNavigation(string path)
+    .WithNavigation(string path, string? target, SwapMode? swap)
+    .WithNavigation(NavigationOptions options)
+    
     // Toasts
     .WithToast(string message, ToastType type = ToastType.Info)
     .WithSuccessToast(string message)
@@ -928,6 +933,25 @@ public IActionResult LoadMore([FromSwapState] ListState state)
 <swap-state state="Model.State" include-container="false" />
 ```
 
+### swap-hidden (v1.0.1)
+
+```html
+<!-- Basic hidden input -->
+<swap-hidden name="Id" value="@Model.Id" />
+
+<!-- Auto-formats DateTime to yyyy-MM-dd -->
+<swap-hidden name="ValidUntil" value="@Model.ValidUntil" />
+
+<!-- Auto-formats bool to lowercase true/false -->
+<swap-hidden name="IsActive" value="@Model.IsActive" />
+
+<!-- Auto-formats collections to CSV -->
+<swap-hidden name="SelectedIds" value="@Model.SelectedIds" />
+
+<!-- Custom date format -->
+<swap-hidden name="Created" value="@Model.Created" date-format="yyyy-MM-ddTHH:mm:ss" />
+```
+
 ### swap-validation
 
 ```html
@@ -1045,6 +1069,135 @@ if (!ModelState.IsValid)
 
 ---
 
+## NAVIGATION (v1.0.1)
+
+SPA-style navigation that preserves toasts and triggers.
+
+### The Problem
+
+```csharp
+// ❌ Redirect loses toast - response headers are discarded
+return Redirect("/dashboard");
+Response.HxTrigger("showToast", "Saved!");  // Never received!
+```
+
+### The Solution
+
+```csharp
+// ✅ WithNavigation uses HX-Location header
+return this.SwapResponse()
+    .WithNavigation("/dashboard")
+    .WithSuccessToast("Saved!")
+    .Build();
+```
+
+### Basic Usage
+
+```csharp
+// Simple navigation
+.WithNavigation("/orders")
+
+// Navigate to specific target
+.WithNavigation("/inbox", target: "#main-content")
+
+// Navigate with swap mode
+.WithNavigation("/notifications", target: "#alerts", swap: SwapMode.BeforeEnd)
+```
+
+### Full Control
+
+```csharp
+.WithNavigation(new NavigationOptions
+{
+    Path = "/orders/123",
+    Target = "#order-detail",
+    Swap = SwapMode.OuterHTML,
+    Select = "#order-content",     // CSS selector to pick from response
+    Values = new { refresh = true }, // Additional values to send
+    Headers = new { ["X-Custom"] = "value" }
+})
+```
+
+### Common Patterns
+
+```csharp
+// Post-save redirect with toast
+[HttpPost]
+public IActionResult Create(OrderForm form)
+{
+    var order = _service.Create(form);
+    
+    return this.SwapResponse()
+        .WithNavigation($"/orders/{order.Id}")
+        .WithCreatedToast("Order", order.OrderNumber)
+        .Build();
+}
+
+// Wizard step navigation
+public IActionResult CompleteStep1(Step1Form form)
+{
+    _wizard.SaveStep1(form);
+    
+    return this.SwapResponse()
+        .WithNavigation("/wizard/step2", target: "#wizard-content")
+        .WithInfoToast("Step 1 complete!")
+        .Build();
+}
+```
+
+---
+
+## SWAP-HIDDEN TAG HELPER (v1.0.1)
+
+Hidden form fields with auto-formatting.
+
+### Basic Usage
+
+```html
+<swap-hidden name="Id" value="@Model.Id" />
+<swap-hidden name="Search" value="@Model.Search" />
+```
+
+### Auto-Formatting
+
+| Type | Output |
+|------|--------|
+| DateTime | `yyyy-MM-dd` format |
+| bool | lowercase `true`/`false` |
+| Collections | comma-separated values |
+
+```html
+<!-- DateTime auto-formats to yyyy-MM-dd -->
+<swap-hidden name="ValidUntil" value="@Model.ValidUntil" />
+<!-- Renders: <input type="hidden" name="ValidUntil" value="2025-12-31" /> -->
+
+<!-- bool auto-formats to lowercase -->
+<swap-hidden name="IsActive" value="@Model.IsActive" />
+<!-- Renders: <input type="hidden" name="IsActive" value="true" /> -->
+
+<!-- Collections become CSV -->
+<swap-hidden name="Ids" value="@Model.SelectedIds" />
+<!-- Renders: <input type="hidden" name="Ids" value="1,2,3" /> -->
+```
+
+### Custom Date Format
+
+```html
+<swap-hidden name="Created" value="@Model.Created" date-format="yyyy-MM-ddTHH:mm:ss" />
+```
+
+### When to Use swap-hidden vs swap-state
+
+| Use Case | Tag Helper |
+|----------|------------|
+| Simple hidden values | `<swap-hidden>` |
+| Custom date formatting | `<swap-hidden date-format="...">` |
+| Complex multi-property state | `<swap-state>` |
+| Need change tracking | `<swap-state>` |
+| Need OOB state sync | `<swap-state>` with `.WithState()` |
+
+---
+
 ## VERSION
 
-This document describes Swap.Htmx v1.0.0 for .NET 9.0.
+This document describes Swap.Htmx v1.0.1 for .NET 9.0.

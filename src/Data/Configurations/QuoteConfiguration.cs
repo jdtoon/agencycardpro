@@ -53,5 +53,24 @@ public static class QuoteConfiguration
             .WithMany()
             .HasForeignKey(x => x.RateCardId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        // QuoteVersion -> Quote
+        modelBuilder.Entity<QuoteVersion>()
+            .HasOne(x => x.Quote)
+            .WithMany(x => x.Versions)
+            .HasForeignKey(x => x.QuoteId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // QuoteVersion -> CreatedBy
+        modelBuilder.Entity<QuoteVersion>()
+            .HasOne(x => x.CreatedBy)
+            .WithMany()
+            .HasForeignKey(x => x.CreatedByUserId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        // Index for efficient version lookups
+        modelBuilder.Entity<QuoteVersion>()
+            .HasIndex(x => new { x.QuoteId, x.VersionNumber })
+            .IsUnique();
     }
 }

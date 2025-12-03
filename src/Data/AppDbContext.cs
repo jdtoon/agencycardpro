@@ -51,6 +51,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Quote> Quotes { get; set; }
     public DbSet<QuoteLineItem> QuoteLineItems { get; set; }
     public DbSet<QuoteRateCard> QuoteRateCards { get; set; }
+    public DbSet<QuoteVersion> QuoteVersions { get; set; }
     public DbSet<QuoteEmailLog> QuoteEmailLogs { get; set; }
 
     // Clients

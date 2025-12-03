@@ -25,6 +25,13 @@
         {
             <button type="button"
                     class="btn btn-outline"
+                    hx-get="@Url.Action("VersionHistory", "Quote", new { id = quoteId.Value })"
+                    hx-target="#modal-container"
+                    title="Version history">
+                📜 History
+            </button>
+            <button type="button"
+                    class="btn btn-outline"
                     hx-get="@Url.Action("EmailModal", "Email", new { quoteId = quoteId.Value })"
                     hx-target="#modal-container"
                     title="Send via email">

@@ -573,6 +573,41 @@ namespace AgencyCardPro.Migrations
                     b.ToTable("QuoteRateCards");
                 });
 
+            modelBuilder.Entity("AgencyCardPro.Modules.Quotes.Entities.QuoteVersion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ConfigSnapshot")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CreatedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("QuoteId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("VersionNotes")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("VersionNumber")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("QuoteId", "VersionNumber")
+                        .IsUnique();
+
+                    b.ToTable("QuoteVersions");
+                });
+
             modelBuilder.Entity("AgencyCardPro.Modules.RateCards.Entities.RateCard", b =>
                 {
                     b.Property<int>("Id")
@@ -1574,6 +1609,24 @@ namespace AgencyCardPro.Migrations
                     b.Navigation("RateCard");
                 });
 
+            modelBuilder.Entity("AgencyCardPro.Modules.Quotes.Entities.QuoteVersion", b =>
+                {
+                    b.HasOne("AgencyCardPro.Modules.Auth.Entities.ApplicationUser", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("AgencyCardPro.Modules.Quotes.Entities.Quote", "Quote")
+                        .WithMany("Versions")
+                        .HasForeignKey("QuoteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("Quote");
+                });
+
             modelBuilder.Entity("AgencyCardPro.Modules.RateCards.Entities.RateCard", b =>
                 {
                     b.HasOne("AgencyCardPro.Modules.Auth.Entities.ApplicationUser", "CreatedBy")
@@ -1714,6 +1767,8 @@ namespace AgencyCardPro.Migrations
                     b.Navigation("LineItems");
 
                     b.Navigation("QuoteRateCards");
+
+                    b.Navigation("Versions");
                 });
 
             modelBuilder.Entity("AgencyCardPro.Modules.RateCards.Entities.RateCard", b =>

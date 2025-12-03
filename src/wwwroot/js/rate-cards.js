@@ -5,35 +5,6 @@
 
 // ===== RATE CARD INDEX - FILTER FUNCTIONALITY =====
 
-// Items data grouped by type for cascading dropdown (set by view)
-var itemsByType = window.itemsByType || {};
-
-function updateFilterItems(type) {
-    const itemSelect = document.getElementById('filter-item-select');
-    if (!itemSelect) return;
-    
-    const items = itemsByType[type] || [];
-    
-    // If "All Types" selected, disable the item dropdown
-    if (!type) {
-        itemSelect.disabled = true;
-        itemSelect.innerHTML = '<option value="">Select a type first</option>';
-    } else {
-        itemSelect.disabled = false;
-        // Clear and rebuild options
-        itemSelect.innerHTML = '<option value="">All ' + type + '</option>';
-        items.forEach(item => {
-            const option = document.createElement('option');
-            option.value = item.Id;
-            option.textContent = item.Name;
-            itemSelect.appendChild(option);
-        });
-    }
-    
-    // Trigger the form to filter by new type
-    htmx.trigger(itemSelect.closest('form'), 'submit');
-}
-
 function resetPage() {
     const pageInput = document.getElementById('rate-card-page');
     if (pageInput) pageInput.value = '1';

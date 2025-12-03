@@ -71,8 +71,12 @@
                 
                 <div class="form-group" style="margin-bottom: 0; min-width: 150px;">
                     <label class="form-label">Type</label>
-                    <select name="type" class="form-input" id="filter-type-select" 
-                            onchange="updateFilterItems(this.value); resetPage();">
+                    <select name="type" class="form-input" id="filter-type-select"
+                            hx-get="/RateCard/ItemOptions"
+                            hx-target="#filter-item-select"
+                            hx-swap="innerHTML"
+                            hx-trigger="change"
+                            hx-on::after-request="resetPage(); htmx.trigger('#rate-card-filter-form', 'submit');">
                         <option value="" selected="@(string.IsNullOrEmpty(selectedType))">📦 All Types</option>
                         @foreach (InventoryType type in Enum.GetValues(typeof(InventoryType)))
                         {
@@ -85,7 +89,7 @@
                 <div class="form-group" style="margin-bottom: 0; min-width: 200px;">
                     <label class="form-label">Item</label>
                     <select name="itemId" class="form-input" id="filter-item-select" 
-                            onchange="resetPage();" @(string.IsNullOrEmpty(selectedType) ? "disabled" : "")>
+                            hx-on:change="resetPage();">
                         @if (string.IsNullOrEmpty(selectedType))
                         {
                             <option value="">Select a type first</option>
@@ -134,11 +138,3 @@
 </div>
 
 <div id="modal-container"></div>
-
-<script>
-    // Initialize items data for cascading dropdown (server-side data - must be inline)
-    window.itemsByType = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(itemsByType.ToDictionary(
-        kvp => kvp.Key, 
-        kvp => kvp.Value.Select(i => new { i.Id, i.Name }).ToList()
-    )));
-</script>

@@ -1,6 +1,10 @@
 /* ===== BACKUP MODULE STYLES ===== */
 /* Extracted from inline styles in Backup module views */
 
+.backup-page{
+    padding: 2rem;
+}
+
 .backup-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));

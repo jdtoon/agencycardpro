@@ -54,10 +54,10 @@ public class NullR2StorageService : IR2StorageService
     public bool IsConfigured => false;
 
     public Task<R2UploadResult> UploadFileAsync(string fileName, string filePath, string prefix = "")
-        => Task.FromResult(new R2UploadResult { Success = false, Message = "R2 storage is not configured" });
+        => Task.FromResult(new R2UploadResult());
 
     public Task<R2UploadResult> UploadFileAsync(string fileName, Stream fileStream, string prefix = "", string contentType = "application/octet-stream")
-        => Task.FromResult(new R2UploadResult { Success = false, Message = "R2 storage is not configured" });
+        => Task.FromResult(new R2UploadResult());
 
     public Task<Stream> DownloadFileAsync(string key)
         => throw new InvalidOperationException("R2 storage is not configured");

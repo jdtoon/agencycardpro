@@ -44,27 +44,17 @@
     <!-- Collapsed header bar (visible on desktop when sidebar is collapsed) -->
     <div class="collapsed-header" id="collapsed-header">
         <button class="collapsed-menu-toggle" onclick="toggleSidebar()" aria-label="Open menu">☰</button>
-        @if (hasLogo)
-        {
-            <img src="@agencyLogoUrl" alt="@agencyName" class="collapsed-brand-logo" />
-        }
-        else
-        {
-            <div class="collapsed-brand">@agencyName</div>
-        }
+        <div class="collapsed-brand brand-logo-text">
+            <span class="brand-agency">Agency</span><span class="brand-card">Card</span><span class="brand-pro">Pro</span>
+        </div>
     </div>
 
     <!-- Mobile header bar (green bar with burger + app name) -->
     <div class="mobile-header" id="mobile-header">
         <button class="mobile-menu-toggle" onclick="toggleSidebar()" aria-label="Open menu">☰</button>
-        @if (hasLogo)
-        {
-            <img src="@agencyLogoUrl" alt="@agencyName" class="brand-mobile-logo" />
-        }
-        else
-        {
-            <div class="brand-mobile">@agencyName</div>
-        }
+        <div class="brand-mobile brand-logo-text">
+            <span class="brand-agency">Agency</span><span class="brand-card">Card</span><span class="brand-pro">Pro</span>
+        </div>
     </div>
 
     <!-- Sidebar overlay -->
@@ -73,14 +63,9 @@
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-header">
-            @if (hasLogo)
-            {
-                <img src="@agencyLogoUrl" alt="@agencyName" class="brand-logo" />
-            }
-            else
-            {
-                <div class="brand">@agencyName</div>
-            }
+            <div class="brand brand-logo-text">
+                <span class="brand-agency">Agency</span><span class="brand-card">Card</span><span class="brand-pro">Pro</span>
+            </div>
             <button class="sidebar-collapse-btn" onclick="toggleSidebar()" aria-label="Collapse sidebar" title="Collapse sidebar">☰</button>
         </div>
         <nav class="nav-menu" id="nav-menu">

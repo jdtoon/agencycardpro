@@ -2,6 +2,7 @@ using AgencyCardPro.Modules.Quotes.Entities;
 using AgencyCardPro.Modules.Quotes.Events;
 using AgencyCardPro.Modules.Quotes.Services;
 using AgencyCardPro.Modules.Quotes.Views;
+using AgencyCardPro.Modules.QuoteTemplates.Services;
 using AgencyCardPro.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -17,6 +18,7 @@ public class QuoteController : SwapController
     private readonly IQuoteService _quoteService;
     private readonly IQuoteNumberingService _numberingService;
     private readonly IQuoteVersionService _versionService;
+    private readonly IQuoteTemplateService _templateService;
     private readonly BrowserService _browserService;
     private readonly ViewRenderService _viewRenderService;
 
@@ -24,12 +26,14 @@ public class QuoteController : SwapController
         IQuoteService quoteService, 
         IQuoteNumberingService numberingService,
         IQuoteVersionService versionService,
+        IQuoteTemplateService templateService,
         BrowserService browserService, 
         ViewRenderService viewRenderService)
     {
         _quoteService = quoteService;
         _numberingService = numberingService;
         _versionService = versionService;
+        _templateService = templateService;
         _browserService = browserService;
         _viewRenderService = viewRenderService;
     }
@@ -339,17 +343,27 @@ public class QuoteController : SwapController
         var viewModel = await _quoteService.BuildPreviewViewModelAsync(config);
         viewModel.ReferenceNumber = quote.ReferenceNumber;
 
-        var templateName = config.TemplateLayout switch
+        // Check if using a custom template
+        string html;
+        if (config.TemplateLayout?.StartsWith("custom:") == true)
         {
-            "list" => QuoteViews.PdfTemplateList,
-            "compact" => QuoteViews.PdfTemplateCompact,
-            "modern" => QuoteViews.PdfTemplateModern,
-            "elegant" => QuoteViews.PdfTemplateElegant,
-            "executive" => QuoteViews.PdfTemplateExecutive,
-            _ => QuoteViews.PdfTemplateGrid
-        };
+            var templateId = int.Parse(config.TemplateLayout.Replace("custom:", ""));
+            html = await _templateService.RenderTemplateAsync(templateId, viewModel);
+        }
+        else
+        {
+            var templateName = config.TemplateLayout switch
+            {
+                "list" => QuoteViews.PdfTemplateList,
+                "compact" => QuoteViews.PdfTemplateCompact,
+                "modern" => QuoteViews.PdfTemplateModern,
+                "elegant" => QuoteViews.PdfTemplateElegant,
+                "executive" => QuoteViews.PdfTemplateExecutive,
+                _ => QuoteViews.PdfTemplateGrid
+            };
+            html = await _viewRenderService.RenderToStringAsync($"Quote/{templateName}", viewModel);
+        }
 
-        var html = await _viewRenderService.RenderToStringAsync($"Quote/{templateName}", viewModel);
         var pdfBytes = await _browserService.GeneratePdfAsync(html);
 
         return File(pdfBytes, "application/pdf", $"{quote.ReferenceNumber}.pdf");
@@ -364,17 +378,27 @@ public class QuoteController : SwapController
         var viewModel = await _quoteService.BuildPreviewViewModelAsync(config);
         viewModel.ReferenceNumber = referenceNumber ?? await _numberingService.PreviewNextReferenceAsync();
 
-        var templateName = config.TemplateLayout switch
+        // Check if using a custom template
+        string html;
+        if (config.TemplateLayout?.StartsWith("custom:") == true)
         {
-            "list" => QuoteViews.PdfTemplateList,
-            "compact" => QuoteViews.PdfTemplateCompact,
-            "modern" => QuoteViews.PdfTemplateModern,
-            "elegant" => QuoteViews.PdfTemplateElegant,
-            "executive" => QuoteViews.PdfTemplateExecutive,
-            _ => QuoteViews.PdfTemplateGrid
-        };
+            var templateId = int.Parse(config.TemplateLayout.Replace("custom:", ""));
+            html = await _templateService.RenderTemplateAsync(templateId, viewModel);
+        }
+        else
+        {
+            var templateName = config.TemplateLayout switch
+            {
+                "list" => QuoteViews.PdfTemplateList,
+                "compact" => QuoteViews.PdfTemplateCompact,
+                "modern" => QuoteViews.PdfTemplateModern,
+                "elegant" => QuoteViews.PdfTemplateElegant,
+                "executive" => QuoteViews.PdfTemplateExecutive,
+                _ => QuoteViews.PdfTemplateGrid
+            };
+            html = await _viewRenderService.RenderToStringAsync($"Quote/{templateName}", viewModel);
+        }
 
-        var html = await _viewRenderService.RenderToStringAsync($"Quote/{templateName}", viewModel);
         var pdfBytes = await _browserService.GeneratePdfAsync(html);
 
         return File(pdfBytes, "application/pdf", $"{viewModel.ReferenceNumber}.pdf");

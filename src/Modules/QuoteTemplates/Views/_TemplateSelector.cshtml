@@ -10,16 +10,14 @@
         var isSelected = template.IsLegacy 
             ? template.LegacyLayout == selectedLayout 
             : template.Id == selectedTemplateId;
+        var templateValue = template.IsLegacy ? template.LegacyLayout : $"custom:{template.Id}";
         
         <label class="template-option @(isSelected ? "selected" : "")">
             <input type="radio" 
-                   name="templateLayout"
-                   value="@(template.IsLegacy ? template.LegacyLayout : $"custom:{template.Id}")"
+                   name="templateLayoutInput"
+                   value="@templateValue"
                    @(isSelected ? "checked" : "")
-                   hx-trigger="change"
-                   hx-post="/Quote/UpdateConfig"
-                   hx-include="#quote-builder-state"
-                   hx-swap="none">
+                   hx-on:change="document.querySelector('[name=TemplateLayout]').value = this.value; this.closest('.template-selector-grid').querySelectorAll('.template-option').forEach(o => o.classList.remove('selected')); this.closest('.template-option').classList.add('selected'); htmx.trigger('#quote-preview', 'configChanged')">
             <div class="template-option-content">
                 @if (!string.IsNullOrEmpty(template.ThumbnailBase64))
                 {
@@ -65,6 +63,10 @@
                 @if (template.IsLegacy)
                 {
                     <span class="template-option-badge">Built-in</span>
+                }
+                else
+                {
+                    <span class="template-option-badge" style="color: var(--primary);">Custom</span>
                 }
             </div>
         </label>

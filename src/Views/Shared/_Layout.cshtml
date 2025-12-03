@@ -198,6 +198,15 @@
     <script src="~/_content/Swap.Htmx/js/swap.client.js" asp-append-version="true"></script>
     <!-- Bundled JS (WebOptimizer handles cache busting) -->
     <script src="/js/bundle.js"></script>
+    <script>
+        // Update browser tab title on HTMX navigation
+        document.body.addEventListener('htmx:afterSettle', function(e) {
+            var titleEl = e.detail.elt.querySelector('[data-page-title]');
+            if (titleEl) {
+                document.title = titleEl.dataset.pageTitle + ' - AgencyCardPro';
+            }
+        });
+    </script>
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>

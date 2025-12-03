@@ -30,7 +30,8 @@ public static class WebOptimizerExtensions
                 "css/clients.css",
                 "css/email.css",
                 "css/ratecards.css",
-                "css/backup.css"
+                "css/backup.css",
+                "css/template-designer.css"
             ).MinifyCss();
 
             // Main app JS bundle (used in _Layout.cshtml)
@@ -43,7 +44,8 @@ public static class WebOptimizerExtensions
                 "js/clients.js",
                 "js/email.js",
                 "js/ratecards-import.js",
-                "js/audit.js"
+                "js/audit.js",
+                "js/template-designer.js"
             ).MinifyJavaScript();
 
             // Auth-only CSS bundle (used in _AuthLayout.cshtml)

@@ -100,6 +100,16 @@
                     <span class="nav-icon">👥</span> Clients
                 </a>
             }
+            @if (Permissions.CanManageTemplates())
+            {
+                <a hx-get="@Url.Action("Index", "QuoteTemplate")" 
+                   hx-target=".main-content" 
+                   hx-swap="innerHTML"
+                   hx-push-url="true"
+                   class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "QuoteTemplate" ? "active" : "")">
+                    <span class="nav-icon">🎨</span> Quote Templates
+                </a>
+            }
             @if (canAccessSettings)
             {
                 <a hx-get="@Url.Action("Index", "Settings")" 

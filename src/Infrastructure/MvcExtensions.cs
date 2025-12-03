@@ -9,6 +9,7 @@ using AgencyCardPro.Modules.Branding.Events;
 using AgencyCardPro.Modules.Audit.Events;
 using AgencyCardPro.Modules.Email.Events;
 using AgencyCardPro.Modules.Clients.Events;
+using AgencyCardPro.Modules.QuoteTemplates.Events;
 
 namespace AgencyCardPro.Infrastructure;
 
@@ -55,6 +56,7 @@ public static class MvcExtensions
             options.AddConfig<AuditEventConfig>();
             options.AddConfig<EmailEventConfig>();
             options.AddConfig<ClientEventConfig>();
+            options.AddConfig<QuoteTemplateEventConfig>();
         });
 
         return services;

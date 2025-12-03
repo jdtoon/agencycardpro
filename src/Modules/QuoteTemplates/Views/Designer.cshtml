@@ -1,0 +1,298 @@
+@model QuoteTemplateDetailDto
+@{
+    ViewData["Title"] = $"Design: {Model.Name}";
+    ViewData["PageIcon"] = "🎨";
+    
+    var definition = Model.Definition;
+}
+
+<span data-page-title="Design: @Model.Name" style="display:none;"></span>
+
+<div class="designer-layout">
+    <!-- Left Sidebar: Block Palette -->
+    <aside class="designer-sidebar left">
+        <div class="sidebar-header">
+            <h3>📦 Blocks</h3>
+        </div>
+        <div id="@QuoteTemplateElements.BlockPalette" class="block-palette">
+            <div class="block-category">
+                <h4>Header</h4>
+                <div class="block-item" draggable="true" data-block-type="logo">
+                    <span class="block-icon">🖼️</span>
+                    <span class="block-label">Logo</span>
+                </div>
+                <div class="block-item" draggable="true" data-block-type="text">
+                    <span class="block-icon">📝</span>
+                    <span class="block-label">Text</span>
+                </div>
+                <div class="block-item" draggable="true" data-block-type="quoteInfo">
+                    <span class="block-icon">📋</span>
+                    <span class="block-label">Quote Info</span>
+                </div>
+            </div>
+            <div class="block-category">
+                <h4>Content</h4>
+                <div class="block-item" draggable="true" data-block-type="clientInfo">
+                    <span class="block-icon">👤</span>
+                    <span class="block-label">Client Info</span>
+                </div>
+                <div class="block-item" draggable="true" data-block-type="inventoryTable">
+                    <span class="block-icon">📊</span>
+                    <span class="block-label">Rate Table</span>
+                </div>
+                <div class="block-item" draggable="true" data-block-type="inventoryCards">
+                    <span class="block-icon">🃏</span>
+                    <span class="block-label">Rate Cards</span>
+                </div>
+                <div class="block-item" draggable="true" data-block-type="notes">
+                    <span class="block-icon">📝</span>
+                    <span class="block-label">Notes</span>
+                </div>
+            </div>
+            <div class="block-category">
+                <h4>Layout</h4>
+                <div class="block-item" draggable="true" data-block-type="divider">
+                    <span class="block-icon">➖</span>
+                    <span class="block-label">Divider</span>
+                </div>
+                <div class="block-item" draggable="true" data-block-type="spacer">
+                    <span class="block-icon">↕️</span>
+                    <span class="block-label">Spacer</span>
+                </div>
+                <div class="block-item" draggable="true" data-block-type="pageNumber">
+                    <span class="block-icon">#️⃣</span>
+                    <span class="block-label">Page Number</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Center: Canvas -->
+    <main class="designer-canvas-container">
+        <div class="canvas-toolbar">
+            <div class="toolbar-left">
+                <a hx-get="/QuoteTemplate" 
+                   hx-target=".main-content" 
+                   hx-push-url="true"
+                   class="btn btn-secondary btn-sm">
+                    ← Back to Templates
+                </a>
+                <span class="template-title">@Model.Name</span>
+            </div>
+            <div class="toolbar-right">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="previewTemplate()">
+                    👁️ Preview
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="saveTemplate()">
+                    💾 Save
+                </button>
+            </div>
+        </div>
+        
+        <div id="@QuoteTemplateElements.DesignerCanvas" class="designer-canvas">
+            <!-- PDF Preview Container -->
+            <div class="pdf-preview-container">
+                <!-- Header Section -->
+                <section class="canvas-section" data-section="header">
+                    <div class="section-label">Header</div>
+                    <div class="section-content drop-zone" data-section="header">
+                        @foreach (var block in definition.Header.Blocks)
+                        {
+                            <div class="canvas-block @(block.Position)" data-block-type="@block.Type">
+                                <span class="block-handle">⋮⋮</span>
+                                <span class="block-type-label">@GetBlockLabel(block.Type)</span>
+                                @if (!string.IsNullOrEmpty(block.Content))
+                                {
+                                    <span class="block-preview">@block.Content</span>
+                                }
+                                <button class="block-remove" onclick="removeBlock(this)">✕</button>
+                            </div>
+                        }
+                    </div>
+                </section>
+                
+                <!-- Body Section -->
+                <section class="canvas-section body" data-section="body">
+                    <div class="section-label">Body</div>
+                    <div class="section-content drop-zone" data-section="body">
+                        @foreach (var block in definition.Body.Blocks)
+                        {
+                            <div class="canvas-block @(block.Position)" data-block-type="@block.Type">
+                                <span class="block-handle">⋮⋮</span>
+                                <span class="block-type-label">@GetBlockLabel(block.Type)</span>
+                                @if (!string.IsNullOrEmpty(block.Content))
+                                {
+                                    <span class="block-preview">@block.Content</span>
+                                }
+                                <button class="block-remove" onclick="removeBlock(this)">✕</button>
+                            </div>
+                        }
+                    </div>
+                </section>
+                
+                <!-- Footer Section -->
+                <section class="canvas-section" data-section="footer">
+                    <div class="section-label">Footer</div>
+                    <div class="section-content drop-zone" data-section="footer">
+                        @foreach (var block in definition.Footer.Blocks)
+                        {
+                            <div class="canvas-block @(block.Position)" data-block-type="@block.Type">
+                                <span class="block-handle">⋮⋮</span>
+                                <span class="block-type-label">@GetBlockLabel(block.Type)</span>
+                                @if (!string.IsNullOrEmpty(block.Content))
+                                {
+                                    <span class="block-preview">@block.Content</span>
+                                }
+                                <button class="block-remove" onclick="removeBlock(this)">✕</button>
+                            </div>
+                        }
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- Right Sidebar: Properties & Styles -->
+    <aside class="designer-sidebar right">
+        <div class="sidebar-tabs">
+            <button class="tab-btn active" data-tab="properties">Properties</button>
+            <button class="tab-btn" data-tab="styles">Styles</button>
+        </div>
+        
+        <div id="@QuoteTemplateElements.BlockProperties" class="tab-content active" data-tab="properties">
+            <div class="no-selection">
+                <p>Select a block to edit its properties</p>
+            </div>
+        </div>
+        
+        <div id="@QuoteTemplateElements.StylesPanel" class="tab-content" data-tab="styles">
+            <div class="styles-section">
+                <h4>Colors</h4>
+                <div class="form-group">
+                    <label>Primary Color</label>
+                    <input type="color" id="primaryColor" name="primaryColor" 
+                           value="@definition.Styles.PrimaryColor" 
+                           class="color-input"
+                           onchange="updateStyle('primaryColor', this.value)">
+                </div>
+                <div class="form-group">
+                    <label>Secondary Color</label>
+                    <input type="color" id="secondaryColor" name="secondaryColor" 
+                           value="@definition.Styles.SecondaryColor"
+                           class="color-input"
+                           onchange="updateStyle('secondaryColor', this.value)">
+                </div>
+            </div>
+            
+            <div class="styles-section">
+                <h4>Typography</h4>
+                <div class="form-group">
+                    <label>Font Family</label>
+                    <select id="fontFamily" name="fontFamily" class="form-input"
+                            onchange="updateStyle('fontFamily', this.value)">
+                        @{
+                            var fontFamilies = new[] {
+                                ("Segoe UI, Tahoma, Geneva, Verdana, sans-serif", "Segoe UI", "Segoe"),
+                                ("Arial, Helvetica, sans-serif", "Arial", "Arial"),
+                                ("Georgia, serif", "Georgia", "Georgia"),
+                                ("'Times New Roman', Times, serif", "Times New Roman", "Times")
+                            };
+                        }
+                        @foreach (var (val, label, key) in fontFamilies)
+                        {
+                            <option value="@val" selected="@definition.Styles.FontFamily.Contains(key)">@label</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Base Font Size</label>
+                    <input type="number" id="fontSize" name="fontSize" 
+                           value="@definition.Styles.FontSize" min="8" max="16"
+                           class="form-input"
+                           onchange="updateStyle('fontSize', parseInt(this.value))">
+                </div>
+            </div>
+            
+            <div class="styles-section">
+                <h4>Page Layout</h4>
+                <div class="form-group">
+                    <label>Page Size</label>
+                    <select id="pageSize" name="pageSize" class="form-input"
+                            onchange="updatePageSetting('size', this.value)">
+                        @foreach (var size in new[] { "A4", "Letter", "Legal" })
+                        {
+                            <option value="@size" selected="@(definition.PageSettings.Size == size)">@size</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Orientation</label>
+                    <select id="orientation" name="orientation" class="form-input"
+                            onchange="updatePageSetting('orientation', this.value)">
+                        <option value="portrait" selected="@(definition.PageSettings.Orientation == "portrait")">Portrait</option>
+                        <option value="landscape" selected="@(definition.PageSettings.Orientation == "landscape")">Landscape</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="styles-section">
+                <h4>Presets</h4>
+                <div class="form-group">
+                    <label>Header Style</label>
+                    <select id="headerStyle" name="headerStyle" class="form-input"
+                            onchange="updateStyle('headerStyle', this.value)">
+                        @foreach (var style in new[] { ("modern", "Modern"), ("classic", "Classic"), ("minimal", "Minimal") })
+                        {
+                            <option value="@style.Item1" selected="@(definition.Styles.HeaderStyle == style.Item1)">@style.Item2</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Table Style</label>
+                    <select id="tableStyle" name="tableStyle" class="form-input"
+                            onchange="updateStyle('tableStyle', this.value)">
+                        @foreach (var style in new[] { ("grid", "Grid"), ("striped", "Striped"), ("minimal", "Minimal") })
+                        {
+                            <option value="@style.Item1" selected="@(definition.Styles.HeaderStyle == style.Item1)">@style.Item2</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+    </aside>
+</div>
+
+<!-- Preview Modal -->
+<div id="preview-modal" class="modal-backdrop" style="display: none;" onclick="if(event.target === this) closePreview()">
+    <div class="modal-dialog modal-xl" style="margin: auto;">
+        <div class="modal-header">
+            <h3>Template Preview</h3>
+            <button type="button" class="btn-close" onclick="closePreview()">✕</button>
+        </div>
+        <div class="modal-body" style="padding: 0; height: 80vh;">
+            <iframe id="preview-frame" style="width: 100%; height: 100%; border: none;"></iframe>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden form for template state -->
+<input type="hidden" id="template-id" value="@Model.Id">
+<input type="hidden" id="template-definition" value="@System.Text.Json.JsonSerializer.Serialize(Model.Definition, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase })">
+
+@functions {
+    string GetBlockLabel(string type) => type switch
+    {
+        "logo" => "🖼️ Logo",
+        "text" => "📝 Text",
+        "quoteInfo" => "📋 Quote Info",
+        "clientInfo" => "👤 Client Info",
+        "inventoryTable" => "📊 Rate Table",
+        "inventoryCards" => "🃏 Rate Cards",
+        "inventoryList" => "📃 Rate List",
+        "notes" => "📝 Notes",
+        "divider" => "➖ Divider",
+        "spacer" => "↕️ Spacer",
+        "pageNumber" => "#️⃣ Page #",
+        _ => type
+    };
+}

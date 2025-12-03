@@ -1,4 +1,5 @@
 @model QuoteBuilderState
+@inject AgencyCardPro.Modules.QuoteTemplates.Services.IQuoteTemplateService TemplateService
 
 @{
     ViewData["Title"] = "Quote Builder";
@@ -6,7 +7,10 @@
     var currencies = ViewData["Currencies"] as List<Currency> ?? new();
     var quoteId = ViewData["QuoteId"] as int?;
     var referenceNumber = ViewData["ReferenceNumber"] as string ?? "NEW";
+    var customTemplates = await TemplateService.GetTemplatesForSelectionAsync();
+    customTemplates = customTemplates.Where(t => !t.IsLegacy).ToList(); // Only custom ones
 }
+<span data-page-title="Quote Builder" style="display:none;"></span>
 
 <header class="quote-builder-header">
     <div class="header-left">
@@ -198,12 +202,12 @@
                     📄 Template Layout
                 </h4>
                 <div class="config-section-content">
-                
+
                 <div class="template-options">
                     @foreach (var layout in new[] { ("grid", "📊", "Grid"), ("list", "📋", "List"), ("compact", "📝", "Compact"), ("modern", "🎨", "Modern"), ("elegant", "✨", "Elegant"), ("executive", "💼", "Executive") })
                     {
                         <label class="template-option @(Model.TemplateLayout == layout.Item1 ? "selected" : "")">
-                            <input type="radio" name="templateLayoutInput" value="@layout.Item1" 
+                            <input type="radio" name="templateLayoutInput" value="@layout.Item1"
                                    @(Model.TemplateLayout == layout.Item1 ? "checked" : "")
                                    hx-on:change="document.querySelector('[name=TemplateLayout]').value = this.value; this.closest('.template-options').querySelectorAll('.template-option').forEach(o => o.classList.remove('selected')); this.closest('.template-option').classList.add('selected'); htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
                             <div class="template-preview">
@@ -212,7 +216,26 @@
                             </div>
                         </label>
                     }
+                    @foreach (var template in customTemplates)
+                    {
+                        var templateValue = $"custom:{template.Id}";
+                        <label class="template-option @(Model.TemplateLayout == templateValue ? "selected" : "")">
+                            <input type="radio" name="templateLayoutInput" value="@templateValue"
+                                   @(Model.TemplateLayout == templateValue ? "checked" : "")
+                                   hx-on:change="document.querySelector('[name=TemplateLayout]').value = this.value; this.closest('.template-options').querySelectorAll('.template-option').forEach(o => o.classList.remove('selected')); this.closest('.template-option').classList.add('selected'); htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
+                            <div class="template-preview">
+                                <span style="font-size: 1.5rem;">🎨</span>
+                                <span>@template.Name</span>
+                            </div>
+                        </label>
+                    }
                 </div>
+                @if (!customTemplates.Any())
+                {
+                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">
+                        <a href="/QuoteTemplate" hx-get="/QuoteTemplate" hx-target=".main-content" hx-push-url="true">Create custom templates →</a>
+                    </p>
+                }
                 </div><!-- End config-section-content -->
             </div>
 

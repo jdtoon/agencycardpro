@@ -1,8 +1,8 @@
 # AgencyCardPro — Roadmap
 
-> **Current Status:** Sprint 14 Ready 🎯 — Quote Template Builder
+> **Current Status:** Sprint 14 In Progress 🚧 — Quote Template Builder
 > **Last Updated:** 2025-12-03
-> **Branch:** `fix/reduce-js` — Sprint 13 complete ✅
+> **Branch:** `feature/template-builder` — Sprint 14 in progress
 
 ---
 
@@ -374,95 +374,71 @@ Self-contained audit module for tracking all data changes and access.
 
 ---
 
-## 🎨 Sprint 14: Quote Template Builder (Major Feature)
+## 🎨 Sprint 14: Quote Template Builder (Major Feature) 🚧
 
-**Priority:** Low | **Estimated Effort:** 40-60 hours
+**Priority:** Low | **Status:** In Progress | **Branch:** `feature/template-builder`
 
-> ⚠️ This is a significant feature that allows users to create custom PDF templates without code.
+> Custom PDF template designer - allows users to create branded quote templates without code.
 
-### 14.1 Template Designer Foundation
-- [ ] **QuotePdfTemplate Entity**
-  ```csharp
-  public class QuotePdfTemplate
-  {
-      public int Id { get; set; }
-      public string Name { get; set; } = string.Empty;
-      public string Description { get; set; } = string.Empty;
-      public bool IsSystem { get; set; }
-      public bool IsActive { get; set; }
-      
-      // Template structure as JSON
-      public string TemplateDefinition { get; set; } = "{}";
-      
-      // Preview thumbnail
-      public string? ThumbnailBase64 { get; set; }
-  }
-  ```
+### 14.1 Template Module Foundation ✅
+- [x] **QuotePdfTemplate Entity** - `Modules/QuoteTemplates/Entities/QuotePdfTemplate.cs`
+  - Id, Name, Description, Icon, IsSystem, IsActive, SortOrder
+  - TemplateDefinition (JSON), ThumbnailBase64
+  - IAuditableEntity implementation
+- [x] **Database Migration** - `AddQuotePdfTemplates`
+- [x] **Module Structure** - Full module in `Modules/QuoteTemplates/`
 
-### 14.2 Template Definition Schema
-- [ ] **Block-Based Structure**
-  ```json
-  {
-    "pageSettings": {
-      "size": "A4",
-      "orientation": "portrait",
-      "margins": { "top": 15, "bottom": 20, "left": 15, "right": 15 }
-    },
-    "header": {
-      "blocks": [
-        { "type": "logo", "position": "left", "maxHeight": 50 },
-        { "type": "text", "content": "{{AgencyName}}", "style": "agency-name" },
-        { "type": "quoteInfo", "position": "right" }
-      ]
-    },
-    "body": {
-      "blocks": [
-        { "type": "clientInfo" },
-        { "type": "inventoryLoop", "template": "card|table|list" },
-        { "type": "notes" }
-      ]
-    },
-    "footer": {
-      "blocks": [
-        { "type": "text", "content": "{{FooterText}}" },
-        { "type": "pageNumber" }
-      ]
-    },
-    "styles": {
-      "primaryColor": "#2563EB",
-      "fontFamily": "Segoe UI",
-      "headerStyle": "modern|classic|minimal"
-    }
-  }
-  ```
+### 14.2 Template Definition Schema ✅
+- [x] **Block-Based Structure** - `QuoteTemplateDefinition` class
+  - PageSettings (size, orientation, margins)
+  - Header, Body, Footer sections with blocks array
+  - Styles (primaryColor, fontFamily, fontSize)
+- [x] **Block Types** - Logo, Text, QuoteInfo, ClientInfo, InventoryTable, Notes, PageNumber, Divider, Spacer
+- [x] **Variable System** - `{{AgencyName}}`, `{{ClientName}}`, `{{ReferenceNumber}}`, `{{Date}}`, `{{ValidUntil}}`
 
-### 14.3 Visual Template Designer
-- [ ] **Drag-and-Drop Designer**
-  - Block palette (header, body, footer sections)
-  - Available blocks: Logo, Text, Quote Info, Client Info, Rate Table, Notes
-  - Drag to add, click to configure
-- [ ] **Block Configuration**
-  - Properties panel for selected block
-  - Style options (colors, fonts, sizes)
-  - Conditional visibility
-- [ ] **Live Preview**
-  - Real-time PDF preview with sample data
-  - Mobile/print preview toggle
+### 14.3 Template Management UI ✅
+- [x] **Template List** - Paginated grid with thumbnails
+  - Search and filter by active/inactive
+  - Edit, Delete, Duplicate, Toggle Active actions
+  - System template protection (no delete/edit structure)
+- [x] **Template CRUD** - Create/Edit modal with icon picker
+- [x] **Duplicate Modal** - Clone template with new name
+- [x] **Sidebar Navigation** - "🎨 Templates" link with permission check
 
-### 14.4 Template Rendering Engine
-- [ ] **Template Compiler**
-  - Parse template definition JSON
-  - Generate Razor view dynamically
-  - Cache compiled templates
-- [ ] **Variable System**
-  - `{{AgencyName}}`, `{{ClientName}}`, `{{ReferenceNumber}}`
-  - Loop variables for inventory items
-  - Conditional blocks (if notes exist, show notes block)
+### 14.4 Visual Template Designer ✅
+- [x] **Three-Panel Layout** - Block palette, Canvas, Properties panel
+- [x] **Drag-and-Drop** - Drag blocks from palette to canvas sections
+- [x] **Section Management** - Header, Body, Footer with visual separation
+- [x] **Block Selection** - Click to select, properties panel updates
+- [x] **Block Reordering** - Drag blocks within sections to reorder
+- [x] **Block Deletion** - Delete selected block with confirmation
+- [x] **Properties Panel** - Edit block properties (content, style, alignment)
+- [x] **Live Preview Modal** - Real-time PDF preview with sample data
 
-### 14.5 Template Marketplace (Future)
-- [ ] Share templates between users
-- [ ] Import/Export templates
-- [ ] Community template gallery
+### 14.5 Template Rendering Engine ✅
+- [x] **IQuoteTemplateService** - Full service interface
+  - GetTemplatesAsync, GetTemplateByIdAsync
+  - CreateTemplateAsync, UpdateTemplateAsync, DeleteTemplateAsync
+  - DuplicateTemplateAsync, ToggleActiveAsync
+  - RenderTemplateAsync - Generates HTML from template definition
+- [x] **Block Renderers** - Each block type renders to HTML
+- [x] **Variable Substitution** - Replace placeholders with actual values
+- [x] **Inventory Loop** - Iterate rate cards in body section
+
+### 14.6 Quote Builder Integration ✅
+- [x] **Template Selector** - Shows built-in (6) + custom templates
+- [x] **Custom Template Support** - `custom:{id}` layout format
+- [x] **PDF Generation** - QuoteController uses custom templates for PDF
+
+### 14.7 Permissions ✅
+- [x] **CanViewQuoteTemplates** - View template list
+- [x] **CanManageQuoteTemplates** - Create/Edit/Delete templates
+- [x] **Database Migration** - `AddQuoteTemplatePermissions`
+
+### 14.8 Remaining Work
+- [ ] **Template Thumbnails** - Auto-generate preview images
+- [ ] **Template Import/Export** - Share templates as JSON files
+- [ ] **More Block Types** - Images, Tables, Custom HTML
 
 ---
 
@@ -479,7 +455,7 @@ Self-contained audit module for tracking all data changes and access.
 | Dashboard Enhancements | ✅ Complete | 11 |
 | Bulk CSV Import | ⏭️ Skipped | 12 |
 | Rate Card Templates | ✅ Complete | 13 |
-| Quote Template Builder | 🔜 Planned | 14 |
+| Quote Template Builder | 🚧 In Progress | 14 |
 
 ---
 
@@ -541,4 +517,4 @@ All features must follow:
 5. ~~**Sprint 9** (Quote Versioning)~~ ✅ Complete
 6. ~~**Sprint 11** (Dashboard Enhancements)~~ ✅ Complete
 7. ~~**Sprint 13** (Rate Card Templates)~~ ✅ Complete
-8. **Sprint 14** (Template Builder) - Major feature, do last
+8. **Sprint 14** (Template Builder) - 🚧 In Progress

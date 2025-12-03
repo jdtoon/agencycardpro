@@ -1,0 +1,35 @@
+@* Duplicate Template Modal *@
+@{
+    var sourceId = ViewData["SourceTemplateId"];
+    var suggestedName = ViewData["SuggestedName"] as string ?? "Template Copy";
+}
+
+<div class="modal-overlay" style="display: flex;" id="duplicate-modal">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3>📋 Duplicate Template</h3>
+            <button type="button" class="btn btn-outline" style="border:none;" onclick="document.getElementById('duplicate-modal').remove()">&times;</button>
+        </div>
+        <form hx-post="/QuoteTemplate/Duplicate/@sourceId"
+              hx-swap="none"
+              hx-on::after-request="if(event.detail.successful) document.getElementById('duplicate-modal').remove()">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="newName">New Template Name</label>
+                    <input type="text" 
+                           id="newName" 
+                           name="newName" 
+                           class="form-input" 
+                           value="@suggestedName" 
+                           required 
+                           autofocus>
+                    <span class="form-hint">Enter a unique name for the duplicate template.</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('duplicate-modal').remove()">Cancel</button>
+                <button type="submit" class="btn btn-primary">📋 Duplicate</button>
+            </div>
+        </form>
+    </div>
+</div>

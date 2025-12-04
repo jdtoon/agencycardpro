@@ -356,6 +356,28 @@ namespace AgencyCardPro.Migrations
                     b.ToTable("QuoteEmailLogs");
                 });
 
+            modelBuilder.Entity("AgencyCardPro.Modules.Email.Services.SystemSetting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SystemSettings");
+                });
+
             modelBuilder.Entity("AgencyCardPro.Modules.Inventory.Entities.InventoryItem", b =>
                 {
                     b.Property<int>("Id")

@@ -4,6 +4,7 @@ using AgencyCardPro.Data;
 using AgencyCardPro.Data.Seeding;
 using AgencyCardPro.Modules.Audit;
 using AgencyCardPro.Modules.Auth.Entities;
+using AgencyCardPro.Modules.Email.Services;
 using Microsoft.AspNetCore.Identity;
 using Swap.Htmx;
 
@@ -53,6 +54,13 @@ public static class ApplicationBuilderExtensions
             var logger = scope.ServiceProvider.GetRequiredService<ILogger<DemoDataSeeder>>();
             var seeder = new DemoDataSeeder(db, logger);
             await seeder.SeedAsync();
+        }
+
+        // Send onboarding email if first setup (only runs once)
+        if (!isInMemory)
+        {
+            var onboardingService = scope.ServiceProvider.GetRequiredService<IOnboardingEmailService>();
+            await onboardingService.SendOnboardingEmailIfFirstSetupAsync();
         }
     }
 

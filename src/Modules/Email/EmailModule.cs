@@ -15,8 +15,12 @@ public static class EmailModule
         // Configure email settings
         services.Configure<EmailSettings>(configuration.GetSection(EmailSettings.SectionName));
         
-        // Register email service
+        // Configure onboarding settings
+        services.Configure<OnboardingSettings>(configuration.GetSection(OnboardingSettings.SectionName));
+        
+        // Register email services
         services.AddScoped<IEmailService, SesEmailService>();
+        services.AddScoped<IOnboardingEmailService, OnboardingEmailService>();
         
         return services;
     }

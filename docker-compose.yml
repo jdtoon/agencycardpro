@@ -56,11 +56,11 @@ services:
       - Onboarding__ClientName=${CLIENT_NAME:-}
       - Onboarding__SendOnboardingEmail=${SEND_ONBOARDING_EMAIL:-true}
 
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
+    # logging:
+    #   driver: "json-file"
+    #   options:
+    #     max-size: "10m"
+    #     max-file: "3"
 
     volumes:
       # Persist SQLite database
@@ -69,14 +69,14 @@ services:
       - key-storage:/app/keys
 
     # Resource limits for production stability
-    deploy:
-      resources:
-        limits:
-          memory: 1G
-          cpus: '1.0'
-        reservations:
-          memory: 256M
-          cpus: '0.25'
+    # deploy:
+    #   resources:
+    #     limits:
+    #       memory: 1G
+    #       cpus: '1.0'
+    #     reservations:
+    #       memory: 256M
+    #       cpus: '0.25'
 
 volumes:
   sqlite-data:

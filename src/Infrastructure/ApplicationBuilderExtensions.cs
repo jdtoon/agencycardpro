@@ -45,8 +45,8 @@ public static class ApplicationBuilderExtensions
             await db.Database.EnsureCreatedAsync();
         }
 
-        // Seed default admin user if no users exist
-        await SeedDefaultAdminAsync(scope.ServiceProvider, app.Configuration, app.Logger);
+        // Seed default admin user if no users exist (returns credentials if new user was created)
+        var adminCredentials = await SeedDefaultAdminAsync(scope.ServiceProvider, app.Configuration, app.Logger);
 
         // Seed demo data if enabled (for development/testing only)
         if (app.Configuration.GetValue<bool>("SeedDemoData"))
@@ -60,7 +60,7 @@ public static class ApplicationBuilderExtensions
         if (!isInMemory)
         {
             var onboardingService = scope.ServiceProvider.GetRequiredService<IOnboardingEmailService>();
-            await onboardingService.SendOnboardingEmailIfFirstSetupAsync();
+            await onboardingService.SendOnboardingEmailIfFirstSetupAsync(adminCredentials);
         }
     }
 
@@ -136,15 +136,16 @@ public static class ApplicationBuilderExtensions
 
     /// <summary>
     /// Seeds the default admin user if no users exist.
+    /// Returns credentials if a new admin was created (for onboarding email).
     /// </summary>
-    private static async Task SeedDefaultAdminAsync(IServiceProvider services, IConfiguration config, ILogger logger)
+    private static async Task<AdminCredentials?> SeedDefaultAdminAsync(IServiceProvider services, IConfiguration config, ILogger logger)
     {
         var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
 
         // Check if any users exist
         if (userManager.Users.Any())
         {
-            return;
+            return null;
         }
 
         // Get admin config
@@ -212,11 +213,21 @@ public static class ApplicationBuilderExtensions
             
             // Also log via ILogger so it shows in dotnet run output
             logger.LogWarning(credentialsMessage);
+            
+            // Return credentials for onboarding email
+            return new AdminCredentials(adminEmail, passwordString);
         }
         else
         {
             var errors = string.Join(", ", result.Errors.Select(e => e.Description));
             logger.LogError("Failed to create default admin user: {Errors}", errors);
         }
+        
+        return null;
     }
 }
+
+/// <summary>
+/// Admin credentials for onboarding email.
+/// </summary>
+public record AdminCredentials(string Email, string Password);

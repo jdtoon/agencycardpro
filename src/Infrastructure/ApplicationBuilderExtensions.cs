@@ -77,6 +77,9 @@ public static class ApplicationBuilderExtensions
             app.UseHsts();
         }
 
+        // Custom status code pages (404, 403, etc.)
+        app.UseStatusCodePagesWithReExecute("/Home/StatusCode", "?code={0}");
+
         app.UseHttpsRedirection();
         app.UseWebOptimizer();
         app.UseStaticFiles();

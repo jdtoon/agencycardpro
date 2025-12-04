@@ -52,6 +52,33 @@ public class HomeController : Controller
     }
 
     /// <summary>
+    /// Status code pages (404, 403, etc.)
+    /// </summary>
+    [AllowAnonymous]
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult StatusCode(int code)
+    {
+        ViewData["StatusCode"] = code;
+        ViewData["Title"] = code switch
+        {
+            404 => "Page Not Found",
+            403 => "Access Denied",
+            500 => "Server Error",
+            _ => "Error"
+        };
+        ViewData["Message"] = code switch
+        {
+            404 => "The page you're looking for doesn't exist or has been moved.",
+            403 => "You don't have permission to access this resource.",
+            500 => "Something went wrong on our end. Please try again later.",
+            _ => "An error occurred while processing your request."
+        };
+        
+        Response.StatusCode = code;
+        return View();
+    }
+
+    /// <summary>
     /// Stats cards component (rate cards, quotes, inventory counts)
     /// </summary>
     [HttpGet]

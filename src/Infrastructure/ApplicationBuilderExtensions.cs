@@ -22,16 +22,27 @@ public static class ApplicationBuilderExtensions
         using var scope = app.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-        if (db.Database.GetPendingMigrations().Any())
+        // Skip migrations and WAL for InMemory database (used in tests)
+        var isInMemory = db.Database.ProviderName == "Microsoft.EntityFrameworkCore.InMemory";
+        
+        if (!isInMemory)
         {
-            db.Database.Migrate();
+            if (db.Database.GetPendingMigrations().Any())
+            {
+                db.Database.Migrate();
+            }
+
+            // Enable WAL mode for better concurrent read performance
+            await db.Database.ExecuteSqlRawAsync("PRAGMA journal_mode=WAL;");
+
+            // Initialize the audit database (separate from main database)
+            await AuditModule.InitializeAuditDatabaseAsync(app.Services);
         }
-
-        // Enable WAL mode for better concurrent read performance
-        await db.Database.ExecuteSqlRawAsync("PRAGMA journal_mode=WAL;");
-
-        // Initialize the audit database (separate from main database)
-        await AuditModule.InitializeAuditDatabaseAsync(app.Services);
+        else
+        {
+            // For InMemory, just ensure the schema is created
+            await db.Database.EnsureCreatedAsync();
+        }
 
         // Seed default admin user if no users exist
         await SeedDefaultAdminAsync(scope.ServiceProvider, app.Configuration, app.Logger);
@@ -123,12 +134,36 @@ public static class ApplicationBuilderExtensions
         var adminEmail = config["DefaultAdmin:Email"] ?? "admin@agency.local";
         var adminName = config["DefaultAdmin:FullName"] ?? "Administrator";
 
-        // Generate random password
+        // Generate strong random password that meets policy requirements
         var random = new Random();
-        const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
-        var password = new string(Enumerable.Range(0, 12).Select(_ => chars[random.Next(chars.Length)]).ToArray());
-        // Ensure at least one digit
-        password = password[..8] + random.Next(10, 99).ToString() + password[10..];
+        const string upperChars = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+        const string lowerChars = "abcdefghjkmnpqrstuvwxyz";
+        const string digitChars = "23456789";
+        const string specialChars = "!@#$%&*";
+        
+        // Ensure password has all required character types
+        var password = new char[12];
+        password[0] = upperChars[random.Next(upperChars.Length)];
+        password[1] = upperChars[random.Next(upperChars.Length)];
+        password[2] = lowerChars[random.Next(lowerChars.Length)];
+        password[3] = lowerChars[random.Next(lowerChars.Length)];
+        password[4] = lowerChars[random.Next(lowerChars.Length)];
+        password[5] = lowerChars[random.Next(lowerChars.Length)];
+        password[6] = digitChars[random.Next(digitChars.Length)];
+        password[7] = digitChars[random.Next(digitChars.Length)];
+        password[8] = specialChars[random.Next(specialChars.Length)];
+        password[9] = lowerChars[random.Next(lowerChars.Length)];
+        password[10] = upperChars[random.Next(upperChars.Length)];
+        password[11] = digitChars[random.Next(digitChars.Length)];
+        
+        // Shuffle the password to randomize character positions
+        for (int i = password.Length - 1; i > 0; i--)
+        {
+            int j = random.Next(i + 1);
+            (password[i], password[j]) = (password[j], password[i]);
+        }
+        
+        var passwordString = new string(password);
 
         var admin = new ApplicationUser
         {
@@ -140,16 +175,21 @@ public static class ApplicationBuilderExtensions
             MustChangePassword = true
         };
 
-        var result = await userManager.CreateAsync(admin, password);
+        var result = await userManager.CreateAsync(admin, passwordString);
 
         if (result.Succeeded)
         {
-            logger.LogWarning("========================================");
-            logger.LogWarning("DEFAULT ADMIN USER CREATED");
-            logger.LogWarning("Email: {Email}", adminEmail);
-            logger.LogWarning("Password: {Password}", password);
-            logger.LogWarning("Please change this password on first login!");
-            logger.LogWarning("========================================");
+            // Log to console (not persisted) for initial setup only
+            Console.WriteLine();
+            Console.WriteLine("========================================");
+            Console.WriteLine("  DEFAULT ADMIN USER CREATED");
+            Console.WriteLine($"  Email: {adminEmail}");
+            Console.WriteLine($"  Password: {passwordString}");
+            Console.WriteLine("  (You must change this on first login)");
+            Console.WriteLine("========================================");
+            Console.WriteLine();
+            
+            logger.LogInformation("Default admin user created: {Email}", adminEmail);
         }
         else
         {

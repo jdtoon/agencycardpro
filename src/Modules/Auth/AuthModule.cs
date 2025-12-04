@@ -10,6 +10,21 @@ namespace AgencyCardPro.Modules.Auth;
 public static class AuthModule
 {
     /// <summary>
+    /// Password policy constants for UI display.
+    /// </summary>
+    public static class PasswordPolicy
+    {
+        public const int MinLength = 10;
+        public const bool RequireDigit = true;
+        public const bool RequireUppercase = true;
+        public const bool RequireLowercase = true;
+        public const bool RequireNonAlphanumeric = true;
+        
+        public static string GetRequirementsText() =>
+            $"At least {MinLength} characters with uppercase, lowercase, number, and special character";
+    }
+
+    /// <summary>
     /// Registers auth module services with the DI container.
     /// </summary>
     public static IServiceCollection AddAuthModule(this IServiceCollection services, IConfiguration configuration)
@@ -17,12 +32,12 @@ public static class AuthModule
         // Add Identity
         services.AddIdentity<ApplicationUser, IdentityRole>(options =>
         {
-            // Password policy
-            options.Password.RequireDigit = true;
-            options.Password.RequiredLength = 8;
-            options.Password.RequireNonAlphanumeric = false;
-            options.Password.RequireUppercase = false;
-            options.Password.RequireLowercase = false;
+            // Password policy - strong requirements for production
+            options.Password.RequireDigit = PasswordPolicy.RequireDigit;
+            options.Password.RequiredLength = PasswordPolicy.MinLength;
+            options.Password.RequireNonAlphanumeric = PasswordPolicy.RequireNonAlphanumeric;
+            options.Password.RequireUppercase = PasswordPolicy.RequireUppercase;
+            options.Password.RequireLowercase = PasswordPolicy.RequireLowercase;
             
             // Lockout
             options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
@@ -45,7 +60,7 @@ public static class AuthModule
             options.ExpireTimeSpan = TimeSpan.FromDays(14);
             options.SlidingExpiration = true;
             options.Cookie.HttpOnly = true;
-            options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest; // Will be HTTPS in production via reverse proxy
             options.Cookie.SameSite = SameSiteMode.Lax;
         });
 

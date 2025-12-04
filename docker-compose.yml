@@ -8,6 +8,14 @@ services:
     ports:
       - "5000:8080"
 
+    # Health check using the application's health endpoint
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - ASPNETCORE_URLS=http://+:8080
@@ -16,6 +24,10 @@ services:
       # Database Connections (Points to the persistent volume /app/data)
       - ConnectionStrings__DefaultConnection=${DB_CONNECTION_STRING:-Data Source=/app/data/agencycardpro.db}
       - ConnectionStrings__AuditConnection=Data Source=/app/data/audit.db
+
+      # Email Settings (override from environment)
+      - Email__AwsAccessKey=${AWS_ACCESS_KEY:-}
+      - Email__AwsSecretKey=${AWS_SECRET_KEY:-}
 
       # Production Secrets (Create a .env file or set these on the host)
       - CloudflareR2Settings__AccessKey=${R2_ACCESS_KEY:-}
@@ -28,6 +40,14 @@ services:
       - sqlite-data:/app/data
       # Persist data protection keys
       - key-storage:/app/keys
+
+    # Resource limits for production stability
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 256M
 
 volumes:
   sqlite-data:

@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace AgencyCardPro.Modules.Clients.Services;
 
 /// <summary>
@@ -21,12 +23,28 @@ public class ClientListDto
 public class ClientFormDto
 {
     public int? Id { get; set; }
+    
+    [Required(ErrorMessage = "Client name is required")]
+    [MaxLength(200, ErrorMessage = "Name must be 200 characters or less")]
     public string Name { get; set; } = string.Empty;
+    
+    [MaxLength(200, ErrorMessage = "Company must be 200 characters or less")]
     public string? Company { get; set; }
+    
+    [EmailAddress(ErrorMessage = "Invalid email address")]
+    [MaxLength(256, ErrorMessage = "Email must be 256 characters or less")]
     public string? Email { get; set; }
+    
+    [MaxLength(50, ErrorMessage = "Phone must be 50 characters or less")]
     public string? Phone { get; set; }
+    
+    [MaxLength(500, ErrorMessage = "Address must be 500 characters or less")]
     public string? Address { get; set; }
+    
+    [MaxLength(100, ErrorMessage = "Country must be 100 characters or less")]
     public string? Country { get; set; }
+    
+    [MaxLength(2000, ErrorMessage = "Notes must be 2000 characters or less")]
     public string? Notes { get; set; }
 }
 

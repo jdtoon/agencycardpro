@@ -1,0 +1,65 @@
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Error";
+    var requestId = ViewData["RequestId"]?.ToString();
+    var errorMessage = ViewData["ErrorMessage"]?.ToString();
+}
+
+<div class="auth-container">
+    <div class="auth-card" style="max-width: 500px;">
+        <div class="auth-header" style="text-align: center;">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">😔</div>
+            <h1 class="auth-title">Something went wrong</h1>
+            <p class="auth-subtitle">
+                We're sorry, but an unexpected error occurred while processing your request.
+            </p>
+        </div>
+
+        <div style="padding: 1.5rem;">
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="alert alert-error" style="margin-bottom: 1rem;">
+                    <span class="alert-icon">⚠️</span>
+                    @errorMessage
+                </div>
+            }
+
+            <div style="background: var(--bg-subtle); border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem;">
+                <h3 style="margin: 0 0 0.5rem 0; font-size: 0.9rem; color: var(--text-muted);">What you can try:</h3>
+                <ul style="margin: 0; padding-left: 1.25rem; color: var(--text-secondary);">
+                    <li>Go back and try again</li>
+                    <li>Refresh the page</li>
+                    <li>Clear your browser cache</li>
+                    <li>Contact support if the problem persists</li>
+                </ul>
+            </div>
+
+            <div style="text-align: center; margin-bottom: 1.5rem;">
+                <a href="/" class="btn btn-primary" style="margin-right: 0.5rem;">
+                    🏠 Go to Dashboard
+                </a>
+                <button onclick="history.back()" class="btn btn-outline">
+                    ← Go Back
+                </button>
+            </div>
+
+            <div style="border-top: 1px solid var(--border-color); padding-top: 1rem; text-align: center;">
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0 0 0.5rem 0;">
+                    <strong>Need help?</strong>
+                </p>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0;">
+                    📱 WhatsApp: <a href="https://wa.me/27836616366" target="_blank" style="color: var(--primary);">+27 83 661 6366</a>
+                </p>
+            </div>
+
+            @if (!string.IsNullOrEmpty(requestId))
+            {
+                <div style="margin-top: 1rem; text-align: center;">
+                    <small style="color: var(--text-muted);">
+                        Reference: <code style="font-size: 0.75rem;">@requestId</code>
+                    </small>
+                </div>
+            }
+        </div>
+    </div>
+</div>

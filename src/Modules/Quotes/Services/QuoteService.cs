@@ -4,6 +4,7 @@ using AgencyCardPro.Modules.Quotes.Entities;
 using AgencyCardPro.Modules.RateCards.Entities;
 using AgencyCardPro.Modules.Settings.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace AgencyCardPro.Modules.Quotes.Services;
 
@@ -27,11 +28,13 @@ public class QuoteService : IQuoteService
 {
     private readonly AppDbContext _db;
     private readonly IQuoteViewModelBuilder _viewModelBuilder;
+    private readonly ILogger<QuoteService> _logger;
 
-    public QuoteService(AppDbContext db, IQuoteViewModelBuilder viewModelBuilder)
+    public QuoteService(AppDbContext db, IQuoteViewModelBuilder viewModelBuilder, ILogger<QuoteService> logger)
     {
         _db = db;
         _viewModelBuilder = viewModelBuilder;
+        _logger = logger;
     }
 
     public async Task<List<Quote>> GetAllQuotesAsync()
@@ -208,7 +211,12 @@ public class QuoteService : IQuoteService
                 overrides = System.Text.Json.JsonSerializer.Deserialize<Dictionary<int, ItemOverrideDto>>(itemOverridesJson) 
                             ?? new Dictionary<int, ItemOverrideDto>();
             }
-            catch { }
+            catch (System.Text.Json.JsonException)
+            {
+                // Invalid JSON format - log and continue with empty overrides
+                // This can happen if the stored JSON was corrupted
+                _logger.LogWarning("Failed to parse item overrides JSON, using empty overrides");
+            }
         }
 
         var rateCards = await _db.RateCards

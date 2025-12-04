@@ -1,5 +1,7 @@
+using System.Diagnostics;
 using AgencyCardPro.Services;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Swap.Htmx;
 
@@ -9,10 +11,12 @@ namespace AgencyCardPro.Controllers;
 public class HomeController : Controller
 {
     private readonly DashboardService _dashboardService;
+    private readonly ILogger<HomeController> _logger;
 
-    public HomeController(DashboardService dashboardService)
+    public HomeController(DashboardService dashboardService, ILogger<HomeController> logger)
     {
         _dashboardService = dashboardService;
+        _logger = logger;
     }
 
     /// <summary>
@@ -21,6 +25,30 @@ public class HomeController : Controller
     public IActionResult Index()
     {
         return this.SwapView();
+    }
+
+    /// <summary>
+    /// Error page for unhandled exceptions.
+    /// </summary>
+    [AllowAnonymous]
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult Error()
+    {
+        var exceptionFeature = HttpContext.Features.Get<IExceptionHandlerPathFeature>();
+        var requestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier;
+
+        if (exceptionFeature?.Error != null)
+        {
+            _logger.LogError(exceptionFeature.Error, 
+                "Unhandled exception on path {Path}. RequestId: {RequestId}", 
+                exceptionFeature.Path, 
+                requestId);
+        }
+
+        ViewData["RequestId"] = requestId;
+        ViewData["ErrorMessage"] = "An unexpected error occurred. Our team has been notified.";
+        
+        return View();
     }
 
     /// <summary>

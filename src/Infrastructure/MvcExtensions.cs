@@ -1,4 +1,5 @@
 using Swap.Htmx;
+using Microsoft.AspNetCore.Mvc;
 using AgencyCardPro.Modules.Auth.Events;
 using AgencyCardPro.Modules.Inventory.Events;
 using AgencyCardPro.Modules.RateCards.Events;
@@ -28,6 +29,9 @@ public static class MvcExtensions
         {
             // Accept both 123.45 and 123,45 for decimal inputs
             options.ModelBinderProviders.Insert(0, new InvariantDecimalModelBinderProvider());
+
+            // CSRF protection - auto-validate anti-forgery tokens on POST/PUT/DELETE
+            options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
 
             // === MODULE: Branding ===
             BrandingModule.ConfigureBrandingMvc(options);

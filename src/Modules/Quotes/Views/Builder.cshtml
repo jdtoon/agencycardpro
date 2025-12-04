@@ -570,7 +570,6 @@
 
     // --- PAGE INITIALIZATION ---
     function initQuoteBuilderPage() {
-        console.log('Initializing Quote Builder Page');
         if (typeof restoreCollapseState === 'function') restoreCollapseState();
         if (typeof startAutoSave === 'function') startAutoSave();
         
@@ -651,12 +650,6 @@
 function showClientDropdown() {
     var dropdown = document.getElementById('client-dropdown');
     var input = document.getElementById('client-search-input');
-    var list = document.getElementById('client-dropdown-list');
-    console.log('showClientDropdown called', { 
-        dropdown: !!dropdown, 
-        input: !!input,
-        listContent: list ? list.innerHTML.substring(0, 100) : 'no list'
-    });
     if (dropdown && input) {
         // Position the fixed dropdown below the input
         var rect = input.getBoundingClientRect();
@@ -666,15 +659,12 @@ function showClientDropdown() {
         dropdown.style.width = rect.width + 'px';
         dropdown.style.display = 'flex';
         dropdown.style.zIndex = '9999';
-        
-        console.log('Dropdown positioned at', { top: dropdown.style.top, left: dropdown.style.left, display: dropdown.style.display });
     }
 }
 
 function hideClientDropdown(reason) {
     var dropdown = document.getElementById('client-dropdown');
     if (dropdown && dropdown.style.display !== 'none') {
-        console.log('hideClientDropdown called', { reason: reason || 'unknown' });
         dropdown.style.display = 'none';
     }
 }

@@ -474,9 +474,11 @@ Self-contained audit module for tracking all data changes and access.
 ### 🔜 Future Infrastructure
 | Feature | Priority | Notes |
 |---------|----------|-------|
+| Two-Factor Authentication (2FA) | Medium | TOTP-based authenticator app support |
 | Centralized Logging | Medium | Seq, Application Insights, or CloudWatch for cross-tenant debugging |
 | Tenant Management App | Medium | Separate application to manage all Coolify deployments |
 | Response Time Monitoring | Low | Application Insights or custom metrics |
+| QuestPDF Migration | Low | Replace PuppeteerSharp for 10x performance (see QUESTPDF_MIGRATION.md) |
 
 ---
 

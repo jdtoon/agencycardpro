@@ -9,6 +9,7 @@ using AgencyCardPro.Modules.Audit;
 using AgencyCardPro.Modules.Email;
 using AgencyCardPro.Modules.Clients;
 using AgencyCardPro.Modules.QuoteTemplates;
+using AgencyCardPro.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +17,7 @@ var builder = WebApplication.CreateBuilder(args);
 // INFRASTRUCTURE SERVICES
 // =============================================================================
 
+builder.Services.Configure<FeatureFlags>(builder.Configuration.GetSection(FeatureFlags.SectionName));
 builder.Services.AddDataProtectionConfig(builder.Environment);
 builder.Services.AddCompressionConfig();
 builder.Services.AddRateLimitingConfig();

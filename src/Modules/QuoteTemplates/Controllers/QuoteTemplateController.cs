@@ -3,6 +3,7 @@ using AgencyCardPro.Infrastructure;
 using AgencyCardPro.Modules.QuoteTemplates.Events;
 using AgencyCardPro.Modules.QuoteTemplates.Services;
 using AgencyCardPro.Modules.QuoteTemplates.Views;
+using AgencyCardPro.Settings;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swap.Htmx;
@@ -14,6 +15,7 @@ namespace AgencyCardPro.Modules.QuoteTemplates.Controllers;
 /// Provides CRUD operations and the visual template designer.
 /// </summary>
 [Authorize]
+[RequireFeature(nameof(FeatureFlags.QuoteTemplateBuilder))]
 [RequirePermission("CanManageTemplates")]
 public class QuoteTemplateController : SwapController
 {

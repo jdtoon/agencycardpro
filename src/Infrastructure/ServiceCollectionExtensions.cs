@@ -171,6 +171,7 @@ public static class ServiceCollectionExtensions
         services.AddHttpClient<ICurrencyService, CurrencyService>();
         services.AddHttpClient<ICountryService, CountryService>();
         services.AddScoped<IPricingService, PricingService>();
+        services.AddScoped<IFeatureFlagService, FeatureFlagService>();
 
         // Session for TempData (avoids cookie size issues with large imports)
         services.AddDistributedMemoryCache();

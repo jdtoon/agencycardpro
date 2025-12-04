@@ -20,6 +20,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 </head>
 @inject AgencyCardPro.Modules.Auth.Services.IPermissionService Permissions
+@inject AgencyCardPro.Settings.IFeatureFlagService FeatureFlags
 @{
     var agencyName = ViewData["AgencyName"]?.ToString() ?? "Travel Agency";
     var agencyLogoUrl = ViewData["AgencyLogoUrl"]?.ToString();
@@ -100,7 +101,7 @@
                     <span class="nav-icon">👥</span> Clients
                 </a>
             }
-            @if (Permissions.CanManageTemplates())
+            @if (FeatureFlags.IsQuoteTemplateBuilderEnabled() && Permissions.CanManageTemplates())
             {
                 <a hx-get="@Url.Action("Index", "QuoteTemplate")" 
                    hx-target=".main-content" 

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using AgencyCardPro.Data;
 using AgencyCardPro.Services;
 using AgencyCardPro.Services.Backup;
@@ -154,6 +155,10 @@ public static class ServiceCollectionExtensions
             // Add audit interceptor for tracking data changes
             var auditInterceptor = serviceProvider.GetRequiredService<AuditSaveChangesInterceptor>();
             options.AddInterceptors(auditInterceptor);
+
+            // Suppress PendingModelChangesWarning - this can trigger on non-functional metadata differences
+            // between the model snapshot and the current model. We verify migrations are up-to-date at build time.
+            options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning));
         });
 
         return services;

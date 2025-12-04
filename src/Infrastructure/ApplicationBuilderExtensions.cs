@@ -196,17 +196,22 @@ public static class ApplicationBuilderExtensions
 
         if (result.Succeeded)
         {
-            // Log to console (not persisted) for initial setup only
-            Console.WriteLine();
-            Console.WriteLine("========================================");
-            Console.WriteLine("  DEFAULT ADMIN USER CREATED");
-            Console.WriteLine($"  Email: {adminEmail}");
-            Console.WriteLine($"  Password: {passwordString}");
-            Console.WriteLine("  (You must change this on first login)");
-            Console.WriteLine("========================================");
-            Console.WriteLine();
+            // Log credentials - uses both Console (for Docker) and Logger (for local dev)
+            var credentialsMessage = $"""
+
+========================================
+  DEFAULT ADMIN USER CREATED
+  Email: {adminEmail}
+  Password: {passwordString}
+  (You must change this on first login)
+========================================
+
+""";
+            // Console.WriteLine for Docker container logs
+            Console.WriteLine(credentialsMessage);
             
-            logger.LogInformation("Default admin user created: {Email}", adminEmail);
+            // Also log via ILogger so it shows in dotnet run output
+            logger.LogWarning(credentialsMessage);
         }
         else
         {

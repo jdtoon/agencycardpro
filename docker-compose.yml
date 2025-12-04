@@ -25,16 +25,43 @@ services:
       - ConnectionStrings__DefaultConnection=${DB_CONNECTION_STRING:-Data Source=/app/data/agencycardpro.db}
       - ConnectionStrings__AuditConnection=Data Source=/app/data/audit.db
 
-      # Email Settings (override from environment)
+      # Feature Flags (enable/disable features per client)
+      - FeatureFlags__QuoteTemplateBuilder=${FEATURE_QUOTE_TEMPLATE_BUILDER:-false}
+
+      # Default Admin (created on first run)
+      - DefaultAdmin__Email=${ADMIN_EMAIL:-admin@agency.local}
+      - DefaultAdmin__FullName=${ADMIN_FULLNAME:-Administrator}
+
+      # Email Settings
+      - Email__Provider=SES
+      - Email__FromEmail=${EMAIL_FROM:-no-reply@agencycardpro.com}
+      - Email__FromName=${EMAIL_FROM_NAME:-Agency Card Pro}
+      - Email__AwsRegion=${AWS_REGION:-us-east-1}
       - Email__AwsAccessKey=${AWS_ACCESS_KEY:-}
       - Email__AwsSecretKey=${AWS_SECRET_KEY:-}
 
-      # Production Secrets (Create a .env file or set these on the host)
+      # Audit Settings
+      - Audit__RetentionMonths=${AUDIT_RETENTION_MONTHS:-3}
+      - Audit__EnableAutoArchival=${AUDIT_AUTO_ARCHIVAL:-true}
+
+      # Cloudflare R2 Backup Settings
       - CloudflareR2Settings__AccessKey=${R2_ACCESS_KEY:-}
       - CloudflareR2Settings__SecretKey=${R2_SECRET_KEY:-}
       - CloudflareR2Settings__BucketName=${R2_BUCKET_NAME:-}
       - CloudflareR2Settings__Endpoint=${R2_ENDPOINT:-}
-      
+      - CloudflareR2Settings__BackupPrefix=${R2_BACKUP_PREFIX:-backups/agencycardpro}
+
+      # Client Onboarding (set per deployment for welcome email)
+      - Onboarding__ClientEmail=${CLIENT_EMAIL:-}
+      - Onboarding__ClientName=${CLIENT_NAME:-}
+      - Onboarding__SendOnboardingEmail=${SEND_ONBOARDING_EMAIL:-true}
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
     volumes:
       # Persist SQLite database
       - sqlite-data:/app/data
@@ -46,15 +73,11 @@ services:
       resources:
         limits:
           memory: 1G
+          cpus: '1.0'
         reservations:
           memory: 256M
+          cpus: '0.25'
 
 volumes:
   sqlite-data:
   key-storage:
-
-
-
-
-
-

@@ -49,3 +49,7 @@ examples/
 keys/
 Generated/
 appsettings.Local.json
+# Environment files with secrets
+.env
+.env.local
+.env.production

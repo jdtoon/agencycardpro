@@ -1,6 +1,8 @@
 using AgencyCardPro.Modules.Auth.Entities;
 using AgencyCardPro.Modules.Auth.Services;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
+using System.Security.Claims;
 
 namespace AgencyCardPro.Modules.Auth;
 
@@ -62,6 +64,50 @@ public static class AuthModule
             options.Cookie.HttpOnly = true;
             options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest; // Will be HTTPS in production via reverse proxy
             options.Cookie.SameSite = SameSiteMode.Lax;
+
+            // Handle invalid/corrupted cookies AND stale user sessions gracefully
+            options.Events.OnValidatePrincipal = async context =>
+            {
+                // If the principal is null or identity is not authenticated,
+                // the cookie is likely corrupted or encrypted with an old key
+                if (context.Principal?.Identity?.IsAuthenticated != true)
+                {
+                    context.RejectPrincipal();
+                    await context.HttpContext.SignOutAsync();
+                    return;
+                }
+
+                // CRITICAL: Validate that the user still exists in the database
+                // This handles the case where DB was reset but cookie persists
+                var userManager = context.HttpContext.RequestServices.GetRequiredService<UserManager<ApplicationUser>>();
+                var userId = context.Principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+                if (string.IsNullOrWhiteSpace(userId))
+                {
+                    context.RejectPrincipal();
+                    await context.HttpContext.SignOutAsync();
+                    return;
+                }
+
+                var user = await userManager.FindByIdAsync(userId);
+                if (user == null)
+                {
+                    // User no longer exists (DB was reset) - clear the stale cookie
+                    context.RejectPrincipal();
+                    await context.HttpContext.SignOutAsync();
+                    return;
+                }
+
+                // Check if user is still active
+                if (!user.IsActive)
+                {
+                    context.RejectPrincipal();
+                    await context.HttpContext.SignOutAsync();
+                    return;
+                }
+
+                // User exists and is active - allow the request to proceed
+            };
         });
 
         // Auth services

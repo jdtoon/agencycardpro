@@ -77,6 +77,12 @@ public static class ApplicationBuilderExtensions
             app.UseHsts();
         }
 
+        // Security Headers (CSP, X-Frame-Options, etc.)
+        app.UseSecurityHeaders();
+
+        // Handle corrupted auth cookies gracefully
+        app.UseCookieErrorHandling();
+
         // Custom status code pages (404, 403, etc.)
         app.UseStatusCodePagesWithReExecute("/Home/StatusCode", "?code={0}");
 

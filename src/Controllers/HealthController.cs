@@ -60,10 +60,12 @@ public class HealthController : ControllerBase
     [HttpGet("detailed")]
     public async Task<IActionResult> GetDetailed()
     {
+        var version = GetType().Assembly.GetName().Version?.ToString() ?? "1.0.0";
         var health = new DetailedHealthResponse
         {
             Timestamp = DateTime.UtcNow,
-            Environment = _environment.EnvironmentName
+            Environment = _environment.EnvironmentName,
+            Version = version
         };
 
         // Check main database
@@ -244,6 +246,7 @@ public class DetailedHealthResponse
     public string Status { get; set; } = "unknown";
     public DateTime Timestamp { get; set; }
     public string Environment { get; set; } = "";
+    public string? Version { get; set; }
     public DatabaseHealth? MainDatabase { get; set; }
     public DatabaseHealth? AuditDatabase { get; set; }
     public BackupHealth? Backups { get; set; }

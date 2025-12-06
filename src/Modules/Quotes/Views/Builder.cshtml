@@ -1,6 +1,4 @@
 @model QuoteBuilderState
-@inject AgencyCardPro.Modules.QuoteTemplates.Services.IQuoteTemplateService TemplateService
-@inject AgencyCardPro.Settings.IFeatureFlagService FeatureFlags
 
 @{
     ViewData["Title"] = "Quote Builder";
@@ -8,10 +6,6 @@
     var currencies = ViewData["Currencies"] as List<Currency> ?? new();
     var quoteId = ViewData["QuoteId"] as int?;
     var referenceNumber = ViewData["ReferenceNumber"] as string ?? "NEW";
-    var isTemplateBuilderEnabled = FeatureFlags.IsQuoteTemplateBuilderEnabled();
-    var customTemplates = isTemplateBuilderEnabled 
-        ? (await TemplateService.GetTemplatesForSelectionAsync()).Where(t => !t.IsLegacy).ToList() 
-        : new List<AgencyCardPro.Modules.QuoteTemplates.Services.QuoteTemplateSelectDto>();
 }
 <span data-page-title="Quote Builder" style="display:none;"></span>
 
@@ -219,26 +213,7 @@
                             </div>
                         </label>
                     }
-                    @foreach (var template in customTemplates)
-                    {
-                        var templateValue = $"custom:{template.Id}";
-                        <label class="template-option @(Model.TemplateLayout == templateValue ? "selected" : "")">
-                            <input type="radio" name="templateLayoutInput" value="@templateValue"
-                                   @(Model.TemplateLayout == templateValue ? "checked" : "")
-                                   hx-on:change="document.querySelector('[name=TemplateLayout]').value = this.value; this.closest('.template-options').querySelectorAll('.template-option').forEach(o => o.classList.remove('selected')); this.closest('.template-option').classList.add('selected'); htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
-                            <div class="template-preview">
-                                <span style="font-size: 1.5rem;">🎨</span>
-                                <span>@template.Name</span>
-                            </div>
-                        </label>
-                    }
                 </div>
-                @if (isTemplateBuilderEnabled && !customTemplates.Any())
-                {
-                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">
-                        <a href="/QuoteTemplate" hx-get="/QuoteTemplate" hx-target=".main-content" hx-push-url="true">Create custom templates →</a>
-                    </p>
-                }
                 </div><!-- End config-section-content -->
             </div>
 

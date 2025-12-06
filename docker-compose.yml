@@ -27,7 +27,6 @@ services:
       - ConnectionStrings__AuditConnection=Data Source=/app/data/audit.db
 
       # Feature Flags (enable/disable features per client)
-      - FeatureFlags__QuoteTemplateBuilder=${FEATURE_QUOTE_TEMPLATE_BUILDER:-false}
 
       # Default Admin (created on first run)
       - DefaultAdmin__Email=${ADMIN_EMAIL:-admin@agency.local}

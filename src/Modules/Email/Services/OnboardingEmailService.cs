@@ -1,6 +1,7 @@
 using AgencyCardPro.Modules.Branding.Entities;
 using AgencyCardPro.Data;
 using AgencyCardPro.Services;
+using AgencyCardPro.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -38,7 +39,8 @@ public interface IOnboardingEmailService
     /// Sends the welcome/onboarding email if this is the first setup.
     /// Only sends once - tracks via a marker in the database.
     /// </summary>
-    Task SendOnboardingEmailIfFirstSetupAsync();
+    /// <param name="adminCredentials">Optional admin credentials to include in the email.</param>
+    Task SendOnboardingEmailIfFirstSetupAsync(AdminCredentials? adminCredentials = null);
 }
 
 /// <summary>
@@ -66,7 +68,7 @@ public class OnboardingEmailService : IOnboardingEmailService
         _logger = logger;
     }
 
-    public async Task SendOnboardingEmailIfFirstSetupAsync()
+    public async Task SendOnboardingEmailIfFirstSetupAsync(AdminCredentials? adminCredentials = null)
     {
         // Check if onboarding is configured and enabled
         if (!_settings.SendOnboardingEmail || 
@@ -106,7 +108,8 @@ public class OnboardingEmailService : IOnboardingEmailService
                 AgencyName = agencySettings.AgencyName,
                 AgencyLogo = agencySettings.LogoUrl,
                 PrimaryColor = agencySettings.PrimaryColor,
-                AdminEmail = "admin@agency.local", // Default admin
+                AdminEmail = adminCredentials?.Email ?? "admin@agency.local",
+                AdminPassword = adminCredentials?.Password,
                 SetupDate = DateTime.UtcNow,
                 Features = new List<string>
                 {
@@ -167,6 +170,7 @@ public class OnboardingEmailModel
     public string? AgencyLogo { get; set; }
     public required string PrimaryColor { get; set; }
     public required string AdminEmail { get; set; }
+    public string? AdminPassword { get; set; }
     public DateTime SetupDate { get; set; }
     public List<string> Features { get; set; } = new();
 }

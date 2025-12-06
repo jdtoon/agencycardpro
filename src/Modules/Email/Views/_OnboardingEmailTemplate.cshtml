@@ -64,16 +64,40 @@
                             </div>
                             
                             <!-- Admin Credentials Notice -->
+                            @if (!string.IsNullOrEmpty(Model.AdminPassword))
+                            {
+                            <div style="background-color: #d4edda; border: 1px solid #c3e6cb; border-radius: 8px; padding: 20px; margin: 25px 0;">
+                                <h3 style="color: #155724; margin: 0 0 15px 0; font-size: 16px;">
+                                    🔐 Your Login Credentials
+                                </h3>
+                                <table style="width: 100%; border-collapse: collapse;">
+                                    <tr>
+                                        <td style="padding: 8px 0; color: #155724; font-weight: bold; width: 100px;">Email:</td>
+                                        <td style="padding: 8px 0; color: #155724; font-family: monospace; font-size: 15px;">@Model.AdminEmail</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 8px 0; color: #155724; font-weight: bold;">Password:</td>
+                                        <td style="padding: 8px 0; color: #155724; font-family: monospace; font-size: 15px; background-color: #f8f9fa; padding-left: 10px; border-radius: 4px;">@Model.AdminPassword</td>
+                                    </tr>
+                                </table>
+                                <p style="margin: 15px 0 0 0; color: #856404; font-size: 13px; background-color: #fff3cd; padding: 10px; border-radius: 4px;">
+                                    <strong>⚠️ Important:</strong> This is a temporary password. You will be required to change it on your first login.
+                                </p>
+                            </div>
+                            }
+                            else
+                            {
                             <div style="background-color: #fff3cd; border-radius: 8px; padding: 20px; margin: 25px 0;">
                                 <p style="margin: 0; color: #856404; font-size: 14px;">
                                     <strong>⚠️ Important:</strong> Your admin account was created with a temporary password. 
                                     You will be prompted to change it on first login for security.
                                 </p>
                             </div>
+                            }
                             
                             <!-- Support -->
                             <p style="font-size: 16px; color: #555; line-height: 1.6; margin: 25px 0 0 0;">
-                                Need help getting started? We're here for you! Reply to this email or reach out anytime.
+                                Need help getting started? We're here for you! <a href="https://wa.me/27836616366" style="color: #25D366; font-weight: bold; text-decoration: none;">WhatsApp us at 083 661 6366</a> anytime.
                             </p>
                         </td>
                     </tr>

@@ -5,8 +5,9 @@ services:
       context: src
       dockerfile: Dockerfile
     restart: unless-stopped
+
     ports:
-      - "5000:8080"
+      - "5001:8080"
 
     # Health check using the application's health endpoint
     healthcheck:
@@ -26,7 +27,6 @@ services:
       - ConnectionStrings__AuditConnection=Data Source=/app/data/audit.db
 
       # Feature Flags (enable/disable features per client)
-      - FeatureFlags__QuoteTemplateBuilder=${FEATURE_QUOTE_TEMPLATE_BUILDER:-false}
 
       # Default Admin (created on first run)
       - DefaultAdmin__Email=${ADMIN_EMAIL:-admin@agency.local}
@@ -69,14 +69,14 @@ services:
       - key-storage:/app/keys
 
     # Resource limits for production stability
-    deploy:
-      resources:
-        limits:
-          memory: 1G
-          cpus: '1.0'
-        reservations:
-          memory: 256M
-          cpus: '0.25'
+    # deploy:
+    #   resources:
+    #     limits:
+    #       memory: 1G
+    #       cpus: '1.0'
+    #     reservations:
+    #       memory: 256M
+    #       cpus: '0.25'
 
 volumes:
   sqlite-data:

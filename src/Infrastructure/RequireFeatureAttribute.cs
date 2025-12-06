@@ -24,7 +24,6 @@ public class RequireFeatureAttribute : Attribute, IAsyncActionFilter
         
         var isEnabled = _featureName switch
         {
-            nameof(FeatureFlags.QuoteTemplateBuilder) => featureService.IsQuoteTemplateBuilderEnabled(),
             _ => false
         };
 

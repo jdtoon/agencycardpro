@@ -23,7 +23,6 @@ public class ModuleViewLocationExpander : IViewLocationExpander
         ["Email"] = new("Email"),
         ["Inventory"] = new("Inventory"),
         ["Quote"] = new("Quotes"),
-        ["QuoteTemplate"] = new("QuoteTemplates"),
         ["RateCard"] = new("RateCards"),
         ["Settings"] = new("Settings"),
         ["Backup"] = new("Settings", "Backup"),  // Sub-folder within Settings

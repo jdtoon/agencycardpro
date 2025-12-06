@@ -19,6 +19,14 @@ public class FeatureFlags
     /// Default: false (feature in development)
     /// </summary>
     public bool QuoteTemplateBuilder { get; set; } = false;
+    
+    /// <summary>
+    /// Enables QuestPDF for PDF generation instead of PuppeteerSharp.
+    /// QuestPDF is 10x more memory efficient (5-20MB vs 200-400MB per PDF).
+    /// When false, uses PuppeteerSharp (headless Chrome) for PDF generation.
+    /// Default: false (migration in progress)
+    /// </summary>
+    public bool UseQuestPdf { get; set; } = false;
 }
 
 /// <summary>
@@ -31,6 +39,12 @@ public interface IFeatureFlagService
     /// Returns true if the Quote Template Builder feature is enabled.
     /// </summary>
     bool IsQuoteTemplateBuilderEnabled();
+    
+    /// <summary>
+    /// Returns true if QuestPDF should be used for PDF generation.
+    /// When false, PuppeteerSharp (headless Chrome) is used.
+    /// </summary>
+    bool UseQuestPdf();
 }
 
 /// <summary>
@@ -47,4 +61,6 @@ public class FeatureFlagService : IFeatureFlagService
     }
 
     public bool IsQuoteTemplateBuilderEnabled() => _flags.QuoteTemplateBuilder;
+    
+    public bool UseQuestPdf() => _flags.UseQuestPdf;
 }

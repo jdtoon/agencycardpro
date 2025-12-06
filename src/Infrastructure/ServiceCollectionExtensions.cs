@@ -177,6 +177,24 @@ public static class ServiceCollectionExtensions
         services.AddHttpClient<ICountryService, CountryService>();
         services.AddScoped<IPricingService, PricingService>();
         services.AddScoped<IFeatureFlagService, FeatureFlagService>();
+        
+        // PDF Generation Services
+        // - PuppeteerPdfGeneratorService: Legacy HTML-to-PDF (used for custom templates)
+        // - QuestPdfGeneratorService: New efficient PDF generator (10x less memory)
+        // The IPdfGeneratorService is resolved based on UseQuestPdf feature flag
+        services.AddScoped<PuppeteerPdfGeneratorService>();
+        services.AddScoped<QuestPdfGeneratorService>();
+        
+        // Factory registration - resolves the appropriate service based on feature flag
+        services.AddScoped<IPdfGeneratorService>(sp =>
+        {
+            var featureFlags = sp.GetRequiredService<IFeatureFlagService>();
+            if (featureFlags.UseQuestPdf())
+            {
+                return sp.GetRequiredService<QuestPdfGeneratorService>();
+            }
+            return sp.GetRequiredService<PuppeteerPdfGeneratorService>();
+        });
 
         // Session for TempData (avoids cookie size issues with large imports)
         services.AddDistributedMemoryCache();

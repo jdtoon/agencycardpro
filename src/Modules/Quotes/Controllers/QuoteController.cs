@@ -4,6 +4,7 @@ using AgencyCardPro.Modules.Quotes.Services;
 using AgencyCardPro.Modules.Quotes.Views;
 using AgencyCardPro.Modules.QuoteTemplates.Services;
 using AgencyCardPro.Services;
+using AgencyCardPro.Settings;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -19,23 +20,29 @@ public class QuoteController : SwapController
     private readonly IQuoteNumberingService _numberingService;
     private readonly IQuoteVersionService _versionService;
     private readonly IQuoteTemplateService _templateService;
+    private readonly IPdfGeneratorService _pdfGenerator;
     private readonly BrowserService _browserService;
     private readonly ViewRenderService _viewRenderService;
+    private readonly IFeatureFlagService _featureFlags;
 
     public QuoteController(
         IQuoteService quoteService, 
         IQuoteNumberingService numberingService,
         IQuoteVersionService versionService,
         IQuoteTemplateService templateService,
+        IPdfGeneratorService pdfGenerator,
         BrowserService browserService, 
-        ViewRenderService viewRenderService)
+        ViewRenderService viewRenderService,
+        IFeatureFlagService featureFlags)
     {
         _quoteService = quoteService;
         _numberingService = numberingService;
         _versionService = versionService;
         _templateService = templateService;
+        _pdfGenerator = pdfGenerator;
         _browserService = browserService;
         _viewRenderService = viewRenderService;
+        _featureFlags = featureFlags;
     }
 
     // ===== QUOTE LIST =====
@@ -343,28 +350,20 @@ public class QuoteController : SwapController
         var viewModel = await _quoteService.BuildPreviewViewModelAsync(config);
         viewModel.ReferenceNumber = quote.ReferenceNumber;
 
-        // Check if using a custom template
-        string html;
+        byte[] pdfBytes;
+        
+        // Custom templates always use Puppeteer (HTML-based)
         if (config.TemplateLayout?.StartsWith("custom:") == true)
         {
             var templateId = int.Parse(config.TemplateLayout.Replace("custom:", ""));
-            html = await _templateService.RenderTemplateAsync(templateId, viewModel);
+            var html = await _templateService.RenderTemplateAsync(templateId, viewModel);
+            pdfBytes = await _browserService.GeneratePdfAsync(html);
         }
         else
         {
-            var templateName = config.TemplateLayout switch
-            {
-                "list" => QuoteViews.PdfTemplateList,
-                "compact" => QuoteViews.PdfTemplateCompact,
-                "modern" => QuoteViews.PdfTemplateModern,
-                "elegant" => QuoteViews.PdfTemplateElegant,
-                "executive" => QuoteViews.PdfTemplateExecutive,
-                _ => QuoteViews.PdfTemplateGrid
-            };
-            html = await _viewRenderService.RenderToStringAsync($"Quote/{templateName}", viewModel);
+            // Built-in templates use IPdfGeneratorService (QuestPDF or Puppeteer based on feature flag)
+            pdfBytes = await _pdfGenerator.GenerateQuotePdfAsync(viewModel, config.TemplateLayout ?? "grid");
         }
-
-        var pdfBytes = await _browserService.GeneratePdfAsync(html);
 
         return File(pdfBytes, "application/pdf", $"{quote.ReferenceNumber}.pdf");
     }
@@ -378,28 +377,20 @@ public class QuoteController : SwapController
         var viewModel = await _quoteService.BuildPreviewViewModelAsync(config);
         viewModel.ReferenceNumber = referenceNumber ?? await _numberingService.PreviewNextReferenceAsync();
 
-        // Check if using a custom template
-        string html;
+        byte[] pdfBytes;
+        
+        // Custom templates always use Puppeteer (HTML-based)
         if (config.TemplateLayout?.StartsWith("custom:") == true)
         {
             var templateId = int.Parse(config.TemplateLayout.Replace("custom:", ""));
-            html = await _templateService.RenderTemplateAsync(templateId, viewModel);
+            var html = await _templateService.RenderTemplateAsync(templateId, viewModel);
+            pdfBytes = await _browserService.GeneratePdfAsync(html);
         }
         else
         {
-            var templateName = config.TemplateLayout switch
-            {
-                "list" => QuoteViews.PdfTemplateList,
-                "compact" => QuoteViews.PdfTemplateCompact,
-                "modern" => QuoteViews.PdfTemplateModern,
-                "elegant" => QuoteViews.PdfTemplateElegant,
-                "executive" => QuoteViews.PdfTemplateExecutive,
-                _ => QuoteViews.PdfTemplateGrid
-            };
-            html = await _viewRenderService.RenderToStringAsync($"Quote/{templateName}", viewModel);
+            // Built-in templates use IPdfGeneratorService (QuestPDF or Puppeteer based on feature flag)
+            pdfBytes = await _pdfGenerator.GenerateQuotePdfAsync(viewModel, config.TemplateLayout ?? "grid");
         }
-
-        var pdfBytes = await _browserService.GeneratePdfAsync(html);
 
         return File(pdfBytes, "application/pdf", $"{viewModel.ReferenceNumber}.pdf");
     }

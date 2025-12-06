@@ -4,8 +4,8 @@ using AgencyCardPro.Modules.Branding.Entities;
 using AgencyCardPro.Modules.Email.Entities;
 using AgencyCardPro.Modules.Quotes.Entities;
 using AgencyCardPro.Modules.Quotes.Services;
-using AgencyCardPro.Modules.Quotes.Views;
 using AgencyCardPro.Services;
+using AgencyCardPro.Settings;
 using Amazon;
 using Amazon.SimpleEmail;
 using Amazon.SimpleEmail.Model;
@@ -58,7 +58,7 @@ public class SesEmailService : IEmailService
     private readonly EmailSettings _settings;
     private readonly AppDbContext _db;
     private readonly IQuoteService _quoteService;
-    private readonly BrowserService _browserService;
+    private readonly IPdfGeneratorService _pdfGeneratorService;
     private readonly ViewRenderService _viewRenderService;
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly ILogger<SesEmailService> _logger;
@@ -67,7 +67,7 @@ public class SesEmailService : IEmailService
         IOptions<EmailSettings> settings,
         AppDbContext db,
         IQuoteService quoteService,
-        BrowserService browserService,
+        IPdfGeneratorService pdfGeneratorService,
         ViewRenderService viewRenderService,
         IHttpContextAccessor httpContextAccessor,
         ILogger<SesEmailService> logger)
@@ -75,7 +75,7 @@ public class SesEmailService : IEmailService
         _settings = settings.Value;
         _db = db;
         _quoteService = quoteService;
-        _browserService = browserService;
+        _pdfGeneratorService = pdfGeneratorService;
         _viewRenderService = viewRenderService;
         _httpContextAccessor = httpContextAccessor;
         _logger = logger;
@@ -345,18 +345,8 @@ public class SesEmailService : IEmailService
         var viewModel = await _quoteService.BuildPreviewViewModelAsync(config);
         viewModel.ReferenceNumber = quote.ReferenceNumber;
         
-        var templateName = config.TemplateLayout switch
-        {
-            "list" => QuoteViews.PdfTemplateList,
-            "compact" => QuoteViews.PdfTemplateCompact,
-            "modern" => QuoteViews.PdfTemplateModern,
-            "elegant" => QuoteViews.PdfTemplateElegant,
-            "executive" => QuoteViews.PdfTemplateExecutive,
-            _ => QuoteViews.PdfTemplateGrid
-        };
-        
-        var html = await _viewRenderService.RenderToStringAsync($"Quote/{templateName}", viewModel);
-        return await _browserService.GeneratePdfAsync(html);
+        // Use the PDF generator service (routes to QuestPDF or Puppeteer based on feature flag)
+        return await _pdfGeneratorService.GenerateQuotePdfAsync(viewModel, config.TemplateLayout);
     }
 }
 

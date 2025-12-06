@@ -8,7 +8,6 @@ using AgencyCardPro.Modules.Settings;
 using AgencyCardPro.Modules.Audit;
 using AgencyCardPro.Modules.Email;
 using AgencyCardPro.Modules.Clients;
-using AgencyCardPro.Modules.QuoteTemplates;
 using AgencyCardPro.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -44,7 +43,6 @@ builder.Services.AddQuotesModule();
 builder.Services.AddSettingsModule();
 builder.Services.AddEmailModule(builder.Configuration);
 builder.Services.AddClientsModule();
-builder.Services.AddQuoteTemplatesModule();
 
 // =============================================================================
 // MVC & WEB

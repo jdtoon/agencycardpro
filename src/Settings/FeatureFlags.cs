@@ -13,12 +13,7 @@ public class FeatureFlags
     /// </summary>
     public const string SectionName = "FeatureFlags";
     
-    /// <summary>
-    /// Enables the Quote Template Builder feature.
-    /// When false, hides the Quote Templates navigation and custom template options.
-    /// Default: false (feature in development)
-    /// </summary>
-    public bool QuoteTemplateBuilder { get; set; } = false;
+    // Add future feature flags here
 }
 
 /// <summary>
@@ -27,10 +22,7 @@ public class FeatureFlags
 /// </summary>
 public interface IFeatureFlagService
 {
-    /// <summary>
-    /// Returns true if the Quote Template Builder feature is enabled.
-    /// </summary>
-    bool IsQuoteTemplateBuilderEnabled();
+    // Add future feature flag methods here
 }
 
 /// <summary>
@@ -45,6 +37,6 @@ public class FeatureFlagService : IFeatureFlagService
     {
         _flags = options.Value;
     }
-
-    public bool IsQuoteTemplateBuilderEnabled() => _flags.QuoteTemplateBuilder;
+    
+    // Add future feature flag implementations here
 }

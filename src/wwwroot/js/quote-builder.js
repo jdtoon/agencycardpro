@@ -21,6 +21,16 @@ function handlePdfPreviewClick(e, previewUrl) {
     tempForm.target = '_blank';
     tempForm.style.display = 'none';
     
+    // Add antiforgery token
+    var antiForgeryToken = document.querySelector('input[name="__RequestVerificationToken"]');
+    if (antiForgeryToken) {
+        var tokenInput = document.createElement('input');
+        tokenInput.type = 'hidden';
+        tokenInput.name = '__RequestVerificationToken';
+        tokenInput.value = antiForgeryToken.value;
+        tempForm.appendChild(tokenInput);
+    }
+    
     var refInput = document.getElementById('pdf-reference-number');
     if (refInput) {
         var input = document.createElement('input');

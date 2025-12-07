@@ -375,11 +375,11 @@ public class RateCardController : SwapController
                 return SwapResponse().WithErrorToast(result.Message ?? "Activation failed").Build();
             }
             
-            var rateCard = await _rateCardService.GetByIdAsync(id);
+            // Store rate card ID for EventConfig to access
+            HttpContext.Items["rateCardId"] = id;
+            
             var response = SwapResponse()
-                .AlsoUpdate(RateCardElements.HeaderActions, RateCardViews.Partials.HeaderActions, rateCard)
-                .AlsoUpdate(RateCardElements.StatusBadge, RateCardViews.Partials.StatusBadge, rateCard)
-                .WithTrigger(RateCardEvents.Ratecard.Activated);
+                .WithTrigger(RateCardEvents.Ratecard.Activated, new { rateCardId = id });
                 
             // If it's a warning, show it but still succeed
             if (result.IsWarning && !string.IsNullOrEmpty(result.Message))
@@ -388,6 +388,7 @@ public class RateCardController : SwapController
             }
             
             return response.Build();
+            // EventConfig handles the partial updates via RefreshPartialAsync
         }
         catch (InvalidOperationException ex)
         {
@@ -399,24 +400,28 @@ public class RateCardController : SwapController
     public async Task<IActionResult> Archive(int id)
     {
         await _rateCardService.ArchiveAsync(id);
-        var rateCard = await _rateCardService.GetByIdAsync(id);
+        
+        // Store rate card ID for EventConfig to access
+        HttpContext.Items["rateCardId"] = id;
+        
         return SwapResponse()
-            .AlsoUpdate(RateCardElements.HeaderActions, RateCardViews.Partials.HeaderActions, rateCard)
-            .AlsoUpdate(RateCardElements.StatusBadge, RateCardViews.Partials.StatusBadge, rateCard)
-            .WithTrigger(RateCardEvents.Ratecard.Updated)
+            .WithTrigger(RateCardEvents.Ratecard.Archived, new { rateCardId = id })
             .Build();
+        // EventConfig handles the partial updates via RefreshPartialAsync
     }
 
     [HttpPost]
     public async Task<IActionResult> SetDraft(int id)
     {
         await _rateCardService.SetDraftAsync(id);
-        var rateCard = await _rateCardService.GetByIdAsync(id);
+        
+        // Store rate card ID for EventConfig to access
+        HttpContext.Items["rateCardId"] = id;
+        
         return SwapResponse()
-            .AlsoUpdate(RateCardElements.HeaderActions, RateCardViews.Partials.HeaderActions, rateCard)
-            .AlsoUpdate(RateCardElements.StatusBadge, RateCardViews.Partials.StatusBadge, rateCard)
-            .WithTrigger(RateCardEvents.Ratecard.Archived)
+            .WithTrigger(RateCardEvents.Ratecard.Updated, new { rateCardId = id })
             .Build();
+        // EventConfig handles the partial updates via RefreshPartialAsync
     }
 
     // ===== DELETE =====

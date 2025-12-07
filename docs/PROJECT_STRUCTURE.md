@@ -10,10 +10,31 @@
 |-------|------------|
 | Framework | ASP.NET Core 9.0 (MVC) |
 | Database | SQLite with Entity Framework Core |
-| UI Library | [Swap.Htmx](https://github.com/jdtoon/swap) — HTMX orchestration for ASP.NET Core |
+| UI Library | [Swap.Htmx](https://github.com/jdtoon/swap) — Event-driven HTMX orchestration for ASP.NET Core |
 | PDF Generation | PuppeteerSharp (headless Chrome) |
 | CSS | Custom CSS (no framework), external files only |
-| JavaScript | Avoided — HTMX handles interactivity; external files when unavoidable |
+| JavaScript | Last resort — HTMX handles interactivity; external files when unavoidable |
+
+---
+
+## Core Architecture: Event-Driven UI
+
+**The Mental Model:**
+```
+User Action → Controller fires event → Handlers update partials → One HTTP response → HTMX swaps DOM
+```
+
+This is the **distributed handler pattern** from Swap.Htmx:
+- Controllers fire events and don't know which UI parts update
+- Handlers are decoupled, each updating ONE partial
+- All updates are batched into a single HTTP response via OOB swaps
+- Adding a new UI component = add a handler (no controller changes)
+
+**Why This Works:**
+- No useState, no useEffect, no Redux
+- Just events and handlers
+- 50 partials update in the same ~155ms as 5 partials
+- Linear scaling with predictable performance
 
 ---
 
@@ -214,32 +235,43 @@ src/
 
 ## Key Patterns
 
-### 1. Controller Pattern (SwapController)
+### 1. SwapController Pattern
 
 All controllers inherit from `SwapController` which provides HTMX-aware response helpers:
 
 ```csharp
 public class InventoryController : SwapController
 {
-    // Return a partial view for HTMX swap
+    // Full page (boosted nav) - uses layout
+    public IActionResult Index() => SwapView(model);
+    
+    // Partial view for HTMX swap - auto-suppresses layout
     public IActionResult Grid() => SwapView("_InventoryGrid", model);
     
-    // Return multiple updates + toast + event trigger
+    // Multiple updates + toast + event trigger via SwapResponseBuilder
     public IActionResult Create(CreateDto dto)
     {
         // ... save logic ...
         return this.SwapResponse()
             .WithView("_InventoryCard", item)
             .WithSuccessToast("Item created")
-            .WithTrigger(AppEvents.Inventory.Item.Created)
+            .WithTrigger(InventoryEvents.Inventory.Item.Created)
             .Build();
     }
 }
 ```
 
-### 2. Event System
+**SwapResponseBuilder** accumulates updates and renders them in one response:
+- `.WithView()` — Add a partial to render (main or OOB)
+- `.WithOobSwap()` — Out-of-band swap to specific target
+- `.WithTrigger()` — Fire client-side events
+- `.WithSuccessToast()` / `.WithErrorToast()` — Show toast notifications
+- `.WithValidationErrors()` — Return validation errors
+- `.Build()` — Returns IActionResult
 
-Each module defines its own events with prefixed naming. Events auto-generate nested classes:
+### 2. Event-Driven Architecture (Distributed Handlers)
+
+**Pattern:** Each handler updates ONE partial. Controllers don't know what updates.
 
 ```csharp
 // Modules/Inventory/Events/InventoryEvents.cs
@@ -250,20 +282,57 @@ public static partial class InventoryEvents
     // Generates: InventoryEvents.Inventory.Item.Created
 }
 
+// Controller fires event - doesn't know which UI parts update
+[HttpPost]
+public IActionResult Create(CreateDto dto)
+{
+    _service.Create(dto);
+    return this.SwapResponse()
+        .WithTrigger(InventoryEvents.Inventory.Item.Created)
+        .WithSuccessToast("Created!")
+        .Build();
+}
+
+// Handler 1: Update grid (auto-discovered via [SwapHandler])
+[SwapHandler]
+public class InventoryGridHandler : ISwapEventHandler<InventoryItemCreatedEvent>
+{
+    public async Task HandleAsync(SwapResponseBuilder response, InventoryItemCreatedEvent evt)
+    {
+        var items = await _service.GetAllAsync();
+        response.WithOobSwap(InventoryElements.Grid, "_InventoryGrid", items, SwapMode.InnerHTML);
+    }
+}
+
+// Handler 2: Update stats widget
+[SwapHandler]
+public class InventoryStatsHandler : ISwapEventHandler<InventoryItemCreatedEvent>
+{
+    public async Task HandleAsync(SwapResponseBuilder response, InventoryItemCreatedEvent evt)
+    {
+        var stats = await _service.GetStatsAsync();
+        response.WithOobSwap(InventoryElements.Stats, "_InventoryStats", stats);
+    }
+}
+```
+
+### 3. Event Configuration (Declarative Refreshes)
+
+For simpler cases, use `ISwapEventConfig` instead of handlers:
+
+```csharp
 // Modules/Inventory/Events/InventoryEventConfig.cs
 public class InventoryEventConfig : ISwapEventConfig
 {
     public void Configure(SwapEvents events)
     {
         events.When(InventoryEvents.Inventory.Item.Created)
-            .RefreshPartial(InventoryElements.Grid, InventoryViews.Grid)
-            .SuccessToast("Item created!");
+            .RefreshTarget(InventoryElements.Grid, "/Inventory/Grid");
     }
 }
 ```
-```
 
-### 3. SwapState (Form State Management)
+### 4. SwapState (Form State Management)
 
 Complex forms use `SwapState` for automatic hidden field serialization:
 
@@ -276,17 +345,24 @@ public class QuoteBuilderState : SwapState
     public decimal MarkupPercentage { get; set; } = 10m;
     // ... more fields ...
 }
+```
 
-// In View:
+```html
+<!-- In View: renders hidden inputs for all state properties -->
 <swap-state state="Model" id="quote-builder-state" />
 
-// In Controller:
+<!-- Include state in HTMX requests -->
+<button hx-post="/Quote/Preview" hx-include="#quote-builder-state">Preview</button>
+```
+
+```csharp
+// In Controller: auto-binds from hidden fields
 public IActionResult Preview([FromSwapState] QuoteBuilderState state)
 ```
 
-### 4. View/Element Constants
+### 5. Source-Generated Constants (Type-Safe)
 
-Each module defines type-safe constants for view paths and element IDs:
+Each module defines type-safe constants using source generators:
 
 ```csharp
 // Modules/Inventory/Views/ViewSources.cs
@@ -309,9 +385,32 @@ public static partial class InventoryElements
     public const string Grid = "inventory-grid";
     public const string Modal = "inventory-modal";
 }
+
+// Modules/Inventory/Events/InventoryEvents.cs
+[SwapEventSource]
+public static partial class InventoryEvents
+{
+    public const string Inventory_Item_Created = "inventory.item.created";
+    // Generates: InventoryEvents.Inventory.Item.Created
+}
 ```
 
-### 5. Module Organization
+**Usage:**
+```csharp
+// Never hardcode strings - use generated constants
+return PartialView(InventoryViews.Partials.Card, model);
+response.WithOobSwap(InventoryElements.Grid, InventoryViews.Partials.Grid, items);
+response.WithTrigger(InventoryEvents.Inventory.Item.Created);
+```
+
+```html
+<!-- In views -->
+<div id="@InventoryElements.Grid" 
+     hx-trigger="@InventoryEvents.Inventory.Item.Created from:body">
+</div>
+```
+
+### 6. Module Organization
 
 Each feature module in `Modules/` is self-contained with:
 
@@ -319,32 +418,55 @@ Each feature module in `Modules/` is self-contained with:
 |--------|----------|
 | `Entities/` | EF Core entity classes |
 | `Services/` | DTOs, business logic services, SwapState classes |
-| `Events/` | Module events + event config |
-| `Controllers/` | Module controller(s) |
-| `Views/` | Razor views, ViewSources.cs, ElementSources.cs |
+| `Events/` | Module events (`[SwapEventSource]`) + event config (`ISwapEventConfig`) + handlers (`[SwapHandler]`) |
+| `Controllers/` | Module controller(s) inheriting `SwapController` |
+| `Views/` | Razor views, `ViewSources.cs`, `ElementSources.cs` |
 | `*Module.cs` | DI registration (`Add[Module]Module()`) |
 | `*ViewLocationExpander.cs` | View discovery for module views |
 
-### 6. Lean Views — No Inline Scripts or Styles
+### 7. Partial Views Strategy
 
-We follow an **HTMX-first** philosophy: views should be lean HTML with HTMX attributes. JavaScript is avoided whenever possible because HTMX handles most interactivity declaratively.
+**Break UI into small, independently refreshable partials:**
+
+```
+Modules/[Feature]/Views/
+├── Index.cshtml          # Full page shell
+├── _Filters.cshtml       # Filter controls (reload on reset)
+├── _List.cshtml          # Data list (reload on filter/CRUD)
+├── _ListItem.cshtml      # Single row (reload on item edit)
+├── _Modal.cshtml         # Modal container
+├── _Pagination.cshtml    # Page controls
+├── _Empty.cshtml         # Empty state
+├── ViewSources.cs        # Type-safe view constants
+└── ElementSources.cs     # Type-safe element IDs
+```
+
+**Each partial should be:**
+- Independently refreshable via HTMX
+- Targeted by source-generated element ID constant
+- Updated via event-driven handlers or direct controller response
+
+### 8. Lean Views — No Inline Scripts or Styles
+
+We follow an **HTMX-first** philosophy: views should be lean HTML with HTMX attributes. JavaScript is a **last resort** because HTMX handles most interactivity declaratively.
 
 **Rules:**
 
 1. **No `<script>` tags in `.cshtml` files** — If JS is truly needed, create a `.js` file in `wwwroot/js/`
 2. **No `<style>` tags in `.cshtml` files** — All CSS goes in `wwwroot/css/` files
 3. **Prefer HTMX attributes** over JavaScript for: loading content, form submission, event handling, DOM updates
-4. **Minimal initialization scripts** — If Razor IDs must be passed to JS, use a tiny inline `<script>` that calls external functions
+4. **Prefer CSS for UI state** — Use `<details>` for dropdowns, `:checked` for toggles, `[open]` for accordions
 
 **When JavaScript IS acceptable:**
 - Complex drag-and-drop interactions
 - Client-side calculations (zoom, date math)
 - Third-party library initialization
-- Features that require DOM manipulation beyond HTMX's scope
+- DOM state that cannot round-trip (scroll position, focus)
+- Syncing checkbox state before HTMX request
 
-**Exception:** PDF template views (`Views/Quotes/Templates/*.cshtml`) may contain inline `<style>` because they're rendered standalone by PuppeteerSharp and don't load external bundles.
+**Exception:** PDF template views (`Views/Quotes/Templates/*.cshtml`) may contain inline `<style>` because they're rendered standalone and don't load external bundles.
 
-### 7. CSS Organization
+### 9. CSS Organization
 
 All CSS lives in `wwwroot/css/` as separate files, bundled by WebOptimizer:
 
@@ -356,63 +478,60 @@ All CSS lives in `wwwroot/css/` as separate files, bundled by WebOptimizer:
 | `forms.css` | Inputs, selects, checkboxes, toggles, validation |
 | `quote-builder.css` | Quote-specific: rate cards, PDF preview styles |
 | `responsive.css` | Mobile breakpoints |
-| `auth.css` | Login/register page styles |
-| `dashboard.css` | Dashboard widgets and stats |
-| `shortcuts.css` | Keyboard shortcuts modal |
-| `users.css` | User list and management |
-| `branding.css` | Agency settings form |
 
-### 8. JavaScript Organization
+**CSS for UI state (preferred over JS):**
+```css
+/* Dropdown via <details> - no JS needed */
+details.dropdown > .dropdown-menu { display: none; }
+details.dropdown[open] > .dropdown-menu { display: block; }
+
+/* Toggle visibility via class */
+.collapsed .config-section-content { display: none; }
+```
+
+### 10. JavaScript Organization
 
 JavaScript is a **last resort**. When needed, create focused files in `wwwroot/js/`:
 
 | File | Purpose |
 |------|---------|  
-| `layout.js` | Sidebar toggle, keyboard shortcuts, clipboard copy |
+| `layout.js` | Sidebar toggle, keyboard shortcuts, outside-click handlers |
 | `rate-cards.js` | Cascading filter dropdowns, modal escape handlers |
 | `settings.js` | Country search autocomplete, permissions toggle |
 | `quote-builder.js` | Drag/drop sorting, zoom controls, auto-save, page breaks |
-| `branding.js` | Theme CSS reload after settings save |
 
-**Bundling:** Both CSS and JS are bundled via WebOptimizer in `Program.cs`:
-
-```csharp
-// CSS bundle
-app.UseWebOptimizer(pipeline => {
-    pipeline.AddCssBundle("/css/bundle.css",
-        "css/base.css", "css/layout.css", "css/components.css", /* ... */);
-    
-    pipeline.AddJavaScriptBundle("/js/bundle.js",
-        "js/layout.js", "js/rate-cards.js", "js/settings.js", /* ... */);
-});
-```
+**Bundling:** Both CSS and JS are bundled via WebOptimizer in `Program.cs`.
 
 ---
 
 ## HTMX Patterns Used
 
-### Partial Swaps
+### Server-Loaded Partials
 ```html
 <div id="inventory-grid"
      hx-get="/Inventory/Grid"
-     hx-trigger="load, inventory.item.created from:body"
+     hx-trigger="load"
      hx-swap="innerHTML">
+    Loading...
+</div>
 ```
 
-### Include State
+### Event-Driven Refresh
+```html
+<div id="@InventoryElements.Grid"
+     hx-get="/Inventory/Grid"
+     hx-trigger="load, @InventoryEvents.Inventory.Item.Created from:body"
+     hx-swap="innerHTML">
+</div>
+```
+
+### Include SwapState in Requests
 ```html
 <button hx-post="/Quote/Save"
         hx-include="#quote-builder-state"
         hx-swap="none">
     Save
 </button>
-```
-
-### Event-Driven Refresh
-```html
-<div hx-get="/Quote/Preview"
-     hx-trigger="load, quote.config.changed from:body"
-     hx-include="#quote-builder-state">
 ```
 
 ### Before-Request State Sync
@@ -423,50 +542,132 @@ app.UseWebOptimizer(pipeline => {
        hx-on::before-request="document.querySelector('[name=ShowImages]').value = this.checked" />
 ```
 
+### Cascading Dropdowns (Server-Driven)
+```html
+<select name="type" 
+        hx-get="/My/ChildOptions" 
+        hx-target="#child-select" 
+        hx-swap="innerHTML">
+</select>
+<select id="child-select" name="itemId">
+    <!-- Options loaded from server partial -->
+</select>
+```
+
+### Modal Pattern
+```html
+<!-- Container in layout -->
+<div id="modal-container"></div>
+
+<!-- Trigger loads modal partial -->
+<button hx-get="/My/EditModal/5" 
+        hx-target="#modal-container" 
+        hx-swap="innerHTML">
+    Edit
+</button>
+```
+
 ---
 
 ## Adding New Features
 
-### New Module
-1. Create folder `Modules/[Feature]/` with subfolders: `Entities/`, `Services/`, `Events/`, `Controllers/`, `Views/`
-2. Create entities in `Entities/`
-3. Create `[Feature]Events.cs` with `[SwapEventSource]` attribute
-4. Create `[Feature]EventConfig.cs` implementing `ISwapEventConfig`
-5. Create `ViewSources.cs` and `ElementSources.cs` in `Views/` with source generator attributes
-6. Create `[Feature]Module.cs` with `Add[Feature]Module()` extension method
-7. Create `[Feature]ViewLocationExpander.cs` for view discovery
-8. Add `builder.Services.Add[Feature]Module()` in `Program.cs`
-9. Add view location expander in `Program.cs` MVC options
-10. Add event config in `Program.cs` Swap.Htmx options
-11. Add `<AdditionalFiles Include="Modules\[Feature]\Views\**\*.cshtml" />` if not using wildcard
+### New Module Checklist
+
+1. **Create folder structure:**
+   ```
+   Modules/[Feature]/
+   ├── Entities/
+   ├── Services/
+   ├── Events/
+   ├── Controllers/
+   └── Views/
+   ```
+
+2. **Create entities** in `Entities/`
+
+3. **Create events** in `Events/[Feature]Events.cs`:
+   ```csharp
+   [SwapEventSource]
+   public static partial class [Feature]Events
+   {
+       public const string [Feature]_Item_Created = "[feature].item.created";
+   }
+   ```
+
+4. **Create event handlers** in `Events/` (for distributed updates):
+   ```csharp
+   [SwapHandler]
+   public class [Feature]GridHandler : ISwapEventHandler<[Feature]ItemCreatedEvent>
+   {
+       public async Task HandleAsync(SwapResponseBuilder response, [Feature]ItemCreatedEvent evt)
+       {
+           response.WithOobSwap([Feature]Elements.Grid, "_Grid", items);
+       }
+   }
+   ```
+
+5. **Create event config** (for simpler declarative refreshes):
+   ```csharp
+   public class [Feature]EventConfig : ISwapEventConfig
+   {
+       public void Configure(SwapEvents events)
+       {
+           events.When([Feature]Events.[Feature].Item.Created)
+               .RefreshTarget([Feature]Elements.Grid, "/[Feature]/Grid");
+       }
+   }
+   ```
+
+6. **Create source generators** in `Views/`:
+   - `ViewSources.cs` with `[SwapViewSource]` attribute
+   - `ElementSources.cs` with `[SwapElementSource]` attribute
+
+7. **Create module registration** in `[Feature]Module.cs`:
+   ```csharp
+   public static class [Feature]Module
+   {
+       public static IServiceCollection Add[Feature]Module(this IServiceCollection services)
+       {
+           services.AddScoped<[Feature]Service>();
+           return services;
+       }
+   }
+   ```
+
+8. **Create view location expander** in `[Feature]ViewLocationExpander.cs`
+
+9. **Register in `Program.cs`:**
+   ```csharp
+   builder.Services.Add[Feature]Module();
+   
+   // In MVC options
+   options.ViewLocationExpanders.Add(new [Feature]ViewLocationExpander());
+   
+   // In Swap.Htmx options
+   options.AddEventConfig<[Feature]EventConfig>();
+   ```
+
+10. **Add .csproj entry** (if not using wildcard):
+    ```xml
+    <AdditionalFiles Include="Modules\[Feature]\Views\**\*.cshtml" />
+    ```
 
 ### New Entity in Existing Module
+
 1. Create entity in `Modules/[Feature]/Entities/`
 2. Add `DbSet<>` to `AppDbContext.cs`
-3. Add configuration in `Data/Configurations/[Feature]Configuration.cs` (or create new file)
-4. If new configuration file, register in `ModelBuilderExtensions.ApplyAppConfigurations()`
+3. Add configuration in `Data/Configurations/[Feature]Configuration.cs`
+4. Register configuration in `ModelBuilderExtensions.ApplyAppConfigurations()`
 5. Run `dotnet ef migrations add MigrationName`
 6. Create DTOs in `Modules/[Feature]/Services/`
 
-### New Entity Configuration File
-1. Create `Data/Configurations/[Feature]Configuration.cs`
-2. Add static `Configure(ModelBuilder modelBuilder)` method
-3. Add call to `ModelBuilderExtensions.ApplyAppConfigurations()`
-4. Include indexes, relationships, precision settings, and delete behaviors
-
 ### New Page in Existing Module
-1. Add action to module's controller
-2. Add view in `Modules/[Feature]/Views/`
-3. Add constants to module's `ViewSources.cs` and `ElementSources.cs`
-4. Add events to module's `[Feature]Events.cs` if needed
-5. Update module's `[Feature]EventConfig.cs` if needed
 
-### New Master Data
-1. Create entity in `Modules/Settings/Entities/`
-2. Add partial view in `Modules/Settings/Views/_[Entity].cshtml`
-3. Add tab to `Modules/Settings/Views/Index.cshtml`
-4. Add CRUD methods to `Modules/Settings/Controllers/SettingsController.cs`
-5. Add events to `Modules/Settings/Events/SettingsEvents.cs`
+1. Add action to module's controller (inherit `SwapController`)
+2. Add view in `Modules/[Feature]/Views/`
+3. Add constants to `ViewSources.cs` and `ElementSources.cs`
+4. Add events to `[Feature]Events.cs` if needed
+5. Add handlers or update `[Feature]EventConfig.cs` if needed
 
 ---
 
@@ -475,101 +676,6 @@ app.UseWebOptimizer(pipeline => {
 - **Provider:** SQLite (file: `agencycardpro.db`)
 - **ORM:** Entity Framework Core 9.0
 - **Migrations:** Code-first, stored in `Migrations/`
-
-### Data Layer Organization
-
-The `Data/` folder follows a clean separation of concerns:
-
-```
-Data/
-├── AppDbContext.cs              # DbSets, SaveChangesAsync override, OnModelCreating
-├── IAuditableEntity.cs          # Audit interface (CreatedAt, UpdatedAt, etc.)
-├── PaginatedList.cs             # Pagination helper
-├── Configurations/              # Entity configurations (split by domain)
-│   ├── ModelBuilderExtensions.cs
-│   ├── MasterDataConfiguration.cs
-│   ├── InventoryConfiguration.cs
-│   ├── RateCardConfiguration.cs
-│   ├── QuoteConfiguration.cs
-│   ├── ClientConfiguration.cs
-│   └── EmailConfiguration.cs
-└── Seeding/
-    ├── MasterDataSeeder.cs      # EF Core HasData() - runs in migrations
-    └── DemoDataSeeder.cs        # Runtime seeding - runs on app startup
-```
-
-**AppDbContext** is kept lean:
-- DbSet declarations (grouped by domain)
-- `SaveChangesAsync` override for audit field tracking
-- `OnModelCreating` calls extension methods:
-
-```csharp
-protected override void OnModelCreating(ModelBuilder modelBuilder)
-{
-    base.OnModelCreating(modelBuilder);
-    modelBuilder.ApplyAppConfigurations();  // All entity configs
-    MasterDataSeeder.Seed(modelBuilder);    // Seed data
-}
-```
-
-**Configurations** use static classes with `Configure(ModelBuilder)` methods:
-
-```csharp
-// Data/Configurations/ClientConfiguration.cs
-public static class ClientConfiguration
-{
-    public static void Configure(ModelBuilder modelBuilder)
-    {
-        modelBuilder.Entity<Client>()
-            .HasIndex(x => x.Email);
-        
-        modelBuilder.Entity<Client>()
-            .HasOne(x => x.CreatedBy)
-            .WithMany()
-            .HasForeignKey(x => x.CreatedByUserId)
-            .OnDelete(DeleteBehavior.SetNull);
-    }
-}
-```
-
-**ModelBuilderExtensions** wires all configurations:
-
-```csharp
-public static ModelBuilder ApplyAppConfigurations(this ModelBuilder modelBuilder)
-{
-    MasterDataConfiguration.Configure(modelBuilder);
-    InventoryConfiguration.Configure(modelBuilder);
-    RateCardConfiguration.Configure(modelBuilder);
-    QuoteConfiguration.Configure(modelBuilder);
-    ClientConfiguration.Configure(modelBuilder);
-    EmailConfiguration.Configure(modelBuilder);
-    return modelBuilder;
-}
-```
-
-**MasterDataSeeder** organizes seed data by entity:
-
-```csharp
-public static class MasterDataSeeder
-{
-    public static void Seed(ModelBuilder modelBuilder)
-    {
-        SeedRoomTypes(modelBuilder);
-        SeedMealPlans(modelBuilder);
-        SeedCurrencies(modelBuilder);
-        SeedRateCategories(modelBuilder);
-        SeedAgencySettings(modelBuilder);
-    }
-    
-    private static void SeedRoomTypes(ModelBuilder modelBuilder)
-    {
-        modelBuilder.Entity<RoomType>().HasData(
-            new RoomType { Id = 1, Code = "SGL", Name = "Single Room", SortOrder = 1 },
-            // ...
-        );
-    }
-}
-```
 
 ### Key Relationships
 ```
@@ -592,13 +698,11 @@ dotnet run
 ### First Run
 - Database is auto-created via migrations
 - Demo data is seeded if empty
-- Puppeteer downloads Chrome on first PDF generation (~30-60s)
 
 ---
 
 ## Related Documentation
 
+- [MASTER.md](MASTER.md) — Development rules and Swap.Htmx patterns
 - [ROADMAP.md](ROADMAP.md) — Feature status and implementation plan
-- [QUOTE_BUILDER.md](QUOTE_BUILDER.md) — Quote builder specification
-- [SWAP_HTMX_ARCHITECTURE.md](SWAP_HTMX_ARCHITECTURE.md) — HTMX patterns guide
 - [swap.htmx.llms.txt](swap.htmx.llms.txt) — Swap.Htmx library reference

@@ -2,9 +2,25 @@
 
 > **What:** Travel agency rate management system. Replaces Excel with structured rate cards and generates professional PDF quotes.
 
-> **Stack:** ASP.NET Core 9.0 + HTMX + Swap.Htmx 1.0.1 + SQLite + PuppeteerSharp (PDF)
+> **Stack:** ASP.NET Core 9.0 + HTMX + Swap.Htmx + SQLite + PuppeteerSharp (PDF)
 
 > **Icons:** Emoji icons (📊, 📅, 🏨, ⚡, ⚙️) - no icon library
+
+---
+
+## The Mental Model
+
+```
+User Action → Controller fires event → Handlers update partials → One HTTP response → HTMX swaps DOM
+```
+
+**This is the core Swap.Htmx pattern:**
+- Controllers fire events, they don't know which UI parts update
+- Distributed handlers respond, each updating ONE partial
+- All updates are batched into a single HTTP response via OOB swaps
+- Adding a new UI component = add a handler (no controller changes)
+
+**No useState, no useEffect, no Redux. Just events and handlers.**
 
 ---
 
@@ -12,126 +28,260 @@
 
 ### 1. Server-Driven Architecture (MANDATORY)
 
-**All UI updates flow through the server returning HTML partials.** JavaScript is allowed ONLY for:
-- DOM state that cannot round-trip (e.g., scroll position, focus)
+**All UI updates flow through the server returning HTML partials.** JavaScript is a **last resort** allowed ONLY for:
+- DOM state that cannot round-trip (scroll position, focus)
 - Syncing checkbox state before HTMX request
-- Third-party integrations (PDF preview, drag-and-drop)
+- Third-party integrations (drag-and-drop libraries)
 - LocalStorage persistence (collapse states)
 
 **NEVER use JavaScript for:**
-- ❌ `fetch()` calls - use `hx-get`/`hx-post` instead
-- ❌ DOM manipulation that changes content - return a partial
-- ❌ Show/hide logic - use server-rendered conditionals or CSS `<details>`
-- ❌ Form validation - use server validation + `<swap-validation>`
-- ❌ State management - use `<swap-state>` or hidden inputs
+- ❌ `fetch()` calls — use `hx-get`/`hx-post` instead
+- ❌ DOM manipulation that changes content — return a partial
+- ❌ Show/hide logic — use server-rendered conditionals or CSS `<details>`
+- ❌ Form validation — use server validation + `.WithValidationErrors()`
+- ❌ State management — use `<swap-state>` or hidden inputs
+- ❌ Complex click handlers — use `hx-get` to load partials
 
-### 2. Swap.Htmx Patterns (REQUIRED)
+### 2. SwapController Pattern (REQUIRED)
 
-See [swap.htmx.llms.txt](swap.htmx.llms.txt) for full API.
+All controllers inherit from `SwapController`:
 
-**Controllers:**
 ```csharp
-public class MyController : SwapController  // Always inherit
+public class MyController : SwapController
 {
-    // Full page (boosted nav)
+    // Full page (boosted nav) - renders with layout
     public IActionResult Index() => SwapView(model);
     
-    // Partial updates - ALWAYS use SwapResponse builder
-    public IActionResult GetPartial() => SwapResponse()
-        .WithView("_Partial", model)
-        .WithTrigger(MyEvents.Something.Changed)  // Source-generated
-        .WithSuccessToast("Done!")
-        .Build();
-}
-```
-
-**Source-Generated Constants (USE THESE):**
-```csharp
-// Views - auto-generated from [SwapViewSource] attribute
-return PartialView(MyViews.Partials.ItemRow, model);
-
-// Elements - auto-generated from [SwapElementSource] attribute  
-hx-target="#@MyElements.ItemList"
-
-// Events - auto-generated from [SwapEventSource] attribute
-.WithTrigger(MyEvents.Item.Created)
-hx-trigger="@MyEvents.Item.Created from:body"
-```
-
-**Event-Driven Refreshes:**
-```csharp
-// In EventConfig - declarative refresh rules
-public class MyEventConfig : ISwapEventConfiguration
-{
-    public void Configure(SwapEventBusOptions events)
+    // Partial view - auto-suppresses layout for HTMX requests
+    public IActionResult Grid() => SwapView("_Grid", model);
+    
+    // Multiple updates via SwapResponseBuilder (ALWAYS use for actions)
+    public IActionResult Create(CreateDto dto)
     {
-        events.When(MyEvents.Item.Created)
-            .RefreshTarget(MyElements.ItemList, "/My/List");
+        _service.Create(dto);
+        return this.SwapResponse()
+            .WithView("_Card", item)
+            .WithSuccessToast("Created!")
+            .WithTrigger(MyEvents.Item.Created)
+            .Build();
     }
 }
 ```
 
-### 3. HTMX Patterns (REQUIRED)
+### 3. SwapResponseBuilder API
 
-See [htmx.llms.txt](htmx.llms.txt) for attribute reference.
+The central API for all responses. Accumulates updates and renders in one HTTP response:
 
-**Always prefer:**
+```csharp
+return this.SwapResponse()
+    // Main response
+    .WithView("_Partial", model)                    // Render partial
+    .WithView("_Partial", model, "#target")         // Render to specific target
+    
+    // Out-of-band swaps (update multiple elements)
+    .WithOobSwap("element-id", "_Partial", model)   // OOB swap with default mode
+    .WithOobSwap("element-id", "_Partial", model, SwapMode.InnerHTML)
+    .WithOobSwap("element-id", "_Partial", model, SwapMode.BeforeEnd)  // Append
+    .WithOobSwap("element-id", SwapMode.Delete)     // Delete element
+    
+    // Events & triggers
+    .WithTrigger(MyEvents.Item.Created)             // Fire client event
+    .WithTrigger(MyEvents.Item.Created, new { id }) // With data
+    
+    // Toasts
+    .WithSuccessToast("Item created!")
+    .WithErrorToast("Something went wrong")
+    .WithWarningToast("Check your input")
+    
+    // Validation
+    .WithValidationErrors(ModelState)               // Return validation errors
+    
+    // Headers
+    .WithHxRedirect("/path")                        // Client-side redirect
+    .WithHxPushUrl("/path")                         // Push URL to history
+    .WithHxRefresh()                                // Full page refresh
+    
+    .Build();  // Returns IActionResult
+```
+
+**SwapMode options:**
+- `OuterHTML` — Replace entire element (default)
+- `InnerHTML` — Replace inner content only
+- `BeforeEnd` — Append to element (infinite scroll)
+- `AfterEnd` — Insert after element
+- `Delete` — Remove element
+
+### 4. Event-Driven Updates (Distributed Handler Pattern)
+
+**Pattern:** Controllers fire events, handlers update partials. Controllers don't know what updates.
+
+```csharp
+// Events/MyEvents.cs - Source-generated constants
+[SwapEventSource]
+public static partial class MyEvents
+{
+    public const string Item_Created = "item.created";
+    // Generates: MyEvents.Item.Created → "item.created"
+}
+
+// Controller fires event - doesn't know which UI parts update
+[HttpPost]
+public IActionResult Create(CreateDto dto)
+{
+    var item = _service.Create(dto);
+    return this.SwapResponse()
+        .WithTrigger(MyEvents.Item.Created, new { item.Id })
+        .WithSuccessToast("Created!")
+        .Build();
+}
+
+// Handler 1: Update list (auto-discovered via [SwapHandler])
+[SwapHandler]
+public class ListHandler : ISwapEventHandler<ItemCreatedEvent>
+{
+    public async Task HandleAsync(SwapResponseBuilder response, ItemCreatedEvent evt)
+    {
+        var items = await _service.GetAllAsync();
+        response.WithOobSwap(MyElements.List, "_List", items, SwapMode.InnerHTML);
+    }
+}
+
+// Handler 2: Update stats widget
+[SwapHandler]
+public class StatsHandler : ISwapEventHandler<ItemCreatedEvent>
+{
+    public async Task HandleAsync(SwapResponseBuilder response, ItemCreatedEvent evt)
+    {
+        var stats = await _service.GetStatsAsync();
+        response.WithOobSwap(MyElements.Stats, "_Stats", stats);
+    }
+}
+```
+
+**Why This Works:**
+- Adding new UI component = add handler (no controller changes)
+- Handlers are testable in isolation
+- Zero coupling between handlers
+- Scales to 50+ partials without complexity growth
+
+### 5. Event Configuration (Declarative Alternative)
+
+For simpler cases, use `ISwapEventConfig` instead of handlers:
+
+```csharp
+public class MyEventConfig : ISwapEventConfig
+{
+    public void Configure(SwapEvents events)
+    {
+        events.When(MyEvents.Item.Created)
+            .RefreshTarget(MyElements.List, "/My/List");
+    }
+}
+```
+
+### 6. Source-Generated Constants (USE THESE)
+
+Never hardcode strings. Use source generators:
+
+```csharp
+// Views - [SwapViewSource] attribute
+return PartialView(MyViews.Partials.ItemRow, model);
+
+// Elements - [SwapElementSource] attribute
+hx-target="#@MyElements.ItemList"
+response.WithOobSwap(MyElements.Grid, "_Grid", items);
+
+// Events - [SwapEventSource] attribute
+.WithTrigger(MyEvents.Item.Created)
+hx-trigger="@MyEvents.Item.Created from:body"
+```
+
+### 7. SwapState (Form State Management)
+
+Complex forms use `SwapState` for automatic hidden field serialization:
+
+```csharp
+public class MyFormState : SwapState
+{
+    public string SelectedIds { get; set; } = "";
+    public string Currency { get; set; } = "USD";
+    public decimal Markup { get; set; } = 10m;
+}
+```
+
+```html
+<!-- Renders hidden inputs for all properties -->
+<swap-state state="Model" id="form-state" />
+
+<!-- Include in requests -->
+<button hx-post="/Save" hx-include="#form-state">Save</button>
+```
+
+```csharp
+// Auto-binds from hidden fields
+public IActionResult Save([FromSwapState] MyFormState state)
+```
+
+### 8. HTMX Patterns (REQUIRED)
+
 ```html
 <!-- Server-loaded partials -->
-<div hx-get="/My/Partial" hx-trigger="load" hx-swap="innerHTML">
+<div id="@MyElements.List" 
+     hx-get="/My/List" 
+     hx-trigger="load" 
+     hx-swap="innerHTML">
     Loading...
 </div>
 
 <!-- Event-triggered refresh -->
-<div hx-get="/My/List" 
+<div id="@MyElements.List" 
+     hx-get="/My/List" 
      hx-trigger="@MyEvents.Item.Changed from:body"
      hx-swap="innerHTML">
 </div>
-
-<!-- Inline handlers for simple state sync -->
-<input hx-on:change="document.querySelector('[name=X]').value = this.value; 
-                     htmx.trigger('#preview', 'configChanged')" />
 
 <!-- CSS-only dropdowns (no JS) -->
 <details class="dropdown">
     <summary class="btn">Menu ▾</summary>
     <div class="dropdown-menu">...</div>
 </details>
-```
 
-**Cascading dropdowns - ALWAYS server-driven:**
-```html
-<!-- Parent dropdown triggers server reload of child options -->
+<!-- Cascading dropdowns - server-driven -->
 <select name="type" 
         hx-get="/My/ChildOptions" 
         hx-target="#child-select" 
         hx-swap="innerHTML">
 </select>
-<select id="child-select" name="itemId">
-    <!-- Options loaded from server partial -->
-</select>
+<select id="child-select" name="itemId"></select>
+
+<!-- Before-request state sync (when JS is truly needed) -->
+<input type="checkbox"
+       hx-post="/UpdateConfig"
+       hx-include="#form-state"
+       hx-on::before-request="document.querySelector('[name=ShowImages]').value = this.checked" />
 ```
 
-### 4. Partial Views Strategy
+### 9. Partial Views Strategy
 
-**Break UI into small, reloadable partials:**
+Break UI into small, independently refreshable partials:
+
 ```
 Views/
 ├── Index.cshtml          # Full page shell
-├── _Filters.cshtml       # Filter controls (reload on reset)
-├── _List.cshtml          # Data list (reload on filter/CRUD)
-├── _ListItem.cshtml      # Single row (reload on edit)
+├── _Filters.cshtml       # Filter controls
+├── _List.cshtml          # Data list
+├── _ListItem.cshtml      # Single row
 ├── _Modal.cshtml         # Modal container
 ├── _Pagination.cshtml    # Page controls
 └── _Empty.cshtml         # Empty state
 ```
 
-**Each partial should be independently refreshable via HTMX.**
+Each partial should be independently refreshable via HTMX.
 
-### 5. Modal Pattern
+### 10. Modal Pattern
 
 ```html
-<!-- Modal container in layout -->
+<!-- Container in layout -->
 <div id="modal-container"></div>
 
 <!-- Trigger loads modal partial -->
@@ -140,8 +290,10 @@ Views/
         hx-swap="innerHTML">
     Edit
 </button>
+```
 
-<!-- Modal partial uses standard structure -->
+```html
+<!-- Modal partial -->
 <div class="modal-backdrop" onclick="if(event.target === this) closeModal(this)">
     <div class="modal-dialog">
         <form hx-post="/My/Save" hx-swap="none">
@@ -151,9 +303,8 @@ Views/
 </div>
 ```
 
-### 6. Form Submissions
+### 11. Form Submissions
 
-**Always use HTMX for forms:**
 ```html
 <form hx-post="/My/Save" 
       hx-swap="none"
@@ -161,58 +312,33 @@ Views/
       hx-on::after-request="this.querySelector('button').disabled = false">
 ```
 
-**Controller returns toast + event:**
 ```csharp
 public async Task<IActionResult> Save(MyDto dto)
 {
+    if (!ModelState.IsValid)
+        return this.SwapResponse()
+            .WithValidationErrors(ModelState)
+            .Build();
+    
     await _service.SaveAsync(dto);
     
-    return SwapResponse()
+    return this.SwapResponse()
         .WithSuccessToast("Saved!")
         .WithTrigger(MyEvents.Item.Changed)
         .Build();
 }
 ```
 
-### 7. File Organization
-
-```
-Modules/[Feature]/
-├── Controllers/
-│   └── [Feature]Controller.cs
-├── Views/
-│   ├── Index.cshtml
-│   ├── _*.cshtml              # Partials (underscore prefix)
-│   ├── ViewSources.cs         # [SwapViewSource] constants
-│   └── ElementSources.cs      # [SwapElementSource] constants
-├── Events/
-│   ├── [Feature]Events.cs     # [SwapEventSource] constants
-│   └── [Feature]EventConfig.cs
-├── Services/
-│   └── [Feature]Service.cs
-└── Entities/
-    └── [Entity].cs
-```
-
-### 8. CSS Guidelines
+### 12. CSS Guidelines
 
 **Use CSS for UI state when possible:**
 ```css
-/* Dropdown via <details> */
+/* Dropdown via <details> - no JS needed */
 details.dropdown > .dropdown-menu { display: none; }
 details.dropdown[open] > .dropdown-menu { display: block; }
 
 /* Toggle visibility via class */
-.collapsed .config-section-content { display: none; }
-```
-
-**Close dropdowns on outside click (layout.js):**
-```javascript
-document.addEventListener('click', function(e) {
-    if (!e.target.closest('details.dropdown')) {
-        document.querySelectorAll('details.dropdown[open]').forEach(d => d.removeAttribute('open'));
-    }
-});
+.collapsed .content { display: none; }
 ```
 
 ---
@@ -222,25 +348,38 @@ document.addEventListener('click', function(e) {
 | ❌ Don't | ✅ Do Instead |
 |----------|---------------|
 | `fetch()` in JS | `hx-get`/`hx-post` |
-| `onclick="doSomething()"` complex logic | `hx-get` loads partial OR `hx-on:click` inline |
+| `onclick="doSomething()"` complex logic | `hx-get` loads partial |
 | `document.getElementById().innerHTML = ...` | Return partial from server |
 | Client-side templates | Razor partials |
 | JS state management | `<swap-state>` or hidden inputs |
-| Manual event wiring | `ISwapEventConfiguration` |
+| Manual event wiring | `ISwapEventConfig` or `[SwapHandler]` |
 | Hardcoded element IDs | Source-generated `[Feature]Elements` |
 | Hardcoded view paths | Source-generated `[Feature]Views` |
 | Hardcoded event names | Source-generated `[Feature]Events` |
+| Controller knows all UI targets | Distributed handlers |
 
 ---
 
-## Development Process
+## File Organization
 
-1. **Check [ROADMAP.md](ROADMAP.md)** for current status
-2. **Follow [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md)** for file locations
-3. **LLM implements** using these strict guidelines
-4. **LLM builds** solution to confirm (does NOT run it)
-5. **Dev tests** and confirms
-6. **Update ROADMAP.md** when complete
+```
+Modules/[Feature]/
+├── Controllers/
+│   └── [Feature]Controller.cs      # Inherits SwapController
+├── Views/
+│   ├── Index.cshtml
+│   ├── _*.cshtml                   # Partials (underscore prefix)
+│   ├── ViewSources.cs              # [SwapViewSource]
+│   └── ElementSources.cs           # [SwapElementSource]
+├── Events/
+│   ├── [Feature]Events.cs          # [SwapEventSource]
+│   ├── [Feature]EventConfig.cs     # ISwapEventConfig
+│   └── *Handler.cs                 # [SwapHandler] classes
+├── Services/
+│   └── [Feature]Service.cs
+└── Entities/
+    └── [Entity].cs
+```
 
 ---
 
@@ -248,12 +387,23 @@ document.addEventListener('click', function(e) {
 
 ```
 Architecture  → Modular monolith (Modules/ folder)
-Controllers   → Modules/[Feature]/Controllers/ (inherit SwapController)
-Views         → Modules/[Feature]/Views/ (partials prefixed with _)
-Entities      → Modules/[Feature]/Entities/
-Services      → Modules/[Feature]/Services/
-Events        → Modules/[Feature]/Events/ ([Feature]Events.cs + [Feature]EventConfig.cs)
-Shared        → Views/Shared/, Services/, Infrastructure/
-CSS           → wwwroot/css/ (base, layout, components, forms)
-JS            → wwwroot/js/ (minimal, layout.js for global handlers)
+Controllers   → Inherit SwapController, use SwapResponse()
+Views         → Partials prefixed with _, use source-generated constants
+Events        → [SwapEventSource] → fire with .WithTrigger()
+Handlers      → [SwapHandler] + ISwapEventHandler<T>
+State         → <swap-state> + [FromSwapState]
+CSS           → wwwroot/css/, prefer CSS for UI state
+JS            → wwwroot/js/, LAST RESORT only
 ```
+
+---
+
+## Development Process
+
+1. **Check [ROADMAP.md](ROADMAP.md)** for current status
+2. **Follow [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md)** for file locations
+3. **Reference [swap.htmx.llms.txt](swap.htmx.llms.txt)** for full API
+4. **LLM implements** using these strict guidelines
+5. **LLM builds** solution to confirm (does NOT run it)
+6. **Dev tests** and confirms
+7. **Update ROADMAP.md** when complete

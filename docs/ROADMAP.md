@@ -168,9 +168,11 @@ First-time users see a step-by-step setup wizard.
 
 **Technical Implementation**:
 - `OnboardingStep` enum in AgencySettings
-- Server tracks progress, resumes where user left off
+- Server tracks progress via SwapState, resumes where user left off
+- Each step is a partial loaded via `hx-get`, form submits via `hx-post`
+- Progress saved on each step completion (no client-side state)
 - Can be skipped but shows "Complete Setup" reminder in sidebar
-- Completion unlocks confetti animation 🎉
+- Completion triggers `OnboardingEvents.Completed` → handlers update dashboard
 
 ### 0.2 Interactive Feature Tours
 Contextual tooltips that highlight features when user first visits a page.
@@ -207,10 +209,11 @@ Contextual tooltips that highlight features when user first visits a page.
 - Settings (first settings visit)
 
 **Technical Implementation**:
-- `TourProgress` JSON field in User entity
-- Lightweight JS library (Shepherd.js or custom with HTMX)
-- Tours load via HTMX partial based on current page + tour state
-- User can restart tours from Settings
+- `TourProgress` JSON field in User entity (tracks completed tours)
+- Tours load via HTMX partial: `hx-get="/Tour/Current" hx-trigger="load"`
+- Each tooltip step is server-rendered, "Got it" posts to advance
+- No JS library needed — pure HTMX + CSS positioning
+- User can restart tours from Settings via `hx-post="/Tour/Reset"`
 
 ### 0.3 Empty States with Actions
 Every empty list shows helpful guidance, not just "No items found".
@@ -247,20 +250,22 @@ Every empty list shows helpful guidance, not just "No items found".
 Help icons (?) next to complex fields that show inline explanations.
 
 ```html
+<!-- Help trigger loads tooltip partial -->
 <label>
   Markup Percentage
-  <button class="help-trigger" hx-get="/Help/Markup" hx-target="#help-popup">
-    ?
-  </button>
+  <button class="help-trigger" 
+          hx-get="/Help/Markup" 
+          hx-target="#help-popup"
+          hx-swap="innerHTML">?</button>
 </label>
 
-<!-- Popup -->
-<div id="help-popup" class="help-tooltip">
-  <strong>Markup Percentage</strong>
-  <p>This percentage is added to the base rate to calculate your selling price.</p>
-  <p><strong>Example:</strong> A R1,000 rate with 15% markup = R1,150 selling price.</p>
-  <p>Your margin would be R150.</p>
-</div>
+<!-- Popup container in layout -->
+<div id="help-popup" class="help-tooltip"></div>
+```
+
+```csharp
+// HelpController returns partials
+public IActionResult Markup() => SwapView("_HelpMarkup");
 ```
 
 **Help topics**:
@@ -282,21 +287,35 @@ Power users love shortcuts.
 | `?` | Show shortcuts help |
 
 **Spotlight Search** (`Ctrl+K`):
+```html
+<!-- Spotlight modal loaded via HTMX -->
+<div id="spotlight-container"></div>
+
+<!-- Keyboard handler in layout.js triggers load -->
+<script>
+document.addEventListener('keydown', e => {
+    if (e.ctrlKey && e.key === 'k') {
+        e.preventDefault();
+        htmx.ajax('GET', '/Search/Spotlight', '#spotlight-container');
+    }
+});
+</script>
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│  🔍 Search anything...                                              │
-├─────────────────────────────────────────────────────────────────────┤
-│  RECENT                                                             │
-│  📋 Quote QT-2025-0042 - Safari Adventures                          │
-│  🏨 Kruger Safari Lodge                                             │
-│                                                                     │
-│  ACTIONS                                                            │
-│  + New Quote                                                        │
-│  + New Rate Card                                                    │
-│  + Add Client                                                       │
-│                                                                     │
-│  Type to search quotes, clients, rate cards...                      │
-└─────────────────────────────────────────────────────────────────────┘
+
+```html
+<!-- _Spotlight.cshtml partial -->
+<div class="spotlight-backdrop" onclick="if(event.target === this) this.remove()">
+    <div class="spotlight-dialog">
+        <input type="text" 
+               name="q" 
+               placeholder="Search anything..."
+               hx-get="/Search/Results"
+               hx-trigger="keyup changed delay:200ms"
+               hx-target="#spotlight-results"
+               autofocus />
+        <div id="spotlight-results"></div>
+    </div>
+</div>
 ```
 
 ### 0.6 Progress Indicators
@@ -369,7 +388,36 @@ Micro-animations that reward users.
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
-### 1.2 Booking Entity
+### 1.2 Booking Entity & Module Structure
+
+```
+Modules/Bookings/
+├── Entities/
+│   ├── Booking.cs
+│   ├── BookingItem.cs
+│   └── BookingPayment.cs
+├── Services/
+│   ├── BookingDtos.cs
+│   └── BookingService.cs
+├── Events/
+│   ├── BookingEvents.cs        # [SwapEventSource]
+│   ├── BookingEventConfig.cs   # ISwapEventConfig
+│   └── BookingHandlers.cs      # [SwapHandler] classes
+├── Controllers/
+│   └── BookingController.cs    # Inherits SwapController
+├── Views/
+│   ├── Index.cshtml
+│   ├── Detail.cshtml
+│   ├── _BookingList.cshtml
+│   ├── _BookingCard.cshtml
+│   ├── _BookingItems.cshtml
+│   ├── _PaymentList.cshtml
+│   ├── _AddPaymentModal.cshtml
+│   ├── ViewSources.cs
+│   └── ElementSources.cs
+├── BookingsModule.cs
+└── BookingsViewLocationExpander.cs
+```
 
 ```csharp
 public class Booking
@@ -393,8 +441,8 @@ public class Booking
     public DateTime TravelEndDate { get; set; }
     
     // Financials
-    public decimal TotalCost { get; set; }      // What you pay suppliers
-    public decimal TotalSelling { get; set; }   // What client pays
+    public decimal TotalCost { get; set; }
+    public decimal TotalSelling { get; set; }
     public string CurrencyCode { get; set; }
     
     // Notes
@@ -407,139 +455,167 @@ public class Booking
     public DateTime? CompletedAt { get; set; }
     public DateTime? CancelledAt { get; set; }
     
-    // Items
+    // Navigation
     public List<BookingItem> Items { get; set; }
     public List<BookingPayment> Payments { get; set; }
 }
 
 public enum BookingStatus
 {
-    Pending,      // Created, awaiting supplier confirmation
-    Confirmed,    // All suppliers confirmed
-    InProgress,   // Travel has started
-    Completed,    // Travel finished
-    Cancelled     // Booking cancelled
+    Pending,
+    Confirmed,
+    InProgress,
+    Completed,
+    Cancelled
 }
 ```
 
-### 1.3 Booking Items
+### 1.3 Booking Events (Distributed Handlers)
 
 ```csharp
-public class BookingItem
+// Events/BookingEvents.cs
+[SwapEventSource]
+public static partial class BookingEvents
 {
-    public int Id { get; set; }
-    public int BookingId { get; set; }
-    public Booking Booking { get; set; }
-    
-    // Reference to original rate card
-    public int? RateCardId { get; set; }
-    public RateCard? RateCard { get; set; }
-    
-    // Snapshot of item details (in case rate card changes)
-    public string ItemName { get; set; }
-    public string ItemType { get; set; }  // Hotel, Flight, etc.
-    public string? SupplierName { get; set; }
-    
-    // Supplier confirmation
-    public string? SupplierConfirmationRef { get; set; }
-    public BookingItemStatus Status { get; set; }
-    
-    // Pricing
-    public decimal CostAmount { get; set; }
-    public decimal SellingAmount { get; set; }
-    
-    // Dates
-    public DateTime? CheckInDate { get; set; }
-    public DateTime? CheckOutDate { get; set; }
-    
-    public string? Notes { get; set; }
-    public int SortOrder { get; set; }
+    public const string Booking_Created = "booking.created";
+    public const string Booking_Status_Changed = "booking.status.changed";
+    public const string Booking_Item_Confirmed = "booking.item.confirmed";
+    public const string Booking_Payment_Added = "booking.payment.added";
 }
 
-public enum BookingItemStatus
+// Events/BookingHandlers.cs
+[SwapHandler]
+public class BookingListHandler : ISwapEventHandler<BookingCreatedEvent>
 {
-    Pending,      // Awaiting supplier confirmation
-    Confirmed,    // Supplier confirmed
-    Cancelled     // Item cancelled
+    public async Task HandleAsync(SwapResponseBuilder response, BookingCreatedEvent evt)
+    {
+        var bookings = await _service.GetRecentAsync();
+        response.WithOobSwap(BookingElements.List, "_BookingList", bookings, SwapMode.InnerHTML);
+    }
+}
+
+[SwapHandler]
+public class DashboardStatsHandler : ISwapEventHandler<BookingCreatedEvent>
+{
+    public async Task HandleAsync(SwapResponseBuilder response, BookingCreatedEvent evt)
+    {
+        var stats = await _dashboardService.GetStatsAsync();
+        response.WithOobSwap(DashboardElements.Stats, "_DashboardStats", stats);
+    }
+}
+
+[SwapHandler]
+public class PaymentSummaryHandler : ISwapEventHandler<BookingPaymentAddedEvent>
+{
+    public async Task HandleAsync(SwapResponseBuilder response, BookingPaymentAddedEvent evt)
+    {
+        var booking = await _service.GetByIdAsync(evt.BookingId);
+        response.WithOobSwap(BookingElements.PaymentSummary, "_PaymentSummary", booking);
+    }
 }
 ```
 
-### 1.4 Bookings List View
+### 1.4 Bookings List View (HTMX Patterns)
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│  📅 Bookings                                    [+ New from Quote]  │
-├─────────────────────────────────────────────────────────────────────┤
-│                                                                     │
-│  Filters: [All Statuses ▾] [All Dates ▾] [Search...        ] 🔍    │
-│                                                                     │
-│  ───────────────────────────────────────────────────────────────    │
-│                                                                     │
-│  BK-2025-0042        Safari Adventures Ltd              Confirmed   │
-│  🏨 Kruger Safari Lodge, Cape Grace Hotel               15-22 Mar   │
-│  R45,500 total • R22,750 paid • R22,750 outstanding               │
-│  [View] [Add Payment]                                               │
-│                                                                     │
-│  ───────────────────────────────────────────────────────────────    │
-│                                                                     │
-│  BK-2025-0041        Thompson Family                    Pending     │
-│  🏨 Sun City Resort                                     10-14 Mar   │
-│  R28,000 total • R0 paid • R28,000 outstanding                    │
-│  [View] [Add Payment]                                               │
-│                                                                     │
-│  ───────────────────────────────────────────────────────────────    │
-│                                                                     │
-│  Showing 1-10 of 42 bookings                      [< Prev] [Next >] │
-│                                                                     │
-└─────────────────────────────────────────────────────────────────────┘
+```html
+<!-- Index.cshtml -->
+<div class="page-header">
+    <h1>📅 Bookings</h1>
+    <button hx-get="/Booking/CreateModal" 
+            hx-target="#modal-container">+ New from Quote</button>
+</div>
+
+<!-- Filters partial - refreshes list on change -->
+<div id="@BookingElements.Filters"
+     hx-get="/Booking/Filters"
+     hx-trigger="load">
+</div>
+
+<!-- List refreshes on filter change and CRUD events -->
+<div id="@BookingElements.List"
+     hx-get="/Booking/List"
+     hx-trigger="load, @BookingEvents.Booking.Created from:body, @BookingEvents.Booking.Status.Changed from:body"
+     hx-include="#@BookingElements.Filters">
+    Loading...
+</div>
+
+<!-- Pagination -->
+<div id="@BookingElements.Pagination"
+     hx-get="/Booking/Pagination"
+     hx-trigger="@BookingEvents.Booking.Created from:body">
+</div>
 ```
 
-### 1.5 Booking Detail View
+### 1.5 Booking Detail View (Event-Driven)
 
+```html
+<!-- Detail.cshtml -->
+<div class="booking-detail">
+    <!-- Status dropdown - server-driven -->
+    <div class="status-section">
+        <span class="status-badge @Model.Status.ToLower()">@Model.Status</span>
+        <details class="dropdown">
+            <summary class="btn-link">Change Status</summary>
+            <div class="dropdown-menu">
+                <button hx-post="/Booking/@Model.Id/Status/Confirmed" 
+                        hx-swap="none">Mark Confirmed</button>
+                <button hx-post="/Booking/@Model.Id/Status/Completed" 
+                        hx-swap="none">Mark Completed</button>
+            </div>
+        </details>
+    </div>
+    
+    <!-- Items section - refreshes on item events -->
+    <div id="@BookingElements.Items"
+         hx-get="/Booking/@Model.Id/Items"
+         hx-trigger="load, @BookingEvents.Booking.Item.Confirmed from:body">
+    </div>
+    
+    <!-- Payments section - refreshes on payment events -->
+    <div id="@BookingElements.Payments"
+         hx-get="/Booking/@Model.Id/Payments"
+         hx-trigger="load, @BookingEvents.Booking.Payment.Added from:body">
+    </div>
+    
+    <!-- Payment summary - updated by handler -->
+    <div id="@BookingElements.PaymentSummary">
+        @await Html.PartialAsync("_PaymentSummary", Model)
+    </div>
+</div>
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│  📅 Booking BK-2025-0042                                            │
-├─────────────────────────────────────────────────────────────────────┤
-│                                                                     │
-│  Status: ● Confirmed                [Change Status ▾]               │
-│                                                                     │
-│  ┌─────────────────────────────┐  ┌─────────────────────────────┐   │
-│  │ CLIENT                      │  │ TRAVEL DATES                │   │
-│  │ Safari Adventures Ltd       │  │ 15 Mar 2025 → 22 Mar 2025   │   │
-│  │ john@safari.co.za          │  │ 7 nights                    │   │
-│  │ +27 83 123 4567            │  │                             │   │
-│  │ [View Client]              │  │                             │   │
-│  └─────────────────────────────┘  └─────────────────────────────┘   │
-│                                                                     │
-│  ───────────────────────────────────────────────────────────────    │
-│  ITEMS                                                              │
-│  ───────────────────────────────────────────────────────────────    │
-│                                                                     │
-│  🏨 Kruger Safari Lodge                               ● Confirmed   │
-│     Supplier Ref: KSL-2025-1234                                     │
-│     15-18 Mar • Luxury Suite • R18,000                             │
-│     [Edit] [Mark Confirmed]                                         │
-│                                                                     │
-│  🏨 Cape Grace Hotel                                  ○ Pending     │
-│     Awaiting supplier confirmation                                  │
-│     18-22 Mar • Deluxe Room • R27,500                              │
-│     [Edit] [Add Supplier Ref]                                       │
-│                                                                     │
-│  ───────────────────────────────────────────────────────────────    │
-│  PAYMENTS                                           [+ Add Payment] │
-│  ───────────────────────────────────────────────────────────────    │
-│                                                                     │
-│  5 Dec 2025    Deposit (50%)    EFT    Ref: ABC123    R22,750      │
-│                                                                     │
-│  Total: R45,500 | Paid: R22,750 | Outstanding: R22,750             │
-│                                                                     │
-│  ───────────────────────────────────────────────────────────────    │
-│  ACTIONS                                                            │
-│  ───────────────────────────────────────────────────────────────    │
-│                                                                     │
-│  [📄 Generate Invoice] [📧 Email Client] [💬 WhatsApp] [🗑️ Cancel] │
-│                                                                     │
-└─────────────────────────────────────────────────────────────────────┘
+
+```csharp
+// BookingController.cs
+public class BookingController : SwapController
+{
+    [HttpPost("{id}/Status/{status}")]
+    public async Task<IActionResult> ChangeStatus(int id, BookingStatus status)
+    {
+        await _service.ChangeStatusAsync(id, status);
+        
+        return this.SwapResponse()
+            .WithTrigger(BookingEvents.Booking.Status.Changed, new { id, status })
+            .WithSuccessToast($"Status changed to {status}")
+            .Build();
+    }
+    
+    [HttpPost("{id}/AddPayment")]
+    public async Task<IActionResult> AddPayment(int id, AddPaymentDto dto)
+    {
+        if (!ModelState.IsValid)
+            return this.SwapResponse()
+                .WithValidationErrors(ModelState)
+                .Build();
+        
+        await _service.AddPaymentAsync(id, dto);
+        
+        return this.SwapResponse()
+            .WithTrigger(BookingEvents.Booking.Payment.Added, new { BookingId = id })
+            .WithSuccessToast("Payment recorded")
+            .Build();
+        // PaymentSummaryHandler will update the summary via OOB swap
+    }
+}
 ```
 
 ---
@@ -591,58 +667,84 @@ public enum PaymentMethod
 }
 ```
 
-### 2.2 Add Payment Modal
+### 2.2 Add Payment Modal (HTMX Pattern)
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│  Add Payment                                                   ✕    │
-├─────────────────────────────────────────────────────────────────────┤
-│                                                                     │
-│  Booking: BK-2025-0042 - Safari Adventures Ltd                      │
-│  Outstanding: R22,750                                               │
-│                                                                     │
-│  Payment Type                                                       │
-│  [Deposit ▾]                                                        │
-│                                                                     │
-│  Amount                                                             │
-│  [R ] [22750        ]  [= 50% of total]                            │
-│                                                                     │
-│  Payment Method                                                     │
-│  [EFT ▾]                                                            │
-│                                                                     │
-│  Payment Date                                                       │
-│  [📅 7 Dec 2025    ]                                                │
-│                                                                     │
-│  Reference (optional)                                               │
-│  [ABC123456789     ]                                                │
-│                                                                     │
-│  Notes (optional)                                                   │
-│  [50% deposit received                    ]                         │
-│                                                                     │
-│  [Cancel]                              [Save Payment]               │
-│                                                                     │
-└─────────────────────────────────────────────────────────────────────┘
+```html
+<!-- _AddPaymentModal.cshtml -->
+<div class="modal-backdrop" onclick="if(event.target === this) this.remove()">
+    <div class="modal-dialog">
+        <h2>Add Payment</h2>
+        <p>Booking: @Model.BookingRef - @Model.ClientName</p>
+        <p>Outstanding: @Model.Outstanding.ToString("C")</p>
+        
+        <form hx-post="/Booking/@Model.BookingId/AddPayment" 
+              hx-swap="none"
+              hx-on::after-request="if(event.detail.successful) this.closest('.modal-backdrop').remove()">
+            
+            <div class="form-group">
+                <label>Payment Type</label>
+                <select name="Type">
+                    <option value="Deposit">Deposit</option>
+                    <option value="PartPayment">Part Payment</option>
+                    <option value="FinalPayment">Final Payment</option>
+                    <option value="FullPayment">Full Payment</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Amount</label>
+                <input type="number" name="Amount" step="0.01" required />
+            </div>
+            
+            <div class="form-group">
+                <label>Payment Method</label>
+                <select name="Method">
+                    <option value="EFT">EFT</option>
+                    <option value="CreditCard">Credit Card</option>
+                    <option value="Cash">Cash</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Payment Date</label>
+                <input type="date" name="PaymentDate" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+            </div>
+            
+            <div class="form-group">
+                <label>Reference (optional)</label>
+                <input type="text" name="Reference" />
+            </div>
+            
+            <div class="form-actions">
+                <button type="button" onclick="this.closest('.modal-backdrop').remove()">Cancel</button>
+                <button type="submit" class="btn-primary">Save Payment</button>
+            </div>
+        </form>
+    </div>
+</div>
 ```
 
-### 2.3 Payment Dashboard Widget
+### 2.3 Payment Dashboard Widget (Event-Driven)
 
+```html
+<!-- Dashboard payment widget - auto-refreshes on payment events -->
+<div id="@DashboardElements.PaymentWidget"
+     hx-get="/Dashboard/PaymentWidget"
+     hx-trigger="load, @BookingEvents.Booking.Payment.Added from:body">
+</div>
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│  💰 Payments Overview                              [View All]       │
-├─────────────────────────────────────────────────────────────────────┤
-│                                                                     │
-│  This Month                                                         │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐                 │
-│  │   R125,000  │  │   R87,500   │  │   R37,500   │                 │
-│  │   Expected  │  │   Received  │  │Outstanding  │                 │
-│  └─────────────┘  └─────────────┘  └─────────────┘                 │
-│                                                                     │
-│  Overdue Payments (3)                                               │
-│  BK-2025-0038  Thompson Family    R14,000    Due: 1 Dec            │
-│  BK-2025-0035  Safari Co          R8,500     Due: 28 Nov           │
-│  [View All Overdue]                                                 │
-│                                                                     │
-└─────────────────────────────────────────────────────────────────────┘
+
+```csharp
+// Distributed handler updates dashboard when payment added anywhere
+[SwapHandler]
+public class DashboardPaymentHandler : ISwapEventHandler<BookingPaymentAddedEvent>
+{
+    public async Task HandleAsync(SwapResponseBuilder response, BookingPaymentAddedEvent evt)
+    {
+        var widget = await _dashboardService.GetPaymentWidgetAsync();
+        response.WithOobSwap(DashboardElements.PaymentWidget, "_PaymentWidget", widget);
+    }
+}
 ```
 
 ---
@@ -651,63 +753,63 @@ public enum PaymentMethod
 **Priority**: 🟡 High  
 **Goal**: Visual overview of bookings by travel date
 
-### 3.1 Calendar Module
+### 3.1 Calendar Module (Server-Rendered)
 
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│  📅 Calendar                          [Month ▾] [◀ Dec 2025 ▶]     │
-├─────────────────────────────────────────────────────────────────────┤
-│                                                                     │
-│  Mon    Tue    Wed    Thu    Fri    Sat    Sun                     │
-│  ─────────────────────────────────────────────────────────────     │
-│  1      2      3      4      5      6      7                       │
-│                                                                     │
-│  8      9      10     11     12     13     14                      │
-│                ┌─────────────────────┐                             │
-│                │ 🏨 Thompson (Pending)│                             │
-│                └─────────────────────┘                             │
-│                                                                     │
-│  15     16     17     18     19     20     21                      │
-│  ┌──────────────────────────────────────────────────────────┐      │
-│  │ 🏨 Safari Adventures (Confirmed)                         │      │
-│  └──────────────────────────────────────────────────────────┘      │
-│                                                                     │
-│  22     23     24     25     26     27     28                      │
-│  ──┘                 ┌───────────────────────────┐                 │
-│                      │ 🏨 Williams Family         │                 │
-│                      └───────────────────────────┘                 │
-│                                                                     │
-│  ───────────────────────────────────────────────────────────────    │
-│  ● Confirmed (3)  ○ Pending (2)  ◐ Partial Payment (1)             │
-│                                                                     │
-└─────────────────────────────────────────────────────────────────────┘
+Modules/Calendar/
+├── Controllers/
+│   └── CalendarController.cs
+├── Services/
+│   └── CalendarService.cs
+├── Events/
+│   └── CalendarEventConfig.cs
+├── Views/
+│   ├── Index.cshtml
+│   ├── _MonthGrid.cshtml
+│   ├── _WeekSidebar.cshtml
+│   ├── _BookingCell.cshtml
+│   ├── ViewSources.cs
+│   └── ElementSources.cs
+├── CalendarModule.cs
+└── CalendarViewLocationExpander.cs
 ```
 
-### 3.2 Quick Stats Sidebar
-
+```html
+<!-- Calendar/Index.cshtml -->
+<div class="calendar-page">
+    <div class="calendar-header">
+        <button hx-get="/Calendar/Month?date=@Model.PrevMonth" 
+                hx-target="#@CalendarElements.MonthGrid"
+                hx-swap="outerHTML">◀</button>
+        <h2>@Model.CurrentMonth.ToString("MMMM yyyy")</h2>
+        <button hx-get="/Calendar/Month?date=@Model.NextMonth" 
+                hx-target="#@CalendarElements.MonthGrid"
+                hx-swap="outerHTML">▶</button>
+    </div>
+    
+    <!-- Month grid - refreshes on booking events -->
+    <div id="@CalendarElements.MonthGrid"
+         hx-get="/Calendar/Month"
+         hx-trigger="@BookingEvents.Booking.Created from:body, @BookingEvents.Booking.Status.Changed from:body">
+        @await Html.PartialAsync("_MonthGrid", Model)
+    </div>
+    
+    <!-- Week sidebar -->
+    <div id="@CalendarElements.WeekSidebar"
+         hx-get="/Calendar/WeekSidebar"
+         hx-trigger="load">
+    </div>
+</div>
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│  This Week                                                          │
-├─────────────────────────────────────────────────────────────────────┤
-│                                                                     │
-│  Arrivals (2)                                                       │
-│  • Safari Adventures - 15 Dec (Kruger)                              │
-│  • Williams Family - 18 Dec (Cape Town)                             │
-│                                                                     │
-│  Departures (1)                                                     │
-│  • Thompson Family - 14 Dec                                         │
-│                                                                     │
-│  Awaiting Confirmation (3)                                          │
-│  • Cape Grace Hotel - BK-2025-0042                                  │
-│  • Sun City Resort - BK-2025-0041                                   │
-│                                                                     │
-└─────────────────────────────────────────────────────────────────────┘
-```
 
-### 3.3 iCal Export
-- Generate `.ics` file with bookings
-- Sync to Google Calendar / Outlook / Apple Calendar
-- Auto-update link for subscription
+### 3.2 iCal Export
+```csharp
+public IActionResult Export()
+{
+    var calendar = _service.GenerateICalendar();
+    return File(calendar, "text/calendar", "bookings.ics");
+}
+```
 
 ---
 
@@ -1136,31 +1238,142 @@ MAY 2025 ───────────────────────�
 - Updates to `AgencySettings` for invoice/VAT settings
 - Updates to `Users` for tour progress tracking
 
-### New Modules Structure
+### New Modules Structure (Swap.Htmx Pattern)
+
+Each new module follows the standard structure:
+
 ```
 Modules/
 ├── Bookings/
 │   ├── Controllers/
+│   │   └── BookingController.cs       # Inherits SwapController
 │   ├── Entities/
+│   │   ├── Booking.cs
+│   │   ├── BookingItem.cs
+│   │   └── BookingPayment.cs
 │   ├── Services/
+│   │   ├── BookingDtos.cs
+│   │   └── BookingService.cs
+│   ├── Events/
+│   │   ├── BookingEvents.cs           # [SwapEventSource]
+│   │   ├── BookingEventConfig.cs      # ISwapEventConfig
+│   │   └── BookingHandlers.cs         # [SwapHandler] distributed handlers
 │   ├── Views/
-│   └── Events/
+│   │   ├── Index.cshtml
+│   │   ├── Detail.cshtml
+│   │   ├── _BookingList.cshtml
+│   │   ├── _BookingCard.cshtml
+│   │   ├── _BookingItems.cshtml
+│   │   ├── _PaymentList.cshtml
+│   │   ├── _AddPaymentModal.cshtml
+│   │   ├── ViewSources.cs             # [SwapViewSource]
+│   │   └── ElementSources.cs          # [SwapElementSource]
+│   ├── BookingsModule.cs
+│   └── BookingsViewLocationExpander.cs
+│
 ├── Calendar/
 │   ├── Controllers/
-│   └── Views/
+│   │   └── CalendarController.cs
+│   ├── Services/
+│   │   └── CalendarService.cs
+│   ├── Views/
+│   │   ├── Index.cshtml
+│   │   ├── _MonthGrid.cshtml
+│   │   ├── _WeekSidebar.cshtml
+│   │   ├── ViewSources.cs
+│   │   └── ElementSources.cs
+│   ├── CalendarModule.cs
+│   └── CalendarViewLocationExpander.cs
+│
 ├── Invoicing/
 │   ├── Controllers/
+│   │   └── InvoiceController.cs
 │   ├── Entities/
+│   │   └── Invoice.cs
 │   ├── Services/
-│   └── Views/
+│   │   ├── InvoiceDtos.cs
+│   │   └── InvoiceService.cs
+│   ├── Events/
+│   │   ├── InvoiceEvents.cs
+│   │   └── InvoiceEventConfig.cs
+│   ├── Views/
+│   │   ├── _InvoiceList.cshtml
+│   │   ├── _InvoiceModal.cshtml
+│   │   ├── PdfTemplate.cshtml
+│   │   ├── ViewSources.cs
+│   │   └── ElementSources.cs
+│   ├── InvoicingModule.cs
+│   └── InvoicingViewLocationExpander.cs
+│
 ├── WhatsApp/
 │   ├── Controllers/
+│   │   └── WhatsAppController.cs
 │   ├── Services/
-│   └── Views/
+│   │   └── WhatsAppService.cs
+│   ├── Views/
+│   │   ├── _SettingsForm.cshtml
+│   │   ├── ViewSources.cs
+│   │   └── ElementSources.cs
+│   ├── WhatsAppModule.cs
+│   └── WhatsAppViewLocationExpander.cs
+│
 └── Onboarding/
     ├── Controllers/
+    │   └── OnboardingController.cs
     ├── Services/
-    └── Views/
+    │   └── OnboardingService.cs
+    ├── Events/
+    │   ├── OnboardingEvents.cs
+    │   └── OnboardingEventConfig.cs
+    ├── Views/
+    │   ├── _Step1Welcome.cshtml
+    │   ├── _Step2Supplier.cshtml
+    │   ├── _Step3Inventory.cshtml
+    │   ├── _Step4RateCard.cshtml
+    │   ├── _Step5Quote.cshtml
+    │   ├── ViewSources.cs
+    │   └── ElementSources.cs
+    ├── OnboardingModule.cs
+    └── OnboardingViewLocationExpander.cs
+```
+
+### Event-Driven Cross-Module Updates
+
+When a booking is created, multiple modules need to update:
+
+```csharp
+// Bookings/Events/BookingEvents.cs
+[SwapEventSource]
+public static partial class BookingEvents
+{
+    public const string Booking_Created = "booking.created";
+    public const string Booking_Payment_Added = "booking.payment.added";
+}
+
+// Distributed handlers across modules respond to events:
+
+// Dashboard module handler
+[SwapHandler]
+public class DashboardBookingHandler : ISwapEventHandler<BookingCreatedEvent>
+{
+    public async Task HandleAsync(SwapResponseBuilder response, BookingCreatedEvent evt)
+    {
+        var stats = await _service.GetDashboardStatsAsync();
+        response.WithOobSwap(DashboardElements.Stats, "_DashboardStats", stats);
+    }
+}
+
+// Calendar module handler
+[SwapHandler]
+public class CalendarBookingHandler : ISwapEventHandler<BookingCreatedEvent>
+{
+    public async Task HandleAsync(SwapResponseBuilder response, BookingCreatedEvent evt)
+    {
+        // Calendar refreshes via hx-trigger in the view, no handler needed
+        // Or explicitly refresh if needed:
+        // response.WithOobSwap(CalendarElements.MonthGrid, "_MonthGrid", calendar);
+    }
+}
 ```
 
 ---

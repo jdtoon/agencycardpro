@@ -1,10 +1,16 @@
 # AgencyCardPro — LLM Context
 
-> **What:** Travel agency rate management system. Replaces Excel with structured rate cards and generates professional PDF quotes.
+> **What:** B2B rate management and booking system for DMCs (Destination Management Companies) and ground handlers. Replaces Excel with structured rate cards, supplier operations workflow, and professional PDF outputs.
 
-> **Stack:** ASP.NET Core 9.0 + HTMX + Swap.Htmx + SQLite + PuppeteerSharp (PDF)
+> **Target Market:** Small-medium DMCs (2-15 staff) selling contracted inventory to tour operators offline.
+
+> **Stack:** ASP.NET Core 9.0 + HTMX + Swap.Htmx + SQLite + QuestPDF
 
 > **Icons:** Emoji icons (📊, 📅, 🏨, ⚡, ⚙️) - no icon library
+
+**See also:**
+- [PRODUCT.md](./PRODUCT.md) — Full product definition, market positioning, and value propositions
+- [ROADMAP.md](./ROADMAP.md) — Development phases and timeline
 
 ---
 

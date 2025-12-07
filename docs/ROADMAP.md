@@ -1,8 +1,10 @@
 # AgencyCardPro Product Roadmap
 
-> **Target Market**: Small-medium South African travel agencies (1-10 staff)  
-> **Pricing Strategy**: R599-R1,499/month with 95%+ margin  
-> **Philosophy**: High value, amazing UX, smart integrations (no cost bleed)
+> **Target Market**: Small-medium DMCs (Destination Management Companies) and ground handlers (2-15 staff)  
+> **Pricing Strategy**: $49-$199/month (R899-R3,599/month) with 95%+ margin  
+> **Philosophy**: Replace Excel with a purpose-built DMC operations system
+
+**See [PRODUCT.md](./PRODUCT.md) for full product definition and market positioning.**
 
 ---
 
@@ -10,107 +12,87 @@
 
 ### ✅ What's Built & Working
 
-| Module | Status | Description |
-|--------|--------|-------------|
-| **Inventory** | ✅ Complete | Hotels, Flights, Excursions, Transfers, Visas with destinations, ratings, suppliers |
-| **Rate Cards** | ✅ Complete | Seasonal pricing, room types, meal plans, validity dates, 11 pre-built templates |
-| **Quote Builder** | ✅ Complete | Drag-drop selection, live preview, travel date filtering, per-item notes/markup |
-| **PDF Generation** | ✅ Complete | 6 templates (Grid, List, Compact, Modern, Elegant, Executive) via QuestPDF |
-| **Multi-Currency** | ✅ Complete | Frankfurter API conversion, per-currency rounding, markup calculation |
-| **Email Integration** | ✅ Complete | Amazon SES, PDF attachment, branded templates, send history |
-| **Client Database** | ✅ Complete | Contact management, quote history per client, quick-create |
-| **User Management** | ✅ Complete | Admin/Agent roles, granular permissions, audit logging |
-| **Agency Branding** | ✅ Complete | Logo, colors, footer text, PDF customization |
-| **Dashboard** | ✅ Complete | Activity feed, stats, email analytics, system health |
-| **Quote Versioning** | ✅ Complete | Version history, compare, restore previous versions |
+| Module | Status | DMC Value |
+|--------|--------|-----------|
+| **Inventory** | ✅ Complete | Hotels, excursions, transfers — the services DMCs contract |
+| **Rate Cards** | ✅ Complete | Seasonal pricing from suppliers — DMC bread-and-butter |
+| **Quote Builder** | ✅ Complete | Build FIT quotes quickly — replaces Excel calculations |
+| **PDF Generation** | ✅ Complete | Professional branded quotes for tour operators |
+| **Multi-Currency** | ✅ Complete | Quote in USD/EUR/GBP while costs are in local currency |
+| **Email Integration** | ✅ Complete | Send quotes directly to tour operator partners |
+| **Client Database** | ✅ Complete | Basic contact management (needs B2B enhancement) |
+| **User Management** | ✅ Complete | Admin/Agent roles for DMC teams |
+| **Agency Branding** | ✅ Complete | DMC logo and colors on all outputs |
+| **Dashboard** | ✅ Complete | Activity overview |
+| **Quote Versioning** | ✅ Complete | Track quote revisions |
 | **Rate Card Templates** | ✅ Complete | 11 templates for quick setup |
 
-### 🔴 Critical Gaps for Day-to-Day Use
+### 🔴 Critical Gaps for DMC Operations
 
-| Gap | Impact | User Pain |
-|-----|--------|-----------|
-| **No bookings** | Quote-only tool | "I still need Excel to track confirmed bookings" |
-| **No payment tracking** | Can't track deposits | "Who paid? Who owes us?" asked 10x daily |
-| **No supplier tracking** | Rates exist in vacuum | "What do I owe Kruger Lodge?" - unknown |
-| **No calendar view** | No date visibility | "What bookings do I have in March?" |
-| **No onboarding** | Steep learning curve | New users don't know where to start |
+| Gap | Impact | DMC Pain |
+|-----|--------|----------|
+| **No bookings** | Quote-only tool | "I still track confirmed bookings in Excel" |
+| **No B2B client model** | Individual contacts only | "I need company accounts with credit terms" |
+| **No supplier confirmation** | No operations workflow | "Did the lodge confirm the booking?" |
+| **No payment tracking** | No financial visibility | "What does Safari Adventures owe us?" |
+| **No supplier payments** | Can't reconcile | "What do we owe Kruger Lodge this month?" |
+| **No group handling** | FIT only | "We quoted 25 pax, pricing is wrong" |
+| **No rooming lists** | Groups broken | "Where do I put the German group's rooming list?" |
+| **No vouchers** | Operations gap | "I need to send service vouchers to suppliers" |
 
 ---
 
-## Pricing Tiers (Revised)
+## Pricing Tiers (DMC-Focused)
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│  STARTER                 R599/month                                 │
+│  STARTER                 $49/month (~R899)                          │
 │  ───────────────────────────────────────────────────────────────    │
 │  • 3 users                                                          │
 │  • Rate cards + Quotes + PDF generation                             │
-│  • Email quotes (unlimited via SES)                                 │
-│  • Client database                                                  │
+│  • B2B client database (company accounts)                           │
+│  • Email quotes (unlimited)                                         │
 │  • Basic dashboard                                                  │
-│  • WhatsApp click-to-chat links (free)                              │
-│  • Guided onboarding wizard                                         │
+│  • FIT quotations only                                              │
 │                                                                     │
-│  YOUR COST: ~€1.50/tenant (~R30)                                    │
-│  YOUR MARGIN: ~R569 (95%)                                           │
+│  Ideal for: Solo DMC operators, starting out                        │
+│  YOUR COST: ~$2/tenant | YOUR MARGIN: ~$47 (96%)                    │
 └─────────────────────────────────────────────────────────────────────┘
 
 ┌─────────────────────────────────────────────────────────────────────┐
-│  PROFESSIONAL            R999/month                    ⭐ POPULAR   │
+│  PROFESSIONAL            $99/month (~R1,799)           ⭐ POPULAR   │
 │  ───────────────────────────────────────────────────────────────    │
 │  Everything in Starter PLUS:                                        │
 │  • 10 users                                                         │
-│  • Bookings module + Payment tracking                               │
-│  • Calendar view                                                    │
-│  • Invoicing (PDF)                                                  │
+│  • Bookings + Supplier confirmation workflow                        │
+│  • Client payment tracking + Credit terms                           │
 │  • Supplier payment tracking                                        │
-│  • Quote versioning                                                 │
-│  • Full audit logging                                               │
-│  • WhatsApp API integration (BYOK)                                  │
+│  • Group quotations (pax-based pricing)                             │
+│  • Invoicing + Statements                                           │
+│  • Calendar view                                                    │
+│  • Voucher generation                                               │
+│  • WhatsApp integration (BYOK)                                      │
 │                                                                     │
-│  YOUR COST: ~€2/tenant (~R40)                                       │
-│  YOUR MARGIN: ~R959 (96%)                                           │
+│  Ideal for: Growing DMCs, 3-10 staff                                │
+│  YOUR COST: ~$3/tenant | YOUR MARGIN: ~$96 (97%)                    │
 └─────────────────────────────────────────────────────────────────────┘
 
 ┌─────────────────────────────────────────────────────────────────────┐
-│  AGENCY+                 R1,499/month                               │
+│  ENTERPRISE              $199/month (~R3,599)                       │
 │  ───────────────────────────────────────────────────────────────    │
 │  Everything in Professional PLUS:                                   │
 │  • Unlimited users                                                  │
-│  • Custom PDF template builder                                      │
+│  • Series/block bookings                                            │
+│  • Rooming list management                                          │
+│  • Custom PDF templates                                             │
 │  • API access                                                       │
-│  • Priority support (WhatsApp direct line)                          │
-│  • Early access to new features                                     │
+│  • Priority support                                                 │
 │  • White-label option                                               │
 │                                                                     │
-│  YOUR COST: ~€2.50/tenant (~R50)                                    │
-│  YOUR MARGIN: ~R1,449 (97%)                                         │
+│  Ideal for: Established DMCs, 10+ staff                             │
+│  YOUR COST: ~$4/tenant | YOUR MARGIN: ~$195 (98%)                   │
 └─────────────────────────────────────────────────────────────────────┘
 ```
-
----
-
-## Integration Cost Strategy
-
-### ❌ Avoid: Direct Cost Pass-Through
-Don't pay for API calls and hope to recoup. Unpredictable costs kill margins.
-
-### ✅ Use: BYOK (Bring Your Own Key) Model
-Agency provides their own API credentials. You provide the integration.
-
-| Integration | Model | Agency Cost | Your Cost |
-|-------------|-------|-------------|-----------|
-| **WhatsApp Business API** | BYOK | Meta rates (~R0.40-0.80/msg) | Zero |
-| **SMS (BulkSMS/Clickatell)** | BYOK | Their account rates | Zero |
-| **Email (SES)** | Included | Free (included in subscription) | ~R0.01/email |
-
-### Alternative: Pre-Purchased Credits
-For agencies who don't want BYOK complexity:
-- 100 WhatsApp credits: R150 (R1.50 each)
-- 500 WhatsApp credits: R600 (R1.20 each)
-- 1000 WhatsApp credits: R900 (R0.90 each)
-
-You buy bulk from provider at R0.50, sell at R0.90-1.50. Protected margin.
 
 ---
 
@@ -118,242 +100,69 @@ You buy bulk from provider at R0.50, sell at R0.90-1.50. Protected margin.
 **Priority**: 🔴 Critical  
 **Goal**: Make existing features discoverable and delightful
 
-### 0.1 Onboarding Wizard
-First-time users see a step-by-step setup wizard.
+### 0.1 Onboarding Wizard (DMC-Focused)
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
 │  ONBOARDING WIZARD (5 steps, ~10 minutes)                           │
 ├─────────────────────────────────────────────────────────────────────┤
 │                                                                     │
-│  Step 1: Welcome & Agency Setup                                     │
+│  Step 1: Welcome & DMC Setup                                        │
 │  ────────────────────────────────                                   │
-│  • Agency name                                                      │
+│  • DMC/Company name                                                 │
 │  • Upload logo (drag-drop or click)                                 │
-│  • Primary brand color (color picker)                               │
-│  • Contact details (phone, email, address)                          │
-│  • "This will appear on your quotes"                                │
+│  • Primary brand color                                              │
+│  • Contact details, VAT number                                      │
+│  • Default currency                                                 │
+│  • "This will appear on your quotes and invoices"                   │
 │                                                                     │
 │  Step 2: Your First Supplier                                        │
 │  ────────────────────────────────                                   │
-│  • Add one supplier to understand the concept                       │
+│  • Add one contracted supplier                                      │
+│  • Supplier type (Hotel, Activity, Transfer)                        │
 │  • Name, contact person, email                                      │
-│  • "You can add more later"                                         │
+│  • Payment terms (for supplier payments)                            │
 │                                                                     │
-│  Step 3: Your First Inventory Item                                  │
+│  Step 3: Your First Service/Inventory                               │
 │  ────────────────────────────────                                   │
-│  • Choose type: Hotel / Flight / Excursion                          │
+│  • Choose type: Hotel / Excursion / Transfer                        │
 │  • Add one item (e.g., "Kruger Safari Lodge")                       │
 │  • Link to supplier                                                 │
 │  • Destination, star rating                                         │
 │                                                                     │
 │  Step 4: Your First Rate Card                                       │
 │  ────────────────────────────────                                   │
-│  • Create rate card for the inventory item                          │
+│  • Create rate card for the service                                 │
 │  • Choose a template (e.g., "Safari Lodge 4-Season")                │
-│  • Enter sample rates                                               │
-│  • "Rates can be updated anytime"                                   │
+│  • Enter your contracted rates                                      │
+│  • Set seasons and validity                                         │
 │                                                                     │
 │  Step 5: Generate Your First Quote                                  │
 │  ────────────────────────────────                                   │
 │  • Select the rate card just created                                │
-│  • Set client name, travel dates                                    │
+│  • Set tour operator name, travel dates                             │
+│  • Apply markup                                                     │
 │  • Preview PDF                                                      │
-│  • 🎉 "Congratulations! Your first quote is ready"                  │
+│  • 🎉 "Your first DMC quote is ready!"                              │
 │                                                                     │
 │  [Skip Onboarding] [← Back] [Next →]                                │
 │                                                                     │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
-**Technical Implementation**:
-- `OnboardingStep` enum in AgencySettings
-- Server tracks progress via SwapState, resumes where user left off
-- Each step is a partial loaded via `hx-get`, form submits via `hx-post`
-- Progress saved on each step completion (no client-side state)
-- Can be skipped but shows "Complete Setup" reminder in sidebar
-- Completion triggers `OnboardingEvents.Completed` → handlers update dashboard
-
-### 0.2 Interactive Feature Tours
-Contextual tooltips that highlight features when user first visits a page.
-
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│  TOUR: Quote Builder (first visit)                                  │
-├─────────────────────────────────────────────────────────────────────┤
-│                                                                     │
-│  Tooltip 1 (Rate Card Selector):                                    │
-│  "Search and filter rate cards here. Drag items to the quote."      │
-│  [Got it] [Skip tour]                                               │
-│                                                                     │
-│  Tooltip 2 (Quote Preview):                                         │
-│  "See your quote update in real-time as you add items."             │
-│  [Got it] [Skip tour]                                               │
-│                                                                     │
-│  Tooltip 3 (Travel Dates):                                          │
-│  "Set travel dates to only show rates valid for those dates."       │
-│  [Got it] [Skip tour]                                               │
-│                                                                     │
-│  Tooltip 4 (Generate PDF):                                          │
-│  "When ready, generate a professional PDF to send to your client."  │
-│  [Finish tour]                                                      │
-│                                                                     │
-└─────────────────────────────────────────────────────────────────────┘
-```
-
-**Tours for**:
-- Dashboard (first login after onboarding)
-- Rate Card Editor (first rate card edit)
-- Quote Builder (first quote)
-- Client Database (first client view)
-- Settings (first settings visit)
-
-**Technical Implementation**:
-- `TourProgress` JSON field in User entity (tracks completed tours)
-- Tours load via HTMX partial: `hx-get="/Tour/Current" hx-trigger="load"`
-- Each tooltip step is server-rendered, "Got it" posts to advance
-- No JS library needed — pure HTMX + CSS positioning
-- User can restart tours from Settings via `hx-post="/Tour/Reset"`
-
-### 0.3 Empty States with Actions
-Every empty list shows helpful guidance, not just "No items found".
-
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│  EMPTY STATE: No Rate Cards                                         │
-├─────────────────────────────────────────────────────────────────────┤
-│                                                                     │
-│                        📋                                           │
-│                                                                     │
-│              No rate cards yet                                      │
-│                                                                     │
-│   Rate cards store your supplier pricing. Create one to start       │
-│   generating professional quotes.                                   │
-│                                                                     │
-│   [+ Create Your First Rate Card]                                   │
-│                                                                     │
-│   ─────────────────────────────────────────────                     │
-│   💡 Tip: Use a template for faster setup                           │
-│   We have 11 templates for hotels, flights, and more.               │
-│                                                                     │
-└─────────────────────────────────────────────────────────────────────┘
-```
-
-**Empty states for**:
-- Rate Cards → "Create your first rate card"
-- Quotes → "Build your first quote"
-- Clients → "Add your first client"
-- Inventory → "Add your first hotel/excursion"
-- Suppliers → "Add your first supplier"
-
-### 0.4 Contextual Help
-Help icons (?) next to complex fields that show inline explanations.
-
-```html
-<!-- Help trigger loads tooltip partial -->
-<label>
-  Markup Percentage
-  <button class="help-trigger" 
-          hx-get="/Help/Markup" 
-          hx-target="#help-popup"
-          hx-swap="innerHTML">?</button>
-</label>
-
-<!-- Popup container in layout -->
-<div id="help-popup" class="help-tooltip"></div>
-```
-
-```csharp
-// HelpController returns partials
-public IActionResult Markup() => SwapView("_HelpMarkup");
-```
-
-**Help topics**:
-- Markup vs Commission
-- Rate Card Activation modes
-- Currency conversion
-- Season date overlaps
-- Quote status workflow
-
-### 0.5 Keyboard Shortcuts
-Power users love shortcuts.
-
-| Shortcut | Action |
-|----------|--------|
-| `Ctrl+N` | New quote |
-| `Ctrl+S` | Save current form |
-| `Ctrl+K` | Quick search (spotlight) |
-| `Escape` | Close modal |
-| `?` | Show shortcuts help |
-
-**Spotlight Search** (`Ctrl+K`):
-```html
-<!-- Spotlight modal loaded via HTMX -->
-<div id="spotlight-container"></div>
-
-<!-- Keyboard handler in layout.js triggers load -->
-<script>
-document.addEventListener('keydown', e => {
-    if (e.ctrlKey && e.key === 'k') {
-        e.preventDefault();
-        htmx.ajax('GET', '/Search/Spotlight', '#spotlight-container');
-    }
-});
-</script>
-```
-
-```html
-<!-- _Spotlight.cshtml partial -->
-<div class="spotlight-backdrop" onclick="if(event.target === this) this.remove()">
-    <div class="spotlight-dialog">
-        <input type="text" 
-               name="q" 
-               placeholder="Search anything..."
-               hx-get="/Search/Results"
-               hx-trigger="keyup changed delay:200ms"
-               hx-target="#spotlight-results"
-               autofocus />
-        <div id="spotlight-results"></div>
-    </div>
-</div>
-```
-
-### 0.6 Progress Indicators
-Show setup completeness to encourage full configuration.
-
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│  DASHBOARD: Setup Progress Widget                                   │
-├─────────────────────────────────────────────────────────────────────┤
-│                                                                     │
-│  🚀 Complete Your Setup                     75% Complete            │
-│  ████████████████████░░░░░░░                                        │
-│                                                                     │
-│  ✅ Agency branding configured                                      │
-│  ✅ First supplier added                                            │
-│  ✅ First inventory item created                                    │
-│  ⬜ Upload your logo                        [Upload Now]            │
-│  ⬜ Create your first quote                 [Create Quote]          │
-│                                                                     │
-│  [Dismiss]                                                          │
-│                                                                     │
-└─────────────────────────────────────────────────────────────────────┘
-```
-
-### 0.7 Success Celebrations
-Micro-animations that reward users.
-
-- **First quote created**: Confetti animation + "Your first quote! 🎉"
-- **First email sent**: "Quote sent successfully! ✉️"
-- **First client added**: "Client database started! 👥"
-- **Milestone: 10 quotes**: "You've created 10 quotes! You're a pro! 🏆"
-- **Milestone: First month**: "1 month with AgencyCardPro! Thanks for being with us 💚"
+### 0.2-0.7 (Same as before)
+- Interactive Feature Tours
+- Empty States with Actions
+- Contextual Help
+- Keyboard Shortcuts (Ctrl+K spotlight)
+- Progress Indicators
+- Success Celebrations
 
 ---
 
 ## Phase 1: Bookings Module (4-6 weeks)
 **Priority**: 🔴 Critical  
-**Goal**: Convert quotes to tracked bookings
+**Goal**: Convert quotes to tracked bookings with supplier operations
 
 ### 1.1 Quote → Booking Conversion
 
@@ -363,91 +172,51 @@ Micro-animations that reward users.
 ├─────────────────────────────────────────────────────────────────────┤
 │                                                                     │
 │  Quote QT-2025-0042                         Status: Sent            │
-│  Client: Safari Adventures Ltd                                      │
+│  Client: Safari Adventures Ltd (Tour Operator)                      │
+│  Contact: John Smith                                                │
 │  Created: 5 Dec 2025                                                │
 │                                                                     │
-│  [📧 Resend Email] [📄 Download PDF] [✅ Convert to Booking]        │
-│                                                                     │
-│  ───────────────────────────────────────────────────────────────    │
-│  When "Convert to Booking" is clicked:                              │
-│                                                                     │
-│  ┌─────────────────────────────────────────────────────────────┐    │
-│  │  Convert to Booking                                         │    │
-│  │                                                             │    │
-│  │  This quote will become booking: BK-2025-0018              │    │
-│  │                                                             │    │
-│  │  Travel Dates: 15 Mar 2025 → 22 Mar 2025                   │    │
-│  │  Client: Safari Adventures Ltd                              │    │
-│  │  Total: R45,500                                            │    │
-│  │                                                             │    │
-│  │  ⚠️ This action cannot be undone.                          │    │
-│  │                                                             │    │
-│  │  [Cancel] [Convert to Booking]                             │    │
-│  └─────────────────────────────────────────────────────────────┘    │
+│  [📧 Resend] [📄 Download PDF] [✅ Convert to Booking]              │
 │                                                                     │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
-### 1.2 Booking Entity & Module Structure
-
-```
-Modules/Bookings/
-├── Entities/
-│   ├── Booking.cs
-│   ├── BookingItem.cs
-│   └── BookingPayment.cs
-├── Services/
-│   ├── BookingDtos.cs
-│   └── BookingService.cs
-├── Events/
-│   ├── BookingEvents.cs        # [SwapEventSource]
-│   ├── BookingEventConfig.cs   # ISwapEventConfig
-│   └── BookingHandlers.cs      # [SwapHandler] classes
-├── Controllers/
-│   └── BookingController.cs    # Inherits SwapController
-├── Views/
-│   ├── Index.cshtml
-│   ├── Detail.cshtml
-│   ├── _BookingList.cshtml
-│   ├── _BookingCard.cshtml
-│   ├── _BookingItems.cshtml
-│   ├── _PaymentList.cshtml
-│   ├── _AddPaymentModal.cshtml
-│   ├── ViewSources.cs
-│   └── ElementSources.cs
-├── BookingsModule.cs
-└── BookingsViewLocationExpander.cs
-```
+### 1.2 Booking Entity (DMC Operations Model)
 
 ```csharp
 public class Booking
 {
     public int Id { get; set; }
-    public int QuoteId { get; set; }
-    public Quote Quote { get; set; }
+    public int? QuoteId { get; set; }
+    public Quote? Quote { get; set; }
     
     public string BookingRef { get; set; }  // BK-2025-0001
     public BookingStatus Status { get; set; }
     
-    // Client (copied from quote, can be edited)
-    public int? ClientId { get; set; }
-    public Client? Client { get; set; }
-    public string ClientName { get; set; }
-    public string? ClientEmail { get; set; }
-    public string? ClientPhone { get; set; }
+    // B2B Client (Company Account)
+    public int ClientId { get; set; }
+    public Client Client { get; set; }
+    public string? ClientReference { get; set; }  // Tour operator's reference
     
-    // Travel dates
+    // Travel details
     public DateTime TravelStartDate { get; set; }
     public DateTime TravelEndDate { get; set; }
+    public int Pax { get; set; }  // Number of travelers
+    
+    // Guest details (for vouchers)
+    public string LeadGuestName { get; set; }
+    public string? LeadGuestNationality { get; set; }
     
     // Financials
-    public decimal TotalCost { get; set; }
-    public decimal TotalSelling { get; set; }
-    public string CurrencyCode { get; set; }
+    public decimal TotalCost { get; set; }      // What we pay suppliers
+    public decimal TotalSelling { get; set; }   // What client pays us
+    public decimal TotalProfit { get; set; }    // Margin
+    public string CostCurrencyCode { get; set; }
+    public string SellingCurrencyCode { get; set; }
     
     // Notes
     public string? InternalNotes { get; set; }
-    public string? ClientNotes { get; set; }
+    public string? SpecialRequests { get; set; }
     
     // Timestamps
     public DateTime CreatedAt { get; set; }
@@ -455,176 +224,376 @@ public class Booking
     public DateTime? CompletedAt { get; set; }
     public DateTime? CancelledAt { get; set; }
     
+    // Audit
+    public string CreatedByUserId { get; set; }
+    
     // Navigation
     public List<BookingItem> Items { get; set; }
     public List<BookingPayment> Payments { get; set; }
+    public List<Invoice> Invoices { get; set; }
 }
 
 public enum BookingStatus
 {
-    Pending,
-    Confirmed,
-    InProgress,
-    Completed,
+    Provisional,    // Quote accepted, awaiting supplier confirmations
+    Confirmed,      // All suppliers confirmed
+    InProgress,     // Travel dates started
+    Completed,      // Travel finished
     Cancelled
 }
 ```
 
-### 1.3 Booking Events (Distributed Handlers)
+### 1.3 BookingItem with Supplier Confirmation Workflow
 
 ```csharp
-// Events/BookingEvents.cs
-[SwapEventSource]
-public static partial class BookingEvents
+public class BookingItem
 {
-    public const string Booking_Created = "booking.created";
-    public const string Booking_Status_Changed = "booking.status.changed";
-    public const string Booking_Item_Confirmed = "booking.item.confirmed";
-    public const string Booking_Payment_Added = "booking.payment.added";
+    public int Id { get; set; }
+    public int BookingId { get; set; }
+    public Booking Booking { get; set; }
+    
+    // Link to rate card item
+    public int? RateCardItemId { get; set; }
+    public RateCardItem? RateCardItem { get; set; }
+    
+    // Service details (can be manual or from rate card)
+    public int SupplierId { get; set; }
+    public Supplier Supplier { get; set; }
+    public string ServiceName { get; set; }
+    public string ServiceType { get; set; }  // Hotel, Transfer, Excursion, etc.
+    public string? Description { get; set; }
+    
+    // Dates
+    public DateTime ServiceDate { get; set; }
+    public DateTime? EndDate { get; set; }  // For hotels
+    public int? Nights { get; set; }
+    
+    // Pricing
+    public decimal CostPrice { get; set; }
+    public decimal SellingPrice { get; set; }
+    public string CostCurrencyCode { get; set; }
+    
+    // Quantity
+    public int Quantity { get; set; } = 1;  // Rooms, seats, etc.
+    public int Pax { get; set; }
+    
+    // SUPPLIER CONFIRMATION STATUS (Key for DMC operations)
+    public SupplierStatus SupplierStatus { get; set; }
+    public DateTime? RequestedAt { get; set; }
+    public DateTime? ConfirmedAt { get; set; }
+    public string? SupplierReference { get; set; }  // Supplier's booking ref
+    public string? SupplierNotes { get; set; }
+    
+    // Voucher
+    public bool VoucherSent { get; set; }
+    public DateTime? VoucherSentAt { get; set; }
+    
+    // Payment tracking
+    public bool PaidToSupplier { get; set; }
+    public DateTime? PaidToSupplierAt { get; set; }
 }
 
-// Events/BookingHandlers.cs
-[SwapHandler]
-public class BookingListHandler : ISwapEventHandler<BookingCreatedEvent>
+public enum SupplierStatus
 {
-    public async Task HandleAsync(SwapResponseBuilder response, BookingCreatedEvent evt)
-    {
-        var bookings = await _service.GetRecentAsync();
-        response.WithOobSwap(BookingElements.List, "_BookingList", bookings, SwapMode.InnerHTML);
-    }
-}
-
-[SwapHandler]
-public class DashboardStatsHandler : ISwapEventHandler<BookingCreatedEvent>
-{
-    public async Task HandleAsync(SwapResponseBuilder response, BookingCreatedEvent evt)
-    {
-        var stats = await _dashboardService.GetStatsAsync();
-        response.WithOobSwap(DashboardElements.Stats, "_DashboardStats", stats);
-    }
-}
-
-[SwapHandler]
-public class PaymentSummaryHandler : ISwapEventHandler<BookingPaymentAddedEvent>
-{
-    public async Task HandleAsync(SwapResponseBuilder response, BookingPaymentAddedEvent evt)
-    {
-        var booking = await _service.GetByIdAsync(evt.BookingId);
-        response.WithOobSwap(BookingElements.PaymentSummary, "_PaymentSummary", booking);
-    }
+    NotRequested,   // Not yet sent to supplier
+    Requested,      // Booking request sent
+    Confirmed,      // Supplier confirmed
+    Waitlisted,     // On request/waitlist
+    Declined,       // Supplier declined
+    Cancelled       // Cancelled with supplier
 }
 ```
 
-### 1.4 Bookings List View (HTMX Patterns)
+### 1.4 Supplier Confirmation Workflow UI
 
-```html
-<!-- Index.cshtml -->
-<div class="page-header">
-    <h1>📅 Bookings</h1>
-    <button hx-get="/Booking/CreateModal" 
-            hx-target="#modal-container">+ New from Quote</button>
-</div>
-
-<!-- Filters partial - refreshes list on change -->
-<div id="@BookingElements.Filters"
-     hx-get="/Booking/Filters"
-     hx-trigger="load">
-</div>
-
-<!-- List refreshes on filter change and CRUD events -->
-<div id="@BookingElements.List"
-     hx-get="/Booking/List"
-     hx-trigger="load, @BookingEvents.Booking.Created from:body, @BookingEvents.Booking.Status.Changed from:body"
-     hx-include="#@BookingElements.Filters">
-    Loading...
-</div>
-
-<!-- Pagination -->
-<div id="@BookingElements.Pagination"
-     hx-get="/Booking/Pagination"
-     hx-trigger="@BookingEvents.Booking.Created from:body">
-</div>
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│  BOOKING BK-2025-0042                           Status: Provisional │
+│  Safari Adventures Ltd | 15-22 Mar 2025 | 4 pax                     │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                     │
+│  SERVICES                                                           │
+│  ───────────────────────────────────────────────────────────────    │
+│                                                                     │
+│  ┌─────────────────────────────────────────────────────────────┐    │
+│  │ 🏨 Kruger Safari Lodge          15-18 Mar (3 nights)        │    │
+│  │    Luxury Suite x 2 rooms       Cost: R36,000               │    │
+│  │                                                             │    │
+│  │    Supplier Status: ⏳ REQUESTED                            │    │
+│  │    Requested: 5 Dec 2025                                    │    │
+│  │    [Mark Confirmed] [Mark Declined] [Send Reminder]         │    │
+│  └─────────────────────────────────────────────────────────────┘    │
+│                                                                     │
+│  ┌─────────────────────────────────────────────────────────────┐    │
+│  │ 🚐 Kruger Transfers             15 Mar, 18 Mar              │    │
+│  │    Airport → Lodge (return)     Cost: R4,500                │    │
+│  │                                                             │    │
+│  │    Supplier Status: ✅ CONFIRMED                            │    │
+│  │    Confirmed: 6 Dec 2025 | Ref: KT-2025-1234               │    │
+│  │    [Generate Voucher] [View Voucher]                        │    │
+│  └─────────────────────────────────────────────────────────────┘    │
+│                                                                     │
+│  ┌─────────────────────────────────────────────────────────────┐    │
+│  │ 🦁 Kruger Game Drives           16 Mar, 17 Mar              │    │
+│  │    Morning Safari x 2 days      Cost: R8,000                │    │
+│  │                                                             │    │
+│  │    Supplier Status: ⬜ NOT REQUESTED                        │    │
+│  │    [Send Booking Request]                                   │    │
+│  └─────────────────────────────────────────────────────────────┘    │
+│                                                                     │
+│  ───────────────────────────────────────────────────────────────    │
+│  TOTAL COST: R48,500 | SELLING: R62,050 | MARGIN: R13,550 (28%)    │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────────┘
 ```
 
-### 1.5 Booking Detail View (Event-Driven)
+### 1.5 Booking Request Email to Supplier
 
-```html
-<!-- Detail.cshtml -->
-<div class="booking-detail">
-    <!-- Status dropdown - server-driven -->
-    <div class="status-section">
-        <span class="status-badge @Model.Status.ToLower()">@Model.Status</span>
-        <details class="dropdown">
-            <summary class="btn-link">Change Status</summary>
-            <div class="dropdown-menu">
-                <button hx-post="/Booking/@Model.Id/Status/Confirmed" 
-                        hx-swap="none">Mark Confirmed</button>
-                <button hx-post="/Booking/@Model.Id/Status/Completed" 
-                        hx-swap="none">Mark Completed</button>
-            </div>
-        </details>
-    </div>
-    
-    <!-- Items section - refreshes on item events -->
-    <div id="@BookingElements.Items"
-         hx-get="/Booking/@Model.Id/Items"
-         hx-trigger="load, @BookingEvents.Booking.Item.Confirmed from:body">
-    </div>
-    
-    <!-- Payments section - refreshes on payment events -->
-    <div id="@BookingElements.Payments"
-         hx-get="/Booking/@Model.Id/Payments"
-         hx-trigger="load, @BookingEvents.Booking.Payment.Added from:body">
-    </div>
-    
-    <!-- Payment summary - updated by handler -->
-    <div id="@BookingElements.PaymentSummary">
-        @await Html.PartialAsync("_PaymentSummary", Model)
-    </div>
-</div>
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│  BOOKING REQUEST EMAIL (Auto-generated)                             │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                     │
+│  To: reservations@krugerlodge.co.za                                 │
+│  Subject: Booking Request - 15-18 Mar 2025 - Safari DMC             │
+│                                                                     │
+│  ─────────────────────────────────────────────────────────────      │
+│                                                                     │
+│  Dear Kruger Safari Lodge,                                          │
+│                                                                     │
+│  Please confirm availability for the following booking:             │
+│                                                                     │
+│  Our Reference: BK-2025-0042                                        │
+│  Service: Luxury Suite                                              │
+│  Check-in: 15 March 2025                                            │
+│  Check-out: 18 March 2025 (3 nights)                                │
+│  Rooms: 2                                                           │
+│  Guests: 4 adults                                                   │
+│  Lead Guest: Mr. John Thompson (UK)                                 │
+│  Meal Plan: Full Board                                              │
+│                                                                     │
+│  Special Requests:                                                  │
+│  - Rooms with view if possible                                      │
+│  - Vegetarian meal for 1 guest                                      │
+│                                                                     │
+│  Please confirm with your reference number.                         │
+│                                                                     │
+│  Thank you,                                                         │
+│  Safari DMC Team                                                    │
+│  +27 21 123 4567                                                    │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────────┘
 ```
 
-```csharp
-// BookingController.cs
-public class BookingController : SwapController
-{
-    [HttpPost("{id}/Status/{status}")]
-    public async Task<IActionResult> ChangeStatus(int id, BookingStatus status)
-    {
-        await _service.ChangeStatusAsync(id, status);
-        
-        return this.SwapResponse()
-            .WithTrigger(BookingEvents.Booking.Status.Changed, new { id, status })
-            .WithSuccessToast($"Status changed to {status}")
-            .Build();
-    }
-    
-    [HttpPost("{id}/AddPayment")]
-    public async Task<IActionResult> AddPayment(int id, AddPaymentDto dto)
-    {
-        if (!ModelState.IsValid)
-            return this.SwapResponse()
-                .WithValidationErrors(ModelState)
-                .Build();
-        
-        await _service.AddPaymentAsync(id, dto);
-        
-        return this.SwapResponse()
-            .WithTrigger(BookingEvents.Booking.Payment.Added, new { BookingId = id })
-            .WithSuccessToast("Payment recorded")
-            .Build();
-        // PaymentSummaryHandler will update the summary via OOB swap
-    }
-}
+### 1.6 Voucher Generation
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                          SERVICE VOUCHER                            │
+│                                                                     │
+│  [DMC LOGO]                              Voucher No: V-2025-0042-01 │
+│                                                                     │
+│  ─────────────────────────────────────────────────────────────      │
+│                                                                     │
+│  TO: Kruger Safari Lodge                                            │
+│      reservations@krugerlodge.co.za | +27 13 123 4567              │
+│                                                                     │
+│  ─────────────────────────────────────────────────────────────      │
+│                                                                     │
+│  GUEST DETAILS                                                      │
+│  Lead Guest: Mr. John Thompson                                      │
+│  Nationality: United Kingdom                                        │
+│  Total Guests: 4 adults                                             │
+│                                                                     │
+│  SERVICE DETAILS                                                    │
+│  Service: Accommodation - Luxury Suite                              │
+│  Check-in: 15 March 2025 (14:00)                                   │
+│  Check-out: 18 March 2025 (10:00)                                  │
+│  Nights: 3                                                          │
+│  Rooms: 2                                                           │
+│  Meal Plan: Full Board                                              │
+│                                                                     │
+│  YOUR REFERENCE: KSL-2025-5678                                      │
+│  OUR REFERENCE: BK-2025-0042                                        │
+│                                                                     │
+│  ─────────────────────────────────────────────────────────────      │
+│                                                                     │
+│  SPECIAL REQUESTS                                                   │
+│  • Rooms with view if possible                                      │
+│  • Vegetarian meal for 1 guest                                      │
+│                                                                     │
+│  ─────────────────────────────────────────────────────────────      │
+│                                                                     │
+│  PAYMENT: Direct billing to Safari DMC                              │
+│                                                                     │
+│  ─────────────────────────────────────────────────────────────      │
+│  Safari DMC | Tel: +27 21 123 4567 | info@safaridmc.com            │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## Phase 2: Payment Tracking (2-3 weeks)
+## Phase 2: B2B Client Management (2-3 weeks)
 **Priority**: 🔴 Critical  
-**Goal**: Track deposits and payments per booking
+**Goal**: Company accounts with credit terms for tour operator clients
 
-### 2.1 Payment Entity
+### 2.1 Enhanced Client Entity (B2B Model)
+
+```csharp
+public class Client
+{
+    public int Id { get; set; }
+    
+    // Company vs Individual
+    public ClientType Type { get; set; }
+    
+    // Company Details (B2B)
+    public string CompanyName { get; set; }
+    public string? TradingAs { get; set; }
+    public string? RegistrationNumber { get; set; }
+    public string? VatNumber { get; set; }
+    
+    // Primary Contact
+    public string? PrimaryContactName { get; set; }
+    public string? PrimaryContactEmail { get; set; }
+    public string? PrimaryContactPhone { get; set; }
+    
+    // Address
+    public string? Address { get; set; }
+    public string? City { get; set; }
+    public string? Country { get; set; }
+    
+    // B2B Specific
+    public ClientCategory Category { get; set; }
+    public int CreditTermDays { get; set; } = 30;  // 30, 60, 90 days
+    public decimal? CreditLimit { get; set; }
+    public string PreferredCurrencyCode { get; set; } = "USD";
+    
+    // Markup/Pricing Tier
+    public int? PricingTierId { get; set; }
+    public PricingTier? PricingTier { get; set; }
+    
+    // Account Status
+    public AccountStatus Status { get; set; }
+    public string? InternalNotes { get; set; }
+    
+    // Timestamps
+    public DateTime CreatedAt { get; set; }
+    public DateTime? LastBookingAt { get; set; }
+    
+    // Navigation
+    public List<ClientContact> Contacts { get; set; }  // Multiple contacts
+    public List<Quote> Quotes { get; set; }
+    public List<Booking> Bookings { get; set; }
+    public List<Invoice> Invoices { get; set; }
+}
+
+public enum ClientType
+{
+    Company,      // Tour operator, travel agent (B2B)
+    Individual    // Direct booking (rare for DMCs)
+}
+
+public enum ClientCategory
+{
+    TourOperator,
+    TravelAgent,
+    OnlineTA,
+    Corporate,
+    Direct
+}
+
+public enum AccountStatus
+{
+    Active,
+    OnHold,       // Credit issues
+    Suspended,
+    Archived
+}
+```
+
+### 2.2 Multiple Contacts per Company
+
+```csharp
+public class ClientContact
+{
+    public int Id { get; set; }
+    public int ClientId { get; set; }
+    public Client Client { get; set; }
+    
+    public string Name { get; set; }
+    public string? JobTitle { get; set; }
+    public string Email { get; set; }
+    public string? Phone { get; set; }
+    public string? Mobile { get; set; }
+    
+    public bool IsPrimary { get; set; }
+    public bool ReceivesInvoices { get; set; }
+    public bool ReceivesQuotes { get; set; }
+    
+    public string? Notes { get; set; }
+}
+```
+
+### 2.3 Pricing Tiers (Volume-Based Markup)
+
+```csharp
+public class PricingTier
+{
+    public int Id { get; set; }
+    public string Name { get; set; }           // "Standard", "Preferred", "VIP"
+    public string? Description { get; set; }
+    
+    public decimal DefaultMarkupPercent { get; set; }  // 15%, 12%, 10%
+    
+    // OR category-based markup
+    public decimal? HotelMarkupPercent { get; set; }
+    public decimal? TransferMarkupPercent { get; set; }
+    public decimal? ExcursionMarkupPercent { get; set; }
+}
+```
+
+### 2.4 Client List View
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│  👥 Clients (Tour Operators & Partners)            [+ Add Client]   │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                     │
+│  Filter: [All Categories ▾] [Active ▾] Search: [____________]       │
+│                                                                     │
+│  ───────────────────────────────────────────────────────────────    │
+│                                                                     │
+│  Safari Adventures Ltd                    Tour Operator | Active    │
+│  Dubai, UAE | 60-day terms | USD                                    │
+│  12 bookings | R1,245,000 lifetime | R125,000 outstanding           │
+│  Last booking: 2 days ago                        [View] [Quote]     │
+│                                                                     │
+│  ───────────────────────────────────────────────────────────────    │
+│                                                                     │
+│  European Tours GmbH                      Tour Operator | Active    │
+│  Munich, Germany | 30-day terms | EUR                               │
+│  8 bookings | €89,500 lifetime | €12,300 outstanding                │
+│  Last booking: 1 week ago                        [View] [Quote]     │
+│                                                                     │
+│  ───────────────────────────────────────────────────────────────    │
+│                                                                     │
+│  World Wanderers                          Travel Agent | On Hold    │
+│  London, UK | 30-day terms | GBP          ⚠️ Overdue invoices       │
+│  3 bookings | £15,200 lifetime | £8,500 outstanding                 │
+│  Last booking: 3 months ago                      [View] [Quote]     │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Phase 3: Payment Tracking (2-3 weeks)
+**Priority**: 🔴 Critical  
+**Goal**: Track what clients owe and what's been paid
+
+### 3.1 Client Payment Entity
 
 ```csharp
 public class BookingPayment
@@ -640,8 +609,12 @@ public class BookingPayment
     public string CurrencyCode { get; set; }
     
     public DateTime PaymentDate { get; set; }
-    public string? Reference { get; set; }  // EFT reference, card auth, etc.
+    public string? Reference { get; set; }  // Bank reference
     public string? Notes { get; set; }
+    
+    // Link to invoice (optional)
+    public int? InvoiceId { get; set; }
+    public Invoice? Invoice { get; set; }
     
     public DateTime CreatedAt { get; set; }
     public string CreatedByUserId { get; set; }
@@ -651,441 +624,313 @@ public enum PaymentType
 {
     Deposit,
     PartPayment,
-    FinalPayment,
+    BalancePayment,
     FullPayment,
     Refund
 }
 
 public enum PaymentMethod
 {
-    EFT,
+    BankTransfer,
     CreditCard,
-    DebitCard,
+    PayPal,
+    Wise,
     Cash,
-    PayFast,
     Other
 }
 ```
 
-### 2.2 Add Payment Modal (HTMX Pattern)
-
-```html
-<!-- _AddPaymentModal.cshtml -->
-<div class="modal-backdrop" onclick="if(event.target === this) this.remove()">
-    <div class="modal-dialog">
-        <h2>Add Payment</h2>
-        <p>Booking: @Model.BookingRef - @Model.ClientName</p>
-        <p>Outstanding: @Model.Outstanding.ToString("C")</p>
-        
-        <form hx-post="/Booking/@Model.BookingId/AddPayment" 
-              hx-swap="none"
-              hx-on::after-request="if(event.detail.successful) this.closest('.modal-backdrop').remove()">
-            
-            <div class="form-group">
-                <label>Payment Type</label>
-                <select name="Type">
-                    <option value="Deposit">Deposit</option>
-                    <option value="PartPayment">Part Payment</option>
-                    <option value="FinalPayment">Final Payment</option>
-                    <option value="FullPayment">Full Payment</option>
-                </select>
-            </div>
-            
-            <div class="form-group">
-                <label>Amount</label>
-                <input type="number" name="Amount" step="0.01" required />
-            </div>
-            
-            <div class="form-group">
-                <label>Payment Method</label>
-                <select name="Method">
-                    <option value="EFT">EFT</option>
-                    <option value="CreditCard">Credit Card</option>
-                    <option value="Cash">Cash</option>
-                </select>
-            </div>
-            
-            <div class="form-group">
-                <label>Payment Date</label>
-                <input type="date" name="PaymentDate" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
-            </div>
-            
-            <div class="form-group">
-                <label>Reference (optional)</label>
-                <input type="text" name="Reference" />
-            </div>
-            
-            <div class="form-actions">
-                <button type="button" onclick="this.closest('.modal-backdrop').remove()">Cancel</button>
-                <button type="submit" class="btn-primary">Save Payment</button>
-            </div>
-        </form>
-    </div>
-</div>
-```
-
-### 2.3 Payment Dashboard Widget (Event-Driven)
-
-```html
-<!-- Dashboard payment widget - auto-refreshes on payment events -->
-<div id="@DashboardElements.PaymentWidget"
-     hx-get="/Dashboard/PaymentWidget"
-     hx-trigger="load, @BookingEvents.Booking.Payment.Added from:body">
-</div>
-```
-
-```csharp
-// Distributed handler updates dashboard when payment added anywhere
-[SwapHandler]
-public class DashboardPaymentHandler : ISwapEventHandler<BookingPaymentAddedEvent>
-{
-    public async Task HandleAsync(SwapResponseBuilder response, BookingPaymentAddedEvent evt)
-    {
-        var widget = await _dashboardService.GetPaymentWidgetAsync();
-        response.WithOobSwap(DashboardElements.PaymentWidget, "_PaymentWidget", widget);
-    }
-}
-```
-
----
-
-## Phase 3: Calendar View (2 weeks)
-**Priority**: 🟡 High  
-**Goal**: Visual overview of bookings by travel date
-
-### 3.1 Calendar Module (Server-Rendered)
-
-```
-Modules/Calendar/
-├── Controllers/
-│   └── CalendarController.cs
-├── Services/
-│   └── CalendarService.cs
-├── Events/
-│   └── CalendarEventConfig.cs
-├── Views/
-│   ├── Index.cshtml
-│   ├── _MonthGrid.cshtml
-│   ├── _WeekSidebar.cshtml
-│   ├── _BookingCell.cshtml
-│   ├── ViewSources.cs
-│   └── ElementSources.cs
-├── CalendarModule.cs
-└── CalendarViewLocationExpander.cs
-```
-
-```html
-<!-- Calendar/Index.cshtml -->
-<div class="calendar-page">
-    <div class="calendar-header">
-        <button hx-get="/Calendar/Month?date=@Model.PrevMonth" 
-                hx-target="#@CalendarElements.MonthGrid"
-                hx-swap="outerHTML">◀</button>
-        <h2>@Model.CurrentMonth.ToString("MMMM yyyy")</h2>
-        <button hx-get="/Calendar/Month?date=@Model.NextMonth" 
-                hx-target="#@CalendarElements.MonthGrid"
-                hx-swap="outerHTML">▶</button>
-    </div>
-    
-    <!-- Month grid - refreshes on booking events -->
-    <div id="@CalendarElements.MonthGrid"
-         hx-get="/Calendar/Month"
-         hx-trigger="@BookingEvents.Booking.Created from:body, @BookingEvents.Booking.Status.Changed from:body">
-        @await Html.PartialAsync("_MonthGrid", Model)
-    </div>
-    
-    <!-- Week sidebar -->
-    <div id="@CalendarElements.WeekSidebar"
-         hx-get="/Calendar/WeekSidebar"
-         hx-trigger="load">
-    </div>
-</div>
-```
-
-### 3.2 iCal Export
-```csharp
-public IActionResult Export()
-{
-    var calendar = _service.GenerateICalendar();
-    return File(calendar, "text/calendar", "bookings.ics");
-}
-```
-
----
-
-## Phase 4: WhatsApp Integration (2-3 weeks)
-**Priority**: 🟡 High  
-**Goal**: Send quotes/booking confirmations via WhatsApp
-
-### 4.1 Implementation Options
-
-**Option A: Click-to-Chat (Free, Zero Integration)**
-```
-Generate: wa.me/27831234567?text=Hi%20John!%20Here%20is%20your%20quote...
-
-User clicks → Opens WhatsApp → Pre-filled message → User sends manually
-```
-- Zero API cost
-- Works immediately
-- User must have WhatsApp installed
-- Can't track delivery
-
-**Option B: WhatsApp Business API (BYOK)**
-```
-Agency provides their Meta Business API credentials
-System sends via API directly
-Track delivery status
-Template messages (pre-approved)
-```
-- Agency pays Meta rates (~R0.40-0.80/message)
-- Professional, trackable
-- Requires Meta approval process
-
-### 4.2 WhatsApp Message Templates
-
-```
-QUOTE_SENT:
-"Hi {{clientName}}! 
-
-Your travel quote is ready. 
-
-Reference: {{quoteRef}}
-Total: {{currency}} {{total}}
-
-View your quote: {{quoteLink}}
-
-Questions? Reply to this message.
-
-{{agencyName}}"
-
-─────────────────────────────────────
-
-BOOKING_CONFIRMED:
-"Great news, {{clientName}}! 🎉
-
-Your booking is confirmed!
-
-Reference: {{bookingRef}}
-Travel: {{startDate}} - {{endDate}}
-
-Details: {{bookingLink}}
-
-{{agencyName}}"
-
-─────────────────────────────────────
-
-PAYMENT_REMINDER:
-"Hi {{clientName}},
-
-Friendly reminder: Your balance of {{currency}} {{amount}} for booking {{bookingRef}} is due on {{dueDate}}.
-
-Pay via EFT: {{bankDetails}}
-Reference: {{bookingRef}}
-
-{{agencyName}}"
-```
-
-### 4.3 WhatsApp Settings UI
+### 3.2 Client Account Statement
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│  ⚙️ WhatsApp Integration                                            │
+│  📊 STATEMENT OF ACCOUNT                                            │
+│                                                                     │
+│  Safari Adventures Ltd                                              │
+│  Account #: SA-001 | Terms: 60 days                                 │
+│  Period: 1 Nov 2025 - 30 Nov 2025                                  │
+│                                                                     │
 ├─────────────────────────────────────────────────────────────────────┤
 │                                                                     │
-│  Integration Type                                                   │
-│  ○ Click-to-Chat Links (Free, no setup)                            │
-│  ● WhatsApp Business API (Recommended)                              │
+│  Date       Reference    Description              Debit    Credit   │
+│  ─────────────────────────────────────────────────────────────      │
+│  01 Nov     B/F          Balance brought forward  $12,500           │
+│  05 Nov     INV-0042     Thompson Safari          $8,250            │
+│  08 Nov     PAY-0089     Payment received                  $12,500  │
+│  12 Nov     INV-0045     Williams Family          $6,800            │
+│  15 Nov     INV-0048     Corporate Group          $24,500           │
+│  22 Nov     PAY-0092     Payment received                  $8,250   │
+│  ─────────────────────────────────────────────────────────────      │
+│                                       BALANCE DUE:         $31,300  │
 │                                                                     │
 │  ─────────────────────────────────────────────────────────────      │
-│                                                                     │
-│  WhatsApp Business API Settings                                     │
-│                                                                     │
-│  Phone Number ID                                                    │
-│  [123456789012345     ]                                             │
-│                                                                     │
-│  Access Token                                                       │
-│  [••••••••••••••••••••]  [Show]                                    │
-│                                                                     │
-│  Business Account ID                                                │
-│  [987654321098765     ]                                             │
-│                                                                     │
-│  [Test Connection]                    Status: ✅ Connected          │
-│                                                                     │
-│  ─────────────────────────────────────────────────────────────      │
-│                                                                     │
-│  📖 Setup Guide: How to get your WhatsApp Business API credentials  │
-│                                                                     │
-│  [Save Settings]                                                    │
+│  AGING SUMMARY                                                      │
+│  Current (0-30 days):    $24,500                                    │
+│  31-60 days:             $6,800                                     │
+│  61-90 days:             $0                                         │
+│  Over 90 days:           $0                                         │
 │                                                                     │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## Phase 5: Invoicing (3 weeks)
+## Phase 4: Group Handling (3-4 weeks)
 **Priority**: 🟡 High  
-**Goal**: Generate professional PDF invoices from bookings
+**Goal**: Pax-based pricing and group operations
 
-### 5.1 Invoice Entity
+### 4.1 Group Quote Enhancements
 
 ```csharp
-public class Invoice
+public class Quote
+{
+    // ... existing fields ...
+    
+    // Group handling
+    public bool IsGroup { get; set; }
+    public int Pax { get; set; }
+    public int? Adults { get; set; }
+    public int? Children { get; set; }
+    public int? Infants { get; set; }
+    
+    // FOC (Free of Charge) calculation
+    public int? FocPax { get; set; }           // Free passengers
+    public string? FocBasis { get; set; }      // "1 FOC per 15 pax"
+    
+    // Group leader
+    public string? GroupLeaderName { get; set; }
+    public string? GroupNationality { get; set; }
+}
+```
+
+### 4.2 Pax-Based Pricing on Rate Cards
+
+```csharp
+public class RateCardPricing
+{
+    // ... existing fields ...
+    
+    // Pax tiers
+    public int? MinPax { get; set; }
+    public int? MaxPax { get; set; }
+    
+    // Different rates for group sizes
+    // Rate A: 1-9 pax
+    // Rate B: 10-19 pax (maybe 10% less)
+    // Rate C: 20+ pax (maybe 15% less)
+}
+```
+
+### 4.3 Group Quote UI
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│  📋 NEW GROUP QUOTE                                                 │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                     │
+│  Client: [Safari Adventures Ltd ▾]                                  │
+│                                                                     │
+│  GROUP DETAILS                                                      │
+│  ───────────────────────────────────────────────────────────────    │
+│  Group Name: [German Summer Safari 2025        ]                    │
+│  Group Leader: [Hans Mueller                   ]                    │
+│  Nationality: [Germany ▾]                                           │
+│                                                                     │
+│  PASSENGERS                                                         │
+│  ───────────────────────────────────────────────────────────────    │
+│  Adults (12+):    [22]     Children (2-11): [4]                     │
+│  Infants (0-1):   [0]      TOTAL PAX: 26                            │
+│                                                                     │
+│  FOC Calculation: 1 free per 15 paying → 1 FOC                      │
+│  Paying Pax: 25 | FOC: 1                                            │
+│                                                                     │
+│  TRAVEL DATES                                                       │
+│  ───────────────────────────────────────────────────────────────    │
+│  Arrival: [15 Mar 2025]    Departure: [22 Mar 2025]                │
+│                                                                     │
+│  [Continue to Service Selection →]                                  │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+### 4.4 Group Costing Summary
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│  GROUP COSTING: German Summer Safari 2025                           │
+│  26 pax (25 paying + 1 FOC) | 15-22 Mar 2025                       │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                     │
+│  Service                     Per Pax    Total      Notes            │
+│  ─────────────────────────────────────────────────────────────      │
+│  Kruger Lodge (3N FB)        $450       $11,250    25 paying        │
+│  Cape Grace (4N BB)          $380       $9,500     25 paying        │
+│  Transfers (all)             $85        $2,210     26 pax           │
+│  Game Drives (2)             $120       $3,120     26 pax           │
+│  Cape Town Tour              $65        $1,690     26 pax           │
+│  ─────────────────────────────────────────────────────────────      │
+│  TOTAL COST                             $27,770                     │
+│                                                                     │
+│  Markup (15%)                           $4,166                      │
+│  SELLING PRICE                          $31,936                     │
+│  Per paying pax                         $1,277                      │
+│                                                                     │
+│  ─────────────────────────────────────────────────────────────      │
+│  MARGIN: $4,166 (15%)                                               │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Phase 5: Rooming Lists (2 weeks)
+**Priority**: 🟡 High (Enterprise tier)  
+**Goal**: Manage guest details for groups
+
+### 5.1 Rooming List Entity
+
+```csharp
+public class RoomingListEntry
 {
     public int Id { get; set; }
     public int BookingId { get; set; }
     public Booking Booking { get; set; }
     
-    public string InvoiceNumber { get; set; }  // INV-2025-0001
-    public InvoiceType Type { get; set; }
-    public InvoiceStatus Status { get; set; }
+    // Guest details
+    public int GuestNumber { get; set; }
+    public string Title { get; set; }       // Mr, Mrs, Ms, etc.
+    public string FirstName { get; set; }
+    public string LastName { get; set; }
+    public string? Nationality { get; set; }
+    public string? PassportNumber { get; set; }
+    public DateTime? DateOfBirth { get; set; }
     
-    public DateTime IssueDate { get; set; }
-    public DateTime DueDate { get; set; }
+    public GuestType GuestType { get; set; }
     
-    // Amounts
-    public decimal SubTotal { get; set; }
-    public decimal VatAmount { get; set; }
-    public decimal TotalAmount { get; set; }
-    public string CurrencyCode { get; set; }
+    // Room allocation
+    public string? RoomType { get; set; }
+    public int? RoomNumber { get; set; }
+    public string? RoomSharing { get; set; }  // "Sharing with: J. Smith"
     
-    // Payment info snapshot
-    public decimal AmountPaid { get; set; }
-    public decimal AmountDue { get; set; }
+    // Dietary/Special needs
+    public string? DietaryRequirements { get; set; }
+    public string? SpecialRequests { get; set; }
     
-    public DateTime CreatedAt { get; set; }
-    public DateTime? SentAt { get; set; }
-    public DateTime? PaidAt { get; set; }
+    // Flight details
+    public string? ArrivalFlight { get; set; }
+    public DateTime? ArrivalTime { get; set; }
+    public string? DepartureFlight { get; set; }
+    public DateTime? DepartureTime { get; set; }
 }
 
-public enum InvoiceType
+public enum GuestType
 {
-    Deposit,      // 50% deposit request
-    Balance,      // Remaining balance
-    Full,         // Full amount
-    Proforma      // Quotation/proforma
-}
-
-public enum InvoiceStatus
-{
-    Draft,
-    Sent,
-    Viewed,
-    Paid,
-    Overdue,
-    Cancelled
+    Adult,
+    Child,
+    Infant,
+    GroupLeader,
+    FOC
 }
 ```
 
-### 5.2 Invoice PDF Template
+### 5.2 Rooming List UI
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
+│  📋 ROOMING LIST                                    [Import Excel]  │
+│  BK-2025-0042 | German Summer Safari | 26 pax                       │
+├─────────────────────────────────────────────────────────────────────┤
 │                                                                     │
-│  [AGENCY LOGO]                                    TAX INVOICE       │
+│  KRUGER SAFARI LODGE (15-18 Mar) - 13 rooms allocated              │
+│  ───────────────────────────────────────────────────────────────    │
 │                                                                     │
-│  Safari Travel Agency                                               │
-│  123 Main Road, Cape Town                                           │
-│  VAT No: 4123456789                                                 │
+│  Room 1 - Twin      │ Mr Hans Mueller (Leader) + Mr Karl Weber     │
+│  Room 2 - Twin      │ Mr Peter Schmidt + Mr Frank Hoffman          │
+│  Room 3 - Double    │ Mr/Mrs Johannes & Anna Becker                │
+│  Room 4 - Double    │ Mr/Mrs Wolfgang & Brigitte Fischer           │
+│  Room 5 - Triple    │ Mr/Mrs Muller + Child (8)                    │
+│  Room 6 - Twin      │ Ms Claudia Richter + Ms Sabine Lang          │
+│  Room 7 - Single    │ Mr Thomas Braun (FOC)                        │
+│  ...                                                                │
 │                                                                     │
-│  ─────────────────────────────────────────────────────────────      │
-│                                                                     │
-│  Invoice: INV-2025-0042              Date: 7 December 2025          │
-│  Booking: BK-2025-0042               Due: 14 December 2025          │
-│                                                                     │
-│  Bill To:                                                           │
-│  Safari Adventures Ltd                                              │
-│  john@safari.co.za                                                  │
-│                                                                     │
-│  ─────────────────────────────────────────────────────────────      │
-│                                                                     │
-│  Description                              Qty     Rate      Amount  │
-│  ─────────────────────────────────────────────────────────────      │
-│  Kruger Safari Lodge                                                │
-│  Luxury Suite, Breakfast included         3 nights  R6,000  R18,000 │
-│  15-18 March 2025                                                   │
-│                                                                     │
-│  Cape Grace Hotel                                                   │
-│  Deluxe Room, Bed & Breakfast             4 nights  R6,875  R27,500 │
-│  18-22 March 2025                                                   │
-│                                                                     │
-│  ─────────────────────────────────────────────────────────────      │
-│                                              Subtotal:    R45,500   │
-│                                              VAT (15%):    R6,825   │
-│                                              TOTAL:       R52,325   │
-│                                                                     │
-│                                              Paid:        R26,162   │
-│                                              AMOUNT DUE:  R26,163   │
-│                                                                     │
-│  ─────────────────────────────────────────────────────────────      │
-│                                                                     │
-│  BANKING DETAILS                                                    │
-│  Bank: First National Bank                                          │
-│  Account: Safari Travel Agency                                      │
-│  Account No: 62123456789                                            │
-│  Branch Code: 250655                                                │
-│  Reference: INV-2025-0042                                           │
-│                                                                     │
-│  ─────────────────────────────────────────────────────────────      │
-│  Terms & Conditions Apply. Thank you for your business.             │
+│  ───────────────────────────────────────────────────────────────    │
+│  [+ Add Guest] [Edit Allocations] [Export to Excel] [Send to Hotel] │
 │                                                                     │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
-### 5.3 Invoice Settings
+### 5.3 Excel Import
 
-```csharp
-// Add to AgencySettings
-public string? VatNumber { get; set; }
-public decimal VatRate { get; set; } = 15m;
-public bool ShowVatOnInvoices { get; set; } = true;
-public string? BankName { get; set; }
-public string? BankAccountName { get; set; }
-public string? BankAccountNumber { get; set; }
-public string? BankBranchCode { get; set; }
-public string? InvoiceFooterText { get; set; }
-public int DefaultPaymentTermsDays { get; set; } = 7;
-
-// Invoice numbering
-public string InvoicePrefix { get; set; } = "INV";
-public string InvoiceNumberFormat { get; set; } = "{PREFIX}-{YEAR}-{SEQ:4}";
-public int NextInvoiceSequence { get; set; } = 1;
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│  IMPORT ROOMING LIST                                                │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                     │
+│  Upload Excel or CSV file from your tour operator:                  │
+│                                                                     │
+│  ┌─────────────────────────────────────────────────────────────┐    │
+│  │                                                             │    │
+│  │          📁 Drag & drop file here                          │    │
+│  │             or click to browse                             │    │
+│  │                                                             │    │
+│  │          Supports: .xlsx, .xls, .csv                       │    │
+│  │                                                             │    │
+│  └─────────────────────────────────────────────────────────────┘    │
+│                                                                     │
+│  ───────────────────────────────────────────────────────────────    │
+│                                                                     │
+│  COLUMN MAPPING (auto-detected, adjust if needed)                   │
+│                                                                     │
+│  Your Column          →    Our Field                                │
+│  "Guest Name"         →    [Full Name ▾]                            │
+│  "Passport"           →    [Passport Number ▾]                      │
+│  "DOB"                →    [Date of Birth ▾]                        │
+│  "Room Type"          →    [Room Type ▾]                            │
+│  "Sharing With"       →    [Room Sharing ▾]                         │
+│                                                                     │
+│  [Preview Import] [Cancel]                                          │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
 ## Phase 6: Supplier Payment Tracking (2-3 weeks)
-**Priority**: 🟢 Medium  
-**Goal**: Track what you owe to suppliers
+**Priority**: 🔴 Critical  
+**Goal**: Track what you owe to suppliers and reconcile
 
 ### 6.1 Supplier Ledger
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│  💰 Supplier Payments                              [Export CSV]     │
+│  💰 SUPPLIER PAYMENTS                              [Export CSV]     │
 ├─────────────────────────────────────────────────────────────────────┤
 │                                                                     │
 │  Filter: [All Suppliers ▾] [This Month ▾] [Unpaid Only ☑]          │
 │                                                                     │
+│  TOTAL OWED: R285,500 across 8 suppliers                            │
+│                                                                     │
 │  ───────────────────────────────────────────────────────────────    │
 │                                                                     │
-│  Kruger Safari Lodge                                                │
+│  Kruger Safari Lodge                                   ⚠️ Due soon  │
 │  ┌─────────────────────────────────────────────────────────────┐    │
-│  │  Owed: R54,000 (3 bookings)              [View] [Mark Paid] │    │
+│  │  Owed: R78,000 (4 bookings)              [View] [Record Payment] │
+│  │  Payment terms: 30 days                                     │    │
 │  │                                                             │    │
-│  │  BK-2025-0042  Safari Adventures   15-18 Mar    R18,000    │    │
-│  │  BK-2025-0039  Thompson Family     10-12 Mar    R12,000    │    │
-│  │  BK-2025-0035  Williams Family     22-25 Mar    R24,000    │    │
+│  │  BK-0042  German Safari      15-18 Mar  R36,000  Due: 15 Apr│    │
+│  │  BK-0039  UK Couple          10-12 Mar  R12,000  Due: 10 Apr│    │
+│  │  BK-0045  US Family          22-25 Mar  R18,000  Due: 22 Apr│    │
+│  │  BK-0048  Dutch Group        28-31 Mar  R12,000  Due: 28 Apr│    │
 │  └─────────────────────────────────────────────────────────────┘    │
 │                                                                     │
 │  Cape Grace Hotel                                                   │
 │  ┌─────────────────────────────────────────────────────────────┐    │
-│  │  Owed: R27,500 (1 booking)               [View] [Mark Paid] │    │
+│  │  Owed: R55,000 (2 bookings)              [View] [Record Payment] │
+│  │  Payment terms: 45 days                                     │    │
 │  │                                                             │    │
-│  │  BK-2025-0042  Safari Adventures   18-22 Mar    R27,500    │    │
+│  │  BK-0042  German Safari      18-22 Mar  R38,000  Due: 30 Apr│    │
+│  │  BK-0045  US Family          25-28 Mar  R17,000  Due: 5 May │    │
 │  └─────────────────────────────────────────────────────────────┘    │
-│                                                                     │
-│  ───────────────────────────────────────────────────────────────    │
-│  TOTAL OWED: R81,500                                                │
 │                                                                     │
 └─────────────────────────────────────────────────────────────────────┘
 ```
@@ -1105,40 +950,267 @@ public class SupplierPayment
     public string? Reference { get; set; }
     public string? Notes { get; set; }
     
-    // Link to specific booking items paid
+    // Link to specific booking items being paid
     public List<SupplierPaymentItem> Items { get; set; }
     
     public DateTime CreatedAt { get; set; }
     public string CreatedByUserId { get; set; }
 }
+
+public class SupplierPaymentItem
+{
+    public int Id { get; set; }
+    public int SupplierPaymentId { get; set; }
+    public int BookingItemId { get; set; }
+    public decimal Amount { get; set; }
+}
+```
+
+---
+
+## Phase 7: Calendar View (2 weeks)
+**Priority**: 🟡 High  
+**Goal**: Visual overview of bookings and operations
+
+### 7.1 Calendar Views
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│  📅 OPERATIONS CALENDAR                    [Month ▾] [Day] [List]   │
+│     ◀ March 2025 ▶                                                  │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                     │
+│  Mon    Tue    Wed    Thu    Fri    Sat    Sun                      │
+│  ─────────────────────────────────────────────────────────────      │
+│                                  1      2                           │
+│                                                                     │
+│  3      4      5      6      7      8      9                        │
+│                                                                     │
+│  10     11     12     13     14     15     16                       │
+│  ┌UK─┐                           ┌──German Safari Group──┐          │
+│  │2px│                           │  26 pax | Kruger     │          │
+│  └───┘                           │                       │          │
+│                                                                     │
+│  17     18     19     20     21     22     23                       │
+│  ─────────┐                      ┌US─┐    └──────────────┘          │
+│  German   │                      │4px│                              │
+│  ─────────┘                      └───┘                              │
+│                                                                     │
+│  24     25     26     27     28     29     30                       │
+│         ┌──────US Family──────┐  ┌Dutch┐                            │
+│         │  4 pax | Cape Town  │  │ 8px │                            │
+│         └─────────────────────┘  └─────┘                            │
+│                                                                     │
+│  31                                                                 │
+│  ───┘                                                               │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+### 7.2 Daily Operations View
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│  📅 TODAY: 15 March 2025                                            │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                     │
+│  ARRIVALS (2)                                                       │
+│  ───────────────────────────────────────────────────────────────    │
+│  🛬 German Safari Group | 26 pax | JNB 10:45                        │
+│     Transfer to Kruger (KT-2025-1234) ✅ Confirmed                  │
+│     Lead: Hans Mueller | +49 170 1234567                            │
+│                                                                     │
+│  🛬 UK Couple | 2 pax | CPT 14:30                                   │
+│     Self-drive (no transfer)                                        │
+│     Lead: John Thompson | +44 7700 123456                           │
+│                                                                     │
+│  CHECK-INS (2)                                                      │
+│  ───────────────────────────────────────────────────────────────    │
+│  🏨 German Safari → Kruger Safari Lodge | 13 rooms | FB             │
+│     Voucher: ✅ Sent | Supplier Ref: KSL-2025-5678                  │
+│                                                                     │
+│  🏨 UK Couple → Cape Grace Hotel | 1 room | BB                      │
+│     Voucher: ⚠️ Not sent | [Send Voucher]                          │
+│                                                                     │
+│  DEPARTURES (1)                                                     │
+│  ───────────────────────────────────────────────────────────────    │
+│  🛫 Japanese Group | 18 pax | JNB 19:00                             │
+│     Transfer from Kruger (KT-2025-1198) ✅ Confirmed                │
+│                                                                     │
+│  ACTIVITIES (3)                                                     │
+│  ───────────────────────────────────────────────────────────────    │
+│  🦁 Morning Game Drive | German Safari | 06:00                      │
+│  🍷 Wine Tasting | UK Couple | 11:00                                │
+│  🦁 Sunset Game Drive | German Safari | 16:00                       │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Phase 8: Invoicing & Statements (3 weeks)
+**Priority**: 🟡 High  
+**Goal**: Professional invoicing for B2B clients
+
+### 8.1 Invoice Types
+
+- **Proforma Invoice** - Quote acceptance, before service
+- **Deposit Invoice** - Request initial payment (typically 30-50%)
+- **Balance Invoice** - Remaining amount due
+- **Full Invoice** - Complete amount for immediate bookings
+- **Credit Note** - For cancellations/adjustments
+
+### 8.2 B2B Invoice with Credit Terms
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                                                                     │
+│  [DMC LOGO]                                    TAX INVOICE          │
+│                                                                     │
+│  Safari DMC (Pty) Ltd                                               │
+│  123 Main Road, Cape Town, 8001                                     │
+│  VAT No: 4123456789 | Reg: 2015/123456/07                          │
+│                                                                     │
+│  ─────────────────────────────────────────────────────────────      │
+│                                                                     │
+│  Invoice: INV-2025-0042              Date: 7 December 2025          │
+│  Booking: BK-2025-0042               Due: 5 February 2026           │
+│  Your Ref: SA-GER-0315                                              │
+│                                                                     │
+│  Bill To:                           Payment Terms: 60 days          │
+│  Safari Adventures Ltd                                              │
+│  Dubai Tourism Building                                             │
+│  Dubai, UAE                                                         │
+│  VAT: AE123456789                                                   │
+│                                                                     │
+│  ─────────────────────────────────────────────────────────────      │
+│  GUEST: German Summer Safari Group (26 pax)                         │
+│  TRAVEL: 15 - 22 March 2025                                         │
+│  ─────────────────────────────────────────────────────────────      │
+│                                                                     │
+│  Description                              Qty     Rate      Amount  │
+│  ─────────────────────────────────────────────────────────────      │
+│  Kruger Safari Lodge                                                │
+│  Luxury Suite, Full Board                 13 rooms  $520    $20,280 │
+│  15-18 March 2025 (3 nights)              x 3 nights                │
+│                                                                     │
+│  Cape Grace Hotel                                                   │
+│  Superior Room, B&B                       13 rooms  $420    $21,840 │
+│  18-22 March 2025 (4 nights)              x 4 nights                │
+│                                                                     │
+│  Transfers (Airport + Inter-hotel)        26 pax    $85     $2,210  │
+│                                                                     │
+│  Game Drives (2 x morning safari)         26 pax    $120    $3,120  │
+│                                                                     │
+│  Cape Town City Tour                      26 pax    $65     $1,690  │
+│                                                                     │
+│  ─────────────────────────────────────────────────────────────      │
+│                                              Subtotal:    $49,140   │
+│                                              VAT (0%):         $0   │
+│                                              TOTAL USD:   $49,140   │
+│                                                                     │
+│  ─────────────────────────────────────────────────────────────      │
+│                                                                     │
+│  PAYMENT DETAILS                                                    │
+│  Bank: First National Bank | Swift: FIABORNJXXX                     │
+│  Account: Safari DMC (Pty) Ltd                                      │
+│  Account No: 62123456789 (USD)                                      │
+│  Reference: INV-2025-0042                                           │
+│                                                                     │
+│  ─────────────────────────────────────────────────────────────      │
+│  Payment due within 60 days. Thank you for your business.           │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Phase 9: WhatsApp Integration (2 weeks)
+**Priority**: 🟢 Medium  
+**Goal**: Quick communication with operators and suppliers
+
+### 9.1 DMC-Specific Templates
+
+```
+BOOKING_CONFIRMATION:
+"Hi {{contactName}},
+
+Booking confirmed! ✅
+
+Ref: {{bookingRef}}
+Guest: {{leadGuestName}}
+Travel: {{startDate}} - {{endDate}}
+Services: {{servicesSummary}}
+
+Total: {{currency}} {{total}}
+Payment due: {{dueDate}}
+
+Invoice attached.
+
+{{dmcName}}"
+
+─────────────────────────────────────
+
+SUPPLIER_REQUEST:
+"Hi {{supplierContact}},
+
+New booking request for {{dmcName}}:
+
+Service: {{serviceName}}
+Date: {{serviceDate}}
+Guests: {{pax}} pax
+Lead: {{leadGuestName}}
+
+Please confirm availability.
+
+Our Ref: {{bookingRef}}"
+
+─────────────────────────────────────
+
+PAYMENT_REMINDER:
+"Hi {{contactName}},
+
+Friendly reminder: Invoice {{invoiceNumber}} for {{currency}} {{amount}} is due on {{dueDate}}.
+
+Booking: {{bookingRef}}
+
+Bank details in invoice attached.
+
+{{dmcName}}"
 ```
 
 ---
 
 ## Future Phases (Backlog)
 
-### Phase 7: Reports & Analytics
-- Quote conversion rate
-- Revenue by client/destination/supplier
-- Booking trends
+### Phase 10: Series/Block Bookings
+For DMCs handling recurring groups or allotments.
+- Block booking templates
+- Series management
+- Allotment tracking (basic)
+
+### Phase 11: Reports & Analytics
+- Booking performance by client
+- Revenue by destination/supplier
+- Margin analysis
+- Seasonal trends
 - Agent performance
 
-### Phase 8: Bulk Excel Import
-- Upload existing rate sheets
+### Phase 12: Excel Rate Import
+- Upload supplier rate sheets
 - Column mapping wizard
 - Validation and preview
-- Merge with existing data
+- Merge with existing rate cards
 
-### Phase 9: Client Portal (Optional Add-on)
-- Clients log in to view their quotes/bookings
-- Accept quotes online
-- Download documents
-- Payment status visibility
-
-### Phase 10: API Access
+### Phase 13: API Access
 - REST API for integrations
 - Webhook notifications
-- Third-party connections
+- Third-party connections (Wetu, etc.)
+
+### Phase 14: Client Portal (Optional)
+- Tour operators view their bookings
+- Download invoices/vouchers
+- Payment status visibility
 
 ---
 
@@ -1146,13 +1218,14 @@ public class SupplierPayment
 
 | Feature | Reason |
 |---------|--------|
-| **Online payment processing** | Agencies prefer EFT; processing fees eat margin |
-| **GDS integration** | Only IATA agencies need it; massive complexity |
-| **Sage/Xero integration** | Small agencies use basic accounting; not worth ROI |
-| **Full supplier portal** | Small agencies have 20-50 suppliers; manual is fine |
-| **Native mobile app** | PWA is sufficient; app stores are maintenance burden |
-| **SMS notifications** | WhatsApp is free/cheap; SMS is expensive and declining |
-| **Complex itinerary builder** | Let Wetu handle that; we do rates and bookings |
+| **GDS/Live availability** | DMCs work offline; adds massive complexity |
+| **Online payment processing** | B2B = bank transfers; card processing fees kill margin |
+| **Full accounting system** | Integrate with Xero/Sage if needed |
+| **Itinerary design** | Let Wetu handle that; we do rates and operations |
+| **Native mobile app** | PWA is sufficient for this workflow |
+| **Complex allotment management** | Most small DMCs don't need it |
+| **Airline ticketing** | Different business entirely |
+| **End-consumer portal** | We're B2B; consumers book via tour operators |
 
 ---
 
@@ -1162,52 +1235,73 @@ public class SupplierPayment
 DEC 2024 ──────────────────────────────────────────────────────────────
 │
 ├── Phase 0: UX Excellence (2-3 weeks)
-│   ├── Onboarding wizard
+│   ├── DMC-focused onboarding wizard
 │   ├── Feature tours
-│   ├── Empty states
-│   ├── Contextual help
+│   ├── Empty states & contextual help
 │   └── Keyboard shortcuts
 │
 JAN 2025 ──────────────────────────────────────────────────────────────
 │
-├── Phase 1: Bookings (4-6 weeks)
+├── Phase 1: Bookings + Supplier Operations (4-6 weeks)
 │   ├── Quote → Booking conversion
-│   ├── Booking management
-│   └── Supplier confirmation tracking
+│   ├── Supplier confirmation workflow
+│   ├── Voucher generation
+│   └── Booking request emails
+│
+├── Phase 2: B2B Client Management (2-3 weeks)
+│   ├── Company accounts
+│   ├── Multiple contacts
+│   ├── Credit terms
+│   └── Pricing tiers
 │
 FEB 2025 ──────────────────────────────────────────────────────────────
 │
-├── Phase 2: Payment Tracking (2-3 weeks)
-│   ├── Record payments
-│   ├── Payment status
-│   └── Dashboard widget
+├── Phase 3: Payment Tracking (2-3 weeks)
+│   ├── Client payments
+│   ├── Aging reports
+│   └── Account statements
 │
 MAR 2025 ──────────────────────────────────────────────────────────────
 │
-├── Phase 3: Calendar View (2 weeks)
-│   ├── Monthly calendar
-│   ├── Booking visualization
-│   └── iCal export
+├── Phase 4: Group Handling (3-4 weeks)
+│   ├── Pax-based pricing
+│   ├── FOC calculations
+│   ├── Group costing
+│   └── Enhanced quote builder
 │
-├── Phase 4: WhatsApp (2-3 weeks)
-│   ├── Click-to-chat (free)
-│   ├── Business API (BYOK)
-│   └── Message templates
+├── Phase 5: Rooming Lists (2 weeks) [Enterprise]
+│   ├── Guest management
+│   ├── Room allocation
+│   └── Excel import
 │
 APR 2025 ──────────────────────────────────────────────────────────────
 │
-├── Phase 5: Invoicing (3 weeks)
-│   ├── Invoice generation
-│   ├── PDF templates
-│   └── VAT handling
-│
-├── Phase 6: Supplier Tracking (2-3 weeks)
+├── Phase 6: Supplier Payment Tracking (2-3 weeks)
 │   ├── Supplier ledger
-│   └── Payment recording
+│   ├── Payment recording
+│   └── Reconciliation
+│
+├── Phase 7: Calendar View (2 weeks)
+│   ├── Monthly calendar
+│   ├── Daily operations view
+│   └── iCal export
 │
 MAY 2025 ──────────────────────────────────────────────────────────────
 │
-└── 🎉 Complete Day-to-Day Solution
+├── Phase 8: Invoicing + Statements (3 weeks)
+│   ├── B2B invoice generation
+│   ├── Credit notes
+│   └── Statement generation
+│
+├── Phase 9: WhatsApp (2 weeks)
+│   ├── Click-to-chat
+│   ├── Business API (BYOK)
+│   └── DMC templates
+│
+JUN 2025 ──────────────────────────────────────────────────────────────
+│
+└── 🎉 FULL DMC OPERATIONS SYSTEM
+    Ready for Dubai launch + beyond
 ```
 
 ---
@@ -1216,11 +1310,10 @@ MAY 2025 ───────────────────────�
 
 | Metric | Target |
 |--------|--------|
+| **Quote creation time** | <10 min (vs 45-90 min in Excel) |
+| **Supplier confirmation tracking** | 100% of items tracked |
+| **Payment visibility** | Real-time client + supplier balances |
 | **Onboarding completion** | >80% complete wizard |
-| **Feature tour engagement** | >60% complete at least one tour |
-| **Quote → Booking conversion** | Track in-app conversion rate |
-| **Payment tracking adoption** | >70% of bookings have payments recorded |
-| **WhatsApp usage** | Track messages sent per agency |
 | **Churn rate** | <5% monthly |
 | **NPS score** | >50 |
 
@@ -1229,151 +1322,40 @@ MAY 2025 ───────────────────────�
 ## Technical Notes
 
 ### Database Migrations Required
-- `Bookings` table
-- `BookingItems` table
+
+**Phase 1-2:**
+- `Bookings` table (enhanced for DMC operations)
+- `BookingItems` table (with supplier status workflow)
+- `Vouchers` table
+- `Clients` table (enhanced for B2B)
+- `ClientContacts` table
+- `PricingTiers` table
+
+**Phase 3-6:**
 - `BookingPayments` table
 - `Invoices` table
 - `SupplierPayments` table
 - `SupplierPaymentItems` table
-- Updates to `AgencySettings` for invoice/VAT settings
-- Updates to `Users` for tour progress tracking
+- `RoomingListEntries` table
 
-### New Modules Structure (Swap.Htmx Pattern)
+**Phase 8:**
+- `Statements` table (or generated on-the-fly)
 
-Each new module follows the standard structure:
+### New Module Structure
 
 ```
 Modules/
-├── Bookings/
-│   ├── Controllers/
-│   │   └── BookingController.cs       # Inherits SwapController
-│   ├── Entities/
-│   │   ├── Booking.cs
-│   │   ├── BookingItem.cs
-│   │   └── BookingPayment.cs
-│   ├── Services/
-│   │   ├── BookingDtos.cs
-│   │   └── BookingService.cs
-│   ├── Events/
-│   │   ├── BookingEvents.cs           # [SwapEventSource]
-│   │   ├── BookingEventConfig.cs      # ISwapEventConfig
-│   │   └── BookingHandlers.cs         # [SwapHandler] distributed handlers
-│   ├── Views/
-│   │   ├── Index.cshtml
-│   │   ├── Detail.cshtml
-│   │   ├── _BookingList.cshtml
-│   │   ├── _BookingCard.cshtml
-│   │   ├── _BookingItems.cshtml
-│   │   ├── _PaymentList.cshtml
-│   │   ├── _AddPaymentModal.cshtml
-│   │   ├── ViewSources.cs             # [SwapViewSource]
-│   │   └── ElementSources.cs          # [SwapElementSource]
-│   ├── BookingsModule.cs
-│   └── BookingsViewLocationExpander.cs
-│
-├── Calendar/
-│   ├── Controllers/
-│   │   └── CalendarController.cs
-│   ├── Services/
-│   │   └── CalendarService.cs
-│   ├── Views/
-│   │   ├── Index.cshtml
-│   │   ├── _MonthGrid.cshtml
-│   │   ├── _WeekSidebar.cshtml
-│   │   ├── ViewSources.cs
-│   │   └── ElementSources.cs
-│   ├── CalendarModule.cs
-│   └── CalendarViewLocationExpander.cs
-│
-├── Invoicing/
-│   ├── Controllers/
-│   │   └── InvoiceController.cs
-│   ├── Entities/
-│   │   └── Invoice.cs
-│   ├── Services/
-│   │   ├── InvoiceDtos.cs
-│   │   └── InvoiceService.cs
-│   ├── Events/
-│   │   ├── InvoiceEvents.cs
-│   │   └── InvoiceEventConfig.cs
-│   ├── Views/
-│   │   ├── _InvoiceList.cshtml
-│   │   ├── _InvoiceModal.cshtml
-│   │   ├── PdfTemplate.cshtml
-│   │   ├── ViewSources.cs
-│   │   └── ElementSources.cs
-│   ├── InvoicingModule.cs
-│   └── InvoicingViewLocationExpander.cs
-│
-├── WhatsApp/
-│   ├── Controllers/
-│   │   └── WhatsAppController.cs
-│   ├── Services/
-│   │   └── WhatsAppService.cs
-│   ├── Views/
-│   │   ├── _SettingsForm.cshtml
-│   │   ├── ViewSources.cs
-│   │   └── ElementSources.cs
-│   ├── WhatsAppModule.cs
-│   └── WhatsAppViewLocationExpander.cs
-│
-└── Onboarding/
-    ├── Controllers/
-    │   └── OnboardingController.cs
-    ├── Services/
-    │   └── OnboardingService.cs
-    ├── Events/
-    │   ├── OnboardingEvents.cs
-    │   └── OnboardingEventConfig.cs
-    ├── Views/
-    │   ├── _Step1Welcome.cshtml
-    │   ├── _Step2Supplier.cshtml
-    │   ├── _Step3Inventory.cshtml
-    │   ├── _Step4RateCard.cshtml
-    │   ├── _Step5Quote.cshtml
-    │   ├── ViewSources.cs
-    │   └── ElementSources.cs
-    ├── OnboardingModule.cs
-    └── OnboardingViewLocationExpander.cs
-```
-
-### Event-Driven Cross-Module Updates
-
-When a booking is created, multiple modules need to update:
-
-```csharp
-// Bookings/Events/BookingEvents.cs
-[SwapEventSource]
-public static partial class BookingEvents
-{
-    public const string Booking_Created = "booking.created";
-    public const string Booking_Payment_Added = "booking.payment.added";
-}
-
-// Distributed handlers across modules respond to events:
-
-// Dashboard module handler
-[SwapHandler]
-public class DashboardBookingHandler : ISwapEventHandler<BookingCreatedEvent>
-{
-    public async Task HandleAsync(SwapResponseBuilder response, BookingCreatedEvent evt)
-    {
-        var stats = await _service.GetDashboardStatsAsync();
-        response.WithOobSwap(DashboardElements.Stats, "_DashboardStats", stats);
-    }
-}
-
-// Calendar module handler
-[SwapHandler]
-public class CalendarBookingHandler : ISwapEventHandler<BookingCreatedEvent>
-{
-    public async Task HandleAsync(SwapResponseBuilder response, BookingCreatedEvent evt)
-    {
-        // Calendar refreshes via hx-trigger in the view, no handler needed
-        // Or explicitly refresh if needed:
-        // response.WithOobSwap(CalendarElements.MonthGrid, "_MonthGrid", calendar);
-    }
-}
+├── Bookings/           # Core booking + supplier workflow
+├── Clients/            # B2B client management (enhanced)
+├── Payments/           # Client payment tracking
+├── SupplierPayments/   # What we owe suppliers
+├── Groups/             # Group handling extensions
+├── RoomingLists/       # Guest management (Enterprise)
+├── Calendar/           # Operations calendar
+├── Invoicing/          # B2B invoicing + statements
+├── Vouchers/           # Service voucher generation
+├── WhatsApp/           # Messaging integration
+└── Onboarding/         # Setup wizard
 ```
 
 ---

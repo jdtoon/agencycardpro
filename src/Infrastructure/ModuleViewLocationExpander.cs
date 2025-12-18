@@ -27,7 +27,8 @@ public class ModuleViewLocationExpander : IViewLocationExpander
         ["Settings"] = new("Settings"),
         ["Backup"] = new("Settings", "Backup"),  // Sub-folder within Settings
         ["Onboarding"] = new("Onboarding"),
-        ["Dashboard"] = new("Dashboard")
+        ["Dashboard"] = new("Dashboard"),
+        ["Booking"] = new("Bookings"),
     };
 
     public void PopulateValues(ViewLocationExpanderContext context)

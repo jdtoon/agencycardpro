@@ -1,0 +1,72 @@
+@model Booking
+
+@{
+    ViewData["Title"] = Model.BookingRef;
+}
+<span data-page-title="@Model.BookingRef" style="display:none;"></span>
+
+<div class="content-scroll">
+    <header>
+        <h1 class="page-title">Booking @Model.BookingRef</h1>
+        <div style="color: var(--text-muted);">
+            Status: <span class="badge badge-outline">@Model.Status</span>
+            @if (Model.TravelStartDate.HasValue)
+            {
+                <span> | @Model.TravelStartDate.Value.ToString("dd MMM yyyy")</span>
+            }
+            @if (Model.TravelEndDate.HasValue)
+            {
+                <span> → @Model.TravelEndDate.Value.ToString("dd MMM yyyy")</span>
+            }
+        </div>
+    </header>
+
+    <div class="card" style="padding: 1rem; margin-bottom: 1rem;">
+        <div style="font-weight: 600;">Client</div>
+        <div>@(Model.Client?.Name ?? $"Client #{Model.ClientId}")</div>
+    </div>
+
+    <div class="card" style="padding: 1rem;">
+        <div class="section-header" style="margin-bottom: 0.75rem;">
+            <h2 class="section-title">Services</h2>
+        </div>
+
+        @if (Model.Items.Count == 0)
+        {
+            <div style="color: var(--text-muted);">No booking items yet.</div>
+        }
+        else
+        {
+            <div style="display: grid; gap: 0.75rem;">
+                @foreach (var item in Model.Items)
+                {
+                    <div class="card" style="padding: 0.75rem; background: var(--bg-light);">
+                        <div style="display: flex; justify-content: space-between; gap: 1rem;">
+                            <div>
+                                <div style="font-weight: 600;">@item.ServiceName</div>
+                                <div style="color: var(--text-muted); font-size: 0.875rem;">
+                                    @item.ServiceType
+                                    @if (item.ServiceDate.HasValue)
+                                    {
+                                        <span> | @item.ServiceDate.Value.ToString("dd MMM")</span>
+                                    }
+                                    @if (item.EndDate.HasValue)
+                                    {
+                                        <span> → @item.EndDate.Value.ToString("dd MMM")</span>
+                                    }
+                                    @if (item.Nights.HasValue)
+                                    {
+                                        <span> (@item.Nights.Value night@(item.Nights.Value == 1 ? "" : "s"))</span>
+                                    }
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div class="badge badge-outline">@item.SupplierStatus</div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

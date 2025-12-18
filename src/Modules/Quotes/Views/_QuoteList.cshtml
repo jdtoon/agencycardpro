@@ -102,6 +102,13 @@
                             </select>
                         </td>
                         <td style="text-align: right;">
+                            <a hx-get="@Url.Action("Details", new { id = quote.Id })"
+                               hx-target=".main-content"
+                               hx-swap="innerHTML"
+                               hx-push-url="true"
+                               class="btn btn-outline btn-sm">
+                                View
+                            </a>
                             <a hx-get="@Url.Action("Builder", new { id = quote.Id })" 
                                hx-target=".main-content" 
                                hx-swap="innerHTML" 

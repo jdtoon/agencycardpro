@@ -183,6 +183,10 @@ To disable (only if you expose the container directly):
 
 ## 4) Provisioning a New Client (Standard Operating Procedure)
 
+If you want a repeatable folder-per-client approach, use the included template:
+
+- `deploy/tenant-template/` (copy to `deploy/<client-slug>/`)
+
 ### Step A — Create a client folder
 Create a folder per client (recommended), e.g.:
 

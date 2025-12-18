@@ -11,7 +11,7 @@
 | Framework | ASP.NET Core 9.0 (MVC) |
 | Database | SQLite with Entity Framework Core |
 | UI Library | [Swap.Htmx](https://github.com/jdtoon/swap) — Event-driven HTMX orchestration for ASP.NET Core |
-| PDF Generation | PuppeteerSharp (headless Chrome) |
+| PDF Generation | QuestPDF |
 | CSS | Custom CSS (no framework), external files only |
 | JavaScript | Last resort — HTMX handles interactivity; external files when unavoidable |
 
@@ -179,7 +179,7 @@ src/
 │   └── AppEvents.cs              # Global events only
 │
 ├── Services/                     # Infrastructure services
-│   ├── BrowserService.cs         # Puppeteer PDF generation
+│   ├── QuestPdfGeneratorService.cs # QuestPDF quote PDF generation
 │   ├── ViewRenderService.cs      # Render Razor views to string
 │   ├── CurrencyService.cs        # Currency conversion logic
 │   ├── CountryService.cs         # Country data helper

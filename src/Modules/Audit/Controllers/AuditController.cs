@@ -16,7 +16,7 @@ namespace AgencyCardPro.Modules.Audit.Controllers;
 /// Admin-only access.
 /// </summary>
 [Authorize]
-[RequirePermission(nameof(Auth.Services.IPermissionService.CanViewAuditLogs))]
+[RequirePermission("IsAdmin")]
 public class AuditController : SwapController
 {
     private readonly AuditDbContext _auditDb;

@@ -484,9 +484,28 @@ public class RateCardService : IRateCardService
                 .Where(c => c.ForType == inventoryType && c.IsActive)
                 .OrderBy(c => c.SortOrder)
                 .ToListAsync();
-            
-            var placeholderRoomType = await _db.RoomTypes.FirstOrDefaultAsync();
-            var roomTypeId = placeholderRoomType?.Id ?? 1;
+
+            // Non-hotel rates don't conceptually need a room type, but the schema requires one.
+            // Ensure we have a stable placeholder without assuming a specific seeded ID.
+            var roomTypeId = await _db.RoomTypes
+                .OrderBy(rt => rt.SortOrder)
+                .Select(rt => rt.Id)
+                .FirstOrDefaultAsync();
+
+            if (roomTypeId <= 0)
+            {
+                var generic = new RoomType
+                {
+                    Code = "GEN",
+                    Name = "Generic",
+                    Description = "System placeholder for non-hotel rate cards",
+                    SortOrder = 999,
+                    IsActive = true
+                };
+                _db.RoomTypes.Add(generic);
+                await _db.SaveChangesAsync();
+                roomTypeId = generic.Id;
+            }
             
             foreach (var category in categories)
             {

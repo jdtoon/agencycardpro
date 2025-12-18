@@ -67,7 +67,7 @@ public class SettingsController : SwapController
     // ===== USERS =====
     
     [HttpGet]
-    [RequirePermission("CanManageUsers")]
+    [RequirePermission("IsAdmin")]
     public async Task<IActionResult> Users()
     {
         var users = await _userManager.Users
@@ -89,14 +89,14 @@ public class SettingsController : SwapController
     }
     
     [HttpGet]
-    [RequirePermission("CanManageUsers")]
+    [RequirePermission("IsAdmin")]
     public IActionResult CreateUser()
     {
         return PartialView(SettingsViews.Partials.UserModal, new UserDto { IsActive = true });
     }
     
     [HttpPost]
-    [RequirePermission("CanManageUsers")]
+    [RequirePermission("IsAdmin")]
     public async Task<IActionResult> CreateUser(UserDto model)
     {
         if (string.IsNullOrWhiteSpace(model.Email))
@@ -142,7 +142,7 @@ public class SettingsController : SwapController
     }
     
     [HttpGet]
-    [RequirePermission("CanManageUsers")]
+    [RequirePermission("IsAdmin")]
     public async Task<IActionResult> EditUser(string id)
     {
         var user = await _userManager.FindByIdAsync(id);
@@ -174,7 +174,7 @@ public class SettingsController : SwapController
     }
     
     [HttpPost]
-    [RequirePermission("CanManageUsers")]
+    [RequirePermission("IsAdmin")]
     public async Task<IActionResult> EditUser(UserDto model)
     {
         if (string.IsNullOrWhiteSpace(model.Id))
@@ -219,14 +219,14 @@ public class SettingsController : SwapController
     }
     
     [HttpGet]
-    [RequirePermission("CanManageUsers")]
+    [RequirePermission("IsAdmin")]
     public IActionResult ResetUserPassword(string id)
     {
         return PartialView(SettingsViews.Partials.ResetPasswordModal, new ResetPasswordDto { UserId = id });
     }
     
     [HttpPost]
-    [RequirePermission("CanManageUsers")]
+    [RequirePermission("IsAdmin")]
     public async Task<IActionResult> ResetUserPassword(ResetPasswordDto model)
     {
         if (string.IsNullOrWhiteSpace(model.NewPassword))

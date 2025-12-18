@@ -2,8 +2,8 @@
 @{
     ViewData["Title"] = "Settings";
     var activeTab = ViewData["ActiveTab"]?.ToString() ?? "agency";
-    var canManageUsers = Permissions.CanManageUsers();
-    var canManageMasterData = Permissions.CanManageMasterData();
+    var canManageUsers = Permissions.IsAdmin;
+    var canManageMasterData = true;
     
     // Rate category type variables
     var currentCategoryType = (InventoryType)(ViewData["RateCategoryType"] ?? InventoryType.Flight);

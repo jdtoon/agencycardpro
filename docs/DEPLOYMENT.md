@@ -93,19 +93,34 @@ Recommended naming convention:
 
 This is a practical checklist for creating a new client service in Coolify.
 
-### A) Service
-- Build: use the repo and the provided Dockerfile at `src/Dockerfile` (or the root `docker-compose.yml` if you deploy via compose)
-- Port: expose container port `8080` to the proxy
-- Healthcheck: `GET /health`
+### A) Coolify deployment type (Docker Compose)
 
-### B) Persistent storage
+You deploy using Docker Compose.
+
+- In Coolify, create a new **Docker Compose** resource
+- Point it at the repository root compose file: `docker-compose.yml`
+
+### B) Ports / domain
+
+The compose file exposes the app on container port `8080`.
+
+- Ensure Coolify routes your domain to the service
+- Healthcheck path: `/health`
+
+### C) Persistent storage
 You must persist BOTH data and keys:
 - `/app/data` (SQLite DB files)
 - `/app/keys` (ASP.NET Data Protection keys)
 
 If these are not persisted, logins will break on redeploy and data will be lost.
 
-### C) Required environment variables (copy/paste)
+### D) Required environment variables (how to set in Coolify)
+
+With Docker Compose deployments in Coolify you typically set these values via:
+- Coolify “Environment Variables” UI (recommended), OR
+- a per-tenant `.env` file if you keep a `deploy/<tenant>/.env` alongside the compose
+
+The root compose already wires many values through `${VAR}` defaults.
 
 Minimal per client:
 

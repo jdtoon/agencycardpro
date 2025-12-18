@@ -21,6 +21,9 @@ services:
       - ASPNETCORE_ENVIRONMENT=Production
       - ASPNETCORE_URLS=http://+:8080
       - DOTNET_RUNNING_IN_CONTAINER=true
+
+      # Reverse proxy (Coolify) support
+      - ForwardedHeaders__Enabled=true
       
       # Database Connections (Points to the persistent volume /app/data)
       - ConnectionStrings__DefaultConnection=${DB_CONNECTION_STRING:-Data Source=/app/data/agencycardpro.db}

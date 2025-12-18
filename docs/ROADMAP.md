@@ -102,6 +102,8 @@
 
 ### 0.1 Onboarding Wizard (DMC-Focused)
 
+**Status**: ✅ Complete (Dec 2025)
+
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
 │  ONBOARDING WIZARD (5 steps, ~10 minutes)                           │

@@ -7,8 +7,9 @@ namespace AgencyCardPro.Modules.Bookings.Services;
 
 public interface IBookingService
 {
-    Task<Booking> CreateFromQuoteAsync(int quoteId);
+    Task<BookingConversionResult> ConvertFromQuoteAsync(int quoteId);
     Task<Booking?> GetByIdAsync(int id);
+    Task<IReadOnlyList<BookingListItemDto>> GetRecentAsync(int take = 50);
 }
 
 public class BookingService : IBookingService
@@ -22,7 +23,27 @@ public class BookingService : IBookingService
         _numbering = numbering;
     }
 
-    public async Task<Booking> CreateFromQuoteAsync(int quoteId)
+    public async Task<IReadOnlyList<BookingListItemDto>> GetRecentAsync(int take = 50)
+    {
+        return await _db.Bookings
+            .AsNoTracking()
+            .OrderByDescending(b => b.CreatedAt)
+            .Take(Math.Max(1, take))
+            .Select(b => new BookingListItemDto
+            {
+                Id = b.Id,
+                BookingRef = b.BookingRef,
+                ClientName = b.Client != null ? b.Client.Name : $"Client #{b.ClientId}",
+                Status = b.Status.ToString(),
+                QuoteId = b.QuoteId,
+                TravelStartDate = b.TravelStartDate,
+                TravelEndDate = b.TravelEndDate,
+                CreatedAt = b.CreatedAt
+            })
+            .ToListAsync();
+    }
+
+    public async Task<BookingConversionResult> ConvertFromQuoteAsync(int quoteId)
     {
         var quote = await _db.Quotes
             .Include(q => q.QuoteRateCards)
@@ -33,19 +54,32 @@ public class BookingService : IBookingService
 
         if (quote == null)
         {
-            throw new InvalidOperationException($"Quote {quoteId} not found");
+            return BookingConversionResult.Fail($"Quote {quoteId} not found");
         }
 
         if (!quote.ClientId.HasValue)
         {
-            throw new InvalidOperationException("Quote must be linked to a client before converting to a booking");
+            return BookingConversionResult.Fail("Quote must be linked to a client before converting to a booking");
         }
 
         // Prevent duplicate booking conversion for the same quote.
-        var existing = await _db.Bookings.FirstOrDefaultAsync(b => b.QuoteId == quoteId);
+        var existing = await _db.Bookings
+            .AsNoTracking()
+            .Include(b => b.Client)
+            .FirstOrDefaultAsync(b => b.QuoteId == quoteId);
         if (existing != null)
         {
-            return existing;
+            return BookingConversionResult.Ok(new BookingListItemDto
+            {
+                Id = existing.Id,
+                BookingRef = existing.BookingRef,
+                ClientName = existing.Client?.Name ?? quote.ClientName,
+                Status = existing.Status.ToString(),
+                QuoteId = existing.QuoteId,
+                TravelStartDate = existing.TravelStartDate,
+                TravelEndDate = existing.TravelEndDate,
+                CreatedAt = existing.CreatedAt
+            }, alreadyExisted: true);
         }
 
         var bookingRef = await _numbering.GenerateNextReferenceAsync();
@@ -97,7 +131,17 @@ public class BookingService : IBookingService
         _db.Bookings.Add(booking);
         await _db.SaveChangesAsync();
 
-        return booking;
+        return BookingConversionResult.Ok(new BookingListItemDto
+        {
+            Id = booking.Id,
+            BookingRef = booking.BookingRef,
+            ClientName = quote.ClientName,
+            Status = booking.Status.ToString(),
+            QuoteId = booking.QuoteId,
+            TravelStartDate = booking.TravelStartDate,
+            TravelEndDate = booking.TravelEndDate,
+            CreatedAt = booking.CreatedAt
+        }, alreadyExisted: false);
     }
 
     public async Task<Booking?> GetByIdAsync(int id)

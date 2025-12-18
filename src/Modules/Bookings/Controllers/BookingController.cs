@@ -17,10 +17,10 @@ public class BookingController : SwapController
     }
 
     [HttpGet]
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
-        // Phase 1 will expand this into a real list.
-        return SwapView("Index");
+        var items = await _bookings.GetRecentAsync();
+        return SwapView("Index", items);
     }
 
     [HttpGet]
@@ -35,18 +35,17 @@ public class BookingController : SwapController
     [HttpPost]
     public async Task<IActionResult> ConvertFromQuote([FromForm] int quoteId)
     {
-        try
+        var result = await _bookings.ConvertFromQuoteAsync(quoteId);
+        if (!result.Success || result.Booking == null)
         {
-            var booking = await _bookings.CreateFromQuoteAsync(quoteId);
-
             return SwapResponse()
-                .WithSuccessToast("Booking created")
-                .WithNavigation($"/Booking/Details?id={booking.Id}", target: ".main-content")
+                .WithErrorToast(result.ErrorMessage ?? "Unable to convert quote to booking")
                 .Build();
         }
-        catch (Exception ex)
-        {
-            return SwapResponse().WithErrorToast(ex.Message).Build();
-        }
+
+        return SwapResponse()
+            .WithSuccessToast(result.AlreadyExisted ? "Booking already exists" : "Booking created")
+            .WithNavigation($"/Booking/Details?id={result.Booking.Id}", target: ".main-content")
+            .Build();
     }
 }

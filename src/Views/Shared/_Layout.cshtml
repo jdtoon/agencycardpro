@@ -89,6 +89,13 @@
                class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Quote" ? "active" : "")">
                 <span class="nav-icon">⚡</span> Quotes
             </a>
+            <a hx-get="@Url.Action("Index", "Booking")" 
+               hx-target=".main-content" 
+               hx-swap="innerHTML"
+               hx-push-url="true"
+               class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Booking" ? "active" : "")">
+                <span class="nav-icon">📅</span> Bookings
+            </a>
             <a hx-get="@Url.Action("Index", "Client")" 
                hx-target=".main-content" 
                hx-swap="innerHTML"

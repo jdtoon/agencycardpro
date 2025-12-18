@@ -2,6 +2,9 @@
 
 This folder is a copy/paste template for provisioning a new AgencyCardPro client.
 
+If you prefer (recommended for Coolify), you can also deploy using the **root** `docker-compose.yml` and set per-client
+environment variables in Coolify. See `deploy/coolify-root-compose-env.example`.
+
 ## How to use
 
 1) Copy this folder

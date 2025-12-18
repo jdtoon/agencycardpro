@@ -1,0 +1,43 @@
+# Coolify env vars for root docker-compose.yml
+# Use one Coolify resource per client. Set a unique project/resource name in Coolify
+# so Docker volumes are isolated per client.
+
+# ---- Required app settings ----
+ASPNETCORE_ENVIRONMENT=Production
+ASPNETCORE_URLS=http://+:8080
+DOTNET_RUNNING_IN_CONTAINER=true
+
+# Reverse proxy (Coolify) support
+ForwardedHeaders__Enabled=true
+
+# ---- Database (SQLite) ----
+# Usually you do not need to set this; defaults are fine.
+DB_CONNECTION_STRING=Data Source=/app/data/agencycardpro.db
+
+# ---- Default admin bootstrap ----
+ADMIN_EMAIL=admin@client.example
+ADMIN_FULLNAME=Client Administrator
+
+# ---- Email (Amazon SES) ----
+EMAIL_FROM=no-reply@agencycardpro.com
+EMAIL_FROM_NAME=Agency Card Pro
+AWS_REGION=us-east-1
+AWS_ACCESS_KEY=
+AWS_SECRET_KEY=
+
+# ---- Audit settings ----
+AUDIT_RETENTION_MONTHS=3
+AUDIT_AUTO_ARCHIVAL=true
+
+# ---- Cloudflare R2 backups (recommended) ----
+R2_ACCESS_KEY=
+R2_SECRET_KEY=
+R2_BUCKET_NAME=
+R2_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com
+# IMPORTANT: make this unique per client
+R2_BACKUP_PREFIX=backups/<client-slug>
+
+# ---- Onboarding email ----
+CLIENT_EMAIL=
+CLIENT_NAME=
+SEND_ONBOARDING_EMAIL=true

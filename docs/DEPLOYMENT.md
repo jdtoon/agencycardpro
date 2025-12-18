@@ -183,9 +183,14 @@ To disable (only if you expose the container directly):
 
 ## 4) Provisioning a New Client (Standard Operating Procedure)
 
-If you want a repeatable folder-per-client approach, use the included template:
+You said you deploy with **Coolify using the root `docker-compose.yml`** and set **per-resource environment variables** in Coolify.
 
-- `deploy/tenant-template/` (copy to `deploy/<client-slug>/`)
+Use this env-var template for each client resource:
+
+- `deploy/coolify-root-compose-env.example`
+
+If you ever want a folder-per-client approach later, you can also use:
+- `deploy/tenant-template/`
 
 ### Step A — Create a client folder
 Create a folder per client (recommended), e.g.:

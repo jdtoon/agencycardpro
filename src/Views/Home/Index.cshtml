@@ -3,6 +3,8 @@
 @{
     ViewData["Title"] = "Dashboard";
     var isAdmin = Permissions.IsAdmin;
+    var showOnboardingResume = ViewData["ShowOnboardingResume"] as bool? == true;
+    var onboardingStep = (int?)(ViewData["OnboardingResumeStep"] as int?) ?? 1;
 }
 <span data-page-title="Dashboard" style="display:none;"></span>
 
@@ -29,6 +31,24 @@
             </a>
         </div>
     </div>
+
+    @if (showOnboardingResume)
+    {
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2 class="section-title">🚀 Finish setup</h2>
+            </div>
+            <p style="margin: 0 0 0.75rem 0; color: var(--text-muted);">Your onboarding wizard isn’t complete yet.</p>
+            <div class="header-actions" style="justify-content: flex-start;">
+                <a hx-get="/Onboarding?step=@onboardingStep"
+                   hx-target=".main-content"
+                   hx-push-url="true"
+                   class="btn btn-primary">
+                    Resume onboarding
+                </a>
+            </div>
+        </div>
+    }
 
     <!-- Stats Cards - loads independently -->
     <div id="dashboard-stats"

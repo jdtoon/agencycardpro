@@ -2,6 +2,8 @@
     var rateCard = ViewData["RateCard"] as RateCard;
     var inventoryItem = ViewData["InventoryItem"] as InventoryItem;
     var quoteId = ViewData["QuoteId"] as int?;
+    var clients = ViewData["Clients"] as List<AgencyCardPro.Modules.Clients.Entities.Client> ?? new();
+    var existingClientId = ViewData["ClientId"] as int?;
 }
 
 <h3 style="margin: 0 0 0.5rem 0;">Step 5 — Build your first quote</h3>
@@ -33,26 +35,55 @@ else
 
     @if (quoteId.HasValue)
     {
-        <div class="card" style="background: var(--bg-light); padding: 1rem;">
-            <div style="margin-bottom: 0.75rem;"><strong>Draft quote already created.</strong></div>
-            <div class="action-bar" style="margin-top: 0;">
+        <div class="card" style="background: var(--bg-light); padding: 1rem; margin-bottom: 1rem;">
+            <div style="margin-bottom: 0.5rem;"><strong>Draft quote already created.</strong></div>
+            <div style="color: var(--text-muted);">You can still attach a client below, or open the builder now.</div>
+            <div class="action-bar" style="margin-top: 0.75rem;">
                 <a class="btn btn-outline" href="/Onboarding?step=4" hx-get="/Onboarding?step=4" hx-target=".main-content" hx-swap="innerHTML" hx-push-url="true">Back</a>
-                <a class="btn btn-primary" href="/Quote/Builder?id=@quoteId.Value" hx-get="/Quote/Builder?id=@quoteId.Value" hx-target=".main-content" hx-swap="innerHTML" hx-push-url="true">Open Quote Builder</a>
+                <a class="btn btn-outline" href="/Quote/Builder?id=@quoteId.Value" hx-get="/Quote/Builder?id=@quoteId.Value" hx-target=".main-content" hx-swap="innerHTML" hx-push-url="true">Open Quote Builder</a>
             </div>
         </div>
     }
-    else
-    {
-        <form hx-post="@Url.Action("FinishStep5")" hx-swap="none" hx-disabled-elt="find button[type='submit']">
-            <div class="form-group">
-                <label class="form-label">Client Name *</label>
-                <input class="form-input" name="clientName" required autofocus placeholder="e.g., John Smith" />
-            </div>
 
-            <div class="action-bar">
-                <a class="btn btn-outline" href="/Onboarding?step=4" hx-get="/Onboarding?step=4" hx-target=".main-content" hx-swap="innerHTML" hx-push-url="true">Back</a>
-                <button type="submit" class="btn btn-primary">Create Quote & Open Builder</button>
+    <form hx-post="@Url.Action("FinishStep5")" hx-swap="none" hx-disabled-elt="find button[type='submit']">
+        <div class="form-group">
+            <label class="form-label">Select Existing Client <span class="label-hint">(optional)</span></label>
+            <select class="form-input" name="existingClientId">
+                <option value="">Create a new client…</option>
+                @foreach (var c in clients)
+                {
+                    <option value="@c.Id" selected="@(existingClientId.HasValue && existingClientId.Value == c.Id)">
+                        @c.Name@if (!string.IsNullOrWhiteSpace(c.Email)) { <text> — @c.Email</text> }
+                    </option>
+                }
+            </select>
+            <div class="form-hint">If you select a client, the fields below are ignored.</div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Client Name <span class="text-danger">*</span></label>
+            <input class="form-input" name="clientName" required placeholder="e.g., John Smith" />
+        </div>
+
+        <div class="form-row">
+            <div class="form-group" style="flex: 1;">
+                <label class="form-label">Client Email</label>
+                <input class="form-input" name="clientEmail" type="email" placeholder="client@example.com" />
             </div>
-        </form>
-    }
+            <div class="form-group" style="flex: 1;">
+                <label class="form-label">Client Phone</label>
+                <input class="form-input" name="clientPhone" type="tel" placeholder="+27 XX XXX XXXX" />
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Company</label>
+            <input class="form-input" name="clientCompany" placeholder="Optional" />
+        </div>
+
+        <div class="action-bar">
+            <a class="btn btn-outline" href="/Onboarding?step=4" hx-get="/Onboarding?step=4" hx-target=".main-content" hx-swap="innerHTML" hx-push-url="true">Back</a>
+            <button type="submit" class="btn btn-primary">@(quoteId.HasValue ? "Save Client & Open Builder" : "Create Quote & Open Builder")</button>
+        </div>
+    </form>
 }

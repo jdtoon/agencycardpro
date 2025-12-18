@@ -22,6 +22,7 @@ public class OnboardingController : SwapController
     private const string InventoryItemIdKey = "OnboardingInventoryItemId";
     private const string RateCardIdKey = "OnboardingRateCardId";
     private const string QuoteIdKey = "OnboardingQuoteId";
+    private const string ClientIdKey = "OnboardingClientId";
 
     private readonly AppDbContext _db;
     private readonly IRateCardService _rateCardService;
@@ -294,22 +295,76 @@ public class OnboardingController : SwapController
     }
 
     [HttpPost]
-    public async Task<IActionResult> FinishStep5(string clientName)
+    public async Task<IActionResult> FinishStep5(
+        int? existingClientId,
+        string? clientName,
+        string? clientEmail,
+        string? clientPhone,
+        string? clientCompany)
     {
-        if (string.IsNullOrWhiteSpace(clientName))
-        {
-            return SwapResponse().WithErrorToast("Client name is required").Build();
-        }
-
         var rateCardId = await GetIntSettingAsync(RateCardIdKey);
         if (!rateCardId.HasValue)
         {
             return SwapResponse().WithErrorToast("Please complete Step 4 first").Build();
         }
 
+        // Resolve client (existing selection OR create new)
+        AgencyCardPro.Modules.Clients.Entities.Client? client = null;
+        if (existingClientId.HasValue && existingClientId.Value > 0)
+        {
+            client = await _db.Clients.FindAsync(existingClientId.Value);
+            if (client == null)
+            {
+                return SwapResponse().WithErrorToast("Selected client not found").Build();
+            }
+        }
+        else
+        {
+            if (string.IsNullOrWhiteSpace(clientName))
+            {
+                return SwapResponse().WithErrorToast("Client name is required").Build();
+            }
+
+            // If email matches an existing client, reuse it instead of creating a duplicate.
+            if (!string.IsNullOrWhiteSpace(clientEmail))
+            {
+                var normalized = clientEmail.Trim().ToLower();
+                client = await _db.Clients.FirstOrDefaultAsync(c => c.Email != null && c.Email.ToLower() == normalized);
+            }
+
+            if (client == null)
+            {
+                client = new AgencyCardPro.Modules.Clients.Entities.Client
+                {
+                    Name = clientName.Trim(),
+                    Email = string.IsNullOrWhiteSpace(clientEmail) ? null : clientEmail.Trim(),
+                    Phone = string.IsNullOrWhiteSpace(clientPhone) ? null : clientPhone.Trim(),
+                    Company = string.IsNullOrWhiteSpace(clientCompany) ? null : clientCompany.Trim(),
+                    UpdatedAt = DateTime.UtcNow
+                };
+
+                _db.Clients.Add(client);
+                await _db.SaveChangesAsync();
+            }
+        }
+
+        await SetSettingAsync(ClientIdKey, client.Id.ToString());
+
         var existingQuoteId = await GetIntSettingAsync(QuoteIdKey);
         if (existingQuoteId.HasValue)
         {
+            // If the draft quote already exists, update it with the client.
+            var existingQuote = await _db.Quotes.FindAsync(existingQuoteId.Value);
+            if (existingQuote != null)
+            {
+                existingQuote.ClientId = client.Id;
+                existingQuote.ClientName = client.Name;
+                existingQuote.ClientEmail = client.Email;
+                existingQuote.ClientPhone = client.Phone;
+                existingQuote.UpdatedAt = DateTime.UtcNow;
+                await _db.SaveChangesAsync();
+            }
+
             await SetCompletedAsync();
             return SwapResponse()
                 .WithNavigation($"/Quote/Builder?id={existingQuoteId.Value}", target: ".main-content")
@@ -320,7 +375,10 @@ public class OnboardingController : SwapController
 
         var config = new QuoteConfigDto
         {
-            ClientName = clientName,
+            ClientId = client.Id,
+            ClientName = client.Name,
+            ClientEmail = client.Email,
+            ClientPhone = client.Phone,
             RateCardIds = new List<int> { rateCardId.Value }
         };
 
@@ -387,6 +445,13 @@ public class OnboardingController : SwapController
         {
             var quoteId = await GetIntSettingAsync(QuoteIdKey);
             ViewData["QuoteId"] = quoteId;
+
+            var clientId = await GetIntSettingAsync(ClientIdKey);
+            ViewData["ClientId"] = clientId;
+            ViewData["Clients"] = await _db.Clients
+                .OrderBy(c => c.Name)
+                .Take(50)
+                .ToListAsync();
         }
     }
 

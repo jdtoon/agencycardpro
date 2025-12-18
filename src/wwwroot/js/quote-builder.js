@@ -344,17 +344,121 @@ function updatePageBreakIndicators() {
 }
 
 // ===== HTMX EVENTS =====
-document.body.addEventListener('htmx:afterSwap', function(e) {
-    var id = e.detail.target.id;
-    if (id === 'rate-card-list') syncCheckboxState();
-    if (id === 'selected-rate-cards-container' || id === 'selected-rate-cards') {
-        syncCheckboxState();
-    if (value == null || value === '') delete overrides[id][key];
-    else overrides[id][key] = key === 'Markup' ? parseFloat(value) : value;
-    if (!Object.keys(overrides[id]).length) delete overrides[id];
+function getItemOverrides() {
+    var input = document.querySelector('[name="ItemOverrides"]');
+    if (!input) return {};
+    try {
+        var value = input.value;
+        if (!value || value === '{}' || value === 'null') return {};
+        return JSON.parse(value) || {};
+    } catch (e) {
+        return {};
+    }
+}
+
+function setItemOverrides(overrides) {
+    var input = document.querySelector('[name="ItemOverrides"]');
+    if (!input) return;
+    input.value = JSON.stringify(overrides || {});
+}
+
+function hasAnyOverride(o) {
+    if (!o) return false;
+    if (o.Markup != null) return true;
+    if (o.ShowImage != null) return true;
+    if (o.ShowMealPlan != null) return true;
+    if (o.Notes && String(o.Notes).trim().length) return true;
+    if (o.DisplayName && String(o.DisplayName).trim().length) return true;
+    if (Array.isArray(o.IncludedSeasonIds) && o.IncludedSeasonIds.length) return true;
+    if (Array.isArray(o.IncludedRoomTypeIds) && o.IncludedRoomTypeIds.length) return true;
+    if (Array.isArray(o.IncludedCategoryIds) && o.IncludedCategoryIds.length) return true;
+    return false;
+}
+
+function hydrateOverridePanelsFromState() {
+    var overrides = getItemOverrides();
+    document.querySelectorAll('[id^="item-override-panel-"]').forEach(function(panel) {
+        var id = panel.id.replace('item-override-panel-', '');
+        var o = overrides[id] || null;
+
+        var markupCheck = document.getElementById('override-markup-check-' + id);
+        var markupInput = document.getElementById('override-markup-' + id);
+        if (markupCheck && markupInput) {
+            var hasMarkup = !!(o && o.Markup != null);
+            markupCheck.checked = hasMarkup;
+            markupInput.disabled = !hasMarkup;
+            markupInput.value = hasMarkup ? o.Markup : '';
+        }
+
+        var notesInput = document.getElementById('override-notes-' + id);
+        if (notesInput) notesInput.value = o && o.Notes ? o.Notes : '';
+
+        var nameInput = document.getElementById('override-name-' + id);
+        if (nameInput) nameInput.value = o && o.DisplayName ? o.DisplayName : '';
+
+        updateOverrideIndicator(id, o);
+    });
+}
+
+function toggleItemOverride(itemId, buttonEl) {
+    var panel = document.getElementById('item-override-panel-' + itemId);
+    if (!panel) return;
+    var isOpen = panel.style.display !== 'none';
+    panel.style.display = isOpen ? 'none' : 'block';
+    if (!isOpen) hydrateOverridePanelsFromState();
+    if (buttonEl) buttonEl.classList.toggle('active', !isOpen);
+}
+
+function toggleOverrideMarkup(itemId, enabled) {
+    var input = document.getElementById('override-markup-' + itemId);
+    if (input) {
+        input.disabled = !enabled;
+        if (!enabled) input.value = '';
+    }
+    if (!enabled) {
+        updateItemOverride(itemId, 'markup', '');
+    }
+}
+
+function updateItemOverride(itemId, key, value) {
+    var overrides = getItemOverrides();
+    var id = String(itemId);
+    var o = overrides[id] || {};
+
+    if (key === 'markup') {
+        var n = parseFloat(value);
+        if (value == null || value === '' || Number.isNaN(n)) delete o.Markup;
+        else o.Markup = n;
+    } else if (key === 'notes') {
+        if (value == null || String(value).trim() === '') delete o.Notes;
+        else o.Notes = String(value);
+    } else if (key === 'displayName') {
+        if (value == null || String(value).trim() === '') delete o.DisplayName;
+        else o.DisplayName = String(value);
+    }
+
+    if (hasAnyOverride(o)) overrides[id] = o;
+    else delete overrides[id];
+
     setItemOverrides(overrides);
     updateOverrideIndicator(id, overrides[id]);
+    htmx.trigger('#quote-preview', 'configChanged');
 }
+
+document.body.addEventListener('htmx:afterSwap', function(e) {
+    var id = e.detail.target && e.detail.target.id;
+    if (!id) return;
+
+    if (id === 'rate-card-list') {
+        syncCheckboxState();
+    }
+
+    if (id === 'selected-rate-cards-container' || id === 'selected-rate-cards') {
+        syncCheckboxState();
+        hydrateOverridePanelsFromState();
+        initSortableItems();
+    }
+});
 
 function updateOverrideIndicator(id, o) {
     var item = document.querySelector('.selected-item[data-id="' + id + '"]');
@@ -362,6 +466,7 @@ function updateOverrideIndicator(id, o) {
     var has = o && Object.keys(o).length > 0;
     item.classList.toggle('has-override', has);
     var details = item.querySelector('.item-details');
+    if (!details) return;
     var badge = details.querySelector('.override-badge');
     if (has && !badge) { badge = document.createElement('span'); badge.className = 'override-badge'; badge.textContent = '✨ Custom'; details.appendChild(badge); }
     else if (!has && badge) badge.remove();
@@ -370,6 +475,7 @@ function updateOverrideIndicator(id, o) {
 // ===== INIT =====
 document.addEventListener('DOMContentLoaded', function() {
     restoreCollapseState();
+    hydrateOverridePanelsFromState();
     var vi = document.getElementById('input-valid-until');
     if (vi) vi.addEventListener('change', function() {
         if (!this.value) { var h = document.getElementById('validity-hint'); if (h) h.innerHTML = '<span class="hint-none">No expiration set</span>'; return; }

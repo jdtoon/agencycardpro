@@ -60,6 +60,10 @@ Your [docker-compose.yml](../docker-compose.yml) supports environment configurat
 - `ADMIN_EMAIL`
 - `ADMIN_FULLNAME`
 
+Recommended:
+- Use a real mailbox you control for the tenant admin (or the client’s IT lead)
+- Expect the initial password to be generated and printed to logs on first boot
+
 ### Email (SES)
 - `EMAIL_FROM`
 - `EMAIL_FROM_NAME`
@@ -74,10 +78,91 @@ Your [docker-compose.yml](../docker-compose.yml) supports environment configurat
 - `R2_ENDPOINT`
 - `R2_BACKUP_PREFIX` (set a unique prefix per client; example: `backups/acme-dmc`)
 
+Recommended naming convention:
+- `backups/{slug}` where `slug` is lowercase and stable (e.g. `acme-dmc`, `safari-adventures-za`)
+- Do not reuse prefixes between clients
+
 ### Onboarding email
 - `CLIENT_EMAIL`
 - `CLIENT_NAME`
 - `SEND_ONBOARDING_EMAIL` (`true|false`)
+
+---
+
+## 3.1) Coolify Template Checklist (Per Client)
+
+This is a practical checklist for creating a new client service in Coolify.
+
+### A) Service
+- Build: use the repo and the provided Dockerfile at `src/Dockerfile` (or the root `docker-compose.yml` if you deploy via compose)
+- Port: expose container port `8080` to the proxy
+- Healthcheck: `GET /health`
+
+### B) Persistent storage
+You must persist BOTH data and keys:
+- `/app/data` (SQLite DB files)
+- `/app/keys` (ASP.NET Data Protection keys)
+
+If these are not persisted, logins will break on redeploy and data will be lost.
+
+### C) Required environment variables (copy/paste)
+
+Minimal per client:
+
+- `ASPNETCORE_ENVIRONMENT=Production`
+- `ASPNETCORE_URLS=http://+:8080`
+- `DOTNET_RUNNING_IN_CONTAINER=true`
+
+- `DefaultAdmin__Email=admin@agency.local` (change per client)
+- `DefaultAdmin__FullName=Administrator` (change per client)
+
+- `ConnectionStrings__DefaultConnection=Data Source=/app/data/agencycardpro.db`
+- `ConnectionStrings__AuditConnection=Data Source=/app/data/audit.db`
+
+Reverse-proxy support (recommended):
+- `ForwardedHeaders__Enabled=true`
+
+Email (optional):
+- `Email__Provider=SES`
+- `Email__FromEmail=no-reply@agencycardpro.com`
+- `Email__FromName=Agency Card Pro`
+- `Email__AwsRegion=us-east-1`
+- `Email__AwsAccessKey=`
+- `Email__AwsSecretKey=`
+
+Backups to Cloudflare R2 (strongly recommended):
+- `CloudflareR2Settings__AccessKey=`
+- `CloudflareR2Settings__SecretKey=`
+- `CloudflareR2Settings__BucketName=`
+- `CloudflareR2Settings__Endpoint=https://<account-id>.r2.cloudflarestorage.com`
+- `CloudflareR2Settings__BackupPrefix=backups/<client-slug>`
+
+Onboarding email trigger (optional):
+- `Onboarding__ClientEmail=`
+- `Onboarding__ClientName=`
+- `Onboarding__SendOnboardingEmail=true`
+
+### D) Domains / HTTPS
+- Attach the client subdomain in Coolify
+- Ensure HTTPS is enabled at the proxy
+
+### E) First-boot verification (5 minutes)
+- Confirm `/health` is `Healthy`
+- Check logs for the initial admin password (first boot only)
+- Login and change password
+- Download a quote PDF
+- Send a test email (if configured)
+
+---
+
+## 3.2) Forwarded Headers (Important)
+
+When running behind Coolify (reverse proxy):
+- the app must respect `X-Forwarded-Proto` so cookies are marked `Secure` and redirects use `https`
+
+This project enables forwarded headers by default in Production.
+To disable (only if you expose the container directly):
+- `ForwardedHeaders__Enabled=false`
 
 ---
 

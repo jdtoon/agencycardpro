@@ -1,0 +1,58 @@
+@{
+    var rateCard = ViewData["RateCard"] as RateCard;
+    var inventoryItem = ViewData["InventoryItem"] as InventoryItem;
+    var quoteId = ViewData["QuoteId"] as int?;
+}
+
+<h3 style="margin: 0 0 0.5rem 0;">Step 5 — Build your first quote</h3>
+<p style="margin: 0 0 1rem 0; color: var(--text-muted);">Create your first quote and open the Quote Builder.</p>
+
+@if (rateCard == null)
+{
+    <div class="card" style="background: var(--bg-light); padding: 1rem;">
+        <strong>Step 4 is required.</strong>
+        <div style="margin-top: 0.75rem;">
+            <a class="btn btn-primary" href="/Onboarding?step=4" hx-get="/Onboarding?step=4" hx-target=".main-content" hx-swap="innerHTML" hx-push-url="true">Go to Step 4</a>
+        </div>
+        <div style="margin-top: 0.75rem;">
+            <form hx-post="@Url.Action("SkipAndFinish")" hx-swap="none" hx-disabled-elt="find button[type='submit']">
+                <button type="submit" class="btn btn-outline">Skip and go to Dashboard</button>
+            </form>
+        </div>
+    </div>
+}
+else
+{
+    <div style="margin-bottom: 1rem; color: var(--text-muted);">
+        Rate card: <strong style="color: var(--text);">@rateCard.Name</strong>
+        @if (inventoryItem != null)
+        {
+            <span>— @inventoryItem.Name</span>
+        }
+    </div>
+
+    @if (quoteId.HasValue)
+    {
+        <div class="card" style="background: var(--bg-light); padding: 1rem;">
+            <div style="margin-bottom: 0.75rem;"><strong>Draft quote already created.</strong></div>
+            <div class="action-bar" style="margin-top: 0;">
+                <a class="btn btn-outline" href="/Onboarding?step=4" hx-get="/Onboarding?step=4" hx-target=".main-content" hx-swap="innerHTML" hx-push-url="true">Back</a>
+                <a class="btn btn-primary" href="/Quote/Builder?id=@quoteId.Value" hx-get="/Quote/Builder?id=@quoteId.Value" hx-target=".main-content" hx-swap="innerHTML" hx-push-url="true">Open Quote Builder</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <form hx-post="@Url.Action("FinishStep5")" hx-swap="none" hx-disabled-elt="find button[type='submit']">
+            <div class="form-group">
+                <label class="form-label">Client Name *</label>
+                <input class="form-input" name="clientName" required autofocus placeholder="e.g., John Smith" />
+            </div>
+
+            <div class="action-bar">
+                <a class="btn btn-outline" href="/Onboarding?step=4" hx-get="/Onboarding?step=4" hx-target=".main-content" hx-swap="innerHTML" hx-push-url="true">Back</a>
+                <button type="submit" class="btn btn-primary">Create Quote & Open Builder</button>
+            </div>
+        </form>
+    }
+}

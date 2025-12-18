@@ -1,0 +1,61 @@
+@model OnboardingWizardModel
+@{
+    ViewData["Title"] = "Onboarding";
+    ViewData["HideSidebar"] = true;
+}
+<span data-page-title="Onboarding" style="display:none;"></span>
+
+<header>
+    <h1 class="page-title">Onboarding</h1>
+    <div class="header-actions">
+        @if (!Model.IsCompleted)
+        {
+            <form hx-post="@Url.Action("SkipAndFinish")" hx-swap="none" hx-disabled-elt="find button[type='submit']">
+                <button type="submit" class="btn btn-outline">Skip Setup</button>
+            </form>
+        }
+        else
+        {
+            <a class="btn btn-primary" href="/" hx-get="/" hx-target=".main-content" hx-swap="innerHTML" hx-push-url="true">Go to Dashboard</a>
+        }
+    </div>
+</header>
+
+<div class="content-scroll" style="max-width: 960px; margin: 0 auto;">
+    <div class="card">
+        <div style="padding: 1.5rem;">
+            @await Html.PartialAsync("_Progress", Model)
+
+            <div style="margin-top: 1.25rem;">
+                @if (Model.IsCompleted)
+                {
+                    @await Html.PartialAsync("_Complete")
+                }
+                else
+                {
+                    @switch (Model.Step)
+                    {
+                        case 1:
+                            @await Html.PartialAsync("_Step1")
+                            break;
+                        case 2:
+                            @await Html.PartialAsync("_Step2")
+                            break;
+                        case 3:
+                            @await Html.PartialAsync("_Step3")
+                            break;
+                        case 4:
+                            @await Html.PartialAsync("_Step4")
+                            break;
+                        case 5:
+                            @await Html.PartialAsync("_Step5")
+                            break;
+                        default:
+                            @await Html.PartialAsync("_Step1")
+                            break;
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>

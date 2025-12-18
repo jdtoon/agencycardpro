@@ -1,0 +1,56 @@
+@{
+    var settings = ViewData["AgencySettings"] as AgencySettings ?? new AgencySettings();
+}
+
+<h3 style="margin: 0 0 0.5rem 0;">Step 1 — Set up your company</h3>
+<p style="margin: 0 0 1rem 0; color: var(--text-muted);">Add your agency name and branding. These appear on PDFs and emails.</p>
+
+<form hx-post="@Url.Action("SaveStep1")" hx-swap="none" hx-disabled-elt="find button[type='submit']">
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="form-group">
+            <label class="form-label">Agency Name *</label>
+            <input class="form-input" name="agencyName" value="@settings.AgencyName" required autofocus />
+        </div>
+        <div class="form-group">
+            <label class="form-label">Logo URL</label>
+            <input class="form-input" name="logoUrl" value="@settings.LogoUrl" placeholder="https://..." />
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label class="form-label">Address</label>
+        <input class="form-input" name="address" value="@settings.Address" />
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="form-group">
+            <label class="form-label">Phone</label>
+            <input class="form-input" name="phone" value="@settings.Phone" />
+        </div>
+        <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-input" name="email" value="@settings.Email" type="email" />
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label class="form-label">Website</label>
+        <input class="form-input" name="website" value="@settings.Website" placeholder="https://..." />
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="form-group">
+            <label class="form-label">Primary Color</label>
+            <input class="form-input" name="primaryColor" value="@settings.PrimaryColor" placeholder="#10B981" />
+        </div>
+        <div class="form-group">
+            <label class="form-label">Secondary Color</label>
+            <input class="form-input" name="secondaryColor" value="@settings.SecondaryColor" placeholder="#064E3B" />
+        </div>
+    </div>
+
+    <div class="action-bar">
+        <a class="btn btn-outline" href="/Onboarding?step=2" hx-get="/Onboarding?step=2" hx-target=".main-content" hx-swap="innerHTML" hx-push-url="true">Skip</a>
+        <button type="submit" class="btn btn-primary">Next</button>
+    </div>
+</form>

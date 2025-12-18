@@ -1,8 +1,10 @@
 using System.Diagnostics;
+using AgencyCardPro.Data;
 using AgencyCardPro.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Swap.Htmx;
 
 namespace AgencyCardPro.Controllers;
@@ -11,19 +13,26 @@ namespace AgencyCardPro.Controllers;
 public class HomeController : Controller
 {
     private readonly DashboardService _dashboardService;
+    private readonly AppDbContext _db;
     private readonly ILogger<HomeController> _logger;
 
-    public HomeController(DashboardService dashboardService, ILogger<HomeController> logger)
+    public HomeController(DashboardService dashboardService, AppDbContext db, ILogger<HomeController> logger)
     {
         _dashboardService = dashboardService;
+        _db = db;
         _logger = logger;
     }
 
     /// <summary>
     /// Main dashboard page - just the shell, components load independently
     /// </summary>
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
+        var onboardingComplete = await _db.SystemSettings.AnyAsync(s => s.Key == "OnboardingWizardCompleted");
+        if (!onboardingComplete)
+        {
+            return RedirectToAction("Index", "Onboarding");
+        }
         return this.SwapView();
     }
 

@@ -2,7 +2,7 @@
 
 @{
     ViewData["Title"] = "Quote Builder";
-    ViewData["HideSidebar"] = true;  // Maximize screen real estate
+    ViewData["HideSidebar"] = Context.Request.Headers.ContainsKey("HX-Request");
     var currencies = ViewData["Currencies"] as List<Currency> ?? new();
     var quoteId = ViewData["QuoteId"] as int?;
     var referenceNumber = ViewData["ReferenceNumber"] as string ?? "NEW";

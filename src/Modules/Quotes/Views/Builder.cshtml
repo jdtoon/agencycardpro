@@ -15,11 +15,8 @@
             <span>←</span>
         </a>
         <h1 class="page-title">Quote Builder</h1>
-        <span class="badge badge-secondary clickable-copy copy-tooltip" style="font-family: monospace;" onclick="copyToClipboard('@referenceNumber', this)" title="Click to copy">@referenceNumber <span class="copy-icon">📋</span></span>
-        <span id="autosave-indicator" class="autosave-indicator" style="display: none;">
-            <span class="autosave-saving">💾 Saving...</span>
-            <span class="autosave-saved" style="display: none;">✓ Saved</span>
-        </span>
+        @await Html.PartialAsync(QuoteViews.Partials.ReferenceBadge, referenceNumber)
+        @await Html.PartialAsync(QuoteViews.Partials.AutoSaveIndicator, new QuoteAutoSaveIndicatorModel("idle"))
     </div>
     <div class="header-actions">
         @if (quoteId.HasValue)
@@ -50,8 +47,7 @@
     </div>
 </header>
 
-<!-- Store reference number for PDF preview -->
-<input type="hidden" id="pdf-reference-number" value="@referenceNumber" />
+@await Html.PartialAsync(QuoteViews.Partials.AutoSaveFields, new QuoteAutoSaveFieldsModel(quoteId, referenceNumber))
 
 <div class="split-view">
     <!-- Configuration Panel (Left Side) -->
@@ -64,7 +60,6 @@
         <div class="panel-content">
             <form id="quote-config-form" 
                   hx-post="@Url.Action("Save")" 
-                  hx-vals='{"quoteId": "@quoteId", "referenceNumber": "@referenceNumber"}'
                   hx-include="#quote-builder-state"
                   hx-swap="none"
                   novalidate>
@@ -72,6 +67,15 @@
             <!-- ========== SWAP STATE ========== -->
             <!-- Uses Swap.Htmx tag helper for proper state management -->
             <swap-state state="Model" id="quote-builder-state" />
+
+              <!-- Auto-save trigger: server-driven, no fetch() -->
+              <div id="quote-autosave-trigger"
+                  hx-post="@Url.Action("AutoSave")"
+                  hx-trigger="every 60s"
+                  hx-include="#quote-builder-state, #quote-autosave-fields"
+                  hx-swap="none"
+                  hx-indicator="#autosave-indicator"
+                  style="display:none;"></div>
             
             <!-- Explicit hidden inputs for fields that may not render when null/false -->
             <!-- These are OUTSIDE swap-state but inside the form, so selectors can find them -->
@@ -545,7 +549,7 @@
     // --- PAGE INITIALIZATION ---
     function initQuoteBuilderPage() {
         if (typeof restoreCollapseState === 'function') restoreCollapseState();
-        if (typeof startAutoSave === 'function') startAutoSave();
+        // Auto-save is handled by HTMX (every 60s)
         
         // Setup client search focus handler
         var clientSearchInput = document.getElementById('client-search-input');

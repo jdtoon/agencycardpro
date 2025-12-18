@@ -47,6 +47,28 @@
     animation: fadeIn 0.3s ease;
 }
 
+/* HTMX indicator behavior (no JS): show while request in flight */
+.autosave-indicator.htmx-request {
+    display: inline-flex !important;
+}
+
+.autosave-indicator.htmx-request .autosave-saving { display: inline; }
+.autosave-indicator.htmx-request .autosave-saved { display: none !important; }
+
+/* After server OOB swap marks it saved */
+.autosave-indicator[data-state="saved"] {
+    display: inline-flex !important;
+    animation: autosave-fade 3s ease forwards;
+}
+
+.autosave-indicator[data-state="saved"] .autosave-saving { display: none !important; }
+.autosave-indicator[data-state="saved"] .autosave-saved { display: inline !important; }
+
+@keyframes autosave-fade {
+    0%, 80% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
 .autosave-indicator .autosave-saving {
     color: #F59E0B;
 }

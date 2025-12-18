@@ -10,6 +10,7 @@ public interface IBookingService
     Task<BookingConversionResult> ConvertFromQuoteAsync(int quoteId);
     Task<Booking?> GetByIdAsync(int id);
     Task<IReadOnlyList<BookingListItemDto>> GetRecentAsync(int take = 50);
+    Task<BookingItemStatusUpdateResult> UpdateItemSupplierStatusAsync(int bookingId, int itemId, SupplierStatus newStatus);
 }
 
 public class BookingService : IBookingService
@@ -151,5 +152,59 @@ public class BookingService : IBookingService
             .ThenInclude(i => i.Supplier)
             .Include(b => b.Client)
             .FirstOrDefaultAsync(b => b.Id == id);
+    }
+
+    public async Task<BookingItemStatusUpdateResult> UpdateItemSupplierStatusAsync(int bookingId, int itemId, SupplierStatus newStatus)
+    {
+        var booking = await _db.Bookings
+            .Include(b => b.Items)
+            .FirstOrDefaultAsync(b => b.Id == bookingId);
+
+        if (booking == null)
+        {
+            return BookingItemStatusUpdateResult.Fail("Booking not found");
+        }
+
+        var item = booking.Items.FirstOrDefault(i => i.Id == itemId);
+        if (item == null)
+        {
+            return BookingItemStatusUpdateResult.Fail("Booking item not found");
+        }
+
+        item.SupplierStatus = newStatus;
+
+        switch (newStatus)
+        {
+            case SupplierStatus.Requested:
+                item.RequestedAt = DateTime.UtcNow;
+                break;
+
+            case SupplierStatus.Confirmed:
+                item.ConfirmedAt = DateTime.UtcNow;
+                break;
+        }
+
+        // Keep booking status coherent: confirmed only when all items are confirmed.
+        if (booking.Items.Count > 0 && booking.Items.All(i => i.SupplierStatus == SupplierStatus.Confirmed))
+        {
+            booking.Status = BookingStatus.Confirmed;
+            booking.ConfirmedAt ??= DateTime.UtcNow;
+        }
+        else
+        {
+            if (booking.Status == BookingStatus.Confirmed)
+            {
+                booking.Status = BookingStatus.Provisional;
+                booking.ConfirmedAt = null;
+            }
+        }
+
+        // Recalculate totals (placeholder until pricing mapping is implemented).
+        booking.TotalCost = booking.Items.Sum(i => i.CostPrice * i.Quantity);
+        booking.TotalSelling = booking.Items.Sum(i => i.SellingPrice * i.Quantity);
+        booking.TotalProfit = booking.TotalSelling - booking.TotalCost;
+
+        await _db.SaveChangesAsync();
+        return BookingItemStatusUpdateResult.Ok(newStatus);
     }
 }

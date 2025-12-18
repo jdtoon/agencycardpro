@@ -1,4 +1,6 @@
 using AgencyCardPro.Modules.Bookings.Services;
+using AgencyCardPro.Modules.Bookings.Events;
+using AgencyCardPro.Modules.Bookings.Entities;
 using AgencyCardPro.Modules.Bookings.Views;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -46,6 +48,54 @@ public class BookingController : SwapController
         return SwapResponse()
             .WithSuccessToast(result.AlreadyExisted ? "Booking already exists" : "Booking created")
             .WithNavigation($"/Booking/Details?id={result.Booking.Id}", target: ".main-content")
+            .Build();
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> RequestSupplier([FromForm] int bookingId, [FromForm] int itemId)
+    {
+        var result = await _bookings.UpdateItemSupplierStatusAsync(bookingId, itemId, SupplierStatus.Requested);
+        if (!result.Success)
+        {
+            return SwapResponse().WithErrorToast(result.ErrorMessage ?? "Unable to request supplier").Build();
+        }
+
+        HttpContext.Items["bookingId"] = bookingId;
+        return SwapResponse()
+            .WithSuccessToast("Supplier requested")
+            .WithTrigger(BookingEvents.Bookingitem.Status.Changed, new { bookingId, itemId })
+            .Build();
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> ConfirmSupplier([FromForm] int bookingId, [FromForm] int itemId)
+    {
+        var result = await _bookings.UpdateItemSupplierStatusAsync(bookingId, itemId, SupplierStatus.Confirmed);
+        if (!result.Success)
+        {
+            return SwapResponse().WithErrorToast(result.ErrorMessage ?? "Unable to confirm supplier").Build();
+        }
+
+        HttpContext.Items["bookingId"] = bookingId;
+        return SwapResponse()
+            .WithSuccessToast("Supplier confirmed")
+            .WithTrigger(BookingEvents.Bookingitem.Status.Changed, new { bookingId, itemId })
+            .Build();
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> DeclineSupplier([FromForm] int bookingId, [FromForm] int itemId)
+    {
+        var result = await _bookings.UpdateItemSupplierStatusAsync(bookingId, itemId, SupplierStatus.Declined);
+        if (!result.Success)
+        {
+            return SwapResponse().WithErrorToast(result.ErrorMessage ?? "Unable to decline supplier").Build();
+        }
+
+        HttpContext.Items["bookingId"] = bookingId;
+        return SwapResponse()
+            .WithWarningToast("Supplier declined")
+            .WithTrigger(BookingEvents.Bookingitem.Status.Changed, new { bookingId, itemId })
             .Build();
     }
 }

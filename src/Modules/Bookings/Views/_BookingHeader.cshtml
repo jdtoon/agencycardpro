@@ -1,0 +1,21 @@
+@model Booking
+
+<header>
+    <h1 class="page-title">Booking @Model.BookingRef</h1>
+    <div style="color: var(--text-muted);">
+        Status: <span class="badge badge-outline">@Model.Status</span>
+        @if (Model.TravelStartDate.HasValue)
+        {
+            <span> | @Model.TravelStartDate.Value.ToString("dd MMM yyyy")</span>
+        }
+        @if (Model.TravelEndDate.HasValue)
+        {
+            <span> → @Model.TravelEndDate.Value.ToString("dd MMM yyyy")</span>
+        }
+    </div>
+</header>
+
+<div class="card" style="padding: 1rem; margin-bottom: 1rem;">
+    <div style="font-weight: 600;">Client</div>
+    <div>@(Model.Client?.Name ?? $"Client #{Model.ClientId}")</div>
+</div>

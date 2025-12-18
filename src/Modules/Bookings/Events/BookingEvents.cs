@@ -6,4 +6,7 @@ namespace AgencyCardPro.Modules.Bookings.Events;
 public static partial class BookingEvents
 {
     public const string Booking_Created = "booking.created";
+
+    // Booking item supplier workflow
+    public const string Bookingitem_Status_Changed = "bookingitem.status.changed";
 }

@@ -1,3 +1,5 @@
+using AgencyCardPro.Modules.Bookings.Entities;
+
 namespace AgencyCardPro.Modules.Bookings.Services;
 
 public class BookingConversionResult
@@ -12,6 +14,19 @@ public class BookingConversionResult
 
     public static BookingConversionResult Ok(BookingListItemDto booking, bool alreadyExisted)
         => new() { Success = true, Booking = booking, AlreadyExisted = alreadyExisted };
+}
+
+public class BookingItemStatusUpdateResult
+{
+    public bool Success { get; private set; }
+    public string? ErrorMessage { get; private set; }
+    public SupplierStatus? NewStatus { get; private set; }
+
+    public static BookingItemStatusUpdateResult Fail(string message)
+        => new() { Success = false, ErrorMessage = message };
+
+    public static BookingItemStatusUpdateResult Ok(SupplierStatus newStatus)
+        => new() { Success = true, NewStatus = newStatus };
 }
 
 public class BookingListItemDto

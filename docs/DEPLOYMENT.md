@@ -34,6 +34,24 @@ This runbook standardizes **provisioning**, **upgrades**, and **operational chec
 
 ---
 
+## 2.1) Coolify Notes (Recommended)
+
+Coolify typically places your container behind a managed reverse proxy (commonly Traefik/Caddy).
+In that setup:
+
+- External traffic is HTTPS
+- Internal traffic to the container is often HTTP
+- Forwarded headers communicate the original scheme and client IP
+
+This app enables forwarded headers by default in Production. If you need to override:
+
+- `ForwardedHeaders__Enabled=true|false`
+
+If you ever expose the container directly to the internet (not recommended), you should disable forwarded headers
+or restrict trusted proxies.
+
+---
+
 ## 3) Environment Variables (per client)
 
 Your [docker-compose.yml](../docker-compose.yml) supports environment configuration. Recommended minimum per client:

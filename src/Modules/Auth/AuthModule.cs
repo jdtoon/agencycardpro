@@ -29,7 +29,7 @@ public static class AuthModule
     /// <summary>
     /// Registers auth module services with the DI container.
     /// </summary>
-    public static IServiceCollection AddAuthModule(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddAuthModule(this IServiceCollection services, IConfiguration configuration, IWebHostEnvironment environment)
     {
         // Add Identity
         services.AddIdentity<ApplicationUser, IdentityRole>(options =>
@@ -62,7 +62,11 @@ public static class AuthModule
             options.ExpireTimeSpan = TimeSpan.FromDays(14);
             options.SlidingExpiration = true;
             options.Cookie.HttpOnly = true;
-            options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest; // Will be HTTPS in production via reverse proxy
+            // Behind Coolify/reverse-proxy, app traffic is often HTTP internally.
+            // In production we still want Secure cookies because the external scheme is HTTPS.
+            options.Cookie.SecurePolicy = environment.IsDevelopment()
+                ? CookieSecurePolicy.SameAsRequest
+                : CookieSecurePolicy.Always;
             options.Cookie.SameSite = SameSiteMode.Lax;
 
             // Handle invalid/corrupted cookies AND stale user sessions gracefully

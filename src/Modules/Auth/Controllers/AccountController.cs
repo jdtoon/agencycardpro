@@ -123,9 +123,9 @@ public class AccountController : SwapController
             return PartialView(AuthViews.Partials.ChangePasswordForm, model);
         }
 
-        if (model.NewPassword.Length < 8)
+        if (model.NewPassword.Length < AuthModule.PasswordPolicy.MinLength)
         {
-            ViewData["Error"] = "New password must be at least 8 characters";
+            ViewData["Error"] = $"New password must be at least {AuthModule.PasswordPolicy.MinLength} characters";
             return PartialView(AuthViews.Partials.ChangePasswordForm, model);
         }
 

@@ -59,27 +59,6 @@ public class UserDto
     
     public bool IsAdmin { get; set; }
     public bool IsActive { get; set; } = true;
-    
-    // Permissions
-    public bool CanManageInventory { get; set; }
-    public bool CanManageAllRateCards { get; set; }
-    public bool CanDeleteRateCards { get; set; }
-    public bool CanManageAllQuotes { get; set; }
-    public bool CanDeleteQuotes { get; set; }
-    public bool CanAccessSettings { get; set; }
-    public bool CanManageMasterData { get; set; }
-    public bool CanManageUsers { get; set; }
-    
-    // Email Permissions
-    public bool CanSendEmail { get; set; } = true;
-    public bool CanViewEmailHistory { get; set; } = true;
-    
-    // Client Permissions
-    public bool CanViewClients { get; set; } = true;
-    public bool CanManageClients { get; set; } = true;
-    
-    // Template Permissions
-    public bool CanManageTemplates { get; set; } = true;
 }
 
 /// <summary>

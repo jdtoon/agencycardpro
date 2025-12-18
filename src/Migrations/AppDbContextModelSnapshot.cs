@@ -25,45 +25,6 @@ namespace AgencyCardPro.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("INTEGER");
 
-                    b.Property<bool>("CanAccessSettings")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("CanDeleteQuotes")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("CanDeleteRateCards")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("CanManageAllQuotes")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("CanManageAllRateCards")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("CanManageClients")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("CanManageInventory")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("CanManageMasterData")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("CanManageTemplates")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("CanManageUsers")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("CanSendEmail")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("CanViewClients")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("CanViewEmailHistory")
-                        .HasColumnType("INTEGER");
-
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("TEXT");

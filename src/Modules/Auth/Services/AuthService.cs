@@ -29,7 +29,7 @@ public interface IAuthService
     /// <summary>
     /// Creates a new user with the specified details.
     /// </summary>
-    Task<AuthResult> CreateUserAsync(string email, string fullName, string password, bool isAdmin, UserPermissions permissions);
+    Task<AuthResult> CreateUserAsync(string email, string fullName, string password, bool isAdmin);
     
     /// <summary>
     /// Resets a user's password to a new value (admin operation).
@@ -53,26 +53,6 @@ public class AuthResult
     
     public static AuthResult Success(ApplicationUser? user = null) => new() { Succeeded = true, User = user };
     public static AuthResult Failure(string message) => new() { Succeeded = false, ErrorMessage = message };
-}
-
-/// <summary>
-/// User permission flags for creating/updating users.
-/// </summary>
-public class UserPermissions
-{
-    public bool CanManageInventory { get; set; }
-    public bool CanManageAllRateCards { get; set; }
-    public bool CanDeleteRateCards { get; set; }
-    public bool CanManageAllQuotes { get; set; }
-    public bool CanDeleteQuotes { get; set; }
-    public bool CanAccessSettings { get; set; }
-    public bool CanManageMasterData { get; set; }
-    public bool CanManageUsers { get; set; }
-    public bool CanSendEmail { get; set; } = true;
-    public bool CanViewEmailHistory { get; set; } = true;
-    public bool CanViewClients { get; set; } = true;
-    public bool CanManageClients { get; set; } = true;
-    public bool CanManageTemplates { get; set; } = true;
 }
 
 public class AuthService : IAuthService
@@ -206,7 +186,7 @@ public class AuthService : IAuthService
         return AuthResult.Success(user);
     }
 
-    public async Task<AuthResult> CreateUserAsync(string email, string fullName, string password, bool isAdmin, UserPermissions permissions)
+    public async Task<AuthResult> CreateUserAsync(string email, string fullName, string password, bool isAdmin)
     {
         var existingUser = await _userManager.FindByEmailAsync(email);
         if (existingUser != null)
@@ -221,21 +201,7 @@ public class AuthService : IAuthService
             FullName = fullName,
             IsAdmin = isAdmin,
             IsActive = true,
-            MustChangePassword = true, // Force password change on first login
-            
-            // Permissions (ignored if IsAdmin)
-            CanManageInventory = permissions.CanManageInventory,
-            CanManageAllRateCards = permissions.CanManageAllRateCards,
-            CanDeleteRateCards = permissions.CanDeleteRateCards,
-            CanManageAllQuotes = permissions.CanManageAllQuotes,
-            CanDeleteQuotes = permissions.CanDeleteQuotes,
-            CanAccessSettings = permissions.CanAccessSettings,
-            CanManageMasterData = permissions.CanManageMasterData,
-            CanManageUsers = permissions.CanManageUsers,
-            CanSendEmail = permissions.CanSendEmail,
-            CanViewEmailHistory = permissions.CanViewEmailHistory,
-            CanViewClients = permissions.CanViewClients,
-            CanManageClients = permissions.CanManageClients
+            MustChangePassword = true // Force password change on first login
         };
 
         var result = await _userManager.CreateAsync(user, password);
@@ -285,49 +251,6 @@ public class AuthService : IAuthService
             new("IsAdmin", user.IsAdmin.ToString().ToLower()),
             new("MustChangePassword", user.MustChangePassword.ToString().ToLower())
         };
-
-        // Add permission claims (these are checked even if not admin, but admin bypasses in PermissionService)
-        if (user.IsAdmin || user.CanManageInventory)
-            claims.Add(new Claim("CanManageInventory", "true"));
-            
-        if (user.IsAdmin || user.CanManageAllRateCards)
-            claims.Add(new Claim("CanManageAllRateCards", "true"));
-            
-        if (user.IsAdmin || user.CanDeleteRateCards)
-            claims.Add(new Claim("CanDeleteRateCards", "true"));
-            
-        if (user.IsAdmin || user.CanManageAllQuotes)
-            claims.Add(new Claim("CanManageAllQuotes", "true"));
-            
-        if (user.IsAdmin || user.CanDeleteQuotes)
-            claims.Add(new Claim("CanDeleteQuotes", "true"));
-            
-        if (user.IsAdmin || user.CanAccessSettings)
-            claims.Add(new Claim("CanAccessSettings", "true"));
-            
-        if (user.IsAdmin || user.CanManageMasterData)
-            claims.Add(new Claim("CanManageMasterData", "true"));
-            
-        if (user.IsAdmin || user.CanManageUsers)
-            claims.Add(new Claim("CanManageUsers", "true"));
-            
-        // Email permissions - default to true (opt-out model)
-        if (user.IsAdmin || user.CanSendEmail)
-            claims.Add(new Claim("CanSendEmail", "true"));
-            
-        if (user.IsAdmin || user.CanViewEmailHistory)
-            claims.Add(new Claim("CanViewEmailHistory", "true"));
-        
-        // Client permissions - default to true (opt-out model)
-        if (user.IsAdmin || user.CanViewClients)
-            claims.Add(new Claim("CanViewClients", "true"));
-            
-        if (user.IsAdmin || user.CanManageClients)
-            claims.Add(new Claim("CanManageClients", "true"));
-            
-        // Template permissions - default to true (opt-out model)
-        if (user.IsAdmin || user.CanManageTemplates)
-            claims.Add(new Claim("CanManageTemplates", "true"));
 
         return claims;
     }

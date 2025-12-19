@@ -11,8 +11,9 @@ namespace AgencyCardPro.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "QuotePdfTemplates");
+            // Some dev databases may never have had this legacy table. EF's DropTable emits
+            // plain "DROP TABLE" on SQLite, which will crash if the table is missing.
+            migrationBuilder.Sql("DROP TABLE IF EXISTS \"QuotePdfTemplates\";");
 
             migrationBuilder.CreateTable(
                 name: "Bookings",

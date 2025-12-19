@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Data.Sqlite;
 using AgencyCardPro.Data;
 using AgencyCardPro.Data.Seeding;
 using AgencyCardPro.Modules.Audit;
@@ -9,7 +8,6 @@ using AgencyCardPro.Modules.Auth.Entities;
 using AgencyCardPro.Modules.Email.Services;
 using Microsoft.AspNetCore.Identity;
 using Swap.Htmx;
-using System.Data.Common;
 
 namespace AgencyCardPro.Infrastructure;
 
@@ -33,22 +31,7 @@ public static class ApplicationBuilderExtensions
         {
             if (db.Database.GetPendingMigrations().Any())
             {
-                try
-                {
-                    await db.Database.MigrateAsync();
-                }
-                catch (SqliteException ex) when (app.Environment.IsDevelopment() && IsBookingsAlreadyExists(ex))
-                {
-                    // Dev convenience: if a local SQLite DB got into a partially-applied state
-                    // (tables created but the migration history row was not written), auto-repair.
-                    var repaired = await TryRepairBookingsMigrationHistoryAsync(app, db);
-                    if (!repaired)
-                    {
-                        throw;
-                    }
-
-                    await db.Database.MigrateAsync();
-                }
+                await db.Database.MigrateAsync();
             }
 
             // Enable WAL mode for better concurrent read performance
@@ -80,102 +63,6 @@ public static class ApplicationBuilderExtensions
             var onboardingService = scope.ServiceProvider.GetRequiredService<IOnboardingEmailService>();
             await onboardingService.SendOnboardingEmailIfFirstSetupAsync(adminCredentials);
         }
-    }
-
-    private static bool IsBookingsAlreadyExists(SqliteException ex)
-        => ex.SqliteErrorCode == 1
-           && ex.Message.Contains("table \"Bookings\" already exists", StringComparison.OrdinalIgnoreCase);
-
-    private static async Task<bool> TryRepairBookingsMigrationHistoryAsync(WebApplication app, AppDbContext db)
-    {
-        var pending = (await db.Database.GetPendingMigrationsAsync()).ToList();
-        const string bookingsMigrationId = "20251218210322_AddBookingsModule";
-
-        if (!pending.Contains(bookingsMigrationId))
-        {
-            return false;
-        }
-
-        await db.Database.OpenConnectionAsync();
-        try
-        {
-            var connection = db.Database.GetDbConnection();
-
-            var bookingsExists = await TableExistsAsync(connection, "Bookings");
-            var bookingItemsExists = await TableExistsAsync(connection, "BookingItems");
-            if (!bookingsExists || !bookingItemsExists)
-            {
-                return false;
-            }
-
-            // Ensure history table exists (should already, but keep it safe).
-            await ExecuteNonQueryAsync(
-                connection,
-                "CREATE TABLE IF NOT EXISTS \"__EFMigrationsHistory\" (\"MigrationId\" TEXT NOT NULL CONSTRAINT \"PK___EFMigrationsHistory\" PRIMARY KEY, \"ProductVersion\" TEXT NOT NULL);");
-
-            var productVersion = GetEfCoreProductVersion();
-            await ExecuteNonQueryAsync(
-                connection,
-                "INSERT OR IGNORE INTO \"__EFMigrationsHistory\" (\"MigrationId\", \"ProductVersion\") VALUES ($id, $v);",
-                ("$id", bookingsMigrationId),
-                ("$v", productVersion));
-
-            app.Logger.LogWarning(
-                "Auto-repaired SQLite migration history: marked {MigrationId} as applied because Bookings tables already exist.",
-                bookingsMigrationId);
-
-            return true;
-        }
-        finally
-        {
-            await db.Database.CloseConnectionAsync();
-        }
-    }
-
-    private static async Task<bool> TableExistsAsync(DbConnection connection, string tableName)
-    {
-        await using var cmd = connection.CreateCommand();
-        cmd.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=$name;";
-        var p = cmd.CreateParameter();
-        p.ParameterName = "$name";
-        p.Value = tableName;
-        cmd.Parameters.Add(p);
-        var result = await cmd.ExecuteScalarAsync();
-        var count = result switch
-        {
-            long l => l,
-            int i => i,
-            _ => Convert.ToInt64(result ?? 0)
-        };
-        return count > 0;
-    }
-
-    private static async Task ExecuteNonQueryAsync(DbConnection connection, string sql, params (string Name, object? Value)[] parameters)
-    {
-        await using var cmd = connection.CreateCommand();
-        cmd.CommandText = sql;
-        foreach (var (name, value) in parameters)
-        {
-            var p = cmd.CreateParameter();
-            p.ParameterName = name;
-            p.Value = value ?? DBNull.Value;
-            cmd.Parameters.Add(p);
-        }
-        await cmd.ExecuteNonQueryAsync();
-    }
-
-    private static string GetEfCoreProductVersion()
-    {
-        var v = typeof(DbContext).Assembly.GetName().Version;
-        if (v is null)
-        {
-            return "unknown";
-        }
-
-        // EF stores ProductVersion like "9.0.11" (no trailing .0).
-        return v.Revision <= 0
-            ? $"{v.Major}.{v.Minor}.{v.Build}"
-            : $"{v.Major}.{v.Minor}.{v.Build}.{v.Revision}";
     }
 
     /// <summary>

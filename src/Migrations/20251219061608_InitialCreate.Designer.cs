@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace AgencyCardPro.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20251218210322_AddBookingsModule")]
-    partial class AddBookingsModule
+    [Migration("20251219061608_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

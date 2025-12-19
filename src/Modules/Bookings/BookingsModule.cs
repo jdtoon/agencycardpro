@@ -12,6 +12,7 @@ public static class BookingsModule
     {
         services.AddScoped<IBookingNumberingService, BookingNumberingService>();
         services.AddScoped<IBookingService, BookingService>();
+        services.AddScoped<IBookingVoucherPdfService, BookingVoucherPdfService>();
         return services;
     }
 }

@@ -29,6 +29,18 @@ public class BookingItemStatusUpdateResult
         => new() { Success = true, NewStatus = newStatus };
 }
 
+public class BookingItemActionResult
+{
+    public bool Success { get; private set; }
+    public string? ErrorMessage { get; private set; }
+
+    public static BookingItemActionResult Fail(string message)
+        => new() { Success = false, ErrorMessage = message };
+
+    public static BookingItemActionResult Ok()
+        => new() { Success = true };
+}
+
 public class BookingListItemDto
 {
     public int Id { get; set; }

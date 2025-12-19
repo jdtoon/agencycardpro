@@ -1,6 +1,9 @@
 using AgencyCardPro.Data;
 using AgencyCardPro.Modules.Bookings.Entities;
+using AgencyCardPro.Modules.Email.Services;
 using AgencyCardPro.Modules.Quotes.Entities;
+using AgencyCardPro.Modules.Branding.Entities;
+using AgencyCardPro.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace AgencyCardPro.Modules.Bookings.Services;
@@ -11,17 +14,32 @@ public interface IBookingService
     Task<Booking?> GetByIdAsync(int id);
     Task<IReadOnlyList<BookingListItemDto>> GetRecentAsync(int take = 50);
     Task<BookingItemStatusUpdateResult> UpdateItemSupplierStatusAsync(int bookingId, int itemId, SupplierStatus newStatus);
+
+    Task<BookingItemActionResult> SendBookingRequestAsync(int bookingId, int itemId, bool isReminder);
+    Task<BookingItemActionResult> GenerateVoucherAsync(int bookingId, int itemId);
+    Task<(byte[] PdfBytes, string FileName)?> GetVoucherPdfAsync(int itemId);
 }
 
 public class BookingService : IBookingService
 {
     private readonly AppDbContext _db;
     private readonly IBookingNumberingService _numbering;
+    private readonly IPricingService _pricing;
+    private readonly IEmailService _email;
+    private readonly IBookingVoucherPdfService _voucherPdf;
 
-    public BookingService(AppDbContext db, IBookingNumberingService numbering)
+    public BookingService(
+        AppDbContext db,
+        IBookingNumberingService numbering,
+        IPricingService pricing,
+        IEmailService email,
+        IBookingVoucherPdfService voucherPdf)
     {
         _db = db;
         _numbering = numbering;
+        _pricing = pricing;
+        _email = email;
+        _voucherPdf = voucherPdf;
     }
 
     public async Task<IReadOnlyList<BookingListItemDto>> GetRecentAsync(int take = 50)
@@ -51,6 +69,10 @@ public class BookingService : IBookingService
             .ThenInclude(qrc => qrc.RateCard)
                 .ThenInclude(rc => rc!.InventoryItem)
                     .ThenInclude(ii => ii!.SupplierEntity)
+            .Include(q => q.QuoteRateCards)
+                .ThenInclude(qrc => qrc.RateCard)
+                    .ThenInclude(rc => rc!.Seasons)
+                        .ThenInclude(s => s.Rates)
             .FirstOrDefaultAsync(q => q.Id == quoteId);
 
         if (quote == null)
@@ -97,7 +119,7 @@ public class BookingService : IBookingService
             CostCurrencyCode = quote.OutputCurrency
         };
 
-        // Create one booking item per selected rate card (placeholder mapping).
+        // Create one booking item per selected rate card.
         foreach (var qrc in quote.QuoteRateCards.OrderBy(x => x.SortOrder))
         {
             var rc = qrc.RateCard;
@@ -113,6 +135,8 @@ public class BookingService : IBookingService
                 nights = (int)Math.Max(0, diff.TotalDays);
             }
 
+            var (costTotal, sellTotal) = EstimateTotalsFromRateCard(quote, rc, start, end, nights);
+
             booking.Items.Add(new BookingItem
             {
                 RateCardId = rc?.Id,
@@ -123,11 +147,15 @@ public class BookingService : IBookingService
                 EndDate = inv?.Type == Modules.Inventory.Entities.InventoryType.Hotel ? end : null,
                 Nights = inv?.Type == Modules.Inventory.Entities.InventoryType.Hotel ? nights : null,
                 CostCurrencyCode = quote.OutputCurrency,
-                CostPrice = 0,
-                SellingPrice = 0,
+                CostPrice = costTotal,
+                SellingPrice = sellTotal,
                 SupplierStatus = SupplierStatus.NotRequested
             });
         }
+
+        booking.TotalCost = booking.Items.Sum(i => i.CostPrice * i.Quantity);
+        booking.TotalSelling = booking.Items.Sum(i => i.SellingPrice * i.Quantity);
+        booking.TotalProfit = booking.TotalSelling - booking.TotalCost;
 
         _db.Bookings.Add(booking);
         await _db.SaveChangesAsync();
@@ -206,5 +234,183 @@ public class BookingService : IBookingService
 
         await _db.SaveChangesAsync();
         return BookingItemStatusUpdateResult.Ok(newStatus);
+    }
+
+    public async Task<BookingItemActionResult> SendBookingRequestAsync(int bookingId, int itemId, bool isReminder)
+    {
+        var booking = await _db.Bookings
+            .Include(b => b.Items)
+                .ThenInclude(i => i.Supplier)
+            .Include(b => b.Client)
+            .FirstOrDefaultAsync(b => b.Id == bookingId);
+
+        if (booking == null) return BookingItemActionResult.Fail("Booking not found");
+
+        var item = booking.Items.FirstOrDefault(i => i.Id == itemId);
+        if (item == null) return BookingItemActionResult.Fail("Booking item not found");
+
+        if (!_email.IsConfigured)
+        {
+            return BookingItemActionResult.Fail("Email is not configured");
+        }
+
+        if (item.Supplier == null || string.IsNullOrWhiteSpace(item.Supplier.ContactEmail))
+        {
+            return BookingItemActionResult.Fail("Supplier email is missing");
+        }
+
+        // Status transitions
+        if (!isReminder)
+        {
+            item.SupplierStatus = SupplierStatus.Requested;
+            item.RequestedAt ??= DateTime.UtcNow;
+        }
+        else
+        {
+            if (item.SupplierStatus != SupplierStatus.Requested && item.SupplierStatus != SupplierStatus.Waitlisted)
+            {
+                return BookingItemActionResult.Fail("Reminders can only be sent for requested items");
+            }
+        }
+
+        var agency = await _db.AgencySettings.AsNoTracking().FirstOrDefaultAsync() ?? new AgencySettings();
+
+        var dateRange = item.EndDate.HasValue
+            ? $"{item.ServiceDate:dd MMM}–{item.EndDate:dd MMM yyyy}"
+            : $"{item.ServiceDate:dd MMM yyyy}";
+
+        var subjectPrefix = isReminder ? "Reminder: " : "";
+        var subject = $"{subjectPrefix}Booking Request - {dateRange} - {agency.AgencyName}";
+
+        var leadGuest = string.IsNullOrWhiteSpace(booking.LeadGuestName) ? "(not set)" : booking.LeadGuestName;
+        var nationality = string.IsNullOrWhiteSpace(booking.LeadGuestNationality) ? null : booking.LeadGuestNationality;
+
+        var htmlBody = $@"
+<p>Dear {System.Net.WebUtility.HtmlEncode(item.Supplier.ContactName ?? item.Supplier.Name)},</p>
+
+<p>Please confirm availability for the following booking:</p>
+
+<p>
+  <strong>Our Reference:</strong> {System.Net.WebUtility.HtmlEncode(booking.BookingRef)}<br/>
+  <strong>Service:</strong> {System.Net.WebUtility.HtmlEncode(item.ServiceName)}<br/>
+  <strong>Dates:</strong> {System.Net.WebUtility.HtmlEncode(dateRange)}{(item.Nights.HasValue ? $" ({item.Nights.Value} night{(item.Nights.Value == 1 ? "" : "s")})" : "")}<br/>
+  <strong>Guests:</strong> {booking.Pax} pax<br/>
+  <strong>Lead Guest:</strong> {System.Net.WebUtility.HtmlEncode(leadGuest)}{(nationality != null ? $" ({System.Net.WebUtility.HtmlEncode(nationality)})" : "")}
+</p>
+{(string.IsNullOrWhiteSpace(booking.SpecialRequests) ? "" : $"<p><strong>Special Requests:</strong><br/>{System.Net.WebUtility.HtmlEncode(booking.SpecialRequests).Replace("\n", "<br/>")}</p>")}
+
+<p>Please confirm with your reference number.</p>
+
+<p>Thank you,<br/>
+{System.Net.WebUtility.HtmlEncode(agency.AgencyName)} Team<br/>
+{System.Net.WebUtility.HtmlEncode(agency.Phone ?? "")}
+</p>
+";
+
+        var result = await _email.SendEmailAsync(item.Supplier.ContactEmail, subject, htmlBody);
+        if (!result.Success)
+        {
+            return BookingItemActionResult.Fail(result.ErrorMessage ?? "Failed to send email");
+        }
+
+        await _db.SaveChangesAsync();
+        return BookingItemActionResult.Ok();
+    }
+
+    public async Task<BookingItemActionResult> GenerateVoucherAsync(int bookingId, int itemId)
+    {
+        var booking = await _db.Bookings
+            .Include(b => b.Items)
+            .FirstOrDefaultAsync(b => b.Id == bookingId);
+        if (booking == null) return BookingItemActionResult.Fail("Booking not found");
+
+        var item = booking.Items.FirstOrDefault(i => i.Id == itemId);
+        if (item == null) return BookingItemActionResult.Fail("Booking item not found");
+
+        if (item.SupplierStatus != SupplierStatus.Confirmed)
+        {
+            return BookingItemActionResult.Fail("Voucher can only be generated after supplier confirmation");
+        }
+
+        if (item.VoucherGenerated)
+        {
+            return BookingItemActionResult.Ok();
+        }
+
+        var itemSeq = booking.Items.OrderBy(i => i.Id).Select((x, idx) => new { x.Id, Seq = idx + 1 })
+            .FirstOrDefault(x => x.Id == itemId)?.Seq ?? 1;
+
+        var year = DateTime.UtcNow.Year;
+        var bookingNumeric = ExtractBookingSequence(booking.BookingRef) ?? booking.Id.ToString("D4");
+        item.VoucherNumber = $"V-{year}-{bookingNumeric}-{itemSeq:00}";
+        item.VoucherGenerated = true;
+        item.VoucherGeneratedAt = DateTime.UtcNow;
+
+        await _db.SaveChangesAsync();
+        return BookingItemActionResult.Ok();
+    }
+
+    public async Task<(byte[] PdfBytes, string FileName)?> GetVoucherPdfAsync(int itemId)
+    {
+        var item = await _db.BookingItems
+            .Include(i => i.Booking)
+                .ThenInclude(b => b!.Client)
+            .Include(i => i.Supplier)
+            .FirstOrDefaultAsync(i => i.Id == itemId);
+
+        if (item?.Booking == null) return null;
+        if (!item.VoucherGenerated || string.IsNullOrWhiteSpace(item.VoucherNumber)) return null;
+
+        var agency = await _db.AgencySettings.AsNoTracking().FirstOrDefaultAsync() ?? new AgencySettings();
+        var pdfBytes = _voucherPdf.Generate(item.Booking, item, agency);
+        var safeVoucher = item.VoucherNumber.Replace("/", "-");
+        return (pdfBytes, $"{safeVoucher}.pdf");
+    }
+
+    private (decimal CostTotal, decimal SellingTotal) EstimateTotalsFromRateCard(
+        Quote quote,
+        Modules.RateCards.Entities.RateCard? rateCard,
+        DateOnly? travelStart,
+        DateOnly? travelEnd,
+        int? nights)
+    {
+        if (rateCard == null) return (0m, 0m);
+
+        var season = FindBestSeason(rateCard, travelStart) ?? rateCard.Seasons.OrderBy(s => s.SortOrder).FirstOrDefault();
+        var rate = season?.Rates?.Where(r => r.IsIncluded).OrderBy(r => r.RoomTypeId).ThenBy(r => r.RateCategoryId ?? 0).FirstOrDefault();
+        if (rate == null) return (0m, 0m);
+
+        var baseCost = rate.WeekdayRate;
+
+        // If this looks like an accommodation item and we have nights, estimate total cost for the stay.
+        var isHotel = rateCard.InventoryItem?.Type == Modules.Inventory.Entities.InventoryType.Hotel;
+        var multiplier = (isHotel && nights.HasValue && nights.Value > 0) ? nights.Value : 1;
+
+        var conversionRate = _pricing.GetConversionRate(rateCard.ContractCurrency, quote.OutputCurrency);
+        var costConverted = baseCost * conversionRate;
+        var costTotal = costConverted * multiplier;
+
+        var sellingUnit = _pricing.ConvertAndMarkup(baseCost, rateCard.ContractCurrency, quote.OutputCurrency, quote.MarkupPercentage);
+        var sellingTotal = sellingUnit * multiplier;
+
+        return (costTotal, sellingTotal);
+    }
+
+    private static Modules.RateCards.Entities.RateSeason? FindBestSeason(Modules.RateCards.Entities.RateCard rateCard, DateOnly? travelStart)
+    {
+        if (!travelStart.HasValue) return null;
+
+        return rateCard.Seasons
+            .Where(s => !s.IsBlackout)
+            .OrderBy(s => s.SortOrder)
+            .FirstOrDefault(s => travelStart.Value >= s.StartDate && travelStart.Value <= s.EndDate);
+    }
+
+    private static string? ExtractBookingSequence(string bookingRef)
+    {
+        // Expected: BK-YYYY-####
+        var parts = bookingRef.Split('-', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (parts.Length >= 3) return parts[^1];
+        return null;
     }
 }

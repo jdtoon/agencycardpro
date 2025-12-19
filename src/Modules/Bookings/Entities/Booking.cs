@@ -115,6 +115,10 @@ public class BookingItem
     public bool VoucherSent { get; set; }
     public DateTime? VoucherSentAt { get; set; }
 
+    public bool VoucherGenerated { get; set; }
+    public DateTime? VoucherGeneratedAt { get; set; }
+    public string? VoucherNumber { get; set; }
+
     public bool PaidToSupplier { get; set; }
     public DateTime? PaidToSupplierAt { get; set; }
 }

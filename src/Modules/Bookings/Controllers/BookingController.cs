@@ -54,17 +54,62 @@ public class BookingController : SwapController
     [HttpPost]
     public async Task<IActionResult> RequestSupplier([FromForm] int bookingId, [FromForm] int itemId)
     {
-        var result = await _bookings.UpdateItemSupplierStatusAsync(bookingId, itemId, SupplierStatus.Requested);
+        // Phase 1: Requesting a supplier sends an email booking request.
+        var result = await _bookings.SendBookingRequestAsync(bookingId, itemId, isReminder: false);
         if (!result.Success)
         {
-            return SwapResponse().WithErrorToast(result.ErrorMessage ?? "Unable to request supplier").Build();
+            return SwapResponse().WithErrorToast(result.ErrorMessage ?? "Unable to send booking request").Build();
         }
 
         HttpContext.Items["bookingId"] = bookingId;
         return SwapResponse()
-            .WithSuccessToast("Supplier requested")
+            .WithSuccessToast("Booking request sent")
             .WithTrigger(BookingEvents.Bookingitem.Status.Changed, new { bookingId, itemId })
             .Build();
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> SendSupplierReminder([FromForm] int bookingId, [FromForm] int itemId)
+    {
+        var result = await _bookings.SendBookingRequestAsync(bookingId, itemId, isReminder: true);
+        if (!result.Success)
+        {
+            return SwapResponse().WithErrorToast(result.ErrorMessage ?? "Unable to send reminder").Build();
+        }
+
+        HttpContext.Items["bookingId"] = bookingId;
+        return SwapResponse()
+            .WithSuccessToast("Reminder sent")
+            .WithTrigger(BookingEvents.Bookingitem.Status.Changed, new { bookingId, itemId })
+            .Build();
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> GenerateVoucher([FromForm] int bookingId, [FromForm] int itemId)
+    {
+        var result = await _bookings.GenerateVoucherAsync(bookingId, itemId);
+        if (!result.Success)
+        {
+            return SwapResponse().WithErrorToast(result.ErrorMessage ?? "Unable to generate voucher").Build();
+        }
+
+        HttpContext.Items["bookingId"] = bookingId;
+        return SwapResponse()
+            .WithSuccessToast("Voucher generated")
+            .WithTrigger(BookingEvents.Bookingitem.Status.Changed, new { bookingId, itemId })
+            .Build();
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> VoucherPreview(int itemId)
+    {
+        var pdf = await _bookings.GetVoucherPdfAsync(itemId);
+        if (pdf == null)
+        {
+            return NotFound();
+        }
+
+        return File(pdf.Value.PdfBytes, "application/pdf", pdf.Value.FileName);
     }
 
     [HttpPost]

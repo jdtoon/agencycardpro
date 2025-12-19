@@ -100,6 +100,22 @@ public class BookingController : SwapController
             .Build();
     }
 
+    [HttpPost]
+    public async Task<IActionResult> SendVoucher([FromForm] int bookingId, [FromForm] int itemId)
+    {
+        var result = await _bookings.SendVoucherAsync(bookingId, itemId);
+        if (!result.Success)
+        {
+            return SwapResponse().WithErrorToast(result.ErrorMessage ?? "Unable to send voucher").Build();
+        }
+
+        HttpContext.Items["bookingId"] = bookingId;
+        return SwapResponse()
+            .WithSuccessToast("Voucher sent")
+            .WithTrigger(BookingEvents.Bookingitem.Status.Changed, new { bookingId, itemId })
+            .Build();
+    }
+
     [HttpGet]
     public async Task<IActionResult> VoucherPreview(int itemId)
     {

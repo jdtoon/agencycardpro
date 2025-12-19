@@ -17,6 +17,7 @@ public interface IBookingService
 
     Task<BookingItemActionResult> SendBookingRequestAsync(int bookingId, int itemId, bool isReminder);
     Task<BookingItemActionResult> GenerateVoucherAsync(int bookingId, int itemId);
+    Task<BookingItemActionResult> SendVoucherAsync(int bookingId, int itemId);
     Task<(byte[] PdfBytes, string FileName)?> GetVoucherPdfAsync(int itemId);
 }
 
@@ -347,6 +348,88 @@ public class BookingService : IBookingService
         item.VoucherGeneratedAt = DateTime.UtcNow;
 
         await _db.SaveChangesAsync();
+        return BookingItemActionResult.Ok();
+    }
+
+    public async Task<BookingItemActionResult> SendVoucherAsync(int bookingId, int itemId)
+    {
+        var booking = await _db.Bookings
+            .Include(b => b.Items)
+                .ThenInclude(i => i.Supplier)
+            .Include(b => b.Client)
+            .FirstOrDefaultAsync(b => b.Id == bookingId);
+        if (booking == null) return BookingItemActionResult.Fail("Booking not found");
+
+        var item = booking.Items.FirstOrDefault(i => i.Id == itemId);
+        if (item == null) return BookingItemActionResult.Fail("Booking item not found");
+
+        if (!_email.IsConfigured)
+        {
+            return BookingItemActionResult.Fail("Email is not configured");
+        }
+
+        if (item.Supplier == null || string.IsNullOrWhiteSpace(item.Supplier.ContactEmail))
+        {
+            return BookingItemActionResult.Fail("Supplier email is missing");
+        }
+
+        if (item.SupplierStatus != SupplierStatus.Confirmed)
+        {
+            return BookingItemActionResult.Fail("Voucher can only be sent after supplier confirmation");
+        }
+
+        if (!item.VoucherGenerated || string.IsNullOrWhiteSpace(item.VoucherNumber))
+        {
+            return BookingItemActionResult.Fail("Generate voucher before sending");
+        }
+
+        if (item.VoucherSent)
+        {
+            return BookingItemActionResult.Ok();
+        }
+
+        var pdf = await GetVoucherPdfAsync(itemId);
+        if (pdf == null)
+        {
+            return BookingItemActionResult.Fail("Unable to generate voucher PDF");
+        }
+
+        var agency = await _db.AgencySettings.AsNoTracking().FirstOrDefaultAsync() ?? new AgencySettings();
+        var subject = $"Service Voucher - {booking.BookingRef} - {item.ServiceName}";
+
+        var htmlBody = $@"
+<p>Dear {System.Net.WebUtility.HtmlEncode(item.Supplier.ContactName ?? item.Supplier.Name)},</p>
+
+<p>Please find attached the service voucher for:</p>
+
+<p>
+  <strong>Our Reference:</strong> {System.Net.WebUtility.HtmlEncode(booking.BookingRef)}<br/>
+  <strong>Voucher No:</strong> {System.Net.WebUtility.HtmlEncode(item.VoucherNumber)}<br/>
+  <strong>Service:</strong> {System.Net.WebUtility.HtmlEncode(item.ServiceName)}
+</p>
+
+<p>Thank you,<br/>
+{System.Net.WebUtility.HtmlEncode(agency.AgencyName)} Team</p>
+";
+
+        var result = await _email.SendEmailAsync(
+            item.Supplier.ContactEmail,
+            subject,
+            htmlBody,
+            attachments: new List<EmailAttachment>
+            {
+                new EmailAttachment { FileName = pdf.Value.FileName, Content = pdf.Value.PdfBytes, ContentType = "application/pdf" }
+            });
+
+        if (!result.Success)
+        {
+            return BookingItemActionResult.Fail(result.ErrorMessage ?? "Failed to send voucher");
+        }
+
+        item.VoucherSent = true;
+        item.VoucherSentAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+
         return BookingItemActionResult.Ok();
     }
 

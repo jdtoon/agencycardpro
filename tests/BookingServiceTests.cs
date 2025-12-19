@@ -34,6 +34,32 @@ public class BookingServiceTests : IDisposable
             => Task.FromResult<QuoteEmailModalDto?>(null);
     }
 
+    private sealed class CapturingEmailService : IEmailService
+    {
+        public bool IsConfigured => true;
+
+        public string? LastTo { get; private set; }
+        public string? LastSubject { get; private set; }
+        public List<EmailAttachment>? LastAttachments { get; private set; }
+
+        public Task<EmailResult> SendEmailAsync(string to, string subject, string htmlBody, List<EmailAttachment>? attachments = null)
+        {
+            LastTo = to;
+            LastSubject = subject;
+            LastAttachments = attachments;
+            return Task.FromResult(EmailResult.Succeeded("test-message-id"));
+        }
+
+        public Task<EmailResult> SendQuoteEmailAsync(SendQuoteEmailRequest request)
+            => Task.FromResult(EmailResult.Failed("Not used in tests"));
+
+        public Task<List<QuoteEmailLogDto>> GetEmailHistoryAsync(int quoteId)
+            => Task.FromResult(new List<QuoteEmailLogDto>());
+
+        public Task<QuoteEmailModalDto?> GetEmailModalDataAsync(int quoteId)
+            => Task.FromResult<QuoteEmailModalDto?>(null);
+    }
+
     public BookingServiceTests()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
@@ -217,5 +243,67 @@ public class BookingServiceTests : IDisposable
         Assert.Equal(30m, updated.TotalSelling);
         Assert.Equal(15m, updated.TotalCost);
         Assert.Equal(15m, updated.TotalProfit);
+    }
+
+    [Fact]
+    public async Task SendVoucherAsync_MarksItemVoucherSent_AndEmailsPdfAttachment()
+    {
+        var email = new CapturingEmailService();
+        var localSut = new BookingService(
+            _db,
+            new BookingNumberingService(_db),
+            new PricingService(_db),
+            email,
+            new BookingVoucherPdfService());
+
+        var supplier = new Supplier { Id = 200, Name = "Supplier", ContactEmail = "supplier@example.com" };
+        var client = new Client { Id = 201, Name = "Client" };
+
+        var booking = new Booking
+        {
+            Id = 202,
+            BookingRef = "BK-2025-0002",
+            ClientId = client.Id,
+            CostCurrencyCode = "USD",
+            SellingCurrencyCode = "USD",
+            Pax = 2,
+            Items = new List<BookingItem>
+            {
+                new BookingItem
+                {
+                    Id = 203,
+                    SupplierId = supplier.Id,
+                    ServiceName = "Test Service",
+                    ServiceType = "Transfer",
+                    ServiceDate = new DateOnly(2025, 3, 15),
+                    CostCurrencyCode = "USD",
+                    CostPrice = 10m,
+                    SellingPrice = 15m,
+                    SupplierStatus = SupplierStatus.Confirmed,
+                    VoucherGenerated = true,
+                    VoucherGeneratedAt = DateTime.UtcNow,
+                    VoucherNumber = "V-2025-0002-01"
+                }
+            }
+        };
+
+        _db.Suppliers.Add(supplier);
+        _db.Clients.Add(client);
+        _db.Bookings.Add(booking);
+        await _db.SaveChangesAsync();
+
+        var result = await localSut.SendVoucherAsync(booking.Id, booking.Items[0].Id);
+        Assert.True(result.Success);
+
+        var updated = await _db.BookingItems.FirstAsync(i => i.Id == booking.Items[0].Id);
+        Assert.True(updated.VoucherSent);
+        Assert.NotNull(updated.VoucherSentAt);
+
+        Assert.Equal("supplier@example.com", email.LastTo);
+        Assert.NotNull(email.LastAttachments);
+        Assert.Single(email.LastAttachments!);
+        Assert.EndsWith(".pdf", email.LastAttachments![0].FileName);
+        Assert.NotEmpty(email.LastAttachments![0].Content);
+        Assert.Equal("application/pdf", email.LastAttachments![0].ContentType);
     }
 }

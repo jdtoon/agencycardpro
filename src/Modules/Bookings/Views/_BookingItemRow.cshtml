@@ -57,6 +57,17 @@
                     }
                 </div>
             }
+
+            @if (Model.SupplierStatus == SupplierStatus.Confirmed && Model.VoucherGenerated)
+            {
+                <div style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.25rem;">
+                    Voucher: @(Model.VoucherSent ? "✅ Sent" : "⚠️ Not sent")
+                    @if (Model.VoucherSentAt.HasValue)
+                    {
+                        <span> (@Model.VoucherSentAt.Value.ToString("d MMM yyyy"))</span>
+                    }
+                </div>
+            }
         </div>
 
         <div style="text-align: right; display: grid; gap: 0.5rem; justify-items: end;">
@@ -107,6 +118,15 @@
                                href="@Url.Action("VoucherPreview", "Booking", new { itemId = Model.Id })"
                                target="_blank"
                                style="text-decoration:none;">View Voucher</a>
+
+                            if (!Model.VoucherSent)
+                            {
+                                <form hx-post="@Url.Action("SendVoucher", "Booking")" hx-swap="none" style="display:inline;">
+                                    <input type="hidden" name="bookingId" value="@bookingId" />
+                                    <input type="hidden" name="itemId" value="@Model.Id" />
+                                    <button type="submit" class="btn btn-outline">Send Voucher</button>
+                                </form>
+                            }
                         }
                     }
                 }

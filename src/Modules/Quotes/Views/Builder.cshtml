@@ -60,7 +60,7 @@
         <div class="panel-content">
             <form id="quote-config-form" 
                   hx-post="@Url.Action("Save")" 
-                  hx-include="#quote-builder-state"
+                hx-include="#quote-builder-state, #quote-autosave-fields"
                   hx-swap="none"
                   novalidate>
             

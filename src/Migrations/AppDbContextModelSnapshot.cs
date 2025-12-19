@@ -272,6 +272,15 @@ namespace AgencyCardPro.Migrations
                     b.Property<int>("SupplierStatus")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("VoucherGenerated")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("VoucherGeneratedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("VoucherNumber")
+                        .HasColumnType("TEXT");
+
                     b.Property<bool>("VoucherSent")
                         .HasColumnType("INTEGER");
 

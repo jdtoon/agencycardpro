@@ -43,12 +43,12 @@ Recommended fields (minimal, auditable):
 - `Type` (`Deposit`, `PartPayment`, `Balance`, `Full`, `Refund`)
 - `Method` (`BankTransfer`, `Card`, `Cash`, `Other`)
 - `Amount` (decimal, stored in booking selling currency)
-- `CurrencyCode` (string; should match booking selling currency for MVP)
+- `CurrencyCode` (string; **must match booking selling currency**)
 - `PaymentDate` (date of receipt)
 - `Reference` (bank ref / receipt id)
 - `Notes`
 - `CreatedAt`, `CreatedByUserId`
-- Optional (recommended): `IsVoided`, `VoidedAt`, `VoidedReason` (prefer void over delete)
+- Required: `IsVoided`, `VoidedAt`, `VoidedReason` (**void-only; do not hard delete payments**)
 
 Indexes:
 
@@ -60,7 +60,7 @@ Place in Bookings first (simplest; avoids a new module until needed).
 
 - `IBookingPaymentsService`
   - `AddAsync(bookingId, dto)`
-  - `VoidAsync(paymentId, reason)` (or `DeleteAsync` if you explicitly choose hard delete)
+  - `VoidAsync(paymentId, reason)` (void-only)
   - `ListForBookingAsync(bookingId)`
   - `ComputeTotalsAsync(bookingId)`
 

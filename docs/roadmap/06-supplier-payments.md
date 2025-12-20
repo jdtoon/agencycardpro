@@ -28,6 +28,11 @@ Give ops/finance a reliable “what do we owe suppliers” view and a way to rec
 
 Keep existing flags for display, but make them **derived** from allocations.
 
+Decision:
+
+- Supplier payments can be **partial** and can be allocated across multiple booking items.
+- Booking item “paid” status is **derived** from allocations (do not treat `PaidToSupplier` as an editable source of truth).
+
 ### Entity: `SupplierPayment`
 
 - `Id`

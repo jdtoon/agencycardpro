@@ -29,7 +29,7 @@ Entry points to inspect:
 
 ## Storage + backups
 
-- Optional Cloudflare R2 storage for backups.
+- Cloudflare R2 storage for backups (required for production; optional for local/dev).
 - Null implementation is used locally when R2 isn’t configured.
 
 See:

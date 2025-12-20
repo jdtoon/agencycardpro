@@ -30,7 +30,7 @@ This runbook standardizes **provisioning**, **upgrades**, and **operational chec
 - Docker + Docker Compose
 - A domain/subdomain per client
 - Reverse proxy with TLS (Caddy / Nginx / Traefik)
-- Optional: Cloudflare R2 credentials (for automated backups)
+- Cloudflare R2 credentials (required for production backups)
 
 ---
 
@@ -71,7 +71,7 @@ Recommended:
 - `AWS_ACCESS_KEY`
 - `AWS_SECRET_KEY`
 
-### Backups (Cloudflare R2) — strongly recommended
+### Backups (Cloudflare R2) — required for production
 - `R2_ACCESS_KEY`
 - `R2_SECRET_KEY`
 - `R2_BUCKET_NAME`
@@ -145,7 +145,7 @@ Email (optional):
 - `Email__AwsAccessKey=`
 - `Email__AwsSecretKey=`
 
-Backups to Cloudflare R2 (strongly recommended):
+Backups to Cloudflare R2 (required for production):
 - `CloudflareR2Settings__AccessKey=`
 - `CloudflareR2Settings__SecretKey=`
 - `CloudflareR2Settings__BucketName=`
@@ -210,7 +210,7 @@ From the client deploy folder:
 ### Step D — First login
 On first run, a default admin is created. You should:
 - login
-- change password immediately
+- change password immediately (required)
 - configure branding and master data
 - validate PDF download and email sending
 
@@ -226,13 +226,17 @@ On first run, a default admin is created. You should:
 
 ### Step 1 — Preflight
 - Confirm the app is healthy: `GET /health`
-- Confirm you have R2 backups configured OR take a manual snapshot
+- Confirm you have R2 backups configured (required for production). If this is a non-production environment, take a manual snapshot instead.
 
-### Step 2 — Backup before upgrade (recommended)
-If R2 backups are enabled, you can wait for the scheduled backup cycle.
-Otherwise:
-- stop the app
-- copy the SQLite volume content to a safe location
+### Step 2 — Backup before upgrade
+Production:
+
+- Ensure the latest R2 backup exists for the tenant prefix before proceeding.
+
+Non-production:
+
+- Stop the app
+- Copy the SQLite volume content to a safe location
 
 ### Step 3 — Deploy new version
 - pull/build new image

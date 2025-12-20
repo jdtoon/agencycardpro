@@ -17,7 +17,7 @@ One screen that answers: “What’s happening today?” (check-ins, activities,
 ### In
 
 - Day view + list view first
-- Filter by date and optionally by supplier/service type
+- Filter by date; service type is the primary grouping. Supplier and other filters can be added.
 
 ### Out
 
@@ -73,4 +73,4 @@ MVP screens:
 ## Acceptance criteria
 
 - User can load a day and see all booking items relevant to that day.
-- Hotel stays appear on all nights in the date range.
+- Hotel stays show **check-in day only** by default (expand to show full range later).

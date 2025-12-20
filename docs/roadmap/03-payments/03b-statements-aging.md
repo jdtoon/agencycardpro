@@ -46,7 +46,7 @@ DTOs (suggested):
 
 Interim rules (until invoices exist):
 
-- Debit: booking selling total at “booking confirmed” time (decide: confirmed vs created)
+- Debit: booking selling total at **booking confirmed** time
 - Credit: payments received
 
 Once invoices exist:

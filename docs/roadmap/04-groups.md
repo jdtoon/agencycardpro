@@ -54,6 +54,11 @@ Migration:
   - compute totals based on paying pax (Pax - FOC)
   - carry group fields into preview and PDF viewmodels
 
+Decision (MVP):
+
+- FOC affects **selling** totals (paying pax) only.
+- Supplier cost assumptions are unchanged by FOC unless explicitly modeled later.
+
 ## UI/UX
 
 In quote builder:

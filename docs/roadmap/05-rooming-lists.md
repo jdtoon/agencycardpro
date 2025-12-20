@@ -25,6 +25,8 @@ Store guest details and room allocations for group bookings and make it easy to 
 
 ## Data model
 
+Decision (MVP): one rooming list per booking.
+
 Add a booking-owned table.
 
 ### Entity: `RoomingListEntry`

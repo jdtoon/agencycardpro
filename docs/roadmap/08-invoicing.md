@@ -16,7 +16,7 @@ Generate professional invoices for B2B clients (credit terms), attach/download P
 
 ### In
 
-- Booking-anchored invoices (recommended)
+- Booking-anchored invoices (decision)
 - PDF download
 - Basic statuses: Draft → Issued → Paid/PartPaid (derived from payments)
 

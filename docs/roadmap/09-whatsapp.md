@@ -16,7 +16,7 @@ Send quick, templated messages without turning the app into a messaging platform
 ### In
 
 - Click-to-chat deep links (no credentials stored)
-- Templated message composition (server-side)
+- Templated message composition (server-side, locked templates for now)
 
 ### Out
 
@@ -47,7 +47,7 @@ Template set (start small):
 ### 9.3 Deep link behavior
 
 - Use `https://wa.me/<number>?text=<encoded>`
-- For desktop, allow `https://web.whatsapp.com/send?phone=...&text=...`
+- Also support `https://web.whatsapp.com/send?phone=...&text=...`
 
 ## Tests
 

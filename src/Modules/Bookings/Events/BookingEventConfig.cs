@@ -42,10 +42,32 @@ public class BookingEventConfig : ISwapEventConfiguration
             if (int.TryParse(itemId?.ToString(), out var parsedId)) return parsedId;
         }
 
+        // Common for booking item actions: bookingId is posted as a form field.
+        // This makes event-driven partial refresh resilient even if Items is not populated.
+        if (ctx.Request.HasFormContentType)
+        {
+            var form = ctx.Request.Form;
+            if (form.TryGetValue("bookingId", out var formBookingId) &&
+                int.TryParse(formBookingId.ToString(), out var parsedFormBookingId))
+            {
+                return parsedFormBookingId;
+            }
+
+            if (form.TryGetValue("id", out var formId) && int.TryParse(formId.ToString(), out var parsedFormId))
+            {
+                return parsedFormId;
+            }
+        }
+
         if (ctx.Request.RouteValues.TryGetValue("id", out var routeId))
         {
             if (routeId is int id) return id;
             if (int.TryParse(routeId?.ToString(), out var parsedId)) return parsedId;
+        }
+
+        if (ctx.Request.Query.TryGetValue("bookingId", out var queryBookingId))
+        {
+            if (int.TryParse(queryBookingId.ToString(), out var parsedQueryBookingId)) return parsedQueryBookingId;
         }
 
         if (ctx.Request.Query.TryGetValue("id", out var queryId))

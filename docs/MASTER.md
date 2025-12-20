@@ -2,6 +2,8 @@
 
 This is the single “handoff” document to give an LLM global context + where to look next. It is intentionally short and does **not** duplicate the Swap.Htmx API/reference.
 
+If you only read one file: read this, then go to **ROADMAP**.
+
 ## Product Snapshot
 
 - **What:** B2B rate management + booking workflow for DMCs/ground handlers (replacing Excel rate cards) with professional PDF outputs.
@@ -38,6 +40,34 @@ For the concrete Swap.Htmx patterns and APIs, use: **[swap.htmx.llms.txt](./swap
 
 Business/ops docs (deploy/runbooks) live under `docs/business/`.
 
+## What To Do Next (So You Don’t Guess)
+
+### If the user says “what should we build next?”
+
+1. Open **[ROADMAP.md](./ROADMAP.md)** (it is an index).
+2. Pick a **single** planned phase/subphase document in `docs/roadmap/`.
+3. Read that doc end-to-end and propose the smallest, testable increment (one controller/service/UI slice) that satisfies the acceptance criteria.
+
+If multiple phases are possible and the user didn’t choose, ask one clarifying question: “Which phase should I implement next (e.g., Clients B2B, Payments, Invoicing)?”
+
+### If the user says “implement Phase X”
+
+Follow this sequence:
+
+1. Read the phase doc under `docs/roadmap/` for scope + acceptance criteria.
+2. Read the relevant “how it’s built” doc(s): **[implementation/README.md](./implementation/README.md)**.
+3. Verify “codebase reality” claims by searching the repo (don’t trust docs blindly).
+4. Implement in the owning module under `src/Modules/<Feature>/`.
+5. Add/extend tests under `tests/` following the existing style.
+6. Update the phase doc + flip status to ✅ when complete.
+
+### If the user says “planning only / no coding”
+
+Do not change code.
+
+- Refine the phase doc(s) in `docs/roadmap/`.
+- Keep **[ROADMAP.md](./ROADMAP.md)** short (index/status only).
+
 ## Working Style (When You Modify The App)
 
 1. Start at [ROADMAP.md](./ROADMAP.md) and confirm scope.
@@ -45,3 +75,15 @@ Business/ops docs (deploy/runbooks) live under `docs/business/`.
 3. Prefer server-driven HTMX + Swap.Htmx patterns (see [swap.htmx.llms.txt](./swap.htmx.llms.txt)).
 4. Keep changes small and consistent with existing patterns.
 5. If you change behavior/user-facing flows, update [ROADMAP.md](./ROADMAP.md) (and any relevant business doc).
+
+## Reality Check Entry Points (When Orienting in Code)
+
+When you need to confirm “how it’s wired,” start here:
+
+- App bootstrap + module wiring: `src/Program.cs`
+- MVC + Swap event config registration patterns: `src/Infrastructure/MvcExtensions.cs`
+- Module view discovery conventions: `src/Infrastructure/ModuleViewLocationExpander.cs`
+- Middleware/pipeline + migrations: `src/Infrastructure/ApplicationBuilderExtensions.cs`
+- Security headers/cookie recovery: `src/Infrastructure/SecurityMiddleware.cs`
+
+(The implementation docs link to these with more detail.)

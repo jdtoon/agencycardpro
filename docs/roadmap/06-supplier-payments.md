@@ -2,26 +2,94 @@
 
 **Status:** ⬜ Planned
 
-## Goal
+## Goal / user value
 
-Track what is owed to suppliers and what has been paid, per booking item.
+Give ops/finance a reliable “what do we owe suppliers” view and a way to record payments against booking items.
 
-## Codebase Reality
+## Current codebase reality
 
-- Booking items already include `PaidToSupplier` flags.
-- No supplier payment ledger entities yet.
+- Booking items already carry a coarse paid flag and timestamp: [src/Modules/Bookings/Entities/Booking.cs](../../src/Modules/Bookings/Entities/Booking.cs)
+  - `PaidToSupplier`, `PaidToSupplierAt`
+- There is no supplier payment ledger (no payment references, partial allocations, or per-supplier totals).
 
-## Plan (Testable Increments)
+## Scope
 
-- Decide minimal viable approach:
-  - Option A: Keep per-item `PaidToSupplier` + record payment reference on item.
-  - Option B: Add `SupplierPayment` + allocation items.
-- UI:
-  - Supplier ledger page and/or per-supplier detail.
-- Tests:
-  - Owed totals by supplier.
+### In
 
-## Acceptance Criteria
+- Supplier payables list (per supplier + per booking item)
+- Record supplier payments and allocate to booking items
 
-- See outstanding supplier amounts.
-- Record supplier payment and reconcile items.
+### Out
+
+- Full supplier invoicing workflow
+- Multi-currency payables settlement (MVP can require same currency per supplier payment)
+
+## Data model
+
+Keep existing flags for display, but make them **derived** from allocations.
+
+### Entity: `SupplierPayment`
+
+- `Id`
+- `SupplierId`
+- `PaymentDate`
+- `Amount`
+- `CurrencyCode`
+- `Reference`
+- `Notes`
+- `CreatedAt`, `CreatedByUserId`
+
+### Entity: `SupplierPaymentAllocation`
+
+- `Id`
+- `SupplierPaymentId`
+- `BookingItemId`
+- `Amount`
+
+Indexes:
+
+- `SupplierPayment(SupplierId, PaymentDate)`
+- `SupplierPaymentAllocation(BookingItemId)`
+
+## Services
+
+- `ISupplierPaymentsService`
+  - List outstanding booking items by supplier (what’s owed)
+  - Create supplier payment
+  - Allocate payment to items
+  - Compute supplier balance (owed vs paid)
+
+## Endpoints
+
+Recommend a new controller in a new module (clean separation):
+
+- `GET /SupplierPayments` (ledger view)
+- `GET /SupplierPayments/Supplier?id=...` (detail)
+- `POST /SupplierPayments/RecordPayment`
+- `POST /SupplierPayments/AllocatePayment`
+
+## UI/UX
+
+Start with a list view (server-driven):
+
+- Supplier list with total outstanding
+- Supplier detail shows booking items (date/service/cost) + paid status
+- “Record payment” flow that lets you allocate to items (simple checklist + amount per item)
+
+## Swap.Htmx
+
+Event: `supplierpayment.changed` refreshes:
+
+- supplier totals list
+- current supplier detail panel
+
+## Tests
+
+- Outstanding totals per supplier
+- Allocation rules (cannot allocate more than owed)
+- Paid flag derivation (item becomes paid when allocations cover it)
+
+## Acceptance criteria
+
+- User can see total outstanding per supplier.
+- User can record allocations and booking items update to “paid” when covered.

@@ -13,8 +13,9 @@ This folder contains **planning documents only**. No implementation details shou
 
 1. Start at `docs/ROADMAP.md` for “what’s next”.
 2. Open the linked phase doc(s) in this folder.
-3. Review scope + acceptance criteria before any coding.
-4. If scope changes, update the relevant phase doc **first**, then adjust `docs/ROADMAP.md` status.
+3. For real codebase patterns, consult `docs/implementation/` and `docs/design/`.
+4. Review scope + acceptance criteria before any coding.
+5. If scope changes, update the relevant phase doc **first**, then adjust `docs/ROADMAP.md` status.
 
 ## Required Planning Sections (Every Phase Doc)
 

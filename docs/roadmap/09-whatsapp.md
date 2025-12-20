@@ -2,22 +2,58 @@
 
 **Status:** ⬜ Planned
 
-## Goal
+## Goal / user value
 
-Quick communication with clients/suppliers using templates, without storing sensitive credentials in the app.
+Send quick, templated messages without turning the app into a messaging platform.
 
-## Plan
+## Current codebase reality
 
-- Decide integration style:
-  - Click-to-chat deep links (lowest risk)
-  - BYOK API integration as optional enhancement
-- Templates:
-  - booking confirmation
-  - supplier request
-  - payment reminder
-- UI:
-  - Buttons on booking/client screens.
+- Email flows exist; no messaging integration exists.
+- CSP currently allows inline scripts/styles; keep WhatsApp integration simple (link-based).
 
-## Acceptance Criteria
+## Scope
 
-- User can send a prefilled message via click-to-chat.
+### In
+
+- Click-to-chat deep links (no credentials stored)
+- Templated message composition (server-side)
+
+### Out
+
+- WhatsApp Business API integration (BYOK can be a separate later doc)
+- Message logging/delivery status
+
+## Design
+
+Template set (start small):
+
+- Booking confirmation to client
+- Supplier request / reminder
+- Payment reminder
+
+## Implementation plan (testable increments)
+
+### 9.1 Template rendering
+
+- Add a small template service that takes a booking/client context and returns message text.
+- Ensure output is URL-encoded for deep link usage.
+
+### 9.2 UI entry points
+
+- Add “WhatsApp” button(s) on:
+  - booking details (client message)
+  - booking item rows (supplier message)
+
+### 9.3 Deep link behavior
+
+- Use `https://wa.me/<number>?text=<encoded>`
+- For desktop, allow `https://web.whatsapp.com/send?phone=...&text=...`
+
+## Tests
+
+- Template output contains required values
+- URL encoding correctness
+
+## Acceptance criteria
+
+- User can click a button and WhatsApp opens with a prefilled message.

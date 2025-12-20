@@ -32,6 +32,8 @@ For the concrete Swap.Htmx patterns and APIs, use: **[swap.htmx.llms.txt](./swap
 - [PRODUCT.md](./PRODUCT.md) — what the app is and why it exists (value props, positioning).
 - [ROADMAP.md](./ROADMAP.md) — what to build next / what’s in progress.
 - [PROJECT_STRUCTURE.md](./PROJECT_STRUCTURE.md) — generic architecture overview of the `src/` app.
+- [implementation/README.md](./implementation/README.md) — how the current codebase is actually built (patterns, conventions).
+- [design/README.md](./design/README.md) — UI/UX patterns and user workflows supported today.
 - [swap.htmx.llms.txt](./swap.htmx.llms.txt) — Swap.Htmx “golden path” (controllers, SwapResponse, handlers, SwapState).
 
 Business/ops docs (deploy/runbooks) live under `docs/business/`.

@@ -2,22 +2,75 @@
 
 **Status:** ⬜ Planned
 
-## Goal
+## Goal / user value
 
-Visual overview of bookings and daily operations.
+One screen that answers: “What’s happening today?” (check-ins, activities, transfers) derived from booking items.
 
-## Plan
+## Current codebase reality
 
-- Decide minimal view first:
-  - List view by date (server-driven) before full month grid.
-- Data:
-  - Derive from bookings + booking items dates.
-- UI:
-  - Calendar index + day details.
-- Tests:
-  - Date-range queries.
+- Booking items already have `ServiceDate` and optional `EndDate`.
+- Bookings have travel date range.
+- No calendar module exists.
 
-## Acceptance Criteria
+## Scope
 
-- Can view operations for a specific day.
-- Bookings appear in date windows.
+### In
+
+- Day view + list view first
+- Filter by date and optionally by supplier/service type
+
+### Out
+
+- Full month grid (can come later)
+- iCal export (later)
+
+## Data model
+
+No new tables required (derived view).
+
+Define a view model:
+
+- `OperationsDayDto`
+  - Date
+  - List of “operations items” derived from booking items and their service types
+
+## Services
+
+- `IOperationsCalendarService`
+  - `GetDayAsync(date)`
+  - `GetRangeAsync(start, end)`
+
+Queries should be optimized around:
+
+- Booking items with `ServiceDate` in range
+- Hotel stays where `ServiceDate <= date <= EndDate`
+
+## Endpoints
+
+- `GET /Calendar` (default to today)
+- `GET /Calendar/Day?date=YYYY-MM-DD` (partial)
+- `GET /Calendar/List?start=...&end=...` (partial)
+
+## UI/UX
+
+MVP screens:
+
+- Day view: grouped by category (hotel, transfer, activity)
+- List view: date-range list of items
+
+## Swap.Htmx
+
+- Date navigation triggers partial refresh of the day panel.
+- Use stable ids:
+  - `ops-day`
+  - `ops-list`
+
+## Tests
+
+- Date-range inclusion rules (end dates)
+- Service type grouping
+
+## Acceptance criteria
+
+- User can load a day and see all booking items relevant to that day.
+- Hotel stays appear on all nights in the date range.

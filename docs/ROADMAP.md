@@ -5,6 +5,8 @@ This file is intentionally **short**. Detailed phase planning lives in `docs/roa
 - Start here for global context: [MASTER.md](./MASTER.md)
 - Product definition: [PRODUCT.md](./PRODUCT.md)
 - Planning docs index: [roadmap/README.md](./roadmap/README.md)
+- Implementation patterns (actual codebase): [implementation/README.md](./implementation/README.md)
+- UX patterns (actual UI): [design/README.md](./design/README.md)
 
 ---
 

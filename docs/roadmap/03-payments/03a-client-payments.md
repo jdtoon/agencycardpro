@@ -2,47 +2,123 @@
 
 **Status:** ⬜ Planned
 
-## Goal
+## Goal / user value
 
-Track payments received against bookings (deposit/part/balance/full/refund).
+Record money received from a client (deposit/part/balance/full/refund) against a booking and surface:
 
-## Codebase Reality
+- Total paid
+- Outstanding balance
+- Payment history
 
-- No payment entities/modules found yet.
-- Bookings exist and are the natural anchor for payments.
+## Current codebase reality
 
-## Technical Plan (Testable Increments)
+- Bookings exist and are the natural anchor for payments: [src/Modules/Bookings/Entities/Booking.cs](../../../src/Modules/Bookings/Entities/Booking.cs)
+- No `BookingPayment` entity exists yet (no AR module).
+- Swap.Htmx event refresh is the established pattern for multi-region UI updates.
 
-### 3A.1 Data model
+## Scope
 
-- Add `BookingPayment` entity linked to `Booking`.
-- Add enums: `PaymentType`, `PaymentMethod`.
-- Migration: new table + indexes.
+### In
 
-### 3A.2 Service layer
+- Payments recorded against a booking (not a full accounting ledger)
+- Support deposits, partials, refunds
+- UI on booking details to record and view payments
 
-- `IPaymentService` (or `IBookingPaymentsService`) with:
-  - Add payment
-  - List payments for booking
-  - Delete/void payment (decide policy)
-  - Compute paid total + outstanding
+### Out
 
-### 3A.3 UI
+- Payment gateways / card processing
+- Multi-booking allocations (one payment paying multiple bookings)
+- Full double-entry ledger
 
-- Booking details adds a “Payments” section.
-- Modal to record payment.
+## Data model
 
-### 3A.4 Swap.Htmx
+Add a booking-anchored payments table.
 
-- Trigger event `booking.payment.changed` to refresh:
-  - payments list region
-  - booking header totals/outstanding
+### Entity: `BookingPayment`
 
-### 3A.5 Tests
+Recommended fields (minimal, auditable):
 
-- Payment totals, outstanding logic.
+- `Id`
+- `BookingId` (FK)
+- `Type` (`Deposit`, `PartPayment`, `Balance`, `Full`, `Refund`)
+- `Method` (`BankTransfer`, `Card`, `Cash`, `Other`)
+- `Amount` (decimal, stored in booking selling currency)
+- `CurrencyCode` (string; should match booking selling currency for MVP)
+- `PaymentDate` (date of receipt)
+- `Reference` (bank ref / receipt id)
+- `Notes`
+- `CreatedAt`, `CreatedByUserId`
+- Optional (recommended): `IsVoided`, `VoidedAt`, `VoidedReason` (prefer void over delete)
 
-## Acceptance Criteria
+Indexes:
 
-- Record a payment against a booking.
-- Booking shows paid total + outstanding.
+- `(BookingId, PaymentDate)`
+
+## Services
+
+Place in Bookings first (simplest; avoids a new module until needed).
+
+- `IBookingPaymentsService`
+  - `AddAsync(bookingId, dto)`
+  - `VoidAsync(paymentId, reason)` (or `DeleteAsync` if you explicitly choose hard delete)
+  - `ListForBookingAsync(bookingId)`
+  - `ComputeTotalsAsync(bookingId)`
+
+## Endpoints (controllers/actions)
+
+Add to booking flow (mirrors existing booking-item actions).
+
+- `POST /Booking/AddPayment` (form submit)
+- `POST /Booking/VoidPayment` (form submit)
+- `GET /Booking/PaymentsList?bookingId=...` (partial)
+
+## UI/UX
+
+Booking details adds a Payments region:
+
+- Partial: `BookingsViews.Partials.BookingPayments` (new)
+- Stable target id: `booking-payments`
+
+Interaction:
+
+- “Record payment” opens a modal (server-rendered) or inline form (simpler).
+- On submit success:
+  - show success toast
+  - refresh payments list
+  - refresh booking header totals (paid/outstanding)
+
+## Swap.Htmx orchestration
+
+Add a new event:
+
+- `booking.payment.changed`
+
+Event bus config should refresh:
+
+- `booking-header` (or whatever header id exists)
+- `booking-payments`
+
+Pattern reference:
+
+- Settings refresh pattern: [src/Modules/Settings/Events/SettingsEventConfig.cs](../../../src/Modules/Settings/Events/SettingsEventConfig.cs)
+
+## DB/migrations
+
+- EF migration to add `BookingPayments` table
+
+## Tests
+
+- Unit/service tests for:
+  - totals (paid/outstanding)
+  - refund behavior (does it reduce total paid?)
+  - void behavior (excluded from totals)
+
+Pattern reference:
+
+- Booking service tests: [tests/BookingServiceTests.cs](../../../tests/BookingServiceTests.cs)
+
+## Acceptance criteria
+
+- Can record a payment against a booking.
+- Booking shows paid total and outstanding amount.
+- Payment history is visible and voiding a payment does not erase audit trail.

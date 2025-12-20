@@ -2,22 +2,78 @@
 
 **Status:** ⬜ Planned
 
-## Goal
+## Goal / user value
 
-Support group quotations (pax-based pricing, FOC rules) and operational group data.
+Enable group quotes (e.g. 25 pax) with:
 
-## Plan (High Level)
+- Pax breakdown
+- FOC rules
+- Group-specific presentation in quote output
 
-- Decide ownership: Quotes module vs a dedicated Groups module.
-- Data model changes:
-  - Extend Quote with group fields (pax breakdown, FOC basis).
-  - Pricing calculations updated for pax tiers.
-- UI:
-  - Quote builder adds group mode.
-- Tests:
-  - Pax-tier pricing + FOC calculations.
+## Current codebase reality
 
-## Acceptance Criteria
+- Quote builder exists and persists quote configuration/state.
+- Pricing logic exists (see `IPricingService` usage in quotes/bookings).
+- There is no “group” concept beyond the booking `Pax` integer.
 
-- Can create a group quote with pax breakdown.
-- Totals reflect pax tiers + FOC policy.
+## Scope
+
+### In
+
+- Group fields on Quote
+- Basic FOC policy support
+- Quote builder UX for group mode
+
+### Out
+
+- Rooming list (that’s Phase 5)
+- Complex allotment/series bookings
+
+## Ownership
+
+Recommendation: implement as an enhancement inside the Quotes module first (lowest friction).
+
+## Data model
+
+Extend `Quote` with minimally invasive fields:
+
+- `IsGroup` (bool)
+- `Pax` (int) and/or breakdown:
+  - `Adults`, `Children`, `Infants`
+- FOC:
+  - `FocPax` (int)
+  - `FocBasis` (string, e.g. `"1 per 15"`)
+
+Migration:
+
+- add nullable columns to avoid breaking existing quotes
+
+## Services
+
+- Extend quote pricing/building pipeline to:
+  - compute totals based on paying pax (Pax - FOC)
+  - carry group fields into preview and PDF viewmodels
+
+## UI/UX
+
+In quote builder:
+
+- Toggle: FIT vs Group
+- When Group:
+  - show pax fields
+  - show FOC configuration
+- Preview reflects group pax
+
+## Swap.Htmx
+
+- Group toggle triggers refresh of the preview panel (existing live preview pattern).
+
+## Tests
+
+- FOC math (paying pax)
+- Totals stable when toggling group mode
+
+## Acceptance criteria
+
+- Can create a quote marked as group with pax breakdown.
+- Quote totals are computed using paying pax (respecting FOC).

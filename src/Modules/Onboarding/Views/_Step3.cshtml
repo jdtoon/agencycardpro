@@ -1,0 +1,60 @@
+@{
+    var inventoryItem = ViewData["InventoryItem"] as InventoryItem;
+    var suppliers = ViewData["Suppliers"] as List<Supplier> ?? new();
+    var supplier = ViewData["Supplier"] as Supplier;
+
+    var name = inventoryItem?.Name ?? "";
+    var type = inventoryItem?.Type ?? InventoryType.Hotel;
+    var rating = inventoryItem?.Rating;
+    var selectedSupplierId = inventoryItem?.SupplierId ?? supplier?.Id;
+}
+
+<h3 style="margin: 0 0 0.5rem 0;">Step 3 — Create an inventory item</h3>
+<p style="margin: 0 0 1rem 0; color: var(--text-muted);">Create something you sell (e.g., a hotel). This will be used in your rate card.</p>
+
+<form hx-post="@Url.Action("SaveStep3")" hx-swap="none" hx-disabled-elt="find button[type='submit']">
+    <div class="form-group">
+        <label class="form-label">Name *</label>
+        <input class="form-input" name="name" value="@name" required autofocus placeholder="e.g., Grand Hotel" />
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="form-group">
+            <label class="form-label">Type</label>
+            <select class="form-input" name="type">
+                @foreach (InventoryType t in Enum.GetValues(typeof(InventoryType)))
+                {
+                    <option value="@t" selected="@(t == type)">@t</option>
+                }
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Rating</label>
+            <select class="form-input" name="rating">
+                <option value="">Not Rated</option>
+                <option value="1" selected="@(rating == 1)">⭐ 1 Star</option>
+                <option value="2" selected="@(rating == 2)">⭐⭐ 2 Stars</option>
+                <option value="3" selected="@(rating == 3)">⭐⭐⭐ 3 Stars</option>
+                <option value="4" selected="@(rating == 4)">⭐⭐⭐⭐ 4 Stars</option>
+                <option value="5" selected="@(rating == 5)">⭐⭐⭐⭐⭐ 5 Stars</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label class="form-label">Supplier</label>
+        <select class="form-input" name="supplierId">
+            <option value="">None</option>
+            @foreach (var s in suppliers)
+            {
+                <option value="@s.Id" selected="@(selectedSupplierId == s.Id)">@s.Name</option>
+            }
+        </select>
+    </div>
+
+    <div class="action-bar">
+        <a class="btn btn-outline" href="/Onboarding?step=2" hx-get="/Onboarding?step=2" hx-target=".main-content" hx-swap="innerHTML" hx-push-url="true">Back</a>
+        <a class="btn btn-outline" href="/Onboarding?step=4" hx-get="/Onboarding?step=4" hx-target=".main-content" hx-swap="innerHTML" hx-push-url="true">Skip</a>
+        <button type="submit" class="btn btn-primary">Next</button>
+    </div>
+</form>

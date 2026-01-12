@@ -1,0 +1,83 @@
+@{
+    var inventoryItem = ViewData["InventoryItem"] as InventoryItem;
+    var rateCard = ViewData["RateCard"] as RateCard;
+    var currencies = ViewData["Currencies"] as List<Currency> ?? new();
+    var templates = ViewData["Templates"] as List<RateCardTemplate> ?? new();
+
+    var name = rateCard?.Name ?? "";
+    var contractCurrency = rateCard?.ContractCurrency ?? "ZAR";
+    var validFrom = rateCard?.ValidFrom;
+    var validTo = rateCard?.ValidTo;
+    var notes = rateCard?.Notes ?? "";
+}
+
+<h3 style="margin: 0 0 0.5rem 0;">Step 4 — Create a rate card</h3>
+<p style="margin: 0 0 1rem 0; color: var(--text-muted);">Create a rate card for your inventory item. Templates can pre-populate seasons.</p>
+
+@if (inventoryItem == null)
+{
+    <div class="card" style="background: var(--bg-light); padding: 1rem;">
+        <strong>Step 3 is required.</strong>
+        <div style="margin-top: 0.75rem;">
+            <a class="btn btn-primary" href="/Onboarding?step=3" hx-get="/Onboarding?step=3" hx-target=".main-content" hx-swap="innerHTML" hx-push-url="true">Go to Step 3</a>
+        </div>
+    </div>
+}
+else
+{
+    <div style="margin-bottom: 1rem; color: var(--text-muted);">
+        Inventory: <strong style="color: var(--text);">@inventoryItem.Name</strong> (@inventoryItem.Type)
+    </div>
+
+    <form hx-post="@Url.Action("SaveStep4")" hx-swap="none" hx-disabled-elt="find button[type='submit']">
+        <div class="form-group">
+            <label class="form-label">Rate Card Name *</label>
+            <input class="form-input" name="name" value="@name" required autofocus placeholder="e.g., Summer 2025 Rates" />
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label class="form-label">Contract Currency *</label>
+                <select class="form-input" name="contractCurrency" required>
+                    @foreach (var c in currencies)
+                    {
+                        <option value="@c.Code" selected="@(c.Code == contractCurrency)">@c.Code - @c.Name</option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Season Template</label>
+                <select class="form-input" name="templateId">
+                    <option value="">No template</option>
+                    @foreach (var t in templates)
+                    {
+                        <option value="@t.Id">@(t.IsSystem ? "📋" : "📁") @t.Name</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label class="form-label">Valid From</label>
+                <input class="form-input" name="validFrom" type="date" value="@(validFrom.HasValue ? validFrom.Value.ToString("yyyy-MM-dd") : "")" />
+            </div>
+            <div class="form-group">
+                <label class="form-label">Valid To</label>
+                <input class="form-input" name="validTo" type="date" value="@(validTo.HasValue ? validTo.Value.ToString("yyyy-MM-dd") : "")" />
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Notes</label>
+            <textarea class="form-input" name="notes" rows="2">@notes</textarea>
+        </div>
+
+        <div class="action-bar">
+            <a class="btn btn-outline" href="/Onboarding?step=3" hx-get="/Onboarding?step=3" hx-target=".main-content" hx-swap="innerHTML" hx-push-url="true">Back</a>
+            <a class="btn btn-outline" href="/Onboarding?step=5" hx-get="/Onboarding?step=5" hx-target=".main-content" hx-swap="innerHTML" hx-push-url="true">Skip</a>
+            <button type="submit" class="btn btn-primary">Next</button>
+        </div>
+    </form>
+}

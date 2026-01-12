@@ -53,6 +53,26 @@ public class QuoteListItemDto
 }
 
 /// <summary>
+/// DTO for quote detail page (Phase 1: Quote -> Booking conversion).
+/// </summary>
+public class QuoteDetailsDto
+{
+    public int Id { get; set; }
+    public string ReferenceNumber { get; set; } = "";
+    public QuoteStatus Status { get; set; }
+    public DateTime CreatedAt { get; set; }
+
+    public int? ClientId { get; set; }
+    public string ClientName { get; set; } = "";
+    public string? ClientEmail { get; set; }
+    public string? ClientPhone { get; set; }
+
+    public int RateCardCount { get; set; }
+    public DateOnly? TravelStartDate { get; set; }
+    public DateOnly? TravelEndDate { get; set; }
+}
+
+/// <summary>
 /// DTO for quote configuration state - sent from client to server on each preview update.
 /// </summary>
 public class QuoteConfigDto

@@ -1,0 +1,78 @@
+@model AgencyCardPro.Modules.Quotes.Services.QuoteDetailsDto
+
+@{
+    ViewData["Title"] = Model.ReferenceNumber;
+}
+<span data-page-title="@Model.ReferenceNumber" style="display:none;"></span>
+
+<div class="content-scroll">
+    <header>
+        <h1 class="page-title">Quote @Model.ReferenceNumber</h1>
+        <div style="color: var(--text-muted);">
+            Status: <span class="badge badge-outline">@Model.Status</span>
+            <span> | Created: @Model.CreatedAt.ToString("dd MMM yyyy")</span>
+        </div>
+
+        <div class="header-actions" style="margin-top: 0.75rem;">
+            <button type="button"
+                    class="btn btn-outline"
+                    hx-get="@Url.Action("EmailModal", "Email", new { quoteId = Model.Id })"
+                    hx-target="#modal-container">
+                📧 Resend
+            </button>
+            <a href="@Url.Action("DownloadPdf", "Quote", new { id = Model.Id })"
+               target="_blank"
+               class="btn btn-outline"
+               style="text-decoration: none;">
+                📄 Download PDF
+            </a>
+            <form hx-post="@Url.Action("ConvertFromQuote", "Booking")" hx-swap="none" style="display:inline;">
+                <input type="hidden" name="quoteId" value="@Model.Id" />
+                <button type="submit" class="btn btn-primary">✅ Convert to Booking</button>
+            </form>
+        </div>
+    </header>
+
+    <div class="card" style="padding: 1rem; margin-bottom: 1rem;">
+        <div style="font-weight: 600; margin-bottom: 0.25rem;">Client</div>
+        <div>@Model.ClientName</div>
+        @if (!string.IsNullOrWhiteSpace(Model.ClientEmail) || !string.IsNullOrWhiteSpace(Model.ClientPhone))
+        {
+            <div style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.25rem;">
+                @if (!string.IsNullOrWhiteSpace(Model.ClientEmail))
+                {
+                    <span>@Model.ClientEmail</span>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.ClientEmail) && !string.IsNullOrWhiteSpace(Model.ClientPhone))
+                {
+                    <span> | </span>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.ClientPhone))
+                {
+                    <span>@Model.ClientPhone</span>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="card" style="padding: 1rem;">
+        <div style="font-weight: 600; margin-bottom: 0.5rem;">Included rate cards</div>
+        <div style="color: var(--text-muted);">@Model.RateCardCount rate card@(Model.RateCardCount == 1 ? "" : "s")</div>
+        @if (Model.TravelStartDate.HasValue || Model.TravelEndDate.HasValue)
+        {
+            <div style="margin-top: 0.5rem; color: var(--text-muted);">
+                Travel dates:
+                @if (Model.TravelStartDate.HasValue)
+                {
+                    <span>@Model.TravelStartDate.Value.ToString("dd MMM yyyy")</span>
+                }
+                @if (Model.TravelEndDate.HasValue)
+                {
+                    <span> → @Model.TravelEndDate.Value.ToString("dd MMM yyyy")</span>
+                }
+            </div>
+        }
+    </div>
+
+    <div id="modal-container"></div>
+</div>

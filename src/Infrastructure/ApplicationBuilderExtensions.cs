@@ -31,7 +31,7 @@ public static class ApplicationBuilderExtensions
         {
             if (db.Database.GetPendingMigrations().Any())
             {
-                db.Database.Migrate();
+                await db.Database.MigrateAsync();
             }
 
             // Enable WAL mode for better concurrent read performance

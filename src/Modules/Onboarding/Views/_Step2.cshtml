@@ -1,0 +1,45 @@
+@{
+    var supplier = ViewData["Supplier"] as Supplier;
+    var name = supplier?.Name ?? "";
+    var contactName = supplier?.ContactName ?? "";
+    var contactEmail = supplier?.ContactEmail ?? "";
+    var contactPhone = supplier?.ContactPhone ?? "";
+    var notes = supplier?.Notes ?? "";
+}
+
+<h3 style="margin: 0 0 0.5rem 0;">Step 2 — Add a supplier</h3>
+<p style="margin: 0 0 1rem 0; color: var(--text-muted);">Add at least one supplier you work with.</p>
+
+<form hx-post="@Url.Action("SaveStep2")" hx-swap="none" hx-disabled-elt="find button[type='submit']">
+    <div class="form-group">
+        <label class="form-label">Supplier Name *</label>
+        <input class="form-input" name="name" value="@name" required autofocus />
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="form-group">
+            <label class="form-label">Contact Name</label>
+            <input class="form-input" name="contactName" value="@contactName" />
+        </div>
+        <div class="form-group">
+            <label class="form-label">Contact Email</label>
+            <input class="form-input" name="contactEmail" value="@contactEmail" type="email" />
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label class="form-label">Contact Phone</label>
+        <input class="form-input" name="contactPhone" value="@contactPhone" />
+    </div>
+
+    <div class="form-group">
+        <label class="form-label">Notes</label>
+        <textarea class="form-input" name="notes" rows="2">@notes</textarea>
+    </div>
+
+    <div class="action-bar">
+        <a class="btn btn-outline" href="/Onboarding?step=1" hx-get="/Onboarding?step=1" hx-target=".main-content" hx-swap="innerHTML" hx-push-url="true">Back</a>
+        <a class="btn btn-outline" href="/Onboarding?step=3" hx-get="/Onboarding?step=3" hx-target=".main-content" hx-swap="innerHTML" hx-push-url="true">Skip</a>
+        <button type="submit" class="btn btn-primary">Next</button>
+    </div>
+</form>

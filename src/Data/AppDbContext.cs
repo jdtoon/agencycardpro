@@ -3,6 +3,7 @@ using AgencyCardPro.Data.Seeding;
 using AgencyCardPro.Modules.Auth.Entities;
 using AgencyCardPro.Modules.Branding.Entities;
 using AgencyCardPro.Modules.Clients.Entities;
+using AgencyCardPro.Modules.Bookings.Entities;
 using AgencyCardPro.Modules.Email.Entities;
 using AgencyCardPro.Modules.Email.Services;
 using AgencyCardPro.Modules.Inventory.Entities;
@@ -58,6 +59,10 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
 
     // Clients
     public DbSet<Client> Clients { get; set; }
+
+    // Bookings
+    public DbSet<Booking> Bookings { get; set; }
+    public DbSet<BookingItem> BookingItems { get; set; }
 
     // System
     public DbSet<SystemSetting> SystemSettings { get; set; }

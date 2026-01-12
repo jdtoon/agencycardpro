@@ -113,6 +113,30 @@ public class QuoteController : SwapController
     // ===== QUOTE BUILDER =====
 
     [HttpGet]
+    public async Task<IActionResult> Details(int id)
+    {
+        var quote = await _quoteService.GetQuoteByIdAsync(id);
+        if (quote == null) return NotFound();
+
+        var model = new QuoteDetailsDto
+        {
+            Id = quote.Id,
+            ReferenceNumber = quote.ReferenceNumber,
+            Status = quote.Status,
+            CreatedAt = quote.CreatedAt,
+            ClientId = quote.ClientId,
+            ClientName = quote.ClientName,
+            ClientEmail = quote.ClientEmail,
+            ClientPhone = quote.ClientPhone,
+            RateCardCount = quote.QuoteRateCards.Count,
+            TravelStartDate = quote.TravelStartDate,
+            TravelEndDate = quote.TravelEndDate
+        };
+
+        return SwapView("Details", model);
+    }
+
+    [HttpGet]
     public async Task<IActionResult> Builder(int? id = null)
     {
         ViewData["Currencies"] = await _quoteService.GetActiveCurrenciesAsync();
@@ -258,7 +282,10 @@ public class QuoteController : SwapController
             .WithTrigger(isNewQuote ? QuoteEvents.Quote.Created : QuoteEvents.Quote.Updated, 
                          new { quoteId = quote.Id, referenceNumber = quote.ReferenceNumber })
             .WithTrigger(QuoteEvents.Quote.Version.Created)
-            .WithSuccessToast(isNewQuote ? "Quote saved" : "Quote updated");
+            .WithSuccessToast(isNewQuote ? "Quote saved" : "Quote updated")
+            // Keep form state in sync without JS (HTMX OOB swaps)
+            .WithView(QuoteViews.Partials.AutoSaveOob,
+                new QuoteAutoSaveOobModel(quote.Id, quote.ReferenceNumber, "saved"));
         
         return response.Build();
     }
@@ -274,7 +301,8 @@ public class QuoteController : SwapController
         // Don't auto-save without client name
         if (string.IsNullOrWhiteSpace(state.ClientName))
         {
-            return Json(new { success = false, message = "Client name required" });
+            // Silent no-op
+            return SwapResponse().Build();
         }
 
         try
@@ -293,12 +321,16 @@ public class QuoteController : SwapController
             
             // Create version snapshot for auto-save too (Sprint 9)
             await _versionService.CreateVersionAsync(quote.Id, config, "Auto-save");
-            
-            return Json(new { success = true, quoteId = quote.Id, referenceNumber = quote.ReferenceNumber });
+
+            return SwapResponse()
+                .WithView(QuoteViews.Partials.AutoSaveOob,
+                    new QuoteAutoSaveOobModel(quote.Id, quote.ReferenceNumber, "saved"))
+                .Build();
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            return Json(new { success = false, message = ex.Message });
+            // Keep this silent (no toasts) so autosave doesn't spam.
+            return SwapResponse().Build();
         }
     }
 

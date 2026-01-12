@@ -5,8 +5,6 @@
 
 // ===== GLOBAL STATE =====
 var currentZoom = 1;
-var autoSaveInterval = null;
-var lastStateHash = '';
 var quoteId = null;
 
 // ===== PDF PREVIEW (requires form POST to new tab) =====
@@ -170,25 +168,7 @@ function initQuoteBuilder(initialQuoteId) {
         htmx.trigger(document.body, 'quote.selection.changed');
     });
     
-    // Handle quote.created event for new quotes
-    document.body.addEventListener('quote.created', function(e) {
-        if (e.detail && e.detail.quoteId) {
-            quoteId = e.detail.quoteId;
-            var form = document.getElementById('quote-config-form');
-            if (form) {
-                form.setAttribute('hx-vals', JSON.stringify({ quoteId: e.detail.quoteId, referenceNumber: e.detail.referenceNumber || '' }));
-                htmx.process(form);
-            }
-            if (e.detail.referenceNumber) {
-                var refDisplay = document.querySelector('.clickable-copy');
-                if (refDisplay) refDisplay.innerHTML = e.detail.referenceNumber + ' <span class="copy-icon">📋</span>';
-                var refInput = document.getElementById('pdf-reference-number');
-                if (refInput) refInput.value = e.detail.referenceNumber;
-            }
-        }
-    });
-    
-    startAutoSave();
+    // NOTE: Autosave is server-driven via HTMX (no fetch()).
 }
 
 // Sync checkbox state with hidden field (called after HTMX swaps)
@@ -321,58 +301,6 @@ function restoreCollapseState() {
     } catch (e) {}
 }
 
-// ===== AUTO-SAVE (uses fetch for JSON response) =====
-function getStateHash() {
-    var swapState = document.getElementById('quote-builder-state');
-    if (!swapState) return '';
-    var values = [];
-    swapState.querySelectorAll('input[type="hidden"]').forEach(function(input) {
-        values.push(input.name + '=' + input.value);
-    });
-    return values.sort().join('&');
-}
-
-function showAutoSaveIndicator(saving) {
-    var indicator = document.getElementById('autosave-indicator');
-    if (!indicator) return;
-    indicator.style.display = 'inline-flex';
-    indicator.querySelector('.autosave-saving').style.display = saving ? 'inline' : 'none';
-    indicator.querySelector('.autosave-saved').style.display = saving ? 'none' : 'inline';
-    if (!saving) setTimeout(function() { indicator.style.display = 'none'; }, 3000);
-}
-
-function performAutoSave(url) {
-    var hash = getStateHash();
-    if (hash === lastStateHash) return;
-    
-    var clientName = document.getElementById('input-client-name');
-    if (!clientName || !clientName.value.trim()) return;
-    
-    lastStateHash = hash;
-    showAutoSaveIndicator(true);
-    
-    var swapState = document.getElementById('quote-builder-state');
-    var formData = new URLSearchParams();
-    formData.append('quoteId', quoteId || '');
-    var refInput = document.getElementById('pdf-reference-number');
-    if (refInput) formData.append('referenceNumber', refInput.value);
-    swapState.querySelectorAll('input[type="hidden"]').forEach(function(input) {
-        formData.append(input.name, input.value);
-    });
-    
-    fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'HX-Request': 'true' }, body: formData.toString() })
-        .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
-        .then(function(data) { showAutoSaveIndicator(false); if (data.quoteId && !quoteId) quoteId = data.quoteId; })
-        .catch(function() { document.getElementById('autosave-indicator').style.display = 'none'; });
-}
-
-function startAutoSave() {
-    if (autoSaveInterval) clearInterval(autoSaveInterval);
-    lastStateHash = getStateHash();
-    var url = (document.querySelector('[data-autosave-url]') || {}).dataset?.autosaveUrl || '/Quote/AutoSave';
-    autoSaveInterval = setInterval(function() { performAutoSave(url); }, 60000);
-}
-
 // ===== PAGE BREAK INDICATORS =====
 var A4_HEIGHT = 990;
 
@@ -416,66 +344,121 @@ function updatePageBreakIndicators() {
 }
 
 // ===== HTMX EVENTS =====
-document.body.addEventListener('htmx:afterSwap', function(e) {
-    var id = e.detail.target.id;
-    if (id === 'rate-card-list') syncCheckboxState();
-    if (id === 'selected-rate-cards-container' || id === 'selected-rate-cards') {
-        syncCheckboxState();
-        initSortableItems();
-        htmx.trigger('#quote-preview', 'configChanged');
-    }
-    if (id === 'quote-preview') setTimeout(updatePageBreakIndicators, 150);
-});
-
-// ===== PER-ITEM OVERRIDES =====
-function toggleItemOverride(id, btn) {
-    var panel = document.getElementById('item-override-panel-' + id);
-    if (!panel) return;
-    var show = panel.style.display === 'none';
-    panel.style.display = show ? 'block' : 'none';
-    btn.classList.toggle('active', show);
-    if (show) loadItemOverrideValues(id);
-}
-
-function toggleOverrideMarkup(id, enabled) {
-    var input = document.getElementById('override-markup-' + id);
-    if (input) { input.disabled = !enabled; if (!enabled) { input.value = ''; updateItemOverride(id, 'markup', null); } }
-}
-
-function loadItemOverrideValues(id) {
-    var o = getItemOverrides()[id] || {};
-    var mc = document.getElementById('override-markup-check-' + id);
-    var mi = document.getElementById('override-markup-' + id);
-    if (mc && mi) { mc.checked = o.Markup != null; mi.disabled = o.Markup == null; mi.value = o.Markup || ''; }
-    var ni = document.getElementById('override-notes-' + id);
-    if (ni) ni.value = o.Notes || '';
-    var di = document.getElementById('override-name-' + id);
-    if (di) di.value = o.DisplayName || '';
-}
-
 function getItemOverrides() {
-    var input = document.querySelector('#quote-builder-state [name="ItemOverrides"]');
-    if (!input || !input.value || input.value === '{}') return {};
-    try { return JSON.parse(input.value); } catch (e) { return {}; }
+    var input = document.querySelector('[name="ItemOverrides"]');
+    if (!input) return {};
+    try {
+        var value = input.value;
+        if (!value || value === '{}' || value === 'null') return {};
+        return JSON.parse(value) || {};
+    } catch (e) {
+        return {};
+    }
 }
 
 function setItemOverrides(overrides) {
-    var input = document.querySelector('#quote-builder-state [name="ItemOverrides"]');
-    if (input) input.value = JSON.stringify(overrides);
+    var input = document.querySelector('[name="ItemOverrides"]');
+    if (!input) return;
+    input.value = JSON.stringify(overrides || {});
+}
+
+function hasAnyOverride(o) {
+    if (!o) return false;
+    if (o.Markup != null) return true;
+    if (o.ShowImage != null) return true;
+    if (o.ShowMealPlan != null) return true;
+    if (o.Notes && String(o.Notes).trim().length) return true;
+    if (o.DisplayName && String(o.DisplayName).trim().length) return true;
+    if (Array.isArray(o.IncludedSeasonIds) && o.IncludedSeasonIds.length) return true;
+    if (Array.isArray(o.IncludedRoomTypeIds) && o.IncludedRoomTypeIds.length) return true;
+    if (Array.isArray(o.IncludedCategoryIds) && o.IncludedCategoryIds.length) return true;
+    return false;
+}
+
+function hydrateOverridePanelsFromState() {
+    var overrides = getItemOverrides();
+    document.querySelectorAll('[id^="item-override-panel-"]').forEach(function(panel) {
+        var id = panel.id.replace('item-override-panel-', '');
+        var o = overrides[id] || null;
+
+        var markupCheck = document.getElementById('override-markup-check-' + id);
+        var markupInput = document.getElementById('override-markup-' + id);
+        if (markupCheck && markupInput) {
+            var hasMarkup = !!(o && o.Markup != null);
+            markupCheck.checked = hasMarkup;
+            markupInput.disabled = !hasMarkup;
+            markupInput.value = hasMarkup ? o.Markup : '';
+        }
+
+        var notesInput = document.getElementById('override-notes-' + id);
+        if (notesInput) notesInput.value = o && o.Notes ? o.Notes : '';
+
+        var nameInput = document.getElementById('override-name-' + id);
+        if (nameInput) nameInput.value = o && o.DisplayName ? o.DisplayName : '';
+
+        updateOverrideIndicator(id, o);
+    });
+}
+
+function toggleItemOverride(itemId, buttonEl) {
+    var panel = document.getElementById('item-override-panel-' + itemId);
+    if (!panel) return;
+    var isOpen = panel.style.display !== 'none';
+    panel.style.display = isOpen ? 'none' : 'block';
+    if (!isOpen) hydrateOverridePanelsFromState();
+    if (buttonEl) buttonEl.classList.toggle('active', !isOpen);
+}
+
+function toggleOverrideMarkup(itemId, enabled) {
+    var input = document.getElementById('override-markup-' + itemId);
+    if (input) {
+        input.disabled = !enabled;
+        if (!enabled) input.value = '';
+    }
+    if (!enabled) {
+        updateItemOverride(itemId, 'markup', '');
+    }
+}
+
+function updateItemOverride(itemId, key, value) {
+    var overrides = getItemOverrides();
+    var id = String(itemId);
+    var o = overrides[id] || {};
+
+    if (key === 'markup') {
+        var n = parseFloat(value);
+        if (value == null || value === '' || Number.isNaN(n)) delete o.Markup;
+        else o.Markup = n;
+    } else if (key === 'notes') {
+        if (value == null || String(value).trim() === '') delete o.Notes;
+        else o.Notes = String(value);
+    } else if (key === 'displayName') {
+        if (value == null || String(value).trim() === '') delete o.DisplayName;
+        else o.DisplayName = String(value);
+    }
+
+    if (hasAnyOverride(o)) overrides[id] = o;
+    else delete overrides[id];
+
+    setItemOverrides(overrides);
+    updateOverrideIndicator(id, overrides[id]);
     htmx.trigger('#quote-preview', 'configChanged');
 }
 
-function updateItemOverride(id, field, value) {
-    var map = { markup: 'Markup', notes: 'Notes', displayName: 'DisplayName', showImage: 'ShowImage', showMealPlan: 'ShowMealPlan' };
-    var overrides = getItemOverrides();
-    if (!overrides[id]) overrides[id] = {};
-    var key = map[field] || field;
-    if (value == null || value === '') delete overrides[id][key];
-    else overrides[id][key] = key === 'Markup' ? parseFloat(value) : value;
-    if (!Object.keys(overrides[id]).length) delete overrides[id];
-    setItemOverrides(overrides);
-    updateOverrideIndicator(id, overrides[id]);
-}
+document.body.addEventListener('htmx:afterSwap', function(e) {
+    var id = e.detail.target && e.detail.target.id;
+    if (!id) return;
+
+    if (id === 'rate-card-list') {
+        syncCheckboxState();
+    }
+
+    if (id === 'selected-rate-cards-container' || id === 'selected-rate-cards') {
+        syncCheckboxState();
+        hydrateOverridePanelsFromState();
+        initSortableItems();
+    }
+});
 
 function updateOverrideIndicator(id, o) {
     var item = document.querySelector('.selected-item[data-id="' + id + '"]');
@@ -483,6 +466,7 @@ function updateOverrideIndicator(id, o) {
     var has = o && Object.keys(o).length > 0;
     item.classList.toggle('has-override', has);
     var details = item.querySelector('.item-details');
+    if (!details) return;
     var badge = details.querySelector('.override-badge');
     if (has && !badge) { badge = document.createElement('span'); badge.className = 'override-badge'; badge.textContent = '✨ Custom'; details.appendChild(badge); }
     else if (!has && badge) badge.remove();
@@ -491,6 +475,7 @@ function updateOverrideIndicator(id, o) {
 // ===== INIT =====
 document.addEventListener('DOMContentLoaded', function() {
     restoreCollapseState();
+    hydrateOverridePanelsFromState();
     var vi = document.getElementById('input-valid-until');
     if (vi) vi.addEventListener('change', function() {
         if (!this.value) { var h = document.getElementById('validity-hint'); if (h) h.innerHTML = '<span class="hint-none">No expiration set</span>'; return; }

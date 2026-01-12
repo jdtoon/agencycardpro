@@ -1,0 +1,66 @@
+@model IReadOnlyList<AgencyCardPro.Modules.Bookings.Services.BookingListItemDto>
+
+@{
+    ViewData["Title"] = "Bookings";
+}
+<span data-page-title="Bookings" style="display:none;"></span>
+
+<div class="content-scroll">
+    <header>
+        <h1 class="page-title">Bookings</h1>
+        <p class="page-subtitle">Track confirmed work converted from quotes.</p>
+    </header>
+
+    @if (Model.Count == 0)
+    {
+        <div class="card" style="padding: 1rem;">
+            <div style="color: var(--text-muted);">
+                No bookings yet. Convert a quote to a booking from the quote details page.
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card" style="padding: 0; overflow: hidden;">
+            <table class="table" style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr>
+                        <th style="text-align:left; padding: 0.75rem 1rem;">Booking</th>
+                        <th style="text-align:left; padding: 0.75rem 1rem;">Client</th>
+                        <th style="text-align:left; padding: 0.75rem 1rem;">Travel</th>
+                        <th style="text-align:left; padding: 0.75rem 1rem;">Status</th>
+                        <th style="text-align:right; padding: 0.75rem 1rem;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var b in Model)
+                {
+                    <tr style="border-top: 1px solid var(--border);">
+                        <td style="padding: 0.75rem 1rem; font-weight: 600;">@b.BookingRef</td>
+                        <td style="padding: 0.75rem 1rem;">@b.ClientName</td>
+                        <td style="padding: 0.75rem 1rem; color: var(--text-muted);">
+                            @if (b.TravelStartDate.HasValue)
+                            {
+                                <span>@b.TravelStartDate.Value.ToString("dd MMM yyyy")</span>
+                            }
+                            @if (b.TravelEndDate.HasValue)
+                            {
+                                <span> → @b.TravelEndDate.Value.ToString("dd MMM yyyy")</span>
+                            }
+                        </td>
+                        <td style="padding: 0.75rem 1rem;"><span class="badge badge-outline">@b.Status</span></td>
+                        <td style="padding: 0.75rem 1rem; text-align: right;">
+                            <a class="btn btn-outline"
+                               hx-get="@Url.Action("Details", "Booking", new { id = b.Id })"
+                               hx-target=".main-content"
+                               hx-swap="innerHTML"
+                               hx-push-url="true"
+                               style="text-decoration:none;">View</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

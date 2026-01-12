@@ -1,0 +1,9 @@
+@model AgencyCardPro.Modules.Quotes.Views.QuoteAutoSaveFieldsModel
+
+<div id="quote-autosave-fields">
+    <input type="hidden" name="quoteId" value="@Model.QuoteId" />
+    <input type="hidden" name="referenceNumber" value="@Model.ReferenceNumber" />
+
+    <!-- Used by PDF preview JS (posts to new tab) -->
+    <input type="hidden" id="pdf-reference-number" value="@Model.ReferenceNumber" />
+</div>

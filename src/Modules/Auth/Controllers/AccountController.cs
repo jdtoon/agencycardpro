@@ -1,6 +1,8 @@
 using AgencyCardPro.Modules.Auth.Events;
 using AgencyCardPro.Modules.Auth.Services;
 using AgencyCardPro.Modules.Auth.Views;
+using AgencyCardPro.Data;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -15,13 +17,18 @@ namespace AgencyCardPro.Modules.Auth.Controllers;
 public class AccountController : SwapController
 {
     private readonly IAuthService _authService;
+    private readonly AppDbContext _db;
     private readonly ILogger<AccountController> _logger;
 
-    public AccountController(IAuthService authService, ILogger<AccountController> logger)
+    public AccountController(IAuthService authService, AppDbContext db, ILogger<AccountController> logger)
     {
         _authService = authService;
+        _db = db;
         _logger = logger;
     }
+
+    private const string OnboardingCompletedKey = "OnboardingWizardCompleted";
+    private static bool IsDefaultLanding(string? returnUrl) => string.IsNullOrWhiteSpace(returnUrl) || returnUrl == "/";
 
     // ===== LOGIN =====
 
@@ -79,6 +86,19 @@ public class AccountController : SwapController
 
         // Redirect to return URL or home
         var redirectUrl = returnUrl ?? "/";
+
+        // Auto-start onboarding on default landing when onboarding is incomplete.
+        // Keep deep links (returnUrl) working as-is.
+        if (IsDefaultLanding(returnUrl))
+        {
+            var onboardingComplete = await _db.SystemSettings.AnyAsync(s => s.Key == OnboardingCompletedKey);
+            if (!onboardingComplete)
+            {
+                var step = await GetOnboardingResumeStepAsync();
+                redirectUrl = $"/Onboarding?step={step}";
+            }
+        }
+
         Response.Headers["HX-Redirect"] = redirectUrl;
         return Ok();
     }
@@ -143,9 +163,51 @@ public class AccountController : SwapController
             return PartialView(AuthViews.Partials.ChangePasswordForm, model);
         }
 
-        // Redirect to home
-        Response.Headers["HX-Redirect"] = "/";
+        // Redirect to onboarding if not completed; otherwise home
+        var redirectUrl = "/";
+
+        var onboardingComplete = await _db.SystemSettings.AnyAsync(s => s.Key == OnboardingCompletedKey);
+        if (!onboardingComplete)
+        {
+            var step = await GetOnboardingResumeStepAsync();
+            redirectUrl = $"/Onboarding?step={step}";
+        }
+
+        Response.Headers["HX-Redirect"] = redirectUrl;
         return Ok();
+    }
+
+    private async Task<int> GetOnboardingResumeStepAsync()
+    {
+        // Step 1: agency settings
+        var agency = await _db.AgencySettings.FirstOrDefaultAsync();
+        if (agency == null || string.IsNullOrWhiteSpace(agency.AgencyName))
+        {
+            return 1;
+        }
+
+        // Steps 2-5: stored as SystemSettings IDs
+        var keys = new[]
+        {
+            "OnboardingSupplierId",
+            "OnboardingInventoryItemId",
+            "OnboardingRateCardId",
+            "OnboardingQuoteId"
+        };
+
+        var values = await _db.SystemSettings
+            .Where(s => keys.Contains(s.Key))
+            .Select(s => new { s.Key, s.Value })
+            .ToListAsync();
+
+        bool HasId(string k) => values.Any(v => v.Key == k && int.TryParse(v.Value, out var id) && id > 0);
+
+        if (!HasId("OnboardingSupplierId")) return 2;
+        if (!HasId("OnboardingInventoryItemId")) return 3;
+        if (!HasId("OnboardingRateCardId")) return 4;
+        if (!HasId("OnboardingQuoteId")) return 5;
+
+        return 5;
     }
 
     // ===== ACCESS DENIED =====

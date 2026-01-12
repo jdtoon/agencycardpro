@@ -143,12 +143,26 @@ ul {
 }
 
 .logo {
-    font-size: 1.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.25rem;
     font-weight: 800;
+    color: var(--secondary);
+    letter-spacing: -0.01em;
+}
+
+.logo-mark {
+    height: 36px;
+    width: auto;
+    display: block;
+}
+
+.logo-word {
     color: var(--secondary);
 }
 
-.logo span {
+.logo-word.accent {
     color: var(--primary);
 }
 
@@ -1091,6 +1105,11 @@ ul {
     align-items: start;
 }
 
+.pricing-grid.single-plan {
+    grid-template-columns: 1fr;
+    max-width: 560px;
+}
+
 @media (max-width: 992px) {
     .pricing-grid {
         grid-template-columns: 1fr;
@@ -1121,6 +1140,14 @@ ul {
 
 .pricing-card.featured:hover {
     transform: scale(1.05) translateY(-4px);
+}
+
+.pricing-grid.single-plan .pricing-card.featured {
+    transform: none;
+}
+
+.pricing-grid.single-plan .pricing-card.featured:hover {
+    transform: translateY(-4px);
 }
 
 @media (max-width: 992px) {
@@ -1515,14 +1542,16 @@ footer {
 }
 
 .footer-logo {
-    font-size: 1.5rem;
-    font-weight: 800;
-    color: var(--white);
+    display: inline-flex;
+    align-items: center;
     margin-bottom: 1rem;
 }
 
-.footer-logo span {
-    color: var(--primary);
+.footer-logo-img {
+    height: 32px;
+    width: auto;
+    display: block;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.15));
 }
 
 .footer-brand p {

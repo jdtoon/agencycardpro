@@ -57,7 +57,6 @@ AgencyCardPro replaces complex Excel spreadsheets with a structured system for m
 ### Prerequisites
 
 - [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
-- [Node.js](https://nodejs.org/) (for Chromium download during first run)
 
 ### Quick Start
 
@@ -73,17 +72,16 @@ dotnet run
 
 The application will:
 1. Create SQLite databases automatically (`agencycardpro.db`, `audit.db`)
-2. Download Chromium for PDF generation (first run only)
-3. Seed a default admin user
-4. Start on `https://localhost:5001`
+2. Seed a default admin user
+3. Start on `https://localhost:5001`
 
 ### Default Login
 
-On first run, a default admin account is created:
-- **Email**: `admin@agency.local`
-- **Password**: `Admin123!`
+On first run, a default admin account is created using `DefaultAdmin` settings.
 
-> ⚠️ **Change this password immediately** via Settings → Users
+- The email defaults to `admin@agency.local` (configurable)
+- A strong random password is generated and printed to the application logs
+- You are forced to change this password on first login
 
 ---
 
@@ -162,7 +160,7 @@ agencycardpro/
 │   ├── MASTER.md                 # LLM context
 │   ├── ROADMAP.md                # Feature roadmap
 │   ├── PROJECT_STRUCTURE.md      # Architecture guide
-│   ├── DEPLOYMENT.md             # Deployment guide
+│   ├── DEPLOYMENT.md             # Deployment runbook (per-client)
 │   └── DISASTER_RECOVERY.md      # Recovery procedures
 └── docker-compose.yml            # Docker setup
 ```
@@ -221,7 +219,7 @@ agencycardpro/
 - **Backend**: ASP.NET Core 9.0 MVC
 - **Frontend**: HTMX + Swap.Htmx (server-driven UI)
 - **Database**: SQLite with Entity Framework Core
-- **PDF Generation**: PuppeteerSharp (headless Chromium)
+- **PDF Generation**: QuestPDF (server-side, no browser dependency)
 - **Email**: Amazon SES with MimeKit
 - **Styling**: Custom CSS (no frameworks)
 - **Icons**: Emoji only (no icon libraries)
@@ -306,7 +304,7 @@ AgencyCardPro is primarily a server-rendered application, but exposes some usefu
 
 - **Authentication**: ASP.NET Core Identity with cookie auth
 - **Authorization**: Role-based with granular permissions
-- **Rate Limiting**: Built-in protection (100 req/min global)
+- **Rate Limiting**: Built-in protection (global + stricter auth + PDF limits)
 - **Audit Logging**: All changes tracked with user attribution
 - **Data Protection**: Encrypted keys for cookie/token security
 
@@ -318,6 +316,7 @@ AgencyCardPro is primarily a server-rendered application, but exposes some usefu
 - [PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md) - Architecture and conventions
 - [DEPLOYMENT.md](docs/DEPLOYMENT.md) - Production deployment guide
 - [DISASTER_RECOVERY.md](docs/DISASTER_RECOVERY.md) - Backup and restore procedures
+- [LAUNCH_PACKET.md](docs/LAUNCH_PACKET.md) - Commercial + ops launch packet
 
 ---
 

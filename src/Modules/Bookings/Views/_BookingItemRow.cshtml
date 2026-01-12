@@ -1,0 +1,136 @@
+@model BookingItem
+
+@{
+    var bookingIdObj = ViewData["BookingId"];
+    var bookingId = bookingIdObj is int id ? id : 0;
+
+    string Money(decimal amount, string code)
+    {
+        return $"{code} {amount:N0}";
+    }
+}
+
+<div class="card" style="padding: 0.75rem; background: var(--bg-light);">
+    <div style="display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start;">
+        <div>
+            <div style="font-weight: 600;">@Model.ServiceName</div>
+            <div style="color: var(--text-muted); font-size: 0.875rem;">
+                @Model.ServiceType
+                @if (Model.ServiceDate.HasValue)
+                {
+                    <span> | @Model.ServiceDate.Value.ToString("dd MMM")</span>
+                }
+                @if (Model.EndDate.HasValue)
+                {
+                    <span> → @Model.EndDate.Value.ToString("dd MMM")</span>
+                }
+                @if (Model.Nights.HasValue)
+                {
+                    <span> (@Model.Nights.Value night@(Model.Nights.Value == 1 ? "" : "s"))</span>
+                }
+            </div>
+            @if (Model.Supplier != null)
+            {
+                <div style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.25rem;">
+                    Supplier: @Model.Supplier.Name
+                </div>
+            }
+
+            <div style="margin-top: 0.25rem;">
+                <span style="color: var(--text-muted); font-size: 0.875rem;">Cost:</span>
+                <span style="font-weight: 600;">@Money(Model.CostPrice, Model.CostCurrencyCode)</span>
+            </div>
+
+            @if (Model.SupplierStatus == SupplierStatus.Requested && Model.RequestedAt.HasValue)
+            {
+                <div style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.25rem;">
+                    Requested: @Model.RequestedAt.Value.ToString("d MMM yyyy")
+                </div>
+            }
+            @if (Model.SupplierStatus == SupplierStatus.Confirmed && Model.ConfirmedAt.HasValue)
+            {
+                <div style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.25rem;">
+                    Confirmed: @Model.ConfirmedAt.Value.ToString("d MMM yyyy")
+                    @if (!string.IsNullOrWhiteSpace(Model.SupplierReference))
+                    {
+                        <span> | Ref: @Model.SupplierReference</span>
+                    }
+                </div>
+            }
+
+            @if (Model.SupplierStatus == SupplierStatus.Confirmed && Model.VoucherGenerated)
+            {
+                <div style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.25rem;">
+                    Voucher: @(Model.VoucherSent ? "✅ Sent" : "⚠️ Not sent")
+                    @if (Model.VoucherSentAt.HasValue)
+                    {
+                        <span> (@Model.VoucherSentAt.Value.ToString("d MMM yyyy"))</span>
+                    }
+                </div>
+            }
+        </div>
+
+        <div style="text-align: right; display: grid; gap: 0.5rem; justify-items: end;">
+            <div class="badge badge-outline">@Model.SupplierStatus</div>
+
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end;">
+                @if (bookingId > 0)
+                {
+                    if (Model.SupplierStatus == SupplierStatus.NotRequested)
+                    {
+                        <form hx-post="@Url.Action("RequestSupplier", "Booking")" hx-swap="none" style="display:inline;">
+                            <input type="hidden" name="bookingId" value="@bookingId" />
+                            <input type="hidden" name="itemId" value="@Model.Id" />
+                            <button type="submit" class="btn btn-outline">Send Booking Request</button>
+                        </form>
+                    }
+                    else if (Model.SupplierStatus == SupplierStatus.Requested || Model.SupplierStatus == SupplierStatus.Waitlisted)
+                    {
+                        <form hx-post="@Url.Action("ConfirmSupplier", "Booking")" hx-swap="none" style="display:inline;">
+                            <input type="hidden" name="bookingId" value="@bookingId" />
+                            <input type="hidden" name="itemId" value="@Model.Id" />
+                            <button type="submit" class="btn btn-primary">Mark Confirmed</button>
+                        </form>
+                        <form hx-post="@Url.Action("DeclineSupplier", "Booking")" hx-swap="none" style="display:inline;">
+                            <input type="hidden" name="bookingId" value="@bookingId" />
+                            <input type="hidden" name="itemId" value="@Model.Id" />
+                            <button type="submit" class="btn btn-outline">Mark Declined</button>
+                        </form>
+                        <form hx-post="@Url.Action("SendSupplierReminder", "Booking")" hx-swap="none" style="display:inline;">
+                            <input type="hidden" name="bookingId" value="@bookingId" />
+                            <input type="hidden" name="itemId" value="@Model.Id" />
+                            <button type="submit" class="btn btn-outline">Send Reminder</button>
+                        </form>
+                    }
+                    else if (Model.SupplierStatus == SupplierStatus.Confirmed)
+                    {
+                        if (!Model.VoucherGenerated)
+                        {
+                            <form hx-post="@Url.Action("GenerateVoucher", "Booking")" hx-swap="none" style="display:inline;">
+                                <input type="hidden" name="bookingId" value="@bookingId" />
+                                <input type="hidden" name="itemId" value="@Model.Id" />
+                                <button type="submit" class="btn btn-outline">Generate Voucher</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="btn btn-outline"
+                               href="@Url.Action("VoucherPreview", "Booking", new { itemId = Model.Id })"
+                               target="_blank"
+                               style="text-decoration:none;">View Voucher</a>
+
+                            if (!Model.VoucherSent)
+                            {
+                                <form hx-post="@Url.Action("SendVoucher", "Booking")" hx-swap="none" style="display:inline;">
+                                    <input type="hidden" name="bookingId" value="@bookingId" />
+                                    <input type="hidden" name="itemId" value="@Model.Id" />
+                                    <button type="submit" class="btn btn-outline">Send Voucher</button>
+                                </form>
+                            }
+                        }
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -17,7 +17,6 @@ using Swap.Htmx;
 namespace AgencyCardPro.Modules.Settings.Controllers;
 
 [Authorize]
-[RequirePermission("CanAccessSettings")]
 public class SettingsController : SwapController
 {
     private readonly AppDbContext _context;
@@ -67,7 +66,7 @@ public class SettingsController : SwapController
     // ===== USERS =====
     
     [HttpGet]
-    [RequirePermission("CanManageUsers")]
+    [RequirePermission("IsAdmin")]
     public async Task<IActionResult> Users()
     {
         var users = await _userManager.Users
@@ -89,14 +88,14 @@ public class SettingsController : SwapController
     }
     
     [HttpGet]
-    [RequirePermission("CanManageUsers")]
+    [RequirePermission("IsAdmin")]
     public IActionResult CreateUser()
     {
         return PartialView(SettingsViews.Partials.UserModal, new UserDto { IsActive = true });
     }
     
     [HttpPost]
-    [RequirePermission("CanManageUsers")]
+    [RequirePermission("IsAdmin")]
     public async Task<IActionResult> CreateUser(UserDto model)
     {
         if (string.IsNullOrWhiteSpace(model.Email))
@@ -114,24 +113,7 @@ public class SettingsController : SwapController
             return SwapResponse().WithErrorToast("Password is required").Build();
         }
         
-        var permissions = new UserPermissions
-        {
-            CanManageInventory = model.CanManageInventory,
-            CanManageAllRateCards = model.CanManageAllRateCards,
-            CanDeleteRateCards = model.CanDeleteRateCards,
-            CanManageAllQuotes = model.CanManageAllQuotes,
-            CanDeleteQuotes = model.CanDeleteQuotes,
-            CanAccessSettings = model.CanAccessSettings,
-            CanManageMasterData = model.CanManageMasterData,
-            CanManageUsers = model.CanManageUsers,
-            CanSendEmail = model.CanSendEmail,
-            CanViewEmailHistory = model.CanViewEmailHistory,
-            CanViewClients = model.CanViewClients,
-            CanManageClients = model.CanManageClients,
-            CanManageTemplates = model.CanManageTemplates
-        };
-        
-        var result = await _authService.CreateUserAsync(model.Email, model.FullName, model.Password, model.IsAdmin, permissions);
+        var result = await _authService.CreateUserAsync(model.Email, model.FullName, model.Password, model.IsAdmin);
         
         if (!result.Succeeded)
         {
@@ -142,7 +124,7 @@ public class SettingsController : SwapController
     }
     
     [HttpGet]
-    [RequirePermission("CanManageUsers")]
+    [RequirePermission("IsAdmin")]
     public async Task<IActionResult> EditUser(string id)
     {
         var user = await _userManager.FindByIdAsync(id);
@@ -154,27 +136,14 @@ public class SettingsController : SwapController
             Email = user.Email ?? "",
             FullName = user.FullName,
             IsAdmin = user.IsAdmin,
-            IsActive = user.IsActive,
-            CanManageInventory = user.CanManageInventory,
-            CanManageAllRateCards = user.CanManageAllRateCards,
-            CanDeleteRateCards = user.CanDeleteRateCards,
-            CanManageAllQuotes = user.CanManageAllQuotes,
-            CanDeleteQuotes = user.CanDeleteQuotes,
-            CanAccessSettings = user.CanAccessSettings,
-            CanManageMasterData = user.CanManageMasterData,
-            CanManageUsers = user.CanManageUsers,
-            CanSendEmail = user.CanSendEmail,
-            CanViewEmailHistory = user.CanViewEmailHistory,
-            CanViewClients = user.CanViewClients,
-            CanManageClients = user.CanManageClients,
-            CanManageTemplates = user.CanManageTemplates
+            IsActive = user.IsActive
         };
         
         return PartialView(SettingsViews.Partials.UserModal, model);
     }
     
     [HttpPost]
-    [RequirePermission("CanManageUsers")]
+    [RequirePermission("IsAdmin")]
     public async Task<IActionResult> EditUser(UserDto model)
     {
         if (string.IsNullOrWhiteSpace(model.Id))
@@ -189,24 +158,6 @@ public class SettingsController : SwapController
         user.IsAdmin = model.IsAdmin;
         user.IsActive = model.IsActive;
         
-        // Update permissions (only if not admin)
-        if (!model.IsAdmin)
-        {
-            user.CanManageInventory = model.CanManageInventory;
-            user.CanManageAllRateCards = model.CanManageAllRateCards;
-            user.CanDeleteRateCards = model.CanDeleteRateCards;
-            user.CanManageAllQuotes = model.CanManageAllQuotes;
-            user.CanDeleteQuotes = model.CanDeleteQuotes;
-            user.CanAccessSettings = model.CanAccessSettings;
-            user.CanManageMasterData = model.CanManageMasterData;
-            user.CanManageUsers = model.CanManageUsers;
-            user.CanSendEmail = model.CanSendEmail;
-            user.CanViewEmailHistory = model.CanViewEmailHistory;
-            user.CanViewClients = model.CanViewClients;
-            user.CanManageClients = model.CanManageClients;
-            user.CanManageTemplates = model.CanManageTemplates;
-        }
-        
         var result = await _userManager.UpdateAsync(user);
         
         if (!result.Succeeded)
@@ -219,14 +170,14 @@ public class SettingsController : SwapController
     }
     
     [HttpGet]
-    [RequirePermission("CanManageUsers")]
+    [RequirePermission("IsAdmin")]
     public IActionResult ResetUserPassword(string id)
     {
         return PartialView(SettingsViews.Partials.ResetPasswordModal, new ResetPasswordDto { UserId = id });
     }
     
     [HttpPost]
-    [RequirePermission("CanManageUsers")]
+    [RequirePermission("IsAdmin")]
     public async Task<IActionResult> ResetUserPassword(ResetPasswordDto model)
     {
         if (string.IsNullOrWhiteSpace(model.NewPassword))

@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +20,39 @@ namespace AgencyCardPro.Infrastructure;
 /// </summary>
 public static class ServiceCollectionExtensions
 {
+    /// <summary>
+    /// Configures forwarded headers for reverse-proxy deployments (Coolify, Traefik, Nginx, etc.).
+    /// This allows correct scheme (https) and client IP to flow through to the app.
+    /// 
+    /// NOTE: By default this trusts forwarded headers when enabled. If you expose the container directly
+    /// to the internet, restrict forwarded headers to known proxies/networks.
+    /// </summary>
+    public static IServiceCollection AddForwardedHeadersConfig(this IServiceCollection services, IConfiguration configuration, IWebHostEnvironment environment)
+    {
+        var enabled = configuration.GetValue<bool?>("ForwardedHeaders:Enabled")
+            ?? !environment.IsDevelopment();
+
+        if (!enabled)
+        {
+            return services;
+        }
+
+        services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            options.ForwardLimit = 1;
+            options.RequireHeaderSymmetry = false;
+
+            // Coolify / container reverse-proxy networks rarely have stable proxy IPs.
+            // Clearing defaults allows forwarded headers from any proxy.
+            // If you can, lock this down with KnownProxies/KnownNetworks.
+            options.KnownNetworks.Clear();
+            options.KnownProxies.Clear();
+        });
+
+        return services;
+    }
+
     /// <summary>
     /// Configures Data Protection for secure cookie encryption.
     /// Keys are persisted to filesystem to survive app restarts.
@@ -167,7 +201,7 @@ public static class ServiceCollectionExtensions
     /// <summary>
     /// Configures core application services (view rendering, dashboard, pricing, etc.)
     /// </summary>
-    public static IServiceCollection AddCoreServices(this IServiceCollection services)
+    public static IServiceCollection AddCoreServices(this IServiceCollection services, IWebHostEnvironment environment)
     {
         services.AddHttpContextAccessor();
         services.AddScoped<ViewRenderService>();
@@ -188,6 +222,10 @@ public static class ServiceCollectionExtensions
             options.Cookie.HttpOnly = true;
             options.Cookie.IsEssential = true;
             options.Cookie.Name = ".AgencyCardPro.Session";
+            options.Cookie.SameSite = SameSiteMode.Lax;
+            options.Cookie.SecurePolicy = environment.IsDevelopment()
+                ? CookieSecurePolicy.SameAsRequest
+                : CookieSecurePolicy.Always;
         });
 
         return services;

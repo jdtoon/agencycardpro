@@ -56,18 +56,18 @@
                                    class="form-input" 
                                    placeholder="••••••••"
                                    required
-                                   minlength="8" />
+                                   minlength="10" />
                             <button type="button" class="password-toggle" onclick="togglePassword('user-password', this)" aria-label="Show password">👁</button>
                         </div>
-                        <small class="form-hint">At least 8 characters with 1 digit</small>
+                        <small class="form-hint">At least 10 characters</small>
                     </div>
                 }
                 
                 <div class="form-group">
                     <label class="form-label">
                         <input type="checkbox" name="IsAdmin" value="true" @(Model.IsAdmin ? "checked" : "") 
-                               hx-on:change="document.getElementById('permissions-section').classList.toggle('hidden', this.checked)" />
-                        Administrator (Full access to all features)
+                               />
+                        Administrator (can manage users, audit logs, backups)
                     </label>
                 </div>
                 
@@ -78,77 +78,6 @@
                     </label>
                 </div>
                 
-                <div id="permissions-section" class="@(Model.IsAdmin ? "hidden" : "")" style="border-top: 1px solid var(--gray-200); padding-top: 1rem; margin-top: 1rem;">
-                    <h4 style="font-size: 0.875rem; font-weight: 600; color: var(--gray-700); margin: 0 0 0.75rem 0;">Permissions</h4>
-                    
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
-                        <label class="form-label" style="font-weight: normal;">
-                            <input type="checkbox" name="CanManageInventory" value="true" @(Model.CanManageInventory ? "checked" : "") />
-                            Manage Inventory
-                        </label>
-                        <label class="form-label" style="font-weight: normal;">
-                            <input type="checkbox" name="CanManageAllRateCards" value="true" @(Model.CanManageAllRateCards ? "checked" : "") />
-                            Manage All Rate Cards
-                        </label>
-                        <label class="form-label" style="font-weight: normal;">
-                            <input type="checkbox" name="CanDeleteRateCards" value="true" @(Model.CanDeleteRateCards ? "checked" : "") />
-                            Delete Rate Cards
-                        </label>
-                        <label class="form-label" style="font-weight: normal;">
-                            <input type="checkbox" name="CanManageAllQuotes" value="true" @(Model.CanManageAllQuotes ? "checked" : "") />
-                            Manage All Quotes
-                        </label>
-                        <label class="form-label" style="font-weight: normal;">
-                            <input type="checkbox" name="CanDeleteQuotes" value="true" @(Model.CanDeleteQuotes ? "checked" : "") />
-                            Delete Quotes
-                        </label>
-                        <label class="form-label" style="font-weight: normal;">
-                            <input type="checkbox" name="CanAccessSettings" value="true" @(Model.CanAccessSettings ? "checked" : "") />
-                            Access Settings
-                        </label>
-                        <label class="form-label" style="font-weight: normal;">
-                            <input type="checkbox" name="CanManageMasterData" value="true" @(Model.CanManageMasterData ? "checked" : "") />
-                            Manage Master Data
-                        </label>
-                        <label class="form-label" style="font-weight: normal;">
-                            <input type="checkbox" name="CanManageUsers" value="true" @(Model.CanManageUsers ? "checked" : "") />
-                            Manage Users
-                        </label>
-                    </div>
-                    
-                    <h4 style="font-size: 0.875rem; font-weight: 600; color: var(--gray-700); margin: 1rem 0 0.5rem 0;">Email</h4>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
-                        <label class="form-label" style="font-weight: normal;">
-                            <input type="checkbox" name="CanSendEmail" value="true" @(Model.CanSendEmail ? "checked" : "") />
-                            Send Emails
-                        </label>
-                        <label class="form-label" style="font-weight: normal;">
-                            <input type="checkbox" name="CanViewEmailHistory" value="true" @(Model.CanViewEmailHistory ? "checked" : "") />
-                            View Email History
-                        </label>
-                    </div>
-                    
-                    <h4 style="font-size: 0.875rem; font-weight: 600; color: var(--gray-700); margin: 1rem 0 0.5rem 0;">Clients</h4>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
-                        <label class="form-label" style="font-weight: normal;">
-                            <input type="checkbox" name="CanViewClients" value="true" @(Model.CanViewClients ? "checked" : "") />
-                            View Clients
-                        </label>
-                        <label class="form-label" style="font-weight: normal;">
-                            <input type="checkbox" name="CanManageClients" value="true" @(Model.CanManageClients ? "checked" : "") />
-                            Manage Clients
-                        </label>
-                    </div>
-                    
-                    <h4 style="font-size: 0.875rem; font-weight: 600; color: var(--gray-700); margin: 1rem 0 0.5rem 0;">Templates</h4>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
-                        <label class="form-label" style="font-weight: normal;">
-                            <input type="checkbox" name="CanManageTemplates" value="true" @(Model.CanManageTemplates ? "checked" : "") />
-                            Manage Templates
-                        </label>
-                    </div>
-                </div>
-
                 <div class="action-bar">
                     <button type="button" class="btn btn-outline" onclick="document.getElementById('user-modal').remove()">Cancel</button>
                     <button type="submit" class="btn btn-primary">@(isEdit ? "Save Changes" : "Create User")</button>

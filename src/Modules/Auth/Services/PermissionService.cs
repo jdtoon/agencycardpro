@@ -118,37 +118,30 @@ public class PermissionService : IPermissionService
 
     public bool CanManageInventory()
     {
-        if (!IsAuthenticated) return false;
-        if (IsAdmin) return true;
-        return User?.HasClaim("CanManageInventory", "true") ?? false;
+        // Option A: simplify - any authenticated user can access core modules.
+        return IsAuthenticated;
     }
 
     public bool CanAccessSettings()
     {
-        if (!IsAuthenticated) return false;
-        if (IsAdmin) return true;
-        return User?.HasClaim("CanAccessSettings", "true") ?? false;
+        return IsAuthenticated;
     }
 
     public bool CanManageUsers()
     {
-        if (!IsAuthenticated) return false;
-        if (IsAdmin) return true;
-        return User?.HasClaim("CanManageUsers", "true") ?? false;
+        // Still admin-only: non-admins should not be able to grant roles/permissions.
+        return IsAdmin;
     }
 
     public bool CanManageMasterData()
     {
-        if (!IsAuthenticated) return false;
-        if (IsAdmin) return true;
-        return User?.HasClaim("CanManageMasterData", "true") ?? false;
+        return IsAuthenticated;
     }
 
     public bool CanViewAuditLogs()
     {
-        if (!IsAuthenticated) return false;
-        if (IsAdmin) return true;
-        return User?.HasClaim("CanViewAuditLogs", "true") ?? false;
+        // Keep audit admin-only by default.
+        return IsAdmin;
     }
 
     // === Rate Card Permissions ===
@@ -163,33 +156,15 @@ public class PermissionService : IPermissionService
 
     public bool CanEditRateCard(string? createdByUserId)
     {
-        if (!IsAuthenticated) return false;
-        if (IsAdmin) return true;
-        
-        // Can edit all
-        if (User?.HasClaim("CanManageAllRateCards", "true") ?? false) return true;
-        
-        // Can edit own
-        var currentUserId = GetCurrentUserId();
-        return currentUserId != null && currentUserId == createdByUserId;
+        // Option A: simplify - any authenticated user can edit rate cards.
+        return IsAuthenticated;
     }
 
     public bool CanDeleteRateCard(RateCard rateCard) => CanDeleteRateCard(rateCard.CreatedByUserId);
 
     public bool CanDeleteRateCard(string? createdByUserId)
     {
-        if (!IsAuthenticated) return false;
-        if (IsAdmin) return true;
-        
-        // Must have delete permission
-        if (!(User?.HasClaim("CanDeleteRateCards", "true") ?? false)) return false;
-        
-        // If can manage all, can delete any
-        if (User?.HasClaim("CanManageAllRateCards", "true") ?? false) return true;
-        
-        // Otherwise, can only delete own
-        var currentUserId = GetCurrentUserId();
-        return currentUserId != null && currentUserId == createdByUserId;
+        return IsAuthenticated;
     }
 
     // === Quote Permissions ===
@@ -204,73 +179,44 @@ public class PermissionService : IPermissionService
 
     public bool CanEditQuote(string? createdByUserId)
     {
-        if (!IsAuthenticated) return false;
-        if (IsAdmin) return true;
-        
-        // Can edit all
-        if (User?.HasClaim("CanManageAllQuotes", "true") ?? false) return true;
-        
-        // Can edit own
-        var currentUserId = GetCurrentUserId();
-        return currentUserId != null && currentUserId == createdByUserId;
+        return IsAuthenticated;
     }
 
     public bool CanDeleteQuote(Quote quote) => CanDeleteQuote(quote.CreatedByUserId);
 
     public bool CanDeleteQuote(string? createdByUserId)
     {
-        if (!IsAuthenticated) return false;
-        if (IsAdmin) return true;
-        
-        // Must have delete permission
-        if (!(User?.HasClaim("CanDeleteQuotes", "true") ?? false)) return false;
-        
-        // If can manage all, can delete any
-        if (User?.HasClaim("CanManageAllQuotes", "true") ?? false) return true;
-        
-        // Otherwise, can only delete own
-        var currentUserId = GetCurrentUserId();
-        return currentUserId != null && currentUserId == createdByUserId;
+        return IsAuthenticated;
     }
     
     // === Email Permissions ===
     
     public bool CanSendEmail()
     {
-        if (!IsAuthenticated) return false;
-        if (IsAdmin) return true;
-        return User?.HasClaim("CanSendEmail", "true") ?? true; // Default to true
+        return IsAuthenticated;
     }
     
     public bool CanViewEmailHistory()
     {
-        if (!IsAuthenticated) return false;
-        if (IsAdmin) return true;
-        return User?.HasClaim("CanViewEmailHistory", "true") ?? true; // Default to true
+        return IsAuthenticated;
     }
     
     // === Client Permissions ===
     
     public bool CanViewClients()
     {
-        if (!IsAuthenticated) return false;
-        if (IsAdmin) return true;
-        return User?.HasClaim("CanViewClients", "true") ?? true; // Default to true
+        return IsAuthenticated;
     }
     
     public bool CanManageClients()
     {
-        if (!IsAuthenticated) return false;
-        if (IsAdmin) return true;
-        return User?.HasClaim("CanManageClients", "true") ?? true; // Default to true
+        return IsAuthenticated;
     }
     
     // === Template Permissions ===
     
     public bool CanManageTemplates()
     {
-        if (!IsAuthenticated) return false;
-        if (IsAdmin) return true;
-        return User?.HasClaim("CanManageTemplates", "true") ?? true; // Default to true
+        return IsAuthenticated;
     }
 }

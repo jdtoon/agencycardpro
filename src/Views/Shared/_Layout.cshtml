@@ -15,9 +15,6 @@
     <link rel="stylesheet" href="/branding/theme.css?v=@DateTime.UtcNow.Ticks" />
     <!-- Third-party CSS -->
     <link rel="stylesheet" href="~/_content/Swap.Htmx/css/swap.css" asp-append-version="true" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 </head>
 @inject AgencyCardPro.Modules.Auth.Services.IPermissionService Permissions
 @inject AgencyCardPro.Settings.IFeatureFlagService FeatureFlags
@@ -30,8 +27,7 @@
     var isAuthenticated = User.Identity?.IsAuthenticated ?? false;
     var userName = User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "User";
     var userInitials = string.Join("", userName.Split(' ').Take(2).Select(n => n.Length > 0 ? n[0].ToString().ToUpper() : ""));
-    var isAdmin = User.FindFirst("IsAdmin")?.Value == "true";
-    var canAccessSettings = Permissions.CanAccessSettings();
+    var isAdmin = Permissions.IsAdmin;
 }
 <body hx-boost="false" class="@(ViewData["HideSidebar"] as bool? == true ? "hide-sidebar" : "")">
     <!-- Antiforgery token for HTMX POST requests -->
@@ -93,27 +89,28 @@
                class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Quote" ? "active" : "")">
                 <span class="nav-icon">⚡</span> Quotes
             </a>
-            @if (Permissions.CanViewClients())
-            {
-                <a hx-get="@Url.Action("Index", "Client")" 
-                   hx-target=".main-content" 
-                   hx-swap="innerHTML"
-                   hx-push-url="true"
-                   class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Client" ? "active" : "")">
-                    <span class="nav-icon">👥</span> Clients
-                </a>
-            }
-            @if (canAccessSettings)
-            {
-                <a hx-get="@Url.Action("Index", "Settings")" 
-                   hx-target=".main-content" 
-                   hx-swap="innerHTML"
-                   hx-push-url="true"
-                   class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Settings" ? "active" : "")">
-                    <span class="nav-icon">⚙️</span> Settings
-                </a>
-            }
-            @if (Permissions.CanViewAuditLogs())
+            <a hx-get="@Url.Action("Index", "Booking")" 
+               hx-target=".main-content" 
+               hx-swap="innerHTML"
+               hx-push-url="true"
+               class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Booking" ? "active" : "")">
+                <span class="nav-icon">📅</span> Bookings
+            </a>
+            <a hx-get="@Url.Action("Index", "Client")" 
+               hx-target=".main-content" 
+               hx-swap="innerHTML"
+               hx-push-url="true"
+               class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Client" ? "active" : "")">
+                <span class="nav-icon">👥</span> Clients
+            </a>
+            <a hx-get="@Url.Action("Index", "Settings")" 
+               hx-target=".main-content" 
+               hx-swap="innerHTML"
+               hx-push-url="true"
+               class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Settings" ? "active" : "")">
+                <span class="nav-icon">⚙️</span> Settings
+            </a>
+            @if (isAdmin)
             {
                 <a hx-get="@Url.Action("Index", "Audit")" 
                    hx-target=".main-content" 

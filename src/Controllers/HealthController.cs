@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using AgencyCardPro.Data;
 using AgencyCardPro.Modules.Audit.Data;
@@ -60,10 +61,12 @@ public class HealthController : ControllerBase
     [HttpGet("detailed")]
     public async Task<IActionResult> GetDetailed()
     {
+        var version = GetType().Assembly.GetName().Version?.ToString() ?? "1.0.0";
         var health = new DetailedHealthResponse
         {
             Timestamp = DateTime.UtcNow,
-            Environment = _environment.EnvironmentName
+            Environment = _environment.EnvironmentName,
+            Version = version
         };
 
         // Check main database
@@ -235,6 +238,38 @@ public class HealthController : ControllerBase
         
         return "healthy";
     }
+
+    /// <summary>
+    /// Usage statistics for monitoring by AppHiveHub.
+    /// </summary>
+    [HttpGet("usage")]
+    public async Task<IActionResult> GetUsage()
+    {
+        var userCount = await _dbContext.Users.CountAsync();
+        var clientCount = await _dbContext.Clients.CountAsync();
+        var quoteCount = await _dbContext.Quotes.CountAsync();
+        
+        // Get database size in GB
+        var mainDbPath = ExtractDatabaseFilePath(_configuration.GetConnectionString("DefaultConnection"));
+        decimal storageUsedGb = 0;
+        if (!string.IsNullOrEmpty(mainDbPath) && System.IO.File.Exists(mainDbPath))
+        {
+            var fileInfo = new FileInfo(mainDbPath);
+            storageUsedGb = Math.Round((decimal)fileInfo.Length / (1024 * 1024 * 1024), 2);
+        }
+        
+        return Ok(new 
+        {
+            timestamp = DateTime.UtcNow,
+            users = new { current = userCount },
+            storage = new { currentGb = storageUsedGb },
+            entities = new
+            {
+                clients = clientCount,
+                quotes = quoteCount
+            }
+        });
+    }
 }
 
 #region Response DTOs
@@ -244,6 +279,7 @@ public class DetailedHealthResponse
     public string Status { get; set; } = "unknown";
     public DateTime Timestamp { get; set; }
     public string Environment { get; set; } = "";
+    public string? Version { get; set; }
     public DatabaseHealth? MainDatabase { get; set; }
     public DatabaseHealth? AuditDatabase { get; set; }
     public BackupHealth? Backups { get; set; }

@@ -1,0 +1,16 @@
+@model Booking
+
+@{
+    ViewData["Title"] = Model.BookingRef;
+}
+<span data-page-title="@Model.BookingRef" style="display:none;"></span>
+
+<div class="content-scroll">
+    <div id="booking-header">
+        @await Html.PartialAsync(BookingViews.Partials.BookingHeader, Model)
+    </div>
+
+    <div id="booking-items">
+        @await Html.PartialAsync(BookingViews.Partials.BookingItems, Model)
+    </div>
+</div>

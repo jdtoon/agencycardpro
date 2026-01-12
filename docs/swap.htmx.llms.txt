@@ -1,1558 +1,990 @@
-# Swap.Htmx - Complete LLM Reference
+Swap.Htmx — LLM Playbook (concise)
 
-> Repository: https://github.com/jdtoon/swap
-> Documentation: https://github.com/jdtoon/swap/tree/main/lib/Swap.Htmx/docs
+Use this as the “golden path” when generating Swap.Htmx code. Prefer correctness + consistency over cleverness.
 
-Swap.Htmx is a UI orchestration library for HTMX and ASP.NET Core. It coordinates what updates where when events fire through type-safe events, decoupled handlers, multi-target partial updates, and server-side state.
+============================================================
+0) Non‑negotiables
+============================================================
 
----
+1. Controllers: inherit `SwapController`.
+    - Realtime SSE endpoints: inherit `SwapRealtimeController` (from `Swap.Htmx.Realtime`).
+2. Views: return `SwapView()` (not `View()`).
+3. Multi-target updates: return `SwapResponse()` + `.AlsoUpdate(...)` + `.Build()`.
+4. No magic strings:
+     - Views: use generated `SwapViews.*` whenever possible.
+     - Element IDs: use generated `SwapElements.*` wherever possible.
+     - Events: use `EventKey` constants (not string literals).
+5. State/paging/filtering: use `<swap-state>` + `[FromSwapState]`.
+6. Decoupling: use event chains and/or `[SwapHandler]` handlers.
 
-## INSTALLATION
 
-```bash
-dotnet add package Swap.Htmx
+============================================================
+1) Minimal Setup (Program.cs)
+============================================================
+
+Services:
+
+```csharp
+builder.Services.AddControllersWithViews();
+
+builder.Services.AddSwapHtmx(events =>
+{
+        // 1) UI refresh chains (OOB swaps)
+        // events.When(MyEvents.SomethingHappened)
+        //       .RefreshPartial(SwapElements.SomeRegion, SwapViews.Foo._Bar, ctx => model)
+        //       .SuccessToast("Done!");
+
+        // 2) Optional: realtime broadcasting for that event
+        // events.When(MyEvents.SomethingHappened)
+        //       .Broadcast(); // SSE/WebSocket clients
+})
+.AddSseEventBridge(); // optional (only if you want realtime; requires Swap.Htmx.Realtime)
 ```
 
-### Quick Start with Template (Recommended)
+Pipeline:
 
-The **Modular Monolith template** is the best way to start a new project. It provides a well-structured foundation that scales from prototype to production.
+```csharp
+app.UseStaticFiles();
+app.UseRouting();
+app.UseSwapHtmx();
+app.UseSseEventBridge(); // optional, requires AddSseEventBridge() + Swap.Htmx.Realtime
+app.MapControllers();
+```
+
+
+============================================================
+2) Layout Requirements (_Layout.cshtml)
+============================================================
+
+Absolute minimum for HTMX + Swap client:
+
+```html
+<link rel="stylesheet" href="~/_content/Swap.Htmx/css/swap.css" />
+<script src="https://unpkg.com/htmx.org@2.0.8"></script>
+<script src="~/_content/Swap.Htmx/js/swap.client.js"></script>
+```
+
+If using SSE + htmx extension:
+
+```html
+<script src="https://unpkg.com/htmx-ext-sse@2.2.2/sse.js"></script>
+```
+
+
+============================================================
+3) New Feature Recipe (CRUD screen)
+============================================================
+
+Do these in order.
+
+Step A — Define keys (no strings)
+
+```csharp
+public static class DebtorEvents
+{
+        public static readonly EventKey Created = new("debtor.created");
+        public static readonly EventKey Updated = new("debtor.updated");
+        public static readonly EventKey Deleted = new("debtor.deleted");
+}
+```
+
+Step B — Make stable element IDs
+
+- Prefer generated `SwapElements.*`.
+- If you must hand-write, do it once in a `*Elements` class.
+
+Step C — Controller actions
+
+```csharp
+public sealed class DebtorsController : SwapController
+{
+        [HttpGet("/debtors")]
+        public IActionResult Index([FromSwapState] DebtorsQuery query)
+                => SwapView(model: /* view model */);
+
+        [HttpPost("/debtors")]
+        public async Task<IActionResult> Create(CreateDebtorInput input)
+        {
+                // persist...
+
+                return SwapResponse()
+                        .WithTrigger(DebtorEvents.Created, payload: new { /* optional */ })
+                        .WithCreatedToast("Debtor")
+                        .Build();
+        }
+}
+```
+
+Step D — SwapState (filter + pagination)
+
+- Ensure the page renders `<swap-state>`.
+- Ensure the listing request includes state: use `hx-include="swap-state"`.
+- Bind state via `[FromSwapState]`.
+
+Step E — Event chains (UI refresh)
+
+```csharp
+builder.Services.AddSwapHtmx(events =>
+{
+        events.When(DebtorEvents.Created)
+                    .RefreshPartial(SwapElements.Debtors_List, SwapViews.Debtors._List, ctx => /* model */)
+                    .RefreshPartial(SwapElements.Dashboard_Stats, SwapViews.Dashboard._Stats, ctx => /* model */)
+                    .SuccessToast("Debtor created!");
+});
+```
+
+
+============================================================
+4) Event Handlers (server-side side-effects)
+============================================================
+
+Use a handler when you need cross-cutting behavior without bloating controllers.
+
+```csharp
+[SwapHandler(Priority = 100)]
+public sealed class DebtorCreatedAuditHandler : ISwapEventHandler<DebtorCreatedEvent>
+{
+        public Task HandleAsync(DebtorCreatedEvent evt, SwapEventContext ctx, CancellationToken ct)
+        {
+                // log, enqueue work, etc.
+                return Task.CompletedTask;
+        }
+}
+```
+
+
+============================================================
+5) Realtime (SSE) Recipe
+============================================================
+
+Use realtime when other tabs/sessions should update automatically.
+
+Step A — Enable services + middleware
+
+- `AddSseEventBridge()` in DI
+- `UseSseEventBridge()` in pipeline
+
+Step B — Create an SSE endpoint (MVC or minimal API)
+
+MVC:
+
+```csharp
+[HttpGet("/dashboard/stream")]
+public IActionResult Stream()
+{
+        return ServerSentEvents(async (conn, ct) =>
+        {
+                conn.WithEvents(DashboardEvents.ActivityLogged.Name);
+                await conn.KeepAlive(cancellationToken: ct);
+        });
+}
+
+> `SwapRealtimeController` lives in the `Swap.Htmx.Realtime` package.
+```
+
+Step C — Connect from the view
+
+```html
+<div hx-ext="sse" sse-connect="/dashboard/stream">
+    <div id="activity" sse-swap="activity.logged" hx-swap="afterbegin"></div>
+</div>
+```
+
+Step D — Broadcast via event chains (recommended)
+
+- Chain a domain/UI event to an internal SSE event key (`SseEvents.*`).
+- Provide a chain config for the SSE event key that renders HTML.
+
+
+============================================================
+6) Debug Checklist (fast)
+============================================================
+
+- “Wrong HTML returned?”
+    - Ensure action returns `SwapView()`.
+- “Nothing updated?”
+    - Confirm element IDs match (prefer `SwapElements.*`).
+    - Confirm partial path matches (prefer `SwapViews.*`).
+- “State not sticking?”
+    - Ensure `<swap-state>` exists and requests `hx-include="swap-state"`.
+- “Events not firing?”
+    - Ensure `.WithTrigger(EventKey)` is present.
+    - Ensure event chains are configured for that key.
+- “Realtime not updating?”
+    - Ensure `AddSseEventBridge()` + `UseSseEventBridge()` are present.
+    - Ensure the page connects to the SSE endpoint and `sse-swap` matches the event name.
+
+### Optional: See Generated Output
+
+To inspect generated code (for debugging only):
+
+```xml
+<PropertyGroup>
+  <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+  <CompilerGeneratedFilesOutputPath>obj\Generated</CompilerGeneratedFilesOutputPath>
+</PropertyGroup>
+
+<!-- Exclude generated files from compilation (prevents duplicates) -->
+<ItemGroup>
+  <Compile Remove="obj\Generated\**\*.cs" />
+</ItemGroup>
+```
+
+### 1. Event Source Generator (`[SwapEventSource]`)
+
+Generates type-safe `EventKey` constants from string constants:
+
+```csharp
+// Input: Define events as string constants
+[SwapEventSource]
+public static partial class TaskEvents
+{
+    public const string TaskCompleted = "task.completed";
+    public const string TaskCreated = "task.created";
+    public const string UserLoggedIn = "user.loggedIn";
+}
+
+// Generated at build time:
+public static partial class TaskEvents
+{
+    public static partial class Task
+    {
+        public static readonly EventKey Completed = new EventKey("task.completed");
+        public static readonly EventKey Created = new EventKey("task.created");
+    }
+    public static partial class User
+    {
+        public static readonly EventKey LoggedIn = new EventKey("user.loggedIn");
+    }
+}
+
+// Usage — type-safe, refactorable, no typos
+return SwapEvent(TaskEvents.Task.Completed, payload).Build();
+```
+
+### 2. Auto-Generated View Constants (Zero Config)
+
+The `AutoScanGenerator` creates `SwapViews` grouped by controller folder:
+
+```csharp
+// Auto-generated from Views/**/*.cshtml
+// Grouped by controller folder, short names for all views
+public static class SwapViews
+{
+    public static class Home
+    {
+        public const string Index = "Index";
+    }
+    public static class Products
+    {
+        public const string Index = "Index";
+        public const string Details = "Details";
+        public const string _Grid = "_Grid";           // Partials keep underscore
+        public const string _Pagination = "_Pagination";
+        public const string _ProductCard = "_ProductCard";
+    }
+    public static class Shared
+    {
+        public const string Error = "Error";
+        public const string _Layout = "_Layout";
+    }
+}
+
+// Usage — controller-relative, no magic strings
+return SwapView(SwapViews.Products.Index, products);
+builder.AlsoUpdate("product-grid", SwapViews.Products._Grid, products);
+```
+
+### 3. Modular Monolith Support
+
+For modular apps, views are still grouped by controller folder within each module:
+
+```
+Modules/
+  Billing/
+    Views/
+      Invoices/        → SwapViews.Invoices
+        Index.cshtml
+        _InvoiceList.cshtml
+      Payments/        → SwapViews.Payments
+        Index.cshtml
+```
+
+```csharp
+// Each module project references Swap.Htmx
+// Each module gets its own SwapViews class
+builder.AlsoUpdate("invoice-list", SwapViews.Invoices._InvoiceList, model);
+```
+
+### 4. Auto-Generated Element ID Constants (Zero Config)
+
+The generator scans `id="..."` attributes and filters out noise (numeric IDs, single chars, framework IDs):
+
+```html
+<!-- Views/Products/_Grid.cshtml -->
+<div id="product-grid">...</div>
+<div id="pagination">...</div>
+<span id="product-count">...</span>
+```
+
+```csharp
+// Auto-generated (filtered for meaningful IDs)
+public static class SwapElements
+{
+    public const string ProductGrid = "product-grid";
+    public const string Pagination = "pagination";
+    public const string ProductCount = "product-count";
+}
+
+// Usage — no magic strings, IDE autocomplete
+builder.AlsoUpdate(SwapElements.ProductGrid, SwapViews.Products._Grid, products);
+builder.AlsoUpdate(SwapElements.ProductCount, SwapViews.Products._Count, count);
+```
+
+### Dynamic Element IDs
+
+For elements with dynamic IDs (e.g., per-item cards), combine constants with interpolation:
+
+```csharp
+// Pattern: Static prefix + dynamic suffix
+public static class ProductElements
+{
+    public const string CardPrefix = "product-card-";  // Used as prefix
+    public static string Card(int id) => $"product-card-{id}";
+}
+
+// In handler — update specific product card
+builder.AlsoUpdate(ProductElements.Card(productId), ProductViews._Card, product);
+
+// In view
+<div id="product-card-@Model.Id">...</div>
+```
+
+This maintains type safety for the prefix while allowing dynamic IDs.
+
+### 5. Handler Validation Analyzer
+
+Compile-time warnings for common mistakes:
+
+| Code | Severity | Description |
+|------|----------|-------------|
+| `SWAP001` | Warning | Event triggered but no handler configured |
+| `SWAP002` | Warning | Event key referenced but not defined |
+| `SWAP003` | Warning | Circular event chain detected |
+| `SWAP004` | Info | Duplicate handler for same event |
+
+### Complete Example with Generators
+
+```csharp
+// Events/TaskEvents.cs
+[SwapEventSource]
+public static partial class TaskEvents
+{
+    public const string TaskCompleted = "task.completed";
+}
+
+// Handlers/TaskHandlers.cs
+[SwapHandler]
+public class StatsHandler : ISwapEventHandler<TaskPayload>
+{
+    public Task HandleAsync(TaskPayload payload, SwapResponseBuilder builder, CancellationToken ct)
+    {
+        // Use generated constants — controller-relative view names
+        builder.AlsoUpdate(SwapElements.StatsPanel, SwapViews.Tasks._Stats, GetStats());
+        return Task.CompletedTask;
+    }
+}
+
+// Controllers/TasksController.cs
+[HttpPost]
+public IActionResult Complete(int id)
+{
+    var task = _service.Complete(id);
+    
+    // Type-safe event key
+    return SwapEvent(TaskEvents.Task.Completed, new TaskPayload(task))
+        .WithView(SwapViews.Tasks._Completed, task)
+        .Build();
+}
+```
+
+### Modular Template Setup
+
+The `swap-modular` template has generators pre-configured:
 
 ```bash
 dotnet new install Swap.Templates
 dotnet new swap-modular -n MyApp
-cd MyApp/src
-libman restore
-dotnet run
 ```
 
-This gives you:
-- **Modular architecture** — Self-contained feature modules in `Modules/` folder
-- **SQLite + EF Core** — Database with audit fields
-- **SPA-style navigation** — HTMX-powered routing with URL updates
-- **Docker ready** — Multi-stage Dockerfile and docker-compose
-- **Sample Notes module** — Full CRUD demonstrating all patterns
-- **Integration tests** — xUnit with WebApplicationFactory
+The template includes:
+- Auto-scan enabled via `Swap.Htmx.targets` (zero config)
+- Sample `[SwapEventSource]` usage in `Modules/Notes/Events/NotesEvents.cs`
+- SwapViews grouped by controller folder within each module
 
-For a minimal starting point: `dotnet new swap-mvc -n MyProject`
+---
 
-### Program.cs Setup
+## Pattern 1: SwapController
+
+Base controller class that provides all Swap methods. **Every controller should inherit from this.**
 
 ```csharp
-var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddControllersWithViews();  // or AddRazorPages()
-builder.Services.AddSwapHtmx();  // Core services + handler auto-discovery
-
-var app = builder.Build();
-
-app.UseStaticFiles();
-app.UseSwapHtmx();  // Middleware
-app.MapControllers();
-
-app.Run();
+public class ProductsController : SwapController
+{
+    // Now you have access to:
+    // - SwapView()
+    // - SwapResponse()
+    // - SwapEvent()
+    // - ServerSentEvents()
+}
 ```
 
-### Layout Requirements
+Without inheritance (extension methods):
+
+```csharp
+public class ProductsController : Controller
+{
+    public IActionResult Index()
+    {
+        return this.SwapView(model);  // Extension method
+    }
+}
+```
+
+---
+
+## Pattern 2: SwapView
+
+`SwapView()` auto-detects request type. **Use this instead of `View()`.**
+
+```csharp
+public class ProductsController : SwapController
+{
+    public IActionResult Index()
+    {
+        return SwapView(model);
+        // Browser navigation → View with layout
+        // HTMX request → PartialView (no layout)
+    }
+}
+```
+
+---
+
+## Pattern 3: SwapResponse (Multi-Target Updates)
+
+Update multiple page elements in one response:
+
+```csharp
+[HttpPost]
+public IActionResult AddToCart(int productId)
+{
+    _cart.Add(productId);
+    
+    return SwapResponse()
+        .WithView("_ProductAdded", product)           // Main response → hx-target
+        .AlsoUpdate("cart-count", "_Count", count)    // OOB swap
+        .AlsoUpdate("cart-total", "_Total", total)    // OOB swap
+        .WithSuccessToast("Added to cart!")           // Toast notification
+        .WithTrigger("cartUpdated")                   // Client-side event
+        .Build();
+}
+```
+
+### AlsoUpdate Parameters
+
+```csharp
+.AlsoUpdate(
+    "element-id",      // Target element ID (no #)
+    "_PartialView",    // Partial view name
+    model,             // Model for the view
+    SwapMode.InnerHtml // Optional: swap strategy
+)
+```
+
+### Swap Modes
+
+| Mode | Effect |
+|------|--------|
+| `InnerHtml` | Replace inner content (default) |
+| `OuterHtml` | Replace entire element |
+| `BeforeEnd` | Append inside element |
+| `AfterEnd` | Insert after element |
+| `Delete` | Remove element |
+
+---
+
+## Pattern 4: SwapState
+
+Server-side state via hidden HTML fields. No JavaScript state management. **Use when you need to preserve UI state across requests.**
+
+### Define State
+
+```csharp
+public class FilterState : SwapState
+{
+    public string Category { get; set; } = "all";
+    public int Page { get; set; } = 1;
+    public string? Search { get; set; }
+    public bool InStockOnly { get; set; } = false;
+}
+```
+
+### Render State
 
 ```html
-<head>
-    <link rel="stylesheet" href="~/_content/Swap.Htmx/css/swap.css" />
-    <script src="https://unpkg.com/htmx.org@2.0.8"></script>
-    <script src="~/_content/Swap.Htmx/js/swap.client.js"></script>
-</head>
+@model ProductViewModel
+
+<!-- Renders hidden inputs in a container -->
+<swap-state state="Model.State" />
+
+<!-- Output: -->
+<!-- <div id="filter-state" class="swap-state-container"> -->
+<!--     <input type="hidden" name="Category" value="all" /> -->
+<!--     <input type="hidden" name="Page" value="1" /> -->
+<!--     ... -->
+<!-- </div> -->
 ```
 
-### Project File (for Source Generators)
+### Include State in Requests
 
-```xml
-<ItemGroup>
-  <AdditionalFiles Include="Views\**\*.cshtml" />
-</ItemGroup>
+```html
+<button hx-get="/Products/Filter?Category=Electronics&Page=1"
+        hx-target="#results"
+        hx-include="#filter-state">
+    Electronics
+</button>
 ```
 
----
-
-## CORE CONCEPT: SwapResponseBuilder
-
-All responses flow through `SwapResponseBuilder`. Access it via:
+### Bind State in Controller
 
 ```csharp
-// In SwapController
-return SwapResponse().WithView("_Partial", model).Build();
-
-// In standard Controller
-return this.SwapResponse().WithView("_Partial", model).Build();
-
-// In PageModel
-return this.SwapResponse().WithView("_Partial", this).Build();
-
-// In Minimal API
-return SwapResults.Response().WithView("_Partial", model);
-```
-
-### Full API
-
-```csharp
-SwapResponseBuilder
-    // Main view
-    .WithView(string viewName, object? model = null)
-    
-    // Out-of-band swaps (update other elements)
-    .AlsoUpdate(string targetId, string viewName, object? model = null, SwapMode swapMode = SwapMode.OuterHTML)
-    .AlsoUpdateMany<T>(IEnumerable<T> items, Func<T, string> idSelector, string viewName, SwapMode swapMode = SwapMode.OuterHTML)
-    .AlsoUpdateIf(bool condition, string targetId, string viewName, object? model = null, SwapMode swapMode = SwapMode.OuterHTML)
-    .AlsoUpdateIfExists(string targetId, string viewName, object? model = null, SwapMode swapMode = SwapMode.OuterHTML)
-    
-    // Navigation (SPA-style via HX-Location)
-    .WithNavigation(string path)
-    .WithNavigation(string path, string? target, SwapMode? swap)
-    .WithNavigation(NavigationOptions options)
-    
-    // Toasts
-    .WithToast(string message, ToastType type = ToastType.Info)
-    .WithSuccessToast(string message)
-    .WithErrorToast(string message)
-    .WithWarningToast(string message)
-    .WithInfoToast(string message)
-    .WithCreatedToast(string entityName, string? itemName = null)
-    .WithUpdatedToast(string entityName, string? itemName = null)
-    .WithDeletedToast(string entityName, string? itemName = null)
-    .WithSavedToast(string entityName, string? itemName = null)
-    .WithCrudToast(CrudOperation operation, string entityName, string? itemName = null)
-    
-    // Triggers (client-side events)
-    .WithTrigger(EventKey eventKey, object? payload = null)
-    .WithTrigger(string eventName, object? payload = null)
-    
-    // State management
-    .WithState(SwapState state, string? viewName = null)
-    
-    // Validation
-    .WithValidationErrors(ModelStateDictionary modelState)
-    
-    // Navigation
-    .WithRedirect(string url)
-    
-    // SSE broadcast
-    .BroadcastSse(string eventName, object? payload = null)
-    
-    // Build
-    .Build()  // Returns IActionResult
-```
-
-### SwapMode Enum
-
-```csharp
-public enum SwapMode
+[HttpGet]
+public IActionResult Filter([FromSwapState] FilterState state)
 {
-    OuterHTML,    // Replace entire element (default)
-    InnerHTML,    // Replace inner content only
-    BeforeBegin,  // Insert before element
-    AfterBegin,   // Insert as first child
-    BeforeEnd,    // Insert as last child (append)
-    AfterEnd,     // Insert after element
-    Delete,       // Remove the element
-    None          // No swap
+    // state.Category = "Electronics" (from URL param)
+    // state.Page = 1 (from URL param)
+    // state.Search = "phone" (from hidden field)
+    
+    var products = _service.Get(state.Category, state.Search, state.Page);
+    return PartialView("_ProductList", new ViewModel { State = state, Products = products });
 }
 ```
 
+### CRITICAL: URL Parameters Win (First Value)
+
+When using `hx-get` with URL params AND `hx-include`:
+
+```html
+<button hx-get="/Filter?Category=Electronics&Page=1"
+        hx-include="#filter-state">
+```
+
+Request becomes: `?Category=Electronics&Page=1&Category=all&Page=3&...`
+
+**The model binder uses the FIRST value.** URL params come first, so they override hidden fields.
+
+This is the key pattern:
+- **Override specific fields:** Put them in URL parameters
+- **Preserve other fields:** They come from hidden fields via hx-include
+- **Clear a field:** Pass empty value in URL (`Search=`)
+
+### Checkbox Pattern
+
+Unchecked checkboxes send nothing. Toggle explicitly:
+
+```html
+<input type="checkbox" 
+       @(state.InStockOnly ? "checked" : "")
+       hx-get="/Filter?InStockOnly=@(!state.InStockOnly)"
+       hx-include="#filter-state" />
+```
+
 ---
 
-## SOURCE GENERATORS
+## Pattern 5: Event Handlers
 
-Swap.Htmx provides three source generators to eliminate magic strings.
+Decouple UI updates from controllers. Controller fires event, handlers add OOB updates.
 
-### 1. Event Source Generator
-
-Generates type-safe event keys from string constants with dot notation.
+### Define Events (with Source Generator)
 
 ```csharp
-using Swap.Htmx.Attributes;
-
+// Use [SwapEventSource] for type-safe keys
 [SwapEventSource]
-public partial class AppEvents
+public static partial class TaskEvents
 {
-    public const string CartItemAdded = "cart.item.added";
-    public const string CartCleared = "cart.cleared";
-    public const string UserLoggedIn = "user.logged_in";
+    public const string TaskCreated = "task.created";
+    public const string TaskCompleted = "task.completed";
+    public const string TaskDeleted = "task.deleted";
 }
-
-// Generated output:
-// AppEvents.Cart.Item.Added  → "cart.item.added"
-// AppEvents.Cart.Cleared     → "cart.cleared"
-// AppEvents.User.LoggedIn    → "user.logged_in"
+// Generated: TaskEvents.Task.Created, TaskEvents.Task.Completed, TaskEvents.Task.Deleted
 ```
 
-Usage:
-```csharp
-.WithTrigger(AppEvents.Cart.Item.Added, new { productId })
-```
-
-### 2. View Path Generator
-
-Generates constants for .cshtml files in a folder.
+### Create Handlers
 
 ```csharp
-using Swap.Htmx.Attributes;
-
-[SwapViewSource("Views/Products")]
-public static partial class ProductViews { }
-
-// Given files:
-//   Views/Products/Index.cshtml
-//   Views/Products/Edit.cshtml
-//   Views/Products/_Grid.cshtml
-//   Views/Products/_Row.cshtml
-
-// Generated:
-// ProductViews.Index         → "Index"
-// ProductViews.Edit          → "Edit"
-// ProductViews.Partials.Grid → "_Grid"
-// ProductViews.Partials.Row  → "_Row"
-```
-
-### 3. Element ID Generator
-
-Generates constants for element IDs found in .cshtml files.
-
-```csharp
-using Swap.Htmx.Attributes;
-
-[SwapElementSource("Views/Products")]
-public static partial class ProductElements { }
-
-// Scans for id="..." attributes in .cshtml files
-// Given: <div id="product-grid">, <div id="pagination">
-
-// Generated:
-// ProductElements.ProductGrid → "product-grid"
-// ProductElements.Pagination  → "pagination"
-```
-
-### Combined Usage
-
-```csharp
-return this.SwapResponse()
-    .WithView(ProductViews.Partials.Grid, products)
-    .AlsoUpdate(ProductElements.Pagination, ProductViews.Partials.Pagination, paginationModel)
-    .WithTrigger(AppEvents.Products.Listed)
-    .Build();
-```
-
----
-
-## EVENT SYSTEM
-
-### Option 1: EventKey (Manual)
-
-```csharp
-using Swap.Htmx.Events;
-
-public static class CartEvents
-{
-    public static readonly EventKey ItemAdded = new("cart.itemAdded");
-    public static readonly EventKey Cleared = new("cart.cleared");
-}
-```
-
-### Option 2: SwapEventSource (Generated) — RECOMMENDED
-
-```csharp
-[SwapEventSource]
-public partial class CartEvents
-{
-    public const string ItemAdded = "cart.item.added";
-    public const string Cleared = "cart.cleared";
-}
-// Use: CartEvents.Cart.Item.Added
-```
-
-### Built-in SwapEvents Helper
-
-```csharp
-SwapEvents.Entity.Created("Product")   // "entity.product.created"
-SwapEvents.Entity.Updated("Product")   // "entity.product.updated"
-SwapEvents.Entity.Deleted("Product")   // "entity.product.deleted"
-SwapEvents.UI.Refresh                  // "ui.refresh"
-```
-
----
-
-## EVENT CHAINS
-
-Two approaches for automatic UI coordination when events fire.
-
-### Approach 1: Distributed Handlers (RECOMMENDED)
-
-Each handler updates one piece of the UI. Completely decoupled.
-
-```csharp
-// 1. Define event class
-public class TaskCompletedEvent
-{
-    public int TaskId { get; set; }
-    public string Title { get; set; } = "";
-}
-
-// 2. Create handlers (auto-discovered via [SwapHandler])
 [SwapHandler]
-public class TaskRowHandler : ISwapEventHandler<TaskCompletedEvent>
+public class StatsHandler : ISwapEventHandler<TaskPayload>
 {
-    public Task HandleAsync(TaskCompletedEvent e, SwapResponseBuilder builder, CancellationToken ct)
+    private readonly IStatsService _stats;
+    public StatsHandler(IStatsService stats) => _stats = stats;
+    
+    public Task HandleAsync(TaskPayload payload, SwapResponseBuilder builder, CancellationToken ct)
     {
-        builder.AlsoUpdate($"task-{e.TaskId}", "", null, SwapMode.Delete);
+        var stats = _stats.GetStats();
+        builder.AlsoUpdate("stats-panel", "_Stats", stats);
         return Task.CompletedTask;
     }
 }
 
 [SwapHandler]
-public class StatsHandler : ISwapEventHandler<TaskCompletedEvent>
+public class ActivityHandler : ISwapEventHandler<TaskPayload>
 {
-    private readonly IStatsService _stats;
-    
-    public StatsHandler(IStatsService stats) => _stats = stats;
-    
-    public async Task HandleAsync(TaskCompletedEvent e, SwapResponseBuilder builder, CancellationToken ct)
+    public Task HandleAsync(TaskPayload payload, SwapResponseBuilder builder, CancellationToken ct)
     {
-        var stats = await _stats.GetAsync();
-        builder.AlsoUpdate("stats-panel", "_Stats", stats);
+        builder.AlsoUpdate("activity-feed", "_Activity", GetRecent());
+        return Task.CompletedTask;
     }
 }
+```
 
-// 3. Trigger from controller
+### Fire Event from Controller
+
+```csharp
 [HttpPost]
 public IActionResult Complete(int id)
 {
-    _service.Complete(id);
-    return this.SwapEvent(new TaskCompletedEvent { TaskId = id }).Build();
+    var task = _service.Complete(id);
+    
+    // Use generated type-safe key: TaskEvents.Task.Completed
+    return SwapEvent(TaskEvents.Task.Completed, new TaskPayload(task.Id, task.Title))
+        .WithView("_TaskCompleted", task)
+        .WithSuccessToast("Task completed!")
+        .Build();
 }
-```
-
-### Approach 2: Centralized Configuration (ISwapEventConfiguration)
-
-Define all reactions in one place.
-
-```csharp
-public class ProductEventConfig : ISwapEventConfiguration
-{
-    public void Configure(SwapEventBusOptions events)
-    {
-        events.When(ProductEvents.Created)
-            .RefreshPartial("product-list", "_ProductList", ctx =>
-            {
-                var svc = ctx.RequestServices.GetRequiredService<IProductService>();
-                return svc.GetAll();
-            })
-            .RefreshPartial("product-count", "_ProductCount", ctx =>
-            {
-                var svc = ctx.RequestServices.GetRequiredService<IProductService>();
-                return new { Count = svc.Count() };
-            })
-            .SuccessToast("Product created!");
-    }
-}
-
-// Register in Program.cs
-builder.Services.AddSwapHtmx(options =>
-{
-    options.AddConfig<ProductEventConfig>();
-});
-
-// Trigger from controller
-return SwapEvent(ProductEvents.Created);
-```
-
-### Event Chain Builder API
-
-```csharp
-events.When(eventKey)
-    .RefreshPartial(targetId, viewName, modelFactory)
-    .RefreshPartialAsync(targetId, viewName, asyncModelFactory)
-    .SuccessToast(message)
-    .ErrorToast(message)
-    .WarningToast(message)
-    .InfoToast(message)
-    .AlsoTrigger(anotherEventKey)
-    .Broadcast()  // SSE broadcast
-    .Broadcast("room:roomName")  // SSE to specific room
+// One event → both handlers run → one response with all OOB updates
 ```
 
 ---
 
-## SWAPSTATE (Server-Side State)
+## Pattern 6: SwapNavigation
 
-Strongly-typed state management with automatic model binding.
-
-### 1. Define State Class
-
-```csharp
-using Swap.Htmx.State;
-
-public class InventoryState : SwapState
-{
-    public string Tab { get; set; } = "all";
-    public int Page { get; set; } = 1;
-    public int PageSize { get; set; } = 20;
-    public string? Search { get; set; }
-    public string SortBy { get; set; } = "name";
-    public bool SortDesc { get; set; } = false;
-}
-```
-
-### 2. Use in View
+SPA-style navigation without verbose HTMX. **Use `<swap-nav>` for internal links.**
 
 ```html
-@model InventoryViewModel
+<!-- Instead of: -->
+<a href="/products" hx-get="/products" hx-target="#main" hx-push-url="true">Products</a>
 
-<!-- Renders hidden inputs in a container div -->
-<swap-state state="Model.State" />
-
-<!-- Reference with hx-include -->
-<button hx-get="/Inventory/Grid"
-        hx-target="#grid"
-        hx-include="#inventory-state">
-    Load
-</button>
-```
-
-Renders as:
-```html
-<div id="inventory-state" data-swap-state style="display: none;">
-    <input type="hidden" name="Tab" value="all" />
-    <input type="hidden" name="Page" value="1" />
-    ...
-</div>
-```
-
-### 3. Bind in Controller
-
-```csharp
-public IActionResult Grid([FromSwapState] InventoryState state)
-{
-    var items = _service.Query(state.Tab, state.Page, state.Search);
-    
-    return this.SwapResponse()
-        .WithView("_Grid", new GridViewModel { Items = items, State = state })
-        .WithState(state)  // Auto-syncs state via OOB swap
-        .Build();
-}
-```
-
-### SwapState Base Class
-
-```csharp
-public abstract class SwapState
-{
-    // Auto-generated from class name (InventoryState → "inventory-state")
-    public virtual string ContainerId { get; }
-    
-    // Change tracking
-    public IReadOnlySet<string> ChangedProperties { get; }
-    public bool HasChanges { get; }
-    public void AcceptChanges();
-    public IDisposable SuspendChangeTracking();
-    
-    // URL sync (for bookmarkable state)
-    public virtual bool UrlSync => false;
-    public virtual string UrlPrefix => "";
-    
-    // Serialization
-    public Dictionary<string, string?> GetStateValues();
-    public void SetStateValues(Dictionary<string, string?> values);
-}
-```
-
-### Tag Helper Options
-
-```html
-<!-- Basic -->
-<swap-state state="Model.State" />
-
-<!-- Custom ID -->
-<swap-state state="Model.State" id="my-state" />
-
-<!-- With prefix for nested state -->
-<swap-state state="Model.State" prefix="filter" />
-
-<!-- Without container div -->
-<swap-state state="Model.State" include-container="false" />
-```
-
----
-
-## NAVIGATION
-
-SPA-style navigation that preserves toasts and triggers.
-
-### The Problem
-
-```csharp
-// ❌ Redirect loses toast - response headers are discarded
-return Redirect("/dashboard");
-Response.HxTrigger("showToast", "Saved!");  // Never received!
-```
-
-### The Solution
-
-```csharp
-// ✅ WithNavigation uses HX-Location header
-return this.SwapResponse()
-    .WithNavigation("/dashboard")
-    .WithSuccessToast("Saved!")
-    .Build();
-```
-
-### Basic Usage
-
-```csharp
-// Simple navigation
-.WithNavigation("/orders")
-
-// Navigate to specific target
-.WithNavigation("/inbox", target: "#main-content")
-
-// Navigate with swap mode
-.WithNavigation("/notifications", target: "#alerts", swap: SwapMode.BeforeEnd)
-```
-
-### Full Control
-
-```csharp
-.WithNavigation(new NavigationOptions
-{
-    Path = "/orders/123",
-    Target = "#order-detail",
-    Swap = SwapMode.OuterHTML,
-    Select = "#order-content",     // CSS selector to pick from response
-    Values = new { refresh = true }, // Additional values to send
-    Headers = new { ["X-Custom"] = "value" }
-})
-```
-
-### Common Patterns
-
-```csharp
-// Post-save redirect with toast
-[HttpPost]
-public IActionResult Create(OrderForm form)
-{
-    var order = _service.Create(form);
-    
-    return this.SwapResponse()
-        .WithNavigation($"/orders/{order.Id}")
-        .WithCreatedToast("Order", order.OrderNumber)
-        .Build();
-}
-
-// Wizard step navigation
-public IActionResult CompleteStep1(Step1Form form)
-{
-    _wizard.SaveStep1(form);
-    
-    return this.SwapResponse()
-        .WithNavigation("/wizard/step2", target: "#wizard-content")
-        .WithInfoToast("Step 1 complete!")
-        .Build();
-}
-
-// Conditional navigation
-[HttpPost]
-public IActionResult Checkout()
-{
-    if (_cart.IsEmpty)
-    {
-        return this.SwapResponse()
-            .WithNavigation("/products")
-            .WithWarningToast("Your cart is empty")
-            .Build();
-    }
-    
-    return this.SwapResponse()
-        .WithNavigation("/checkout/payment")
-        .Build();
-}
-```
-
----
-
-## `<swap-nav>` TAG HELPER
-
-Simplified SPA-style navigation links without verbose HTMX attributes.
-
-### The Problem
-
-```html
-<!-- Verbose and repetitive -->
-<a href="/products" hx-get="/products" hx-target="#main-content" hx-push-url="true">Products</a>
-<a href="/orders" hx-get="/orders" hx-target="#main-content" hx-push-url="true">Orders</a>
-```
-
-### The Solution
-
-```html
-<!-- Clean and declarative -->
+<!-- Use: -->
 <swap-nav to="/products">Products</swap-nav>
-<swap-nav to="/orders">Orders</swap-nav>
 ```
 
-### Configure Default Target
+Configure default target:
 
 ```csharp
-// Program.cs
 builder.Services.AddSwapHtmx(options =>
 {
     options.DefaultNavigationTarget = "#main-content";
 });
 ```
 
-### Attributes
-
-| Attribute | Description | Default |
-|-----------|-------------|---------|
-| `to` | Required. The URL to navigate to | — |
-| `target` | CSS selector for target element | `SwapHtmxOptions.DefaultNavigationTarget` |
-| `push-url` | Whether to update browser URL | `true` |
-
-### Examples
-
-```html
-<!-- Basic navigation -->
-<swap-nav to="/dashboard">Dashboard</swap-nav>
-
-<!-- Override target -->
-<swap-nav to="/sidebar" target="#sidebar-content">Refresh Sidebar</swap-nav>
-
-<!-- Disable URL update -->
-<swap-nav to="/modal/edit" push-url="false">Edit</swap-nav>
-
-<!-- With CSS classes -->
-<swap-nav to="/products" class="btn btn-primary">View Products</swap-nav>
-
-<!-- Pass through hx-* attributes -->
-<swap-nav to="/items" hx-swap="innerHTML" hx-indicator="#loading">Load Items</swap-nav>
-```
-
-### Renders As
-
-```html
-<swap-nav to="/products">Products</swap-nav>
-
-<!-- Becomes -->
-<a href="/products" hx-get="/products" hx-target="#main-content" hx-push-url="true">Products</a>
-```
-
 ---
 
-## AUTO-LAYOUT SUPPRESSION
+## Complete Example: Product Filter
 
-Automatically return partials for HTMX requests, full pages for browser requests.
-
-### The Problem
-
-Without auto-suppression, you need `_ViewStart.cshtml` in every folder or manual layout checks:
+### State
 
 ```csharp
-// Every HTMX action needs this
-if (Request.IsHtmx())
-    return PartialView("_Content", model);
-return View(model);
-```
-
-### The Solution
-
-```csharp
-// Program.cs
-builder.Services.AddSwapHtmx(options =>
+public class FilterState : SwapState
 {
-    options.AutoSuppressLayout = true;
-});
-```
-
-```razor
-@* _ViewStart.cshtml (root level only) *@
-@{
-    Layout = Context.ShouldSuppressLayout() ? null : "_Layout";
+    public string Category { get; set; } = "all";
+    public int Page { get; set; } = 1;
+    public string? Search { get; set; }
+    public decimal? MinPrice { get; set; }
+    public decimal? MaxPrice { get; set; }
+    public string SortBy { get; set; } = "name";
+    public bool SortDesc { get; set; } = false;
 }
-```
-
-### How It Works
-
-| Request Type | Layout |
-|--------------|--------|
-| Browser navigation | `_Layout` applied |
-| HTMX request (`HX-Request: true`) | Layout suppressed (partial only) |
-| `<swap-nav>` clicks | Layout suppressed (partial only) |
-
-### Benefits
-
-- **One `_ViewStart.cshtml`** — No per-folder files needed
-- **Same view, both contexts** — `return View(model)` works for HTMX and browser
-- **Bookmarkable URLs** — Direct URL access renders full page with layout
-
----
-
-## AUTO-SCAN SOURCE GENERATOR
-
-Zero-configuration generation of view and element constants.
-
-### Setup
-
-```xml
-<!-- .csproj -->
-<ItemGroup>
-  <AdditionalFiles Include="Views\**\*.cshtml" />
-  <AdditionalFiles Include="Modules\**\Views\**\*.cshtml" />
-</ItemGroup>
-```
-
-### Generated Classes
-
-The generator automatically creates `SwapViews` and `SwapElements` classes:
-
-```csharp
-// Auto-generated from Views/Home/Index.cshtml, Views/Home/_Card.cshtml, etc.
-
-// Use view paths
-SwapViews.Home.Index         // "Index"
-SwapViews.Home.Partials.Card // "_Card"
-SwapViews.Shared.Layout      // "_Layout"
-
-// Use element IDs (from id="..." in cshtml)
-SwapElements.Home.Index.MainContent  // "main-content"
-SwapElements.Home.Index.ProductGrid  // "product-grid"
-```
-
-### Folder Structure Mapping
-
-```
-Views/
-├── Home/
-│   ├── Index.cshtml          → SwapViews.Home.Index
-│   ├── _Card.cshtml          → SwapViews.Home.Partials.Card
-│   └── _List.cshtml          → SwapViews.Home.Partials.List
-├── Products/
-│   ├── Index.cshtml          → SwapViews.Products.Index
-│   └── _Row.cshtml           → SwapViews.Products.Partials.Row
-└── Shared/
-    └── _Layout.cshtml        → SwapViews.Shared.Layout
-```
-
-### Modular Monolith Support
-
-```
-Modules/
-├── Notes/
-│   └── Views/
-│       ├── Index.cshtml      → SwapViews.Notes.Index
-│       └── _Form.cshtml      → SwapViews.Notes.Partials.Form
-└── Tasks/
-    └── Views/
-        └── _Card.cshtml      → SwapViews.Tasks.Partials.Card
-```
-
-### Benefits Over Manual Attributes
-
-| Manual (`[SwapViewSource]`) | Auto-Scan |
-|-----------------------------|-----------|
-| Requires attribute per folder | Zero configuration |
-| Must keep in sync | Always current |
-| Separate files for views/elements | Single generated file |
-
----
-
-## VALIDATION
-
-Server-side validation with client-side display.
-
-### View Setup
-
-```html
-<form hx-post="/Products/Create" hx-target="#form-container">
-    <div class="form-group">
-        <label asp-for="Name"></label>
-        <input asp-for="Name" class="form-control" />
-        <swap-validation for="Name" />
-    </div>
-    
-    <div class="form-group">
-        <label asp-for="Price"></label>
-        <input asp-for="Price" type="number" class="form-control" />
-        <swap-validation for="Price" />
-    </div>
-    
-    <button type="submit">Create</button>
-</form>
 ```
 
 ### Controller
 
 ```csharp
-[HttpPost]
-public IActionResult Create(CreateProductDto dto)
-{
-    if (!ModelState.IsValid)
-    {
-        return this.SwapValidationErrors(ModelState)
-            .WithView("_CreateForm", dto)
-            .Build();
-    }
-    
-    var product = _service.Create(dto);
-    return this.SwapRedirect("/Products", "Product created!");
-}
-```
-
-### Validation Methods
-
-```csharp
-// Event-based (triggers client-side update)
-this.SwapValidationErrors(ModelState)
-
-// OOB-based (server renders each error)
-this.SwapValidationErrorsOob(ModelState)
-
-// Add to existing builder
-.WithValidationErrors(ModelState)
-
-// Clear specific fields
-.ClearValidationErrors(new[] { "Name", "Email" })
-```
-
----
-
-## OUT-OF-BAND SWAPS
-
-Update multiple page elements in a single response.
-
-### Basic Pattern
-
-```csharp
-return this.SwapResponse()
-    .WithView("_ProductAdded", product)                          // Main target
-    .AlsoUpdate("cart-count", "_CartCount", cart.ItemCount)      // OOB 1
-    .AlsoUpdate("cart-total", "_CartTotal", cart.Total)          // OOB 2
-    .WithSuccessToast("Added to cart!")
-    .Build();
-```
-
-### HTML Output
-
-```html
-<!-- Main content (goes to hx-target) -->
-<div class="product-added">Product added!</div>
-
-<!-- OOB swap 1 -->
-<div id="cart-count" hx-swap-oob="true">5</div>
-
-<!-- OOB swap 2 -->
-<div id="cart-total" hx-swap-oob="true">$99.99</div>
-```
-
-### Conditional OOB
-
-```csharp
-// Only include if condition is true
-.AlsoUpdateIf(user.IsAdmin, "admin-panel", "_AdminPanel", adminData)
-
-// Only swap if element exists in DOM
-.AlsoUpdateIfExists("sidebar-stats", "_Stats", stats)
-```
-
-### Bulk Updates
-
-```csharp
-// Update multiple items
-.AlsoUpdateMany(
-    items: changedProducts,
-    idSelector: p => $"product-{p.Id}",
-    viewName: "_ProductRow"
-)
-```
-
----
-
-## REALTIME: SERVER-SENT EVENTS (SSE)
-
-Push updates to connected clients.
-
-### Setup
-
-```csharp
-// Program.cs
-builder.Services.AddSwapHtmx()
-    .AddSseEventBridge();
-
-app.UseSwapHtmx()
-   .UseSseEventBridge();
-```
-
-### Create SSE Endpoint
-
-```csharp
-public class DashboardController : SwapController
-{
-    [HttpGet("/dashboard/stream")]
-    public IActionResult DashboardStream()
-    {
-        return ServerSentEvents(async (conn, ct) =>
-        {
-            conn.WithEvents("stats-update", "activity-update");
-            await conn.KeepAlive(TimeSpan.FromSeconds(30), ct);
-        });
-    }
-}
-```
-
-### Client-Side
-
-```html
-<div hx-ext="sse" sse-connect="/dashboard/stream">
-    <div id="stats" sse-swap="stats-update">
-        <!-- Updated via SSE -->
-    </div>
-</div>
-```
-
-### Configure Event Reactions
-
-```csharp
-public class DashboardSseConfig : ISwapEventConfiguration
-{
-    public void Configure(SwapEventBusOptions events)
-    {
-        events.When(SseEvents.Broadcast("stats-update"))
-            .RefreshPartial("stats", "_Stats", ctx =>
-            {
-                var svc = ctx.RequestServices.GetRequiredService<IStatsService>();
-                return svc.GetStats();
-            });
-    }
-}
-```
-
-### Broadcast from Controller
-
-```csharp
-return this.SwapResponse()
-    .WithView("_Task", task)
-    .BroadcastSse("stats-update")  // All connected clients receive update
-    .Build();
-```
-
----
-
-## REALTIME: WEBSOCKETS
-
-Full-duplex communication.
-
-### Setup
-
-```csharp
-// Program.cs
-builder.Services.AddSwapHtmx()
-    .AddSseEventBridge();
-
-app.UseWebSockets();
-app.UseSwapHtmx()
-   .UseSseEventBridge();
-
-// Endpoint
-app.MapGet("/swap/ws", (IRealtimeConnectionRegistry registry) => 
-    SwapResults.WebSocket(registry, options =>
-    {
-        options.AutoSubscribeRooms = new[] { "global" };
-    }));
-```
-
-### Client-Side
-
-```html
-<div hx-ext="ws" ws-connect="/swap/ws">
-    <div id="notifications"></div>
-    
-    <form ws-send>
-        <input type="hidden" name="event" value="chat.message" />
-        <input type="text" name="payload" />
-        <button type="submit">Send</button>
-    </form>
-</div>
-```
-
-### Rooms
-
-```csharp
-// Join room
-connection.JoinRoom("room-1");
-
-// Broadcast to room
-events.When(RoomEvents.Update)
-    .Broadcast("room:room-1")
-    .RefreshPartial(...);
-```
-
----
-
-## CONTROLLER PATTERNS
-
-### SwapController (Inheritance)
-
-```csharp
 public class ProductsController : SwapController
 {
-    // SwapView auto-detects HTMX vs full page
     public IActionResult Index()
     {
-        return SwapView(products);  // Full page or partial based on HX-Request
+        var state = new FilterState();
+        var products = GetProducts(state);
+        return SwapView(new ProductViewModel { State = state, Products = products });
     }
-    
-    // SwapResponse for coordinated updates
-    public IActionResult Create(ProductDto dto)
+
+    [HttpGet]
+    public IActionResult Filter([FromSwapState] FilterState state)
     {
-        var product = _service.Create(dto);
-        return SwapResponse()
-            .WithView("_ProductRow", product)
-            .AlsoUpdate("product-count", "_ProductCount", _service.Count())
-            .WithCreatedToast("Product", product.Name)
-            .Build();
-    }
-    
-    // SwapEvent for event chains
-    public IActionResult Delete(int id)
-    {
-        _service.Delete(id);
-        return SwapEvent(ProductEvents.Deleted, new { Id = id });
+        var products = GetProducts(state);
+        return PartialView("_FilterContent", new ProductViewModel { State = state, Products = products });
     }
 }
 ```
 
-### Standard Controller (Composition)
-
-```csharp
-using Swap.Htmx;
-
-public class ProductsController : Controller
-{
-    public IActionResult Index()
-    {
-        return this.SwapView(products);
-    }
-    
-    public IActionResult Create(ProductDto dto)
-    {
-        var product = _service.Create(dto);
-        return this.SwapResponse()
-            .WithView("_ProductRow", product)
-            .WithCreatedToast("Product", product.Name)
-            .Build();
-    }
-    
-    public IActionResult Delete(int id)
-    {
-        _service.Delete(id);
-        return this.SwapEvent(ProductEvents.Deleted).Build();
-    }
-}
-```
-
----
-
-## RAZOR PAGES
-
-```csharp
-using Swap.Htmx;
-
-public class IndexModel : PageModel
-{
-    public IActionResult OnPostUpdate()
-    {
-        return this.SwapResponse()
-            .WithView("_Partial", this)
-            .Build();
-    }
-    
-    public IActionResult OnPostDelete(int id)
-    {
-        _service.Delete(id);
-        return this.SwapEvent(new ItemDeletedEvent { Id = id }).Build();
-    }
-}
-```
-
----
-
-## MINIMAL APIs
-
-```csharp
-using Swap.Htmx;
-
-// Basic response
-app.MapGet("/products", () => 
-    SwapResults.Response()
-        .WithView("_ProductList", products));
-
-// With OOB and toast
-app.MapPost("/products", (ProductDto dto, IProductService service) =>
-{
-    var product = service.Create(dto);
-    return SwapResults.Response()
-        .WithView("_ProductRow", product)
-        .AlsoUpdate("product-count", "_ProductCount", service.Count())
-        .WithCreatedToast("Product");
-});
-
-// Trigger event
-app.MapDelete("/products/{id}", (int id) =>
-    SwapResults.Event(ProductEvents.Deleted, new { Id = id }));
-```
-
----
-
-## CRUD TOAST PRESETS
-
-```csharp
-.WithCreatedToast("Product")              // "Product created successfully"
-.WithCreatedToast("Product", "Widget")    // "Product 'Widget' created successfully"
-.WithUpdatedToast("Settings")             // "Settings updated"
-.WithDeletedToast("User", "john@example.com")  // "User 'john@example.com' deleted"
-.WithSavedToast("Document")               // "Document saved"
-.WithCrudToast(CrudOperation.Archived, "Record")  // "Record archived"
-.WithCrudToast(CrudOperation.Restored, "Record")  // "Record restored"
-.WithCrudToast(CrudOperation.Duplicated, "Template")  // "Template duplicated"
-```
-
----
-
-## COMMON PATTERNS
-
-### Tab Navigation with State
-
-```csharp
-public class TabState : SwapState
-{
-    public string Tab { get; set; } = "all";
-}
-
-public IActionResult ChangeTab([FromQuery] string tab, [FromSwapState] TabState state)
-{
-    state.Tab = tab;
-    return this.SwapResponse()
-        .WithView("_TabContent", GetContent(tab))
-        .WithState(state)
-        .WithTrigger(AppEvents.UI.StateChanged)
-        .Build();
-}
-```
+### View (_FilterContent.cshtml)
 
 ```html
+@model ProductViewModel
+@{ var state = Model.State; }
+
+<!-- State container -->
 <swap-state state="Model.State" />
 
-<button hx-post="/Items/ChangeTab?tab=all"
+<!-- Category buttons -->
+<div class="categories">
+    @foreach (var cat in new[] { "all", "Electronics", "Furniture" })
+    {
+        <button class="@(state.Category == cat ? "active" : "")"
+                hx-get="/Products/Filter?Category=@cat&Page=1"
+                hx-target="#content"
+                hx-include="#@state.ContainerId">
+            @cat
+        </button>
+    }
+</div>
+
+<!-- Search -->
+<input type="text" 
+       name="Search"
+       value="@state.Search"
+       placeholder="Search..."
+       hx-get="/Products/Filter?Page=1"
+       hx-target="#content"
+       hx-include="#@state.ContainerId"
+       hx-trigger="keyup changed delay:300ms" />
+
+<!-- Sort -->
+<select hx-get="/Products/Filter?Page=1"
         hx-target="#content"
-        hx-include="#tab-state">All</button>
+        hx-include="#@state.ContainerId">
+    <option value="name" selected="@(state.SortBy == "name")">Name</option>
+    <option value="price" selected="@(state.SortBy == "price")">Price</option>
+</select>
 
-<button hx-post="/Items/ChangeTab?tab=active"
-        hx-target="#content"
-        hx-include="#tab-state">Active</button>
-```
+<!-- Results -->
+<div class="products">
+    @foreach (var product in Model.Products)
+    {
+        <div class="product">@product.Name - @product.Price</div>
+    }
+</div>
 
-### Search + Pagination
-
-```csharp
-public class SearchState : SwapState
-{
-    public string? Query { get; set; }
-    public int Page { get; set; } = 1;
-}
-
-public IActionResult Search([FromSwapState] SearchState state, string? query)
-{
-    state.Query = query;
-    state.Page = 1;  // Reset on new search
-    
-    var results = _service.Search(state.Query, state.Page);
-    return this.SwapResponse()
-        .WithView("_Results", results)
-        .AlsoUpdate("pagination", "_Pagination", results.TotalPages)
-        .WithState(state)
-        .Build();
-}
-```
-
-### Modal Form
-
-```csharp
-// Open modal
-public IActionResult EditModal(int id)
-{
-    var item = _service.Get(id);
-    return this.SwapResponse()
-        .AlsoUpdate("modal-container", "_EditModal", item)
-        .Build();
-}
-
-// Save and close
-public IActionResult Save(int id, EditDto dto)
-{
-    if (!ModelState.IsValid)
-        return this.SwapValidationErrors(ModelState).WithView("_EditForm", dto).Build();
-    
-    var item = _service.Update(id, dto);
-    return this.SwapResponse()
-        .AlsoUpdate($"item-{id}", "_ItemRow", item)
-        .AlsoUpdate("modal-container", "_Empty", null)  // Close modal
-        .WithUpdatedToast("Item", item.Name)
-        .Build();
-}
-```
-
-### Infinite Scroll
-
-```csharp
-public IActionResult LoadMore([FromSwapState] ListState state)
-{
-    state.Page++;
-    var items = _service.GetPage(state.Page);
-    
-    return this.SwapResponse()
-        .AlsoUpdate("item-list", "_Items", items, SwapMode.BeforeEnd)  // Append
-        .AlsoUpdateIf(items.HasMore, "load-more", "_LoadMore", state.Page + 1)
-        .AlsoUpdateIf(!items.HasMore, "load-more", "_Empty", null, SwapMode.Delete)
-        .WithState(state)
-        .Build();
-}
+<!-- Pagination -->
+<div class="pagination">
+    @for (int i = 1; i <= Model.TotalPages; i++)
+    {
+        <button hx-get="/Products/Filter?Page=@i"
+                hx-target="#content"
+                hx-include="#@state.ContainerId"
+                class="@(state.Page == i ? "active" : "")">
+            @i
+        </button>
+    }
+</div>
 ```
 
 ---
 
-## TAG HELPERS REFERENCE
+## Complete Example: Multi-Step Wizard
 
-### swap-state
+### State
+
+```csharp
+public class WizardState : SwapState
+{
+    public int Step { get; set; } = 1;
+    
+    // Step 1
+    public string FirstName { get; set; } = "";
+    public string LastName { get; set; } = "";
+    public string Email { get; set; } = "";
+    
+    // Step 2
+    public string Street { get; set; } = "";
+    public string City { get; set; } = "";
+    
+    // Step 3
+    public bool Newsletter { get; set; } = false;
+}
+```
+
+### Controller
+
+```csharp
+public class WizardController : SwapController
+{
+    public IActionResult Index() => SwapView(new WizardViewModel());
+
+    [HttpPost]
+    public IActionResult Step([FromSwapState] WizardState state, int goToStep)
+    {
+        state.Step = goToStep;
+        return PartialView("_WizardStep", new WizardViewModel { State = state });
+    }
+    
+    [HttpPost]
+    public IActionResult Submit([FromSwapState] WizardState state)
+    {
+        // All data available in state
+        SaveRegistration(state);
+        return PartialView("_Success");
+    }
+}
+```
+
+### View
 
 ```html
+@model WizardViewModel
+@{ var s = Model.State; }
+
 <swap-state state="Model.State" />
-<swap-state state="Model.State" id="custom-id" />
-<swap-state state="Model.State" prefix="filter" />
-<swap-state state="Model.State" include-container="false" />
-```
 
-### swap-validation
+@switch (s.Step)
+{
+    case 1:
+        <input name="FirstName" value="@s.FirstName" />
+        <input name="LastName" value="@s.LastName" />
+        <input name="Email" value="@s.Email" />
+        break;
+    case 2:
+        <input name="Street" value="@s.Street" />
+        <input name="City" value="@s.City" />
+        break;
+    case 3:
+        <p>Review: @s.FirstName @s.LastName, @s.Email</p>
+        <p>Address: @s.Street, @s.City</p>
+        break;
+}
 
-```html
-<swap-validation for="PropertyName" />
-<swap-validation for="PropertyName" class="text-danger" />
-<swap-validation for="PropertyName" id-prefix="err-" />
-```
-
-### swap-include-state
-
-```html
-<!-- Auto-includes state container in HTMX requests -->
-<button hx-get="/Action" swap-include-state="my-state">Load</button>
-```
-
-### swap-hidden
-
-Convenience tag helper for hidden form fields with auto-formatting.
-
-```html
-<!-- Basic usage -->
-<swap-hidden name="page" value="@Model.Page" />
-<swap-hidden name="search" value="@Model.Search" />
-
-<!-- DateTime auto-formats to yyyy-MM-dd -->
-<swap-hidden name="startDate" value="@Model.StartDate" />
-
-<!-- Custom date format -->
-<swap-hidden name="timestamp" value="@Model.Timestamp" date-format="yyyy-MM-ddTHH:mm:ss" />
-
-<!-- Booleans render as lowercase true/false -->
-<swap-hidden name="includeArchived" value="@Model.IncludeArchived" />
-
-<!-- Collections render as comma-separated values -->
-<swap-hidden name="selectedIds" value="@Model.SelectedIds" />
-```
-
-### swap-nav
-
-SPA-style navigation links (see `<swap-nav>` TAG HELPER section above).
-
-```html
-<swap-nav to="/products">Products</swap-nav>
-<swap-nav to="/orders" target="#sidebar">Orders</swap-nav>
-<swap-nav to="/modal" push-url="false">Open Modal</swap-nav>
+<div class="buttons">
+    @if (s.Step > 1)
+    {
+        <button hx-post="/Wizard/Step?goToStep=@(s.Step - 1)"
+                hx-target="#wizard"
+                hx-include="#@s.ContainerId, form input">
+            Back
+        </button>
+    }
+    @if (s.Step < 3)
+    {
+        <button hx-post="/Wizard/Step?goToStep=@(s.Step + 1)"
+                hx-target="#wizard"
+                hx-include="#@s.ContainerId, form input">
+            Next
+        </button>
+    }
+    else
+    {
+        <button hx-post="/Wizard/Submit"
+                hx-target="#wizard"
+                hx-include="#@s.ContainerId">
+            Submit
+        </button>
+    }
+</div>
 ```
 
 ---
 
-## DEBUGGING
+## API Quick Reference
 
-Enable debug logging:
-```json
-// appsettings.Development.json
-{
-  "Logging": {
-    "LogLevel": {
-      "Swap.Htmx": "Debug"
-    }
-  }
-}
-```
+### SwapController Methods
 
-Dev dashboard (if enabled):
-```
-/_swap/dashboard
+| Method | Purpose |
+|--------|---------|
+| `SwapView(model)` | Auto partial/full based on request |
+| `SwapView("_View", model)` | Explicit view name |
+| `SwapResponse()` | Start fluent builder |
+| `SwapEvent(key, payload)` | Fire event, handlers add OOB |
+| `ServerSentEvents(...)` | SSE endpoint |
+
+### SwapResponse Builder
+
+| Method | Purpose |
+|--------|---------|
+| `.WithView("_View", model)` | Main response content |
+| `.AlsoUpdate("id", "_View", model)` | OOB swap |
+| `.AlsoUpdate("id", "_View", model, SwapMode.X)` | OOB with swap mode |
+| `.WithSuccessToast("msg")` | Success toast |
+| `.WithErrorToast("msg")` | Error toast |
+| `.WithTrigger("event")` | Client-side event |
+| `.WithTrigger(EventKey)` | Type-safe event |
+| `.WithRedirect("/path")` | HX-Redirect |
+| `.WithState(state)` | OOB state container update |
+| `.Build()` | Build IActionResult |
+
+### SwapState
+
+| Member | Purpose |
+|--------|---------|
+| `ContainerId` | Auto-generated element ID |
+| `[FromSwapState]` | Bind state from request |
+| `<swap-state state="x" />` | Render hidden fields |
+
+---
+
+## Rules
+
+1. **Use `SwapView()` not `View()`** for HTMX-compatible responses
+2. **URL params override hidden fields** — first value wins
+3. **Always `hx-include` the state container** when using SwapState
+4. **Debounce search inputs** — `hx-trigger="keyup changed delay:300ms"`
+5. **Checkboxes need explicit toggle** — pass opposite value in URL
+6. **Don't trust hidden fields** — validate server-side
+7. **Keep state flat** — no nested objects in SwapState
+8. **Use event handlers** for complex multi-component updates
+
+---
+
+## Don't Do This
+
+```csharp
+// WRONG: Returns full layout for HTMX requests
+return View(model);
+
+// WRONG: Redirect breaks HTMX
+return Redirect("/products");
+
+// WRONG: hx-include missing
+<button hx-get="/filter">Filter</button>
+
+// WRONG: Complex objects in state
+public List<Product> Products { get; set; }  // Don't do this
 ```
 
 ---
 
-## COMPLEX FRONT-ENDS (50+ Partials)
-
-Swap.Htmx scales to pages with 50-100+ partials through distributed handlers.
-
-### The Problem
-
-A complex page might have dozens of components that need to stay in sync. When a task is completed:
-
-1. The task card moves to "Done" column
-2. Stats panel updates (completed count, progress %)
-3. Activity feed shows new entry
-4. Notification badge updates
-5. Progress bar animates
-6. Team workload section updates
-7. Overdue widget recalculates
-8. ... and potentially 10+ more partials
-
-### The Solution
-
-**Controller fires ONE event:**
+## Do This
 
 ```csharp
-[HttpPost]
-public IActionResult CompleteTask(int id)
-{
-    var task = _tasks.GetById(id);
-    _tasks.UpdateStatus(id, TaskStatus.Done);
-    
-    // Controller doesn't know what updates
-    return SwapEvent(new TaskCompletedEvent(task.Id, task.ProjectId, task.Title))
-        .WithSuccessToast($"Completed: {task.Title}")
-        .Build();
-}
-```
+// RIGHT: Auto-detects HTMX
+return SwapView(model);
 
-**Distributed handlers each update ONE partial:**
-
-```csharp
-// Handler 1: Stats panel
-[SwapHandler]
-public class StatsHandler : ISwapEventHandler<TaskCompletedEvent>
-{
-    public Task HandleAsync(TaskCompletedEvent e, SwapResponseBuilder builder, CancellationToken ct)
-    {
-        var stats = _tasks.GetStats(e.ProjectId);
-        builder.AlsoUpdate("stats-panel", "_StatsPanel", stats);
-        return Task.CompletedTask;
-    }
-}
-
-// Handler 2: Kanban columns
-[SwapHandler]
-public class KanbanHandler : ISwapEventHandler<TaskCompletedEvent>
-{
-    public Task HandleAsync(TaskCompletedEvent e, SwapResponseBuilder builder, CancellationToken ct)
-    {
-        var kanban = _tasks.GetKanban(e.ProjectId);
-        builder.AlsoUpdate("kanban-todo", "_KanbanColumn", kanban.TodoTasks);
-        builder.AlsoUpdate("kanban-done", "_KanbanColumn", kanban.DoneTasks);
-        return Task.CompletedTask;
-    }
-}
-
-// Handler 3: Activity feed
-[SwapHandler]
-public class ActivityHandler : ISwapEventHandler<TaskCompletedEvent>
-{
-    public Task HandleAsync(TaskCompletedEvent e, SwapResponseBuilder builder, CancellationToken ct)
-    {
-        var activities = _activities.GetRecent(10);
-        builder.AlsoUpdate("activity-feed", "_ActivityFeed", activities);
-        return Task.CompletedTask;
-    }
-}
-
-// Handler 4: Progress bar
-[SwapHandler]
-public class ProgressHandler : ISwapEventHandler<TaskCompletedEvent>
-{
-    public Task HandleAsync(TaskCompletedEvent e, SwapResponseBuilder builder, CancellationToken ct)
-    {
-        var stats = _tasks.GetStats(e.ProjectId);
-        builder.AlsoUpdate("progress-bar", "_ProgressBar", stats);
-        return Task.CompletedTask;
-    }
-}
-
-// ... 6+ more handlers for other partials
-```
-
-### How It Works
-
-```
-User clicks "Complete" → Controller fires TaskCompletedEvent
-        │
-        ▼
-Event Bus finds all handlers for TaskCompletedEvent
-        │
-        ├──→ StatsHandler         → AlsoUpdate("stats-panel")
-        ├──→ KanbanHandler        → AlsoUpdate("kanban-*")
-        ├──→ ActivityHandler      → AlsoUpdate("activity-feed")
-        ├──→ ProgressHandler      → AlsoUpdate("progress-bar")
-        ├──→ NotificationHandler  → AlsoUpdate("notification-badge")
-        └──→ TeamHandler          → AlsoUpdate("team-workload")
-        │
-        ▼
-Response Builder collects all OOB swaps into ONE response
-        │
-        ▼
-Browser (HTMX) swaps each element in place
-```
-
-### Why This Scales
-
-| Concern | Without Swap.Htmx | With Swap.Htmx |
-|---------|-------------------|----------------|
-| Adding new partial | Edit controller + wire up hx-trigger | Add handler class |
-| Controller complexity | Knows all 10+ targets | Just fires event |
-| Testing | Hard to test partials | Each handler is unit testable |
-| Performance | N/A | Only relevant handlers run |
-
-### Conditional Updates
-
-```csharp
-// Only update if element exists on page
-builder.AlsoUpdateIfExists($"task-detail-{e.TaskId}", "_TaskDetail", task);
-
-// Only update if condition is true
-if (_userContext.IsAdmin)
-{
-    builder.AlsoUpdate("admin-panel", "_AdminPanel", adminData);
-}
-```
-
-### Bulk Updates
-
-```csharp
-// Update many similar elements
-builder.AlsoUpdateMany(
-    items: affectedProducts,
-    idSelector: p => $"product-{p.Id}",
-    viewName: "_ProductRow"
-);
-```
-
-### Organizing Handlers
-
-```
-Handlers/
-├── Tasks/
-│   ├── TaskCardHandler.cs
-│   ├── KanbanHandler.cs
-│   └── TaskDetailHandler.cs
-├── Dashboard/
-│   ├── StatsHandler.cs
-│   ├── ProgressHandler.cs
-│   └── ActivityHandler.cs
-└── Notifications/
-    └── BadgeHandler.cs
-```
-
-**Demo:** See `/demo/SwapDashboard` for a working example with 20+ partials.
-
----
-
-## DOCUMENTATION LINKS
-
-Full documentation: https://github.com/jdtoon/swap/tree/main/lib/Swap.Htmx/docs
-
-| Guide | URL |
-|-------|-----|
-| Getting Started | /docs/GettingStarted.md |
-| `<swap-nav>` Tag Helper | /docs/SwapNavTagHelper.md |
-| Auto-Scan Generator | /docs/AutoScanGenerator.md |
-| Navigation | /docs/Navigation.md |
-| Events | /docs/Events.md |
-| Event Chains | /docs/EventChains.md |
-| SwapState | /docs/SwapState.md |
-| Out-of-Band Swaps | /docs/OutOfBandSwaps.md |
-| Validation | /docs/Validation.md |
-| Server-Sent Events | /docs/ServerSentEvents.md |
-| WebSockets | /docs/WebSockets.md |
-| Source Generators | /docs/SourceGenerators.md |
-| Minimal APIs | /docs/MinimalApis.md |
-| Razor Pages | /docs/RazorPages.md |
-| CRUD Toasts | /docs/CrudToasts.md |
-| Recipes | /docs/Recipes.md |
-| Multi-Component Coordination | /docs/MultiComponentCoordination.md |
-| Complex Front-Ends | /docs/ComplexFrontEnds.md |
-| Anti-Patterns | /docs/AntiPatterns.md |
-| Debugging | /docs/DebuggingAndLogging.md |
-
----
-
-## QUICK REFERENCE
-
-### Response Building
-
-```csharp
-// Controller
-return this.SwapResponse()
-    .WithView("_View", model)
-    .AlsoUpdate("target", "_Partial", data)
-    .WithSuccessToast("Done!")
-    .WithTrigger(Events.Updated)
-    .WithState(state)
+// RIGHT: Multi-target update
+return SwapResponse()
+    .WithView("_Main", main)
+    .AlsoUpdate("count", "_Count", count)
     .Build();
 
-// Minimal API
-return SwapResults.Response()
-    .WithView("_View", model)
-    .AlsoUpdate("target", "_Partial", data);
+// RIGHT: State with URL override
+<button hx-get="/filter?Category=Electronics&Page=1"
+        hx-include="#filter-state">
+
+// RIGHT: Debounced search
+<input hx-get="/search" 
+       hx-trigger="keyup changed delay:300ms"
+       hx-include="#state">
+
+// RIGHT: Event-driven updates
+return SwapEvent(Events.ItemAdded, payload)
+    .WithView("_Item", item)
+    .Build();
 ```
-
-### Event Triggering
-
-```csharp
-// Distributed handlers
-return this.SwapEvent(new MyEvent { ... }).Build();
-
-// Event key
-return this.SwapEvent(MyEvents.SomethingHappened).Build();
-return SwapResults.Event(MyEvents.SomethingHappened);
-```
-
-### State Binding
-
-```csharp
-public IActionResult Action([FromSwapState] MyState state)
-{
-    // state is populated from hidden fields
-    state.Property = newValue;
-    return this.SwapResponse()
-        .WithView("_View", model)
-        .WithState(state)  // Syncs back to client
-        .Build();
-}
-```
-
-### Validation
-
-```csharp
-if (!ModelState.IsValid)
-    return this.SwapValidationErrors(ModelState).WithView("_Form", dto).Build();
-```
-
----
-
-## VERSION
-
-This document describes Swap.Htmx v1.0.2 for .NET 9.0.

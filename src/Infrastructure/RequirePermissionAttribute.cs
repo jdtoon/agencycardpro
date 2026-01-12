@@ -33,7 +33,14 @@ public class RequirePermissionAttribute : Attribute, IAuthorizationFilter
             return;
         }
 
-        // Check admin status from DATABASE (not just claims) to handle stale cookies
+        // Option A (simplified): only enforce explicit admin-only gates.
+        // Everything else is available to any authenticated user.
+        if (!string.Equals(_permission, "IsAdmin", StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        // Enforce admin status from DATABASE (not just claims) to handle stale cookies
         // This is important when app restarts and database is recreated but cookie persists
         var userManager = context.HttpContext.RequestServices.GetService<UserManager<ApplicationUser>>();
         if (userManager != null)
@@ -46,33 +53,16 @@ public class RequirePermissionAttribute : Attribute, IAuthorizationFilter
                 {
                     return; // Admin bypasses all permission checks
                 }
-                
-                // User exists in DB but is not admin - check specific permission
-                if (dbUser != null && !user.HasClaim(_permission, "true"))
-                {
-                    DenyAccess(context);
-                    return;
-                }
-                
-                // User exists and has permission (or is checking claim-based)
-                if (dbUser != null)
-                {
-                    return;
-                }
+
+                DenyAccess(context);
+                return;
             }
         }
 
-        // Fallback: Admin bypasses all permission checks (cookie-based)
-        if (user.HasClaim("IsAdmin", "true"))
-        {
-            return;
-        }
+        // Fallback: cookie/claim-based admin
+        if (user.HasClaim("IsAdmin", "true")) return;
 
-        // Check specific permission from claims
-        if (!user.HasClaim(_permission, "true"))
-        {
-            DenyAccess(context);
-        }
+        DenyAccess(context);
     }
     
     private void DenyAccess(AuthorizationFilterContext context)
@@ -116,25 +106,24 @@ public class RequirePermissionFilter : IAuthorizationFilter
             return;
         }
 
-        // Admin bypasses all permission checks
-        if (_permissionService.IsAdmin)
+        // Option A: only enforce explicit admin-only gates.
+        if (!string.Equals(_permission, "IsAdmin", StringComparison.Ordinal))
         {
             return;
         }
 
-        // Check specific permission based on claim
-        if (!user.HasClaim(_permission, "true"))
+        // Enforce admin status
+        if (_permissionService.IsAdmin) return;
+
+        // For HTMX requests, return 403 with redirect header
+        if (context.HttpContext.Request.Headers.ContainsKey("HX-Request"))
         {
-            // For HTMX requests, return 403 with redirect header
-            if (context.HttpContext.Request.Headers.ContainsKey("HX-Request"))
-            {
-                context.HttpContext.Response.Headers["HX-Redirect"] = "/Account/AccessDenied";
-                context.Result = new StatusCodeResult(403);
-            }
-            else
-            {
-                context.Result = new RedirectToActionResult("AccessDenied", "Account", null);
-            }
+            context.HttpContext.Response.Headers["HX-Redirect"] = "/Account/AccessDenied";
+            context.Result = new StatusCodeResult(403);
+        }
+        else
+        {
+            context.Result = new RedirectToActionResult("AccessDenied", "Account", null);
         }
     }
 }

@@ -4,6 +4,7 @@ using AgencyCardPro.Modules.Auth;
 using AgencyCardPro.Modules.Inventory;
 using AgencyCardPro.Modules.RateCards;
 using AgencyCardPro.Modules.Quotes;
+using AgencyCardPro.Modules.Bookings;
 using AgencyCardPro.Modules.Settings;
 using AgencyCardPro.Modules.Audit;
 using AgencyCardPro.Modules.Email;
@@ -18,6 +19,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.Configure<FeatureFlags>(builder.Configuration.GetSection(FeatureFlags.SectionName));
 builder.Services.AddDataProtectionConfig(builder.Environment);
+builder.Services.AddForwardedHeadersConfig(builder.Configuration, builder.Environment);
 builder.Services.AddCompressionConfig();
 builder.Services.AddRateLimitingConfig();
 builder.Services.AddCloudStorageConfig(builder.Configuration, builder.Environment);
@@ -30,16 +32,17 @@ builder.Services.AddCloudStorageConfig(builder.Configuration, builder.Environmen
 builder.Services.AddAuditModule(builder.Configuration);
 builder.Services.AddDatabaseConfig(builder.Configuration);
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>("database");
-builder.Services.AddCoreServices();
+builder.Services.AddCoreServices(builder.Environment);
 
 // =============================================================================
 // DOMAIN MODULES
 // =============================================================================
 
-builder.Services.AddAuthModule(builder.Configuration);
+builder.Services.AddAuthModule(builder.Configuration, builder.Environment);
 builder.Services.AddInventoryModule();
 builder.Services.AddRateCardsModule();
 builder.Services.AddQuotesModule();
+builder.Services.AddBookingsModule();
 builder.Services.AddSettingsModule();
 builder.Services.AddEmailModule(builder.Configuration);
 builder.Services.AddClientsModule();

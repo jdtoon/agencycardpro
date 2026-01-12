@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using AgencyCardPro.Data;
 using AgencyCardPro.Data.Seeding;
@@ -30,7 +31,7 @@ public static class ApplicationBuilderExtensions
         {
             if (db.Database.GetPendingMigrations().Any())
             {
-                db.Database.Migrate();
+                await db.Database.MigrateAsync();
             }
 
             // Enable WAL mode for better concurrent read performance
@@ -70,6 +71,15 @@ public static class ApplicationBuilderExtensions
     public static WebApplication ConfigurePipeline(this WebApplication app)
     {
         app.UseResponseCompression();
+
+        // Reverse proxy support (Coolify, Traefik, Nginx): must run early
+        // so scheme/remote IP are correct for auth cookies and redirects.
+        var forwardedHeadersEnabled = app.Configuration.GetValue<bool?>("ForwardedHeaders:Enabled")
+            ?? !app.Environment.IsDevelopment();
+        if (forwardedHeadersEnabled)
+        {
+            app.UseForwardedHeaders();
+        }
 
         if (!app.Environment.IsDevelopment())
         {

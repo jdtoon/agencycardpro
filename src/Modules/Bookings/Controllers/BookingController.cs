@@ -162,6 +162,24 @@ public class BookingController : SwapController
             .Build();
     }
 
+    // ===== PARTIAL REFRESH ENDPOINTS =====
+
+    [HttpGet]
+    public async Task<IActionResult> BookingHeader(int id)
+    {
+        var booking = await _bookings.GetByIdAsync(id);
+        if (booking == null) return NotFound();
+        return PartialView(BookingViews.Partials.BookingHeader, booking);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> BookingItems(int id)
+    {
+        var booking = await _bookings.GetByIdAsync(id);
+        if (booking == null) return NotFound();
+        return PartialView(BookingViews.Partials.BookingItems, booking);
+    }
+
     // ===== PAYMENT TRACKING (Phase 3A) =====
 
     [HttpGet]

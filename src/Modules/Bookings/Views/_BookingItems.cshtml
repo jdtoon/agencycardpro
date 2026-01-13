@@ -1,4 +1,5 @@
 @model Booking
+@using AgencyCardPro.Modules.Bookings.Events
 
 @{
     string Money(decimal amount, string code)
@@ -7,7 +8,10 @@
     }
 }
 
-<div id="booking-items">
+<div id="booking-items"
+     hx-get="@Url.Action("BookingItems", "Booking", new { id = Model.Id })"
+     hx-trigger="@BookingEvents.Bookingitem.Status.Changed from:body"
+     hx-swap="outerHTML">
     <div class="card" style="padding: 1rem;">
         <div class="section-header" style="margin-bottom: 0.75rem;">
             <h2 class="section-title">Services</h2>

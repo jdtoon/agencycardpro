@@ -35,7 +35,10 @@
     }
 }
 
-<div id="booking-payments">
+<div id="booking-payments"
+     hx-get="@Url.Action("PaymentsList", "Booking", new { bookingId })"
+     hx-trigger="booking.payment.changed from:body"
+     hx-swap="outerHTML">
     <div class="card" style="padding: 1rem;">
         <div class="section-header" style="margin-bottom: 0.75rem;">
             <h2 class="section-title">Payments</h2>

@@ -513,6 +513,23 @@ public class ClientController : SwapController
     }
 
     [HttpGet]
+    public async Task<IActionResult> ClientHeader(int clientId)
+    {
+        if (!_permissions.CanViewClients())
+        {
+            return SwapResponse()
+                .WithErrorToast("You don't have permission to view clients")
+                .Build();
+        }
+
+        var client = await _clientService.GetByIdAsync(clientId);
+        if (client == null) return NotFound();
+
+        ViewData["ClientId"] = clientId;
+        return PartialView("_ClientHeader", client);
+    }
+
+    [HttpGet]
     public async Task<IActionResult> Statement(int clientId, DateTime? asOf = null)
     {
         var asOfDate = asOf ?? DateTime.Today;

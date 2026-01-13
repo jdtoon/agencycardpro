@@ -1,0 +1,19 @@
+@model AgencyCardPro.Modules.Clients.Entities.Client
+@using AgencyCardPro.Modules.Clients.Entities
+
+@{
+    var clientId = (int)ViewData["ClientId"]!;
+}
+
+<div id="client-header"
+     hx-get="@Url.Action("ClientHeader", "Client", new { clientId })"
+     hx-trigger="client.updated from:body"
+     hx-swap="outerHTML">
+    <header style="margin-bottom: 1.5rem;">
+        <h1 class="page-title">@Model.Name</h1>
+        <div style="color: var(--text-muted);">
+            Status: <span class="badge badge-@(Model.Status == ClientStatus.Active ? "success" : "secondary")">@Model.Status</span>
+            <span> | Type: @Model.ClientType</span>
+        </div>
+    </header>
+</div>

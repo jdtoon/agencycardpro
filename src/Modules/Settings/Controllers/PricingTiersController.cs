@@ -24,6 +24,13 @@ public class PricingTiersController : SwapController
         return PartialView(SettingsViews.Partials.PricingTierList, tiers);
     }
 
+    [HttpGet("/settings/pricing-tiers/refresh")]
+    public async Task<IActionResult> Refresh()
+    {
+        var tiers = await _service.GetAllAsync();
+        return PartialView("_PricingTierTable", tiers);
+    }
+
     [HttpGet("/settings/pricing-tiers/add")]
     public IActionResult Add()
     {

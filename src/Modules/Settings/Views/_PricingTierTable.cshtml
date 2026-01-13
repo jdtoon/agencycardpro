@@ -1,0 +1,94 @@
+@model List<AgencyCardPro.Modules.Clients.Services.PricingTierListDto>
+
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <div class="empty-state-icon">💰</div>
+        <h3>No Pricing Tiers</h3>
+        <p>Create your first pricing tier to set default markup rates for clients</p>
+        <button class="btn btn-primary"
+                hx-get="/settings/pricing-tiers/add"
+                hx-target="#tier-modal"
+                hx-swap="innerHTML">
+            ➕ Create First Tier
+        </button>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Default Markup</th>
+                    <th>Clients</th>
+                    <th>Status</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var tier in Model)
+                {
+                    <tr>
+                        <td>
+                            <strong>@tier.Name</strong>
+                        </td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(tier.Description))
+                            {
+                                <span class="text-muted">@tier.Description</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+                        <td>
+                            <span class="badge badge-info">@tier.DefaultMarkupPercentage.ToString("0.#")%</span>
+                        </td>
+                        <td>
+                            @if (tier.ClientCount > 0)
+                            {
+                                <span class="badge badge-secondary">@tier.ClientCount client@(tier.ClientCount != 1 ? "s" : "")</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">No clients</span>
+                            }
+                        </td>
+                        <td>
+                            @if (tier.IsActive)
+                            {
+                                <span class="badge badge-success">✅ Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-secondary">⏸️ Inactive</span>
+                            }
+                        </td>
+                        <td class="text-right">
+                            <button class="btn-icon"
+                                    title="Edit"
+                                    hx-get="/settings/pricing-tiers/@tier.Id/edit"
+                                    hx-target="#tier-modal"
+                                    hx-swap="innerHTML">
+                                ✏️
+                            </button>
+                            @if (tier.ClientCount == 0)
+                            {
+                                <button class="btn-icon"
+                                        title="Delete"
+                                        hx-post="/settings/pricing-tiers/@tier.Id/delete"
+                                        hx-confirm="Delete '@tier.Name'?">
+                                    🗑️
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

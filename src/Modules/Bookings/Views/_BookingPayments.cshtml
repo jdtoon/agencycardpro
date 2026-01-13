@@ -35,9 +35,10 @@
     }
 }
 
-<div class="card" style="padding: 1rem;">
-    <div class="section-header" style="margin-bottom: 0.75rem;">
-        <h2 class="section-title">Payments</h2>
+<div id="booking-payments">
+    <div class="card" style="padding: 1rem;">
+        <div class="section-header" style="margin-bottom: 0.75rem;">
+            <h2 class="section-title">Payments</h2>
         <button class="btn btn-primary"
                 hx-get="@Url.Action("AddPaymentModal", "Booking", new { bookingId })"
                 hx-target="#payment-modal"
@@ -134,6 +135,7 @@
             </table>
         </div>
     }
-</div>
+    </div>
 
-<div id="payment-modal"></div>
+    <div id="payment-modal"></div>
+</div>

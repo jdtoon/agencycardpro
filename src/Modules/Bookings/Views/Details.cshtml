@@ -6,18 +6,13 @@
 <span data-page-title="@Model.BookingRef" style="display:none;"></span>
 
 <div class="content-scroll">
-    <div id="booking-header">
-        @await Html.PartialAsync(BookingViews.Partials.BookingHeader, Model)
-    </div>
+    @await Html.PartialAsync(BookingViews.Partials.BookingHeader, Model)
 
-    <div id="booking-items">
-        @await Html.PartialAsync(BookingViews.Partials.BookingItems, Model)
-    </div>
+    @await Html.PartialAsync(BookingViews.Partials.BookingItems, Model)
 
-    <div id="booking-payments" 
-         hx-get="@Url.Action("PaymentsList", "Booking", new { bookingId = Model.Id })"
+    <div hx-get="@Url.Action("PaymentsList", "Booking", new { bookingId = Model.Id })"
          hx-trigger="load"
-         hx-swap="innerHTML">
+         hx-swap="outerHTML">
         <div style="padding: 2rem; text-align: center; color: var(--text-muted);">
             Loading payments...
         </div>

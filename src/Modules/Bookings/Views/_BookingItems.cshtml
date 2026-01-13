@@ -7,33 +7,35 @@
     }
 }
 
-<div class="card" style="padding: 1rem;">
-    <div class="section-header" style="margin-bottom: 0.75rem;">
-        <h2 class="section-title">Services</h2>
+<div id="booking-items">
+    <div class="card" style="padding: 1rem;">
+        <div class="section-header" style="margin-bottom: 0.75rem;">
+            <h2 class="section-title">Services</h2>
+        </div>
+
+        @if (Model.Items.Count == 0)
+        {
+            <div style="color: var(--text-muted);">No booking items yet.</div>
+        }
+        else
+        {
+            <div style="display: grid; gap: 0.75rem;">
+                @foreach (var item in Model.Items.OrderBy(i => i.Id))
+                {
+                    @await Html.PartialAsync(
+                        BookingViews.Partials.BookingItemRow,
+                        item,
+                        new ViewDataDictionary(ViewData) { { "BookingId", Model.Id } })
+                }
+            </div>
+
+            <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border); color: var(--text-muted);">
+                <strong>TOTAL COST:</strong> @Money(Model.TotalCost, Model.CostCurrencyCode)
+                <span> | </span>
+                <strong>SELLING:</strong> @Money(Model.TotalSelling, Model.SellingCurrencyCode)
+                <span> | </span>
+                <strong>MARGIN:</strong> @Money(Model.TotalProfit, Model.SellingCurrencyCode)
+            </div>
+        }
     </div>
-
-    @if (Model.Items.Count == 0)
-    {
-        <div style="color: var(--text-muted);">No booking items yet.</div>
-    }
-    else
-    {
-        <div style="display: grid; gap: 0.75rem;">
-            @foreach (var item in Model.Items.OrderBy(i => i.Id))
-            {
-                @await Html.PartialAsync(
-                    BookingViews.Partials.BookingItemRow,
-                    item,
-                    new ViewDataDictionary(ViewData) { { "BookingId", Model.Id } })
-            }
-        </div>
-
-        <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border); color: var(--text-muted);">
-            <strong>TOTAL COST:</strong> @Money(Model.TotalCost, Model.CostCurrencyCode)
-            <span> | </span>
-            <strong>SELLING:</strong> @Money(Model.TotalSelling, Model.SellingCurrencyCode)
-            <span> | </span>
-            <strong>MARGIN:</strong> @Money(Model.TotalProfit, Model.SellingCurrencyCode)
-        </div>
-    }
 </div>

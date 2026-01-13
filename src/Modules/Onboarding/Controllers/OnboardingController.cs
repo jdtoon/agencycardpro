@@ -366,9 +366,11 @@ public class OnboardingController : SwapController
             }
 
             await SetCompletedAsync();
-            return SwapResponse()
-                .WithNavigation($"/Quote/Builder?id={existingQuoteId.Value}", target: ".main-content")
-                .Build();
+
+            // Onboarding uses a different layout (e.g., hidden sidebar). Force a full-page reload when
+            // leaving onboarding so the full app shell is restored.
+            Response.Headers["HX-Redirect"] = $"/Quote/Builder?id={existingQuoteId.Value}";
+            return Ok();
         }
 
         var reference = await _quoteNumbering.GenerateNextReferenceAsync();
@@ -386,10 +388,8 @@ public class OnboardingController : SwapController
         await SetSettingAsync(QuoteIdKey, quote.Id.ToString());
         await SetCompletedAsync();
 
-        return SwapResponse()
-            .WithSuccessToast("Onboarding complete")
-            .WithNavigation($"/Quote/Builder?id={quote.Id}", target: ".main-content")
-            .Build();
+        Response.Headers["HX-Redirect"] = $"/Quote/Builder?id={quote.Id}";
+        return Ok();
     }
 
     [HttpPost]
@@ -405,10 +405,8 @@ public class OnboardingController : SwapController
     public async Task<IActionResult> SkipAndFinish()
     {
         await SetCompletedAsync();
-        return SwapResponse()
-            .WithSuccessToast("Onboarding skipped")
-            .WithNavigation("/", target: ".main-content")
-            .Build();
+        Response.Headers["HX-Redirect"] = "/";
+        return Ok();
     }
 
     private static int ClampStep(int step) => step < 1 ? 1 : step > 5 ? 5 : step;

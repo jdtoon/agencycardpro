@@ -17,32 +17,42 @@
     </header>
 
     <div class="tabs" style="margin-bottom: 1.5rem;">
-        <a href="@Url.Action("Edit", "Client", new { id = clientId })" class="tab-link">Details</a>
-        <a href="@Url.Action("Account", "Client", new { id = clientId })" class="tab-link tab-link-active">Statement</a>
+        <a class="tab"
+           hx-get="@Url.Action("Edit", "Client", new { id = clientId })"
+           hx-target="#modal-container"
+           hx-swap="innerHTML">
+            Details
+        </a>
+        <a class="tab active">
+            Statement
+        </a>
     </div>
 
     <div style="margin-bottom: 1rem; display: flex; gap: 0.5rem; align-items: center;">
         <label for="asof-date" style="font-weight: 600;">As of:</label>
         <input type="date" 
                id="asof-date" 
+               name="asOf"
                value="@DateTime.Today.ToString("yyyy-MM-dd")"
-               hx-get="@Url.Action("Statement", "Client", new { clientId })"
+               hx-get="@Url.Action("Statement", "Client")"
                hx-target="#client-statement"
                hx-swap="outerHTML"
                hx-trigger="change"
-               hx-include="this"
+               hx-vals='js:{clientId: @clientId, asOf: document.getElementById("asof-date").value}'
+               hx-on::after-request="htmx.ajax('GET', '@Url.Action("Aging", "Client")', {target: '#client-aging', swap: 'outerHTML', values: {clientId: @clientId, asOf: document.getElementById('asof-date').value}})"
                style="padding: 0.25rem 0.5rem; border: 1px solid var(--border); border-radius: 4px;">
         
-        <button class="btn btn-secondary btn-sm"
-                hx-get="@Url.Action("StatementCsv", "Client", new { clientId })"
-                hx-include="#asof-date"
-                hx-swap="none"
-                style="margin-left: auto;">
+        <a href="@Url.Action("StatementCsv", "Client", new { clientId, asOf = DateTime.Today.ToString("yyyy-MM-dd") })"
+           id="csv-export"
+           class="btn btn-secondary btn-sm"
+           style="margin-left: auto;"
+           onclick="this.href = this.href.split('?')[0] + '?clientId=@clientId&asOf=' + document.getElementById('asof-date').value; return true;">
             📥 Export CSV
-        </button>
+        </a>
     </div>
 
-    <div hx-get="@Url.Action("Aging", "Client", new { clientId })"
+    <div id="client-aging"
+         hx-get="@Url.Action("Aging", "Client", new { clientId })"
          hx-trigger="load"
          hx-swap="outerHTML">
         <div style="padding: 1rem; text-align: center; color: var(--text-muted);">
@@ -50,7 +60,8 @@
         </div>
     </div>
 
-    <div hx-get="@Url.Action("Statement", "Client", new { clientId })"
+    <div id="client-statement"
+         hx-get="@Url.Action("Statement", "Client", new { clientId })"
          hx-trigger="load"
          hx-swap="outerHTML">
         <div style="padding: 2rem; text-align: center; color: var(--text-muted);">
@@ -58,3 +69,5 @@
         </div>
     </div>
 </div>
+
+<div id="modal-container"></div>

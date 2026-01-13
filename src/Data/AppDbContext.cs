@@ -65,6 +65,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     // Bookings
     public DbSet<Booking> Bookings { get; set; }
     public DbSet<BookingItem> BookingItems { get; set; }
+    public DbSet<BookingPayment> BookingPayments { get; set; }
 
     // System
     public DbSet<SystemSetting> SystemSettings { get; set; }

@@ -12,10 +12,12 @@ namespace AgencyCardPro.Modules.Bookings.Controllers;
 public class BookingController : SwapController
 {
     private readonly IBookingService _bookings;
+    private readonly IBookingPaymentsService _payments;
 
-    public BookingController(IBookingService bookings)
+    public BookingController(IBookingService bookings, IBookingPaymentsService payments)
     {
         _bookings = bookings;
+        _payments = payments;
     }
 
     [HttpGet]
@@ -158,5 +160,77 @@ public class BookingController : SwapController
             .WithWarningToast("Supplier declined")
             .WithTrigger(BookingEvents.Bookingitem.Status.Changed, new { bookingId, itemId })
             .Build();
+    }
+
+    // ===== PAYMENT TRACKING (Phase 3A) =====
+
+    [HttpGet]
+    public async Task<IActionResult> PaymentsList(int bookingId)
+    {
+        var payments = await _payments.ListForBookingAsync(bookingId);
+        var totals = await _payments.ComputeTotalsAsync(bookingId);
+        var model = new { Payments = payments, Totals = totals, BookingId = bookingId };
+        return PartialView(BookingViews.Partials.BookingPayments, model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> AddPaymentModal(int bookingId)
+    {
+        var booking = await _bookings.GetByIdAsync(bookingId);
+        if (booking == null) return NotFound();
+
+        var model = (BookingId: bookingId, CurrencyCode: booking.SellingCurrencyCode);
+        return PartialView(BookingViews.Partials.AddPaymentModal, model);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> AddPayment([FromForm] int bookingId, [FromForm] AddPaymentDto dto)
+    {
+        if (!ModelState.IsValid)
+        {
+            return SwapResponse().WithErrorToast("Please fill in all required fields").Build();
+        }
+
+        try
+        {
+            await _payments.AddAsync(bookingId, dto);
+
+            HttpContext.Items["bookingId"] = bookingId;
+            return SwapResponse()
+                .WithSuccessToast("Payment recorded")
+                .WithTrigger(BookingEvents.Booking.Payment.Changed, new { bookingId })
+                .Build();
+        }
+        catch (Exception ex)
+        {
+            return SwapResponse().WithErrorToast(ex.Message).Build();
+        }
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> VoidPayment([FromForm] int bookingId, [FromForm] int paymentId)
+    {
+        var reason = Request.Form.TryGetValue("reason", out var reasonValue)
+            ? reasonValue.ToString()
+            : "Voided by user";
+
+        try
+        {
+            var success = await _payments.VoidAsync(paymentId, reason);
+            if (!success)
+            {
+                return SwapResponse().WithErrorToast("Payment not found").Build();
+            }
+
+            HttpContext.Items["bookingId"] = bookingId;
+            return SwapResponse()
+                .WithSuccessToast("Payment voided")
+                .WithTrigger(BookingEvents.Booking.Payment.Changed, new { bookingId })
+                .Build();
+        }
+        catch (Exception ex)
+        {
+            return SwapResponse().WithErrorToast(ex.Message).Build();
+        }
     }
 }

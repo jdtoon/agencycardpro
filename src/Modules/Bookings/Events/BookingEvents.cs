@@ -9,4 +9,7 @@ public static partial class BookingEvents
 
     // Booking item supplier workflow
     public const string Bookingitem_Status_Changed = "bookingitem.status.changed";
+    
+    // Payment tracking (Phase 3A)
+    public const string Booking_Payment_Changed = "booking.payment.changed";
 }

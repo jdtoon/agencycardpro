@@ -1,0 +1,101 @@
+@model (int BookingId, string CurrencyCode)
+@{
+    var bookingId = Model.BookingId;
+    var currencyCode = Model.CurrencyCode;
+}
+
+<div class="modal-backdrop">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3>💰 Record Payment</h3>
+            <button class="modal-close" onclick="closePaymentModal()">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M15 5L5 15M5 5l10 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <form hx-post="@Url.Action("AddPayment", "Booking")"
+                  hx-swap="none"
+                  hx-on::after-request="if(event.detail.successful) closePaymentModal()">
+
+                <input type="hidden" name="bookingId" value="@bookingId" />
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Payment Type *</label>
+                        <select class="form-input" name="Type" required>
+                            <option value="Deposit">Deposit</option>
+                            <option value="PartPayment">Part Payment</option>
+                            <option value="Balance">Balance</option>
+                            <option value="Full">Full Payment</option>
+                            <option value="Refund">Refund</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Payment Method *</label>
+                        <select class="form-input" name="Method" required>
+                            <option value="BankTransfer">Bank Transfer</option>
+                            <option value="Card">Card</option>
+                            <option value="Cash">Cash</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Amount (@currencyCode) *</label>
+                        <input class="form-input" 
+                               type="number" 
+                               name="Amount" 
+                               step="0.01"
+                               min="0.01"
+                               placeholder="0.00"
+                               required />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Payment Date *</label>
+                        <input class="form-input" 
+                               type="date" 
+                               name="PaymentDate" 
+                               value="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd")"
+                               required />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Reference / Receipt ID</label>
+                    <input class="form-input" 
+                           type="text" 
+                           name="Reference" 
+                           maxlength="100"
+                           placeholder="Bank reference or receipt number" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Notes</label>
+                    <textarea class="form-input" 
+                              name="Notes" 
+                              rows="2"
+                              maxlength="500"
+                              placeholder="Optional notes about this payment"></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-outline" onclick="closePaymentModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Record Payment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function closePaymentModal() {
+    document.getElementById('payment-modal').innerHTML = '';
+}
+</script>

@@ -13,4 +13,13 @@
     <div id="booking-items">
         @await Html.PartialAsync(BookingViews.Partials.BookingItems, Model)
     </div>
+
+    <div id="booking-payments" 
+         hx-get="@Url.Action("PaymentsList", "Booking", new { bookingId = Model.Id })"
+         hx-trigger="load"
+         hx-swap="innerHTML">
+        <div style="padding: 2rem; text-align: center; color: var(--text-muted);">
+            Loading payments...
+        </div>
+    </div>
 </div>

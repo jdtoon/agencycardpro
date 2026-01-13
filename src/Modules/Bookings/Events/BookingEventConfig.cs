@@ -32,6 +32,29 @@ public class BookingEventConfig : ISwapEventConfiguration
                     var service = ctx.RequestServices.GetRequiredService<IBookingService>();
                     return await service.GetByIdAsync(bookingId.Value);
                 });
+
+        events.When(BookingEvents.Booking.Payment.Changed)
+            .RefreshPartialAsync(BookingElements.BookingHeader, BookingViews.Partials.BookingHeader,
+                async ctx =>
+                {
+                    var bookingId = GetBookingId(ctx);
+                    if (bookingId == null) return null;
+
+                    var service = ctx.RequestServices.GetRequiredService<IBookingService>();
+                    return await service.GetByIdAsync(bookingId.Value);
+                })
+            .RefreshPartialAsync(BookingElements.BookingPayments, BookingViews.Partials.BookingPayments,
+                async ctx =>
+                {
+                    var bookingId = GetBookingId(ctx);
+                    if (bookingId == null) return null;
+
+                    var paymentService = ctx.RequestServices.GetRequiredService<IBookingPaymentsService>();
+                    var payments = await paymentService.ListForBookingAsync(bookingId.Value);
+                    var totals = await paymentService.ComputeTotalsAsync(bookingId.Value);
+                    
+                    return new { Payments = payments, Totals = totals, BookingId = bookingId.Value };
+                });
     }
 
     private static int? GetBookingId(HttpContext ctx)

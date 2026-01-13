@@ -1,0 +1,139 @@
+@model dynamic
+@{
+    var payments = Model.Payments as List<AgencyCardPro.Modules.Bookings.Services.BookingPaymentDto>;
+    var totals = Model.Totals as AgencyCardPro.Modules.Bookings.Services.PaymentTotalsDto;
+    var bookingId = (int)Model.BookingId;
+
+    string Money(decimal amount, string code)
+    {
+        return $"{code} {amount:N2}";
+    }
+
+    string PaymentTypeDisplay(AgencyCardPro.Modules.Bookings.Entities.PaymentType type)
+    {
+        return type switch
+        {
+            AgencyCardPro.Modules.Bookings.Entities.PaymentType.Deposit => "Deposit",
+            AgencyCardPro.Modules.Bookings.Entities.PaymentType.PartPayment => "Part Payment",
+            AgencyCardPro.Modules.Bookings.Entities.PaymentType.Balance => "Balance",
+            AgencyCardPro.Modules.Bookings.Entities.PaymentType.Full => "Full Payment",
+            AgencyCardPro.Modules.Bookings.Entities.PaymentType.Refund => "Refund",
+            _ => type.ToString()
+        };
+    }
+
+    string PaymentMethodDisplay(AgencyCardPro.Modules.Bookings.Entities.PaymentMethod method)
+    {
+        return method switch
+        {
+            AgencyCardPro.Modules.Bookings.Entities.PaymentMethod.BankTransfer => "Bank Transfer",
+            AgencyCardPro.Modules.Bookings.Entities.PaymentMethod.Card => "Card",
+            AgencyCardPro.Modules.Bookings.Entities.PaymentMethod.Cash => "Cash",
+            AgencyCardPro.Modules.Bookings.Entities.PaymentMethod.Other => "Other",
+            _ => method.ToString()
+        };
+    }
+}
+
+<div class="card" style="padding: 1rem;">
+    <div class="section-header" style="margin-bottom: 0.75rem;">
+        <h2 class="section-title">Payments</h2>
+        <button class="btn btn-primary"
+                hx-get="@Url.Action("AddPaymentModal", "Booking", new { bookingId })"
+                hx-target="#payment-modal"
+                hx-swap="innerHTML">
+            💰 Record Payment
+        </button>
+    </div>
+
+    @if (totals != null)
+    {
+        <div style="background: var(--bg-light); padding: 0.75rem; border-radius: 4px; margin-bottom: 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+            <div>
+                <div style="font-size: 0.875rem; color: var(--text-muted);">Booking Total</div>
+                <div style="font-weight: 600; font-size: 1.125rem;">@Money(totals.BookingTotal, totals.CurrencyCode)</div>
+            </div>
+            <div>
+                <div style="font-size: 0.875rem; color: var(--text-muted);">Total Paid</div>
+                <div style="font-weight: 600; font-size: 1.125rem; color: var(--success);">@Money(totals.TotalPaid, totals.CurrencyCode)</div>
+            </div>
+            <div>
+                <div style="font-size: 0.875rem; color: var(--text-muted);">Outstanding</div>
+                <div style="font-weight: 600; font-size: 1.125rem; color: var(--danger);">@Money(totals.TotalOutstanding, totals.CurrencyCode)</div>
+            </div>
+        </div>
+    }
+
+    @if (payments == null || !payments.Any())
+    {
+        <div style="color: var(--text-muted); padding: 1rem; text-align: center;">
+            No payments recorded yet.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="data-table" style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Method</th>
+                        <th>Amount</th>
+                        <th>Reference</th>
+                        <th>Notes</th>
+                        <th class="text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var payment in payments)
+                    {
+                        <tr style="@(payment.IsVoided ? "opacity: 0.5; text-decoration: line-through;" : "")">
+                            <td>@payment.PaymentDate.ToString("dd MMM yyyy")</td>
+                            <td>
+                                @if (payment.IsVoided)
+                                {
+                                    <span class="badge badge-secondary">Voided</span>
+                                }
+                                else
+                                {
+                                    <span>@PaymentTypeDisplay(payment.Type)</span>
+                                }
+                            </td>
+                            <td>@PaymentMethodDisplay(payment.Method)</td>
+                            <td style="font-weight: 600; color: @(payment.Type == AgencyCardPro.Modules.Bookings.Entities.PaymentType.Refund ? "var(--danger)" : "var(--success)");">
+                                @(payment.Type == AgencyCardPro.Modules.Bookings.Entities.PaymentType.Refund ? "-" : "")@Money(payment.Amount, payment.CurrencyCode)
+                            </td>
+                            <td style="font-size: 0.875rem;">@(payment.Reference ?? "—")</td>
+                            <td style="font-size: 0.875rem;">
+                                @if (payment.IsVoided && !string.IsNullOrEmpty(payment.VoidedReason))
+                                {
+                                    <span style="color: var(--danger);">VOID: @payment.VoidedReason</span>
+                                }
+                                else
+                                {
+                                    <span>@(payment.Notes ?? "—")</span>
+                                }
+                            </td>
+                            <td class="text-right">
+                                @if (!payment.IsVoided)
+                                {
+                                    <button class="btn-icon" 
+                                            title="Void Payment"
+                                            hx-post="@Url.Action("VoidPayment", "Booking")"
+                                            hx-vals='{"paymentId": @payment.Id, "bookingId": @bookingId}'
+                                            hx-confirm="Void this payment? This cannot be undone but will leave an audit trail."
+                                            hx-swap="none">
+                                        🗑️
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div id="payment-modal"></div>

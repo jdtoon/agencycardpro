@@ -60,7 +60,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     // Clients
     public DbSet<Client> Clients { get; set; }
     public DbSet<ClientContact> ClientContacts { get; set; }
-
+    public DbSet<PricingTier> PricingTiers { get; set; }
+    
     // Bookings
     public DbSet<Booking> Bookings { get; set; }
     public DbSet<BookingItem> BookingItems { get; set; }

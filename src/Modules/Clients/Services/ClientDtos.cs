@@ -65,6 +65,9 @@ public class ClientFormDto
     
     [MaxLength(3, ErrorMessage = "Currency code must be 3 characters")]
     public string? PreferredCurrencyCode { get; set; }
+    
+    // Pricing Tier (Phase 2D)
+    public int? PricingTierId { get; set; }
 }
 
 /// <summary>
@@ -89,6 +92,10 @@ public class ClientDetailsDto
     public int? CreditTermDays { get; set; }
     public decimal? CreditLimit { get; set; }
     public string? PreferredCurrencyCode { get; set; }
+    
+    // Pricing Tier (Phase 2D)
+    public int? PricingTierId { get; set; }
+    public string? PricingTierName { get; set; }
     
     public List<ClientQuoteDto> Quotes { get; set; } = new();
     public List<ClientContactDto> Contacts { get; set; } = new();

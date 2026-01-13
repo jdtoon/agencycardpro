@@ -116,6 +116,15 @@
                             <span class="details-value">@Model.PreferredCurrencyCode</span>
                         </div>
                     }
+                    @if (!string.IsNullOrEmpty(Model.PricingTierName))
+                    {
+                        <div class="details-item">
+                            <span class="details-label">💰 Pricing Tier</span>
+                            <span class="details-value">
+                                <span class="badge badge-info">@Model.PricingTierName</span>
+                            </span>
+                        </div>
+                    }
                 </div>
             </div>
 

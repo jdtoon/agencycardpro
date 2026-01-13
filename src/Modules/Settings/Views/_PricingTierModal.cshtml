@@ -1,0 +1,103 @@
+@model AgencyCardPro.Modules.Clients.Services.PricingTierFormDto
+@{
+    var isEdit = Model.Id.HasValue;
+    var title = isEdit ? $"✏️ Edit Tier: {Model.Name}" : "➕ New Pricing Tier";
+    var submitUrl = isEdit ? $"/settings/pricing-tiers/{Model.Id}/edit" : "/settings/pricing-tiers/add";
+}
+
+<div class="modal-backdrop">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3>@title</h3>
+            <button class="modal-close" onclick="closeTierModal()">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M15 5L5 15M5 5l10 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <form hx-post="@submitUrl"
+                  hx-target="#tier-modal"
+                  hx-swap="innerHTML"
+                  hx-disabled-elt="closest .modal-dialog find button[type='submit']"
+                  hx-on::after-request="if(event.detail.successful && event.detail.xhr.status === 200) closeTierModal()">
+
+                <input type="hidden" name="Id" value="@Model.Id" />
+
+                <div class="form-group">
+                    <label class="form-label" for="Name">Tier Name *</label>
+                    <input class="form-input" 
+                           type="text" 
+                           id="Name" 
+                           name="Name" 
+                           value="@Model.Name" 
+                           placeholder="e.g., Standard Agent, VIP Partner"
+                           required />
+                    <small class="form-helper">Short, descriptive name for this pricing tier</small>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="Description">Description</label>
+                    <textarea class="form-input" 
+                              id="Description" 
+                              name="Description" 
+                              rows="2"
+                              placeholder="Optional description">@Model.Description</textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="DefaultMarkupPercentage">Default Markup % *</label>
+                        <input class="form-input" 
+                               type="number" 
+                               id="DefaultMarkupPercentage" 
+                               name="DefaultMarkupPercentage" 
+                               value="@Model.DefaultMarkupPercentage" 
+                               step="0.01"
+                               min="0"
+                               max="100"
+                               required />
+                        <small class="form-helper">Applied automatically when creating quotes</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="SortOrder">Sort Order</label>
+                        <input class="form-input" 
+                               type="number" 
+                               id="SortOrder" 
+                               name="SortOrder" 
+                               value="@Model.SortOrder" 
+                               min="0" />
+                        <small class="form-helper">Display order in dropdowns (0 = first)</small>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-checkbox">
+                        <input type="checkbox" 
+                               name="IsActive" 
+                               value="true" 
+                               @(Model.IsActive ? "checked" : "") />
+                        <span>Active (visible in client forms)</span>
+                    </label>
+                </div>
+            </form>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeTierModal()">Cancel</button>
+            <button type="submit" 
+                    class="btn btn-primary"
+                    onclick="this.closest('.modal-dialog').querySelector('form').requestSubmit()">
+                @(isEdit ? "💾 Save Changes" : "➕ Create Tier")
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+function closeTierModal() {
+    document.getElementById('tier-modal').innerHTML = '';
+}
+</script>

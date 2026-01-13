@@ -13,15 +13,18 @@ public class ClientController : SwapController
 {
     private readonly IClientService _clientService;
     private readonly IClientContactService _contactService;
+    private readonly IPricingTierService _pricingTierService;
     private readonly IPermissionService _permissions;
 
     public ClientController(
         IClientService clientService,
         IClientContactService contactService,
+        IPricingTierService pricingTierService,
         IPermissionService permissions)
     {
         _clientService = clientService;
         _contactService = contactService;
+        _pricingTierService = pricingTierService;
         _permissions = permissions;
     }
 
@@ -68,7 +71,7 @@ public class ClientController : SwapController
     /// Show create client modal.
     /// </summary>
     [HttpGet]
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
         if (!_permissions.CanManageClients())
         {
@@ -78,6 +81,8 @@ public class ClientController : SwapController
         }
 
         var model = new ClientFormDto();
+        var pricingTiers = await _pricingTierService.GetActiveForSelectionAsync();
+        ViewData["PricingTiers"] = pricingTiers;
         return PartialView(ClientViews.Partials.ClientModal, model);
     }
 
@@ -139,6 +144,8 @@ public class ClientController : SwapController
             return NotFound();
         }
 
+        var pricingTiers = await _pricingTierService.GetActiveForSelectionAsync();
+        ViewData["PricingTiers"] = pricingTiers;
         return PartialView(ClientViews.Partials.ClientModal, model);
     }
 

@@ -470,6 +470,9 @@ namespace AgencyCardPro.Migrations
                     b.Property<string>("PreferredCurrencyCode")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("PricingTierId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Status")
                         .HasColumnType("INTEGER");
 
@@ -483,6 +486,8 @@ namespace AgencyCardPro.Migrations
                     b.HasIndex("Email");
 
                     b.HasIndex("ModifiedByUserId");
+
+                    b.HasIndex("PricingTierId");
 
                     b.ToTable("Clients");
                 });
@@ -537,6 +542,52 @@ namespace AgencyCardPro.Migrations
                     b.HasIndex("Email");
 
                     b.ToTable("ClientContacts");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Modules.Clients.Entities.PricingTier", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CreatedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("DefaultMarkupPercentage")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ModifiedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("ModifiedByUserId");
+
+                    b.HasIndex("Name");
+
+                    b.ToTable("PricingTiers");
                 });
 
             modelBuilder.Entity("AgencyCardPro.Modules.Email.Entities.QuoteEmailLog", b =>
@@ -1949,9 +2000,16 @@ namespace AgencyCardPro.Migrations
                         .HasForeignKey("ModifiedByUserId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("AgencyCardPro.Modules.Clients.Entities.PricingTier", "PricingTier")
+                        .WithMany("Clients")
+                        .HasForeignKey("PricingTierId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("CreatedBy");
 
                     b.Navigation("ModifiedBy");
+
+                    b.Navigation("PricingTier");
                 });
 
             modelBuilder.Entity("AgencyCardPro.Modules.Clients.Entities.ClientContact", b =>
@@ -1963,6 +2021,23 @@ namespace AgencyCardPro.Migrations
                         .IsRequired();
 
                     b.Navigation("Client");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Modules.Clients.Entities.PricingTier", b =>
+                {
+                    b.HasOne("AgencyCardPro.Modules.Auth.Entities.ApplicationUser", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("AgencyCardPro.Modules.Auth.Entities.ApplicationUser", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
                 });
 
             modelBuilder.Entity("AgencyCardPro.Modules.Email.Entities.QuoteEmailLog", b =>
@@ -2211,6 +2286,11 @@ namespace AgencyCardPro.Migrations
                     b.Navigation("Contacts");
 
                     b.Navigation("Quotes");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Modules.Clients.Entities.PricingTier", b =>
+                {
+                    b.Navigation("Clients");
                 });
 
             modelBuilder.Entity("AgencyCardPro.Modules.Inventory.Entities.InventoryItem", b =>

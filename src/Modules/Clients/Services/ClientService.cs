@@ -139,6 +139,8 @@ public class ClientService : IClientService
                 CreditTermDays = c.CreditTermDays,
                 CreditLimit = c.CreditLimit,
                 PreferredCurrencyCode = c.PreferredCurrencyCode,
+                PricingTierId = c.PricingTierId,
+                PricingTierName = c.PricingTier != null ? c.PricingTier.Name : null,
                 Quotes = c.Quotes
                     .OrderByDescending(q => q.CreatedAt)
                     .Select(q => new ClientQuoteDto
@@ -192,7 +194,8 @@ public class ClientService : IClientService
                 Status = c.Status,
                 CreditTermDays = c.CreditTermDays,
                 CreditLimit = c.CreditLimit,
-                PreferredCurrencyCode = c.PreferredCurrencyCode
+                PreferredCurrencyCode = c.PreferredCurrencyCode,
+                PricingTierId = c.PricingTierId
             })
             .FirstOrDefaultAsync();
     }
@@ -249,7 +252,8 @@ public class ClientService : IClientService
             Status = dto.Status,
             CreditTermDays = dto.CreditTermDays,
             CreditLimit = dto.CreditLimit,
-            PreferredCurrencyCode = dto.PreferredCurrencyCode?.Trim()
+            PreferredCurrencyCode = dto.PreferredCurrencyCode?.Trim(),
+            PricingTierId = dto.PricingTierId
         };
 
         _db.Clients.Add(client);
@@ -274,6 +278,7 @@ public class ClientService : IClientService
         client.CreditTermDays = dto.CreditTermDays;
         client.CreditLimit = dto.CreditLimit;
         client.PreferredCurrencyCode = dto.PreferredCurrencyCode?.Trim();
+        client.PricingTierId = dto.PricingTierId;
 
         await _db.SaveChangesAsync();
         return client;

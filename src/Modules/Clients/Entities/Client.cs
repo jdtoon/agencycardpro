@@ -81,6 +81,11 @@ public class Client : IAuditableEntity
     /// <summary>Preferred currency code for invoicing and statements</summary>
     public string? PreferredCurrencyCode { get; set; }
     
+    // === Pricing Tier (Phase 2D) ===
+    
+    /// <summary>Pricing tier for default markup rates (optional)</summary>
+    public int? PricingTierId { get; set; }
+    
     // === Audit Properties (IAuditableEntity) ===
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
@@ -96,4 +101,7 @@ public class Client : IAuditableEntity
     
     /// <summary>Multiple contacts for this client (Phase 2C)</summary>
     public ICollection<ClientContact> Contacts { get; set; } = new List<ClientContact>();
+    
+    /// <summary>Pricing tier for default markups (Phase 2D)</summary>
+    public PricingTier? PricingTier { get; set; }
 }

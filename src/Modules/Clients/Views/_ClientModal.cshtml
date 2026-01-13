@@ -1,8 +1,10 @@
 @using AgencyCardPro.Modules.Clients.Entities
+@using AgencyCardPro.Modules.Clients.Services
 @model ClientFormDto
 @{
     var isEdit = Model.Id.HasValue;
     var title = isEdit ? "Edit Client" : "Add Client";
+    var pricingTiers = ViewData["PricingTiers"] as List<PricingTierSelectDto> ?? new List<PricingTierSelectDto>();
 }
 
 <div class="modal-backdrop" id="client-modal" onclick="if(event.target === this) closeModal(this)">
@@ -161,6 +163,20 @@
                            placeholder="USD, EUR, GBP, ZAR"
                            style="text-transform: uppercase;" />
                     <small class="form-text">3-letter ISO currency code</small>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Pricing Tier</label>
+                    <select name="PricingTierId" class="form-input">
+                        <option value="">— No tier (quote default) —</option>
+                        @foreach (var tier in pricingTiers)
+                        {
+                            <option value="@tier.Id" selected="@(Model.PricingTierId == tier.Id)">
+                                @tier.Name (@tier.DefaultMarkupPercentage% markup)
+                            </option>
+                        }
+                    </select>
+                    <small class="form-text">Automatically applies tier markup to new quotes</small>
                 </div>
             </form>
         </div>

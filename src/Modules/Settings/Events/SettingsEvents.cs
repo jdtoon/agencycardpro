@@ -37,4 +37,9 @@ public static partial class SettingsEvents
     public const string Ratecategory_Created = "ratecategory.created";
     public const string Ratecategory_Updated = "ratecategory.updated";
     public const string Ratecategory_Deleted = "ratecategory.deleted";
+    
+    // Pricing Tiers (Phase 2D)
+    public const string Pricingtier_Created = "pricingtier.created";
+    public const string Pricingtier_Updated = "pricingtier.updated";
+    public const string Pricingtier_Deleted = "pricingtier.deleted";
 }

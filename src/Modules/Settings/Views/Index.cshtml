@@ -85,6 +85,12 @@
                hx-push-url="true">
                 🏢 Suppliers
             </a>
+            <a class="settings-nav-item @(activeTab == "pricing-tiers" ? "active" : "")"
+               hx-get="@Url.Action("Index", new { tab = "pricing-tiers" })"
+               hx-target=".main-content"
+               hx-push-url="true">
+                💰 Pricing Tiers
+            </a>
         </nav>
 
         <!-- Settings Content -->
@@ -294,6 +300,15 @@
                              hx-swap="innerHTML">
                             <div class="loading-placeholder">Loading...</div>
                         </div>
+                    </div>
+                    break;
+
+                case "pricing-tiers":
+                    <div id="pricing-tiers-container"
+                         hx-get="/settings/pricing-tiers"
+                         hx-trigger="load"
+                         hx-swap="innerHTML">
+                        <div class="loading-placeholder">Loading...</div>
                     </div>
                     break;
             }

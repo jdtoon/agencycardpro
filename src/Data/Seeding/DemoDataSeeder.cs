@@ -42,6 +42,7 @@ public class DemoDataSeeder
 
         _logger.LogInformation("Seeding demo data (version {Version})...", SeedVersionValue);
 
+        await SeedPricingTiersAsync();
         await SeedDestinationsAsync();
         await SeedSuppliersAsync();
         await SeedInventoryItemsAsync();
@@ -59,6 +60,65 @@ public class DemoDataSeeder
             await _db.RateCards.CountAsync(),
             await _db.Clients.CountAsync(),
             await _db.Quotes.CountAsync());
+    }
+
+    private async Task SeedPricingTiersAsync()
+    {
+        // Seed pricing tiers for B2B pricing (Phase 2D)
+        var tiers = new[]
+        {
+            new PricingTier 
+            { 
+                Name = "Standard Agent", 
+                Description = "Default tier for travel agents and tour operators",
+                DefaultMarkupPercentage = 15m, 
+                IsActive = true, 
+                SortOrder = 1 
+            },
+            new PricingTier 
+            { 
+                Name = "VIP Partner", 
+                Description = "Preferred rates for high-volume partners",
+                DefaultMarkupPercentage = 10m, 
+                IsActive = true, 
+                SortOrder = 2 
+            },
+            new PricingTier 
+            { 
+                Name = "Corporate", 
+                Description = "Corporate travel accounts with negotiated rates",
+                DefaultMarkupPercentage = 12m, 
+                IsActive = true, 
+                SortOrder = 3 
+            },
+            new PricingTier 
+            { 
+                Name = "Direct Consumer", 
+                Description = "Individual travelers booking directly",
+                DefaultMarkupPercentage = 25m, 
+                IsActive = true, 
+                SortOrder = 4 
+            },
+            new PricingTier 
+            { 
+                Name = "Wholesale", 
+                Description = "Bulk booking partners and wholesalers",
+                DefaultMarkupPercentage = 8m, 
+                IsActive = true, 
+                SortOrder = 5 
+            }
+        };
+
+        foreach (var tier in tiers)
+        {
+            var exists = await _db.PricingTiers.AnyAsync(x => x.Name == tier.Name);
+            if (!exists)
+            {
+                _db.PricingTiers.Add(tier);
+            }
+        }
+
+        await _db.SaveChangesAsync();
     }
 
     private async Task SeedDestinationsAsync()

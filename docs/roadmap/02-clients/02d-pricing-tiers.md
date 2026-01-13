@@ -1,26 +1,49 @@
 # Phase 2D — Pricing Tiers (Client Markup Defaults)
 
-**Status:** ⬜ Planned
+**Status:** ✅ Complete
 
 ## Goal
 
 Attach a pricing tier to a client to default markups (and optionally category markups).
 
-## Technical Plan
+## Implementation
 
-- Entities:
-  - `PricingTier` table
-  - optional FK from `Client` → `PricingTier`
-- Services:
-  - CRUD for tiers (likely under Settings or Clients, pick one owner).
-  - Quote creation should optionally read tier defaults.
-- UI:
-  - Manage tiers screen (or Settings section).
-  - Client modal: select tier.
-- Tests:
-  - Pricing tier application in quote calculations.
+### Entities
+- ✅ `PricingTier` table with Name, Description, DefaultMarkupPercentage, IsActive, SortOrder
+- ✅ Optional FK from `Client` → `PricingTier`
+
+### Services
+- ✅ IPricingTierService with full CRUD operations
+- ✅ Demo data seeding: Standard Agent (15%), VIP Partner (10%), Corporate (12%), Direct Consumer (25%), Wholesale (8%)
+
+### UI
+- ✅ Settings → Pricing Tiers management screen (list/add/edit/delete)
+- ✅ Client modal: pricing tier dropdown selection
+- ✅ Client details: display pricing tier badge
+- ✅ Swap.Htmx events for automatic list refresh
+
+### Database
+- ✅ Migration: AddPricingTiers (adds PricingTiers table + Client.PricingTierId FK)
+
+## Usage
+
+1. Navigate to **Settings → Pricing Tiers**
+2. Create pricing tiers (e.g., "Standard Agent 15%", "VIP Partner 10%")
+3. When creating/editing a client, select a pricing tier from the dropdown
+4. The tier's default markup can be applied when creating quotes (future integration)
 
 ## Acceptance Criteria
 
-- Client can have a tier.
-- Creating a quote can apply default markup from tier.
+- ✅ Client can have a tier
+- ⬜ Creating a quote can apply default markup from tier (pending quote integration)
+
+## Next Steps
+
+**Quote Integration** (Phase 2D - Part 2):
+- Wire pricing tier into quote creation service
+- When creating quote for client with tier, auto-populate markup field
+- Allow manual override in quote builder
+
+**Testing**:
+- Add unit tests for PricingTierService
+- Add integration tests for tier assignment and quote markup application

@@ -129,23 +129,10 @@
             }
 
             <!-- Contacts (Phase 2C) -->
-            <div class="details-section">
-                <div id="client-contacts">
-                    @if (Model.Contacts != null)
-                    {
-                        ViewData["ClientId"] = Model.Id;
-                        @await Html.PartialAsync("_ClientContacts", Model.Contacts)
-                    }
-                    else
-                    {
-                        <h4 class="section-title">👥 Contacts</h4>
-                        <div class="empty-quotes">
-                            <span class="empty-icon">👤</span>
-                            <span>No contacts yet for this client</span>
-                        </div>
-                    }
-                </div>
-            </div>
+            @{
+                ViewData["ClientId"] = Model.Id;
+            }
+            @await Html.PartialAsync("_ClientContacts", Model.Contacts)
 
             <!-- Quote History -->
             <div class="details-section">

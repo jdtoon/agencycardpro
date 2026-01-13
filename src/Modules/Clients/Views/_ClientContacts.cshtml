@@ -5,7 +5,11 @@
     var clientId = (int)ViewData["ClientId"]!;
 }
 
-<div class="details-section">
+<div class="details-section" 
+     id="client-contacts"
+     hx-get="/clients/@clientId/contacts"
+     hx-trigger="contact.created from:body, contact.updated from:body, contact.deleted from:body"
+     hx-swap="outerHTML">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
         <h4 class="section-title" style="margin: 0;">👥 Contacts</h4>
         <button type="button" 

@@ -21,7 +21,7 @@
             <form hx-post="@submitUrl" 
                   hx-target="#contact-modal" 
                   hx-swap="innerHTML"
-                  hx-disabled-elt="find button[type='submit']"
+                  hx-disabled-elt="closest .modal-dialog find button[type='submit']"
                   hx-on::after-request="if(event.detail.successful && event.detail.xhr.status === 200) closeContactModal()">
                 
                 <input type="hidden" name="ClientId" value="@Model.ClientId" />

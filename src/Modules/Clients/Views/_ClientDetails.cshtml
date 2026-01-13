@@ -1,3 +1,4 @@
+@using AgencyCardPro.Modules.Clients.Entities
 @model ClientDetailsDto
 
 <div class="modal-backdrop" id="client-details-modal" onclick="if(event.target === this) closeModal()">
@@ -53,6 +54,66 @@
                         <div class="details-item full-width">
                             <span class="details-label">📍 Address</span>
                             <span class="details-value">@Model.Address</span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- B2B Information (Phase 2B) -->
+            <div class="details-section">
+                <h4 class="section-title">💼 Business Information</h4>
+                <div class="details-grid">
+                    <div class="details-item">
+                        <span class="details-label">Client Type</span>
+                        <span class="details-value">
+                            @if (Model.ClientType == AgencyCardPro.Modules.Clients.Entities.ClientType.Company)
+                            {
+                                <span class="badge badge-info">🏢 Company</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-outline">👤 Individual</span>
+                            }
+                        </span>
+                    </div>
+                    <div class="details-item">
+                        <span class="details-label">Status</span>
+                        <span class="details-value">
+                            @{
+                                var statusBadge = Model.Status switch
+                                {
+                                    AgencyCardPro.Modules.Clients.Entities.ClientStatus.Active => ("badge-success", "✅"),
+                                    AgencyCardPro.Modules.Clients.Entities.ClientStatus.OnHold => ("badge-warning", "⏸️"),
+                                    AgencyCardPro.Modules.Clients.Entities.ClientStatus.Suspended => ("badge-danger", "⛔"),
+                                    AgencyCardPro.Modules.Clients.Entities.ClientStatus.Archived => ("badge-outline", "📦"),
+                                    _ => ("badge-outline", "")
+                                };
+                            }
+                            <span class="badge @statusBadge.Item1">@statusBadge.Item2 @Model.Status</span>
+                        </span>
+                    </div>
+                    @if (Model.CreditTermDays.HasValue || Model.CreditLimit.HasValue)
+                    {
+                        @if (Model.CreditTermDays.HasValue)
+                        {
+                            <div class="details-item">
+                                <span class="details-label">💳 Credit Terms</span>
+                                <span class="details-value">@Model.CreditTermDays days</span>
+                            </div>
+                        }
+                        @if (Model.CreditLimit.HasValue)
+                        {
+                            <div class="details-item">
+                                <span class="details-label">💰 Credit Limit</span>
+                                <span class="details-value">@Model.CreditLimit.Value.ToString("N2")</span>
+                            </div>
+                        }
+                    }
+                    @if (!string.IsNullOrEmpty(Model.PreferredCurrencyCode))
+                    {
+                        <div class="details-item">
+                            <span class="details-label">💱 Preferred Currency</span>
+                            <span class="details-value">@Model.PreferredCurrencyCode</span>
                         </div>
                     }
                 </div>

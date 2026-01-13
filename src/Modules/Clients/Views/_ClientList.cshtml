@@ -1,5 +1,6 @@
 @model ClientPaginationDto
 @using AgencyCardPro.Modules.Clients.Events
+@using AgencyCardPro.Modules.Clients.Entities
 @inject AgencyCardPro.Modules.Auth.Services.IPermissionService Permissions
 
 @{
@@ -59,10 +60,33 @@
                             <div class="client-cell">
                                 <div class="client-avatar">@client.Name[0].ToString().ToUpper()</div>
                                 <div class="client-info">
-                                    <div class="client-name">@client.Name</div>
+                                    <div class="client-name">
+                                        @client.Name
+                                        @if (client.ClientType == AgencyCardPro.Modules.Clients.Entities.ClientType.Company)
+                                        {
+                                            <span class="badge badge-info" style="margin-left: 0.5rem; font-size: 0.75rem;">Company</span>
+                                        }
+                                        @{
+                                            var statusClass = client.Status switch
+                                            {
+                                                AgencyCardPro.Modules.Clients.Entities.ClientStatus.Active => "badge-success",
+                                                AgencyCardPro.Modules.Clients.Entities.ClientStatus.OnHold => "badge-warning",
+                                                AgencyCardPro.Modules.Clients.Entities.ClientStatus.Suspended => "badge-danger",
+                                                AgencyCardPro.Modules.Clients.Entities.ClientStatus.Archived => "badge-outline",
+                                                _ => "badge-outline"
+                                            };
+                                        }
+                                        <span class="badge @statusClass" style="margin-left: 0.5rem; font-size: 0.75rem;">@client.Status</span>
+                                    </div>
                                     @if (!string.IsNullOrEmpty(client.Company))
                                     {
                                         <div class="client-company">🏢 @client.Company</div>
+                                    }
+                                    @if (client.CreditTermDays.HasValue)
+                                    {
+                                        <div class="client-company" style="font-size: 0.75rem; color: #6b7280;">
+                                            💳 @client.CreditTermDays days credit
+                                        </div>
                                     }
                                 </div>
                             </div>

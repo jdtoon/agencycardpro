@@ -325,7 +325,7 @@ public class ClientController : SwapController
     /// <summary>
     /// Get contacts list partial for a client.
     /// </summary>
-    [HttpGet]
+    [HttpGet("clients/{clientId}/contacts")]
     public async Task<IActionResult> Contacts(int clientId)
     {
         if (!_permissions.CanViewClients())
@@ -343,7 +343,7 @@ public class ClientController : SwapController
     /// <summary>
     /// Show add contact modal.
     /// </summary>
-    [HttpGet]
+    [HttpGet("clients/{clientId}/contacts/add")]
     public IActionResult AddContact(int clientId)
     {
         if (!_permissions.CanManageClients())
@@ -360,7 +360,7 @@ public class ClientController : SwapController
     /// <summary>
     /// Create a new contact.
     /// </summary>
-    [HttpPost]
+    [HttpPost("clients/contacts/add")]
     public async Task<IActionResult> AddContact([FromForm] ClientContactFormDto dto)
     {
         if (!_permissions.CanManageClients())
@@ -389,7 +389,7 @@ public class ClientController : SwapController
     /// <summary>
     /// Show edit contact modal.
     /// </summary>
-    [HttpGet]
+    [HttpGet("clients/contacts/{id}/edit")]
     public async Task<IActionResult> EditContact(int id)
     {
         if (!_permissions.CanManageClients())
@@ -413,7 +413,7 @@ public class ClientController : SwapController
     /// <summary>
     /// Update an existing contact.
     /// </summary>
-    [HttpPost]
+    [HttpPost("clients/contacts/{id}/edit")]
     public async Task<IActionResult> EditContact(int id, [FromForm] ClientContactFormDto dto)
     {
         if (!_permissions.CanManageClients())
@@ -442,7 +442,7 @@ public class ClientController : SwapController
     /// <summary>
     /// Delete a contact.
     /// </summary>
-    [HttpPost]
+    [HttpPost("clients/contacts/{id}/delete")]
     public async Task<IActionResult> DeleteContact(int id)
     {
         if (!_permissions.CanManageClients())

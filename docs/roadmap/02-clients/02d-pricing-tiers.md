@@ -35,14 +35,16 @@ Attach a pricing tier to a client to default markups (and optionally category ma
 ## Acceptance Criteria
 
 - ✅ Client can have a tier
-- ⬜ Creating a quote can apply default markup from tier (pending quote integration)
+- ✅ Creating a quote applies default markup from tier automatically
 
-## Next Steps
+## Implementation Complete
 
-**Quote Integration** (Phase 2D - Part 2):
-- Wire pricing tier into quote creation service
-- When creating quote for client with tier, auto-populate markup field
-- Allow manual override in quote builder
+**Quote Integration** (Phase 2D - Part 2): ✅
+- ✅ ClientSelectDto includes pricing tier data (PricingTierId, PricingTierName, PricingTierDefaultMarkup)
+- ✅ ClientService.GetForSelectAsync loads pricing tier information
+- ✅ Quote Builder's selectClient() JavaScript function applies tier default markup
+- ✅ Helper text displays below markup slider: "💡 Default from [Tier Name] pricing tier (you can adjust)"
+- ✅ Manual override allowed - user can adjust markup after auto-population
 
 **Testing**:
 - Add unit tests for PricingTierService

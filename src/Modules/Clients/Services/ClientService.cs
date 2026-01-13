@@ -222,7 +222,10 @@ public class ClientService : IClientService
                 Name = c.Name,
                 Company = c.Company,
                 Email = c.Email,
-                Phone = c.Phone
+                Phone = c.Phone,
+                PricingTierId = c.PricingTierId,
+                PricingTierName = c.PricingTier != null ? c.PricingTier.Name : null,
+                PricingTierDefaultMarkup = c.PricingTier != null ? c.PricingTier.DefaultMarkupPercentage : null
             })
             .ToListAsync();
     }

@@ -125,6 +125,11 @@ public class ClientSelectDto
     public string? Email { get; set; }
     public string? Phone { get; set; }
     
+    // Pricing Tier (Phase 2D - Quote Integration)
+    public int? PricingTierId { get; set; }
+    public string? PricingTierName { get; set; }
+    public decimal? PricingTierDefaultMarkup { get; set; }
+    
     /// <summary>Display name for dropdown (Name - Company if present)</summary>
     public string DisplayName => string.IsNullOrEmpty(Company) ? Name : $"{Name} ({Company})";
 }

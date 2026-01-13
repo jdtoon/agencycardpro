@@ -190,6 +190,7 @@
                                oninput="document.getElementById('@QuoteElements.MarkupDisplay').textContent = this.value + '%'" />
                         <span id="markup-display" style="min-width: 50px; font-weight: 600;">@Model.MarkupPercentage%</span>
                     </div>
+                    <small id="markup-helper" class="form-helper" style="display: none; margin-top: 0.5rem;"></small>
                 </div>
                 </div><!-- End config-section-content -->
             </div>
@@ -647,7 +648,7 @@ function hideClientDropdown(reason) {
     }
 }
 
-function selectClient(clientId, clientName, clientEmail, clientPhone) {
+function selectClient(clientId, clientName, clientEmail, clientPhone, pricingTierId, pricingTierName, pricingTierDefaultMarkup) {
     // Set hidden field for state
     document.getElementById('selected-client-id').value = clientId;
     document.querySelector('[name=ClientId]').value = clientId;
@@ -683,6 +684,24 @@ function selectClient(clientId, clientName, clientEmail, clientPhone) {
     document.querySelector('[name=ClientName]').value = clientName;
     document.querySelector('[name=ClientEmail]').value = clientEmail || '';
     document.querySelector('[name=ClientPhone]').value = clientPhone || '';
+    
+    // Apply pricing tier default markup if available
+    if (pricingTierDefaultMarkup !== null && pricingTierDefaultMarkup !== undefined) {
+        var markupSlider = document.getElementById('input-markup');
+        var markupField = document.querySelector('[name=MarkupPercentage]');
+        var markupDisplay = document.getElementById('markup-display');
+        var markupHelper = document.getElementById('markup-helper');
+        
+        markupSlider.value = pricingTierDefaultMarkup;
+        markupField.value = pricingTierDefaultMarkup;
+        markupDisplay.textContent = pricingTierDefaultMarkup + '%';
+        
+        // Show helper text indicating where the markup came from
+        if (markupHelper && pricingTierName) {
+            markupHelper.innerHTML = '💡 Default from <strong>' + pricingTierName + '</strong> pricing tier (you can adjust)';
+            markupHelper.style.display = 'block';
+        }
+    }
     
     // Trigger preview update
     htmx.trigger(document.getElementById('@QuoteElements.QuotePreview'), 'configChanged');

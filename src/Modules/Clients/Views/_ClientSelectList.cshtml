@@ -15,7 +15,7 @@ else
              data-client-name="@client.Name"
              data-client-email="@client.Email"
              data-client-phone="@client.Phone"
-             onclick="selectClient(@client.Id, '@client.Name.Replace("'", "\\'")', '@(client.Email ?? "")', '@(client.Phone ?? "")')">
+             onclick="selectClient(@client.Id, '@client.Name.Replace("'", "\\'")', '@(client.Email ?? "")', '@(client.Phone ?? "")', @(client.PricingTierId?.ToString() ?? "null"), '@(client.PricingTierName?.Replace("'", "\\'") ?? "")', @(client.PricingTierDefaultMarkup?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "null"))">
             <div class="client-avatar">@client.Name[0].ToString().ToUpper()</div>
             <div class="client-info">
                 <div class="client-name">@client.Name</div>

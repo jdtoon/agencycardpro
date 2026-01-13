@@ -267,12 +267,28 @@ public class ClientController : SwapController
             return NotFound();
         }
 
+        decimal? pricingTierDefaultMarkup = null;
+        string? pricingTierName = null;
+        
+        if (client.PricingTierId.HasValue)
+        {
+            var tier = await _pricingTierService.GetByIdAsync(client.PricingTierId.Value);
+            if (tier != null)
+            {
+                pricingTierDefaultMarkup = tier.DefaultMarkupPercentage;
+                pricingTierName = tier.Name;
+            }
+        }
+
         return Json(new
         {
             id = client.Id,
             name = client.Name,
             email = client.Email,
-            phone = client.Phone
+            phone = client.Phone,
+            pricingTierId = client.PricingTierId,
+            pricingTierName = pricingTierName,
+            pricingTierDefaultMarkup = pricingTierDefaultMarkup
         });
     }
 

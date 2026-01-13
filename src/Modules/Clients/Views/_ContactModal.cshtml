@@ -4,150 +4,134 @@
 @{
     var isEdit = Model.Id > 0;
     var title = isEdit ? "Edit Contact" : "Add Contact";
-    var submitUrl = isEdit ? $"/clients/contacts/{Model.Id}/edit" : $"/clients/contacts/add";
+    var submitUrl = isEdit ? $"/clients/contacts/{Model.Id}/edit" : "/clients/contacts/add";
 }
 
-<div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <form hx-post="@submitUrl" hx-target="#contact-modal" hx-swap="outerHTML">
-                <div class="modal-header">
-                    <h5 class="modal-title">@title</h5>
-                    <button type="button" 
-                            class="btn-close" 
-                            onclick="document.getElementById('contact-modal').innerHTML = ''">
-                    </button>
+<div class="modal-backdrop" id="contact-modal-backdrop" onclick="if(event.target === this) closeContactModal()">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3 class="modal-title">@(isEdit ? "✏️" : "➕") @title</h3>
+            <button type="button" class="modal-close" onclick="closeContactModal()" aria-label="Close">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form hx-post="@submitUrl" 
+                  hx-target="#contact-modal" 
+                  hx-swap="innerHTML"
+                  hx-disabled-elt="find button[type='submit']"
+                  hx-on::after-request="if(event.detail.successful && event.detail.xhr.status === 200) closeContactModal()">
+                
+                <input type="hidden" name="ClientId" value="@Model.ClientId" />
+                
+                <div class="form-group">
+                    <label class="form-label">Name <span class="required">*</span></label>
+                    <input type="text" 
+                           class="form-input" 
+                           name="Name" 
+                           value="@Model.Name" 
+                           required 
+                           maxlength="200"
+                           placeholder="Jane Smith"
+                           autofocus />
                 </div>
-                <div class="modal-body">
-                    @if (!string.IsNullOrEmpty(ViewData["Error"] as string))
-                    {
-                        <div class="alert alert-danger">
-                            @ViewData["Error"]
-                        </div>
-                    }
 
-                    <input type="hidden" name="ClientId" value="@Model.ClientId" />
-                    
-                    <div class="mb-3">
-                        <label for="Name" class="form-label">Name <span class="text-danger">*</span></label>
-                        <input type="text" 
-                               class="form-control" 
-                               id="Name" 
-                               name="Name" 
-                               value="@Model.Name" 
-                               required 
-                               maxlength="200"
-                               autofocus />
-                        <div class="invalid-feedback">Name is required.</div>
-                    </div>
+                <div class="form-group">
+                    <label class="form-label">Title</label>
+                    <input type="text" 
+                           class="form-input" 
+                           name="Title" 
+                           value="@Model.Title" 
+                           maxlength="100"
+                           placeholder="Travel Manager" />
+                </div>
 
-                    <div class="mb-3">
-                        <label for="Title" class="form-label">Title</label>
-                        <input type="text" 
-                               class="form-control" 
-                               id="Title" 
-                               name="Title" 
-                               value="@Model.Title" 
-                               maxlength="100"
-                               placeholder="e.g., Manager, Director" />
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="Email" class="form-label">Email</label>
+                <div class="form-row">
+                    <div class="form-group" style="flex: 1;">
+                        <label class="form-label">Email</label>
                         <input type="email" 
-                               class="form-control" 
-                               id="Email" 
+                               class="form-input" 
                                name="Email" 
                                value="@Model.Email" 
                                maxlength="200"
                                placeholder="contact@example.com" />
-                        <div class="invalid-feedback">Please enter a valid email address.</div>
                     </div>
-
-                    <div class="mb-3">
-                        <label for="Phone" class="form-label">Phone</label>
+                    <div class="form-group" style="flex: 1;">
+                        <label class="form-label">Phone</label>
                         <input type="tel" 
-                               class="form-control" 
-                               id="Phone" 
+                               class="form-input" 
                                name="Phone" 
                                value="@Model.Phone" 
                                maxlength="50"
                                placeholder="+1 234 567 8900" />
                     </div>
+                </div>
 
-                    <div class="mb-3">
-                        <div class="form-check">
-                            <input type="checkbox" 
-                                   class="form-check-input" 
-                                   id="IsPrimary" 
-                                   name="IsPrimary" 
-                                   value="true"
-                                   @(Model.IsPrimary ? "checked" : "") />
-                            <label class="form-check-label" for="IsPrimary">
-                                Primary Contact
-                            </label>
-                            <div class="form-text">Only one contact can be marked as primary. Setting this will unmark other primary contacts.</div>
-                        </div>
-                    </div>
+                <div class="form-group">
+                    <label class="form-label">
+                        <input type="checkbox" 
+                               name="IsPrimary" 
+                               value="true"
+                               @(Model.IsPrimary ? "checked" : "") />
+                        Primary Contact
+                    </label>
+                    <small class="form-text">Only one contact can be marked as primary.</small>
+                </div>
 
-                    <div class="mb-3">
-                        <label class="form-label">Communication Preferences</label>
-                        <div class="form-check">
+                <div class="form-group">
+                    <label class="form-label">Communication Preferences</label>
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <label>
                             <input type="checkbox" 
-                                   class="form-check-input" 
-                                   id="ReceivesQuotes" 
                                    name="ReceivesQuotes" 
                                    value="true"
                                    @(Model.ReceivesQuotes ? "checked" : "") />
-                            <label class="form-check-label" for="ReceivesQuotes">
-                                Receives Quotes
-                            </label>
-                        </div>
-                        <div class="form-check">
+                            Receives Quotes
+                        </label>
+                        <label>
                             <input type="checkbox" 
-                                   class="form-check-input" 
-                                   id="ReceivesInvoices" 
                                    name="ReceivesInvoices" 
                                    value="true"
                                    @(Model.ReceivesInvoices ? "checked" : "") />
-                            <label class="form-check-label" for="ReceivesInvoices">
-                                Receives Invoices
-                            </label>
-                        </div>
-                        <div class="form-check">
+                            Receives Invoices
+                        </label>
+                        <label>
                             <input type="checkbox" 
-                                   class="form-check-input" 
-                                   id="ReceivesBookingConfirmations" 
                                    name="ReceivesBookingConfirmations" 
                                    value="true"
                                    @(Model.ReceivesBookingConfirmations ? "checked" : "") />
-                            <label class="form-check-label" for="ReceivesBookingConfirmations">
-                                Receives Booking Confirmations
-                            </label>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="Notes" class="form-label">Notes</label>
-                        <textarea class="form-control" 
-                                  id="Notes" 
-                                  name="Notes" 
-                                  rows="3"
-                                  maxlength="2000"
-                                  placeholder="Additional notes about this contact...">@Model.Notes</textarea>
+                            Receives Booking Confirmations
+                        </label>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" 
-                            class="btn btn-secondary" 
-                            onclick="document.getElementById('contact-modal').innerHTML = ''">
-                        Cancel
-                    </button>
-                    <button type="submit" class="btn btn-primary">
-                        @(isEdit ? "Save Changes" : "Add Contact")
-                    </button>
+
+                <div class="form-group">
+                    <label class="form-label">Notes <span class="label-hint">(optional)</span></label>
+                    <textarea class="form-input" 
+                              name="Notes" 
+                              rows="3"
+                              maxlength="2000"
+                              placeholder="Additional notes about this contact...">@Model.Notes</textarea>
                 </div>
             </form>
         </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline" onclick="closeContactModal()">
+                Cancel
+            </button>
+            <button type="submit" class="btn btn-primary" onclick="this.closest('.modal-dialog').querySelector('form').requestSubmit()">
+                @(isEdit ? "Save Changes" : "Add Contact")
+            </button>
+        </div>
     </div>
 </div>
+
+<script>
+function closeContactModal() {
+    document.getElementById('contact-modal').innerHTML = '';
+}
+// Focus first input
+document.querySelector('[name="Name"]')?.focus();
+</script>

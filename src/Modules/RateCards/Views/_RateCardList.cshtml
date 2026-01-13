@@ -7,6 +7,7 @@
     var selectedType = ViewData["SelectedType"] as string ?? "";
     var selectedItemId = ViewData["SelectedItemId"] as int?;
     var selectedStatus = ViewData["SelectedStatus"] as RateCardStatus?;
+    var hasFilters = !string.IsNullOrEmpty(searchTerm) || !string.IsNullOrEmpty(selectedType) || selectedItemId.HasValue || selectedStatus.HasValue;
     
     string GetTypeIcon(InventoryType? type) => type switch
     {
@@ -21,18 +22,29 @@
 
 @if (!Model.Any())
 {
-    <div class="card">
-        <div style="text-align: center; padding: 3rem;">
-            <div style="font-size: 3rem; margin-bottom: 1rem;">📋</div>
-            <h3 style="color: var(--text-light); margin-bottom: 0.5rem;">No rate cards found</h3>
-            <p style="color: var(--text-light); margin-bottom: 1.5rem;">Create a rate card to start entering contract rates.</p>
+    <div class="empty-state">
+        <div class="empty-state-icon">📋</div>
+        <h3 class="empty-state-title">No rate cards found</h3>
+        <p class="empty-state-text">
+            @if (hasFilters)
+            {
+                <text>No rate cards match your current filters. Try adjusting your search criteria.</text>
+            }
+            else
+            {
+                <text>Create a rate card to start entering contract rates for your suppliers.</text>
+            }
+        </p>
+        @if (!hasFilters)
+        {
             <button class="btn btn-primary"
+                    style="margin-top: 1rem;"
                     hx-get="/RateCard/Create"
                     hx-target="#@RateCardElements.ModalContainer"
                     hx-swap="innerHTML">
                 + Create First Rate Card
             </button>
-        </div>
+        }
     </div>
 }
 else

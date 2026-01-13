@@ -25,6 +25,16 @@
                     <text>Get started by adding your first inventory item!</text>
                 }
             </p>
+            @if (!hasFilters)
+            {
+                <button class="btn btn-primary"
+                        style="margin-top: 1rem;"
+                        hx-get="@Url.Action("Create")"
+                        hx-target="#@InventoryElements.ModalContainer"
+                        hx-swap="innerHTML">
+                    + Add First Item
+                </button>
+            }
         </div>
     }
     else

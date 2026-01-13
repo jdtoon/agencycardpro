@@ -13,10 +13,19 @@
 
     @if (Model.Count == 0)
     {
-        <div class="card" style="padding: 1rem;">
-            <div style="color: var(--text-muted);">
-                No bookings yet. Convert a quote to a booking from the quote details page.
-            </div>
+        <div class="empty-state">
+            <div class="empty-state-icon">📦</div>
+            <h3 class="empty-state-title">No bookings yet</h3>
+            <p class="empty-state-text">
+                Bookings are created when you convert a quote. Start by creating a quote, then confirm it as a booking.
+            </p>
+            <a hx-get="@Url.Action("Builder", "Quote")" 
+               hx-target=".main-content" 
+               hx-swap="innerHTML" 
+               hx-push-url="true" 
+               class="btn btn-primary" style="margin-top: 1rem;">
+                Create Quote
+            </a>
         </div>
     }
     else

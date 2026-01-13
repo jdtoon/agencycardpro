@@ -1,16 +1,18 @@
-@model Booking
+@model BookingHeaderDto
+@using AgencyCardPro.Modules.Bookings.Services
 
 @{
-    ViewData["Title"] = Model.BookingRef;
+    var booking = Model.Booking;
+    ViewData["Title"] = booking.BookingRef;
 }
-<span data-page-title="@Model.BookingRef" style="display:none;"></span>
+<span data-page-title="@booking.BookingRef" style="display:none;"></span>
 
 <div class="content-scroll">
     @await Html.PartialAsync(BookingViews.Partials.BookingHeader, Model)
 
-    @await Html.PartialAsync(BookingViews.Partials.BookingItems, Model)
+    @await Html.PartialAsync(BookingViews.Partials.BookingItems, booking)
 
-    <div hx-get="@Url.Action("PaymentsList", "Booking", new { bookingId = Model.Id })"
+    <div hx-get="@Url.Action("PaymentsList", "Booking", new { bookingId = booking.Id })"
          hx-trigger="load"
          hx-swap="outerHTML">
         <div style="padding: 2rem; text-align: center; color: var(--text-muted);">

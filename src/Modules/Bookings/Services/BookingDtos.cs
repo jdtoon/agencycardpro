@@ -41,6 +41,12 @@ public class BookingItemActionResult
         => new() { Success = true };
 }
 
+public class BookingHeaderDto
+{
+    public Booking Booking { get; set; } = null!;
+    public PaymentTotalsDto? PaymentTotals { get; set; }
+}
+
 public class BookingListItemDto
 {
     public int Id { get; set; }

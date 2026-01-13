@@ -33,7 +33,15 @@ public class BookingController : SwapController
         var booking = await _bookings.GetByIdAsync(id);
         if (booking == null) return NotFound();
 
-        return SwapView("Details", booking);
+        var paymentTotals = await _payments.ComputeTotalsAsync(id);
+        var headerModel = new BookingHeaderDto
+        {
+            Booking = booking,
+            PaymentTotals = paymentTotals
+        };
+        
+        ViewData["Booking"] = booking;
+        return SwapView("Details", headerModel);
     }
 
     [HttpPost]
@@ -169,7 +177,15 @@ public class BookingController : SwapController
     {
         var booking = await _bookings.GetByIdAsync(id);
         if (booking == null) return NotFound();
-        return PartialView(BookingViews.Partials.BookingHeader, booking);
+        
+        var paymentTotals = await _payments.ComputeTotalsAsync(id);
+        var model = new BookingHeaderDto
+        {
+            Booking = booking,
+            PaymentTotals = paymentTotals
+        };
+        
+        return PartialView(BookingViews.Partials.BookingHeader, model);
     }
 
     [HttpGet]

@@ -1,0 +1,39 @@
+@* 
+    Usage: @await Html.PartialAsync("_HelpCallout", (icon: "💡", text: "Your help text here"))
+    Or with dismissal: @await Html.PartialAsync("_HelpCallout", (icon: "💡", text: "...", dismissKey: "help-ratecards"))
+*@
+@{
+    var (icon, text, dismissKey) = Model as (string icon, string text, string? dismissKey)? 
+                                    ?? ("💡", Model?.ToString() ?? "", null);
+    var hasDismiss = !string.IsNullOrEmpty(dismissKey);
+}
+
+@if (hasDismiss)
+{
+    <div class="info-callout help-callout" 
+         data-dismiss-key="@dismissKey"
+         style="display: flex; align-items: flex-start; gap: 0.75rem;">
+        <span style="flex-shrink: 0;">@icon</span>
+        <p style="flex: 1; margin: 0;">@text</p>
+        <button type="button" 
+                class="btn-dismiss" 
+                onclick="this.parentElement.style.display='none'; localStorage.setItem('dismiss-@dismissKey', '1');"
+                style="flex-shrink: 0; background: none; border: none; cursor: pointer; opacity: 0.5; font-size: 1rem;"
+                title="Dismiss">✕</button>
+    </div>
+    <script>
+        (function() {
+            if (localStorage.getItem('dismiss-@dismissKey') === '1') {
+                var el = document.querySelector('[data-dismiss-key="@dismissKey"]');
+                if (el) el.style.display = 'none';
+            }
+        })();
+    </script>
+}
+else
+{
+    <div class="info-callout help-callout" style="display: flex; align-items: flex-start; gap: 0.75rem;">
+        <span style="flex-shrink: 0;">@icon</span>
+        <p style="flex: 1; margin: 0;">@text</p>
+    </div>
+}

@@ -19,6 +19,8 @@
 
 <div class="content-scroll">
     
+    @await Html.PartialAsync("_HelpCallout", (icon: "💡", text: "Inventory items are what you sell: hotels, excursions, transfers. Add items here, then create rate cards to define pricing.", dismissKey: "help-inventory"))
+    
     <!-- Shared State: These hidden fields are the source of truth for all components -->
     @{
         var filter = ViewData["FilterModel"] as InventoryFilterDto ?? new InventoryFilterDto();

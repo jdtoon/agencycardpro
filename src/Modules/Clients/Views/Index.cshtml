@@ -24,6 +24,9 @@
 </header>
 
 <div class="content-scroll">
+    
+    @await Html.PartialAsync("_HelpCallout", (icon: "💡", text: "Clients are tour operators and companies you send quotes to. Save client details here to quickly fill quotes and track history.", dismissKey: "help-clients"))
+    
     <!-- Search and Filters -->
     <div class="search-filters-bar">
         <div class="search-box">

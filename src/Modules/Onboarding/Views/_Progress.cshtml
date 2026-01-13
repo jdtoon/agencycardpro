@@ -3,8 +3,21 @@
     var step = Model.Step;
     var total = 5;
     var pct = Math.Clamp((int)Math.Round(((step - 1) / (double)(total - 1)) * 100), 0, 100);
+    
+    // Check completed status for each step
+    var hasAgency = ViewData["AgencySettings"] is AgencySettings s && !string.IsNullOrWhiteSpace(s.AgencyName);
+    var hasSupplier = ViewData["Supplier"] != null;
+    var hasInventory = ViewData["InventoryItem"] != null;
+    var hasRateCard = ViewData["RateCard"] != null;
 
-    string StepClass(int s) => s == step ? "font-weight: 600;" : "color: var(--text-muted);";
+    string StepLabel(int s, string label, bool isComplete)
+    {
+        var isCurrent = s == step;
+        var icon = isComplete ? "✓ " : "";
+        var style = isCurrent ? "font-weight: 600; color: var(--primary);" : 
+                    isComplete ? "color: var(--text-muted);" : "color: var(--text-muted); opacity: 0.6;";
+        return $"<span style=\"{style}\">{icon}{label}</span>";
+    }
 }
 
 <div>
@@ -14,14 +27,14 @@
     </div>
 
     <div style="height: 10px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 0.75rem;">
-        <div style="height: 10px; width: @pct%; background: var(--primary);"></div>
+        <div style="height: 10px; width: @pct%; background: var(--primary); transition: width 0.3s ease;"></div>
     </div>
 
     <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; margin-top: 0.75rem; font-size: 0.875rem;">
-        <div style="@StepClass(1)">1. Company</div>
-        <div style="@StepClass(2)">2. Supplier</div>
-        <div style="@StepClass(3)">3. Inventory</div>
-        <div style="@StepClass(4)">4. Rate Card</div>
-        <div style="@StepClass(5)">5. Quote</div>
+        <div>@Html.Raw(StepLabel(1, "1. Company", hasAgency && step > 1))</div>
+        <div>@Html.Raw(StepLabel(2, "2. Supplier", hasSupplier && step > 2))</div>
+        <div>@Html.Raw(StepLabel(3, "3. Inventory", hasInventory && step > 3))</div>
+        <div>@Html.Raw(StepLabel(4, "4. Rate Card", hasRateCard && step > 4))</div>
+        <div>@Html.Raw(StepLabel(5, "5. Quote", false))</div>
     </div>
 </div>

@@ -10,14 +10,15 @@ This file is intentionally **short**. Detailed phase planning lives in `docs/roa
 
 ---
 
-## Current State (Reality Check — Dec 2025)
+## Current State (Reality Check — Jan 2026)
 
 Implemented modules/features visible in the codebase:
 
 - ✅ Inventory, Rate Cards, Quotes, PDF generation, Email integration
 - ✅ Clients (basic CRUD)
-- ✅ Onboarding wizard
+- ✅ Onboarding wizard (hardened with progress tracking, completion screen)
 - ✅ Bookings: quote→booking conversion, supplier status workflow, booking request emails, vouchers
+- ✅ UX Excellence: empty states with CTAs, contextual help callouts
 
 Primary gaps (not implemented yet):
 
@@ -35,7 +36,7 @@ Primary gaps (not implemented yet):
 
 | Phase | Status | Docs |
 |------:|:------:|------|
-| 0 — UX Excellence | 🟡 | [roadmap/00-ux-excellence.md](./roadmap/00-ux-excellence.md) |
+| 0 — UX Excellence | ✅ | [roadmap/00-ux-excellence.md](./roadmap/00-ux-excellence.md) |
 | 1 — Bookings (core) | ✅ | [1A](./roadmap/01-bookings/01a-quote-to-booking.md), [1B](./roadmap/01-bookings/01b-booking-ui.md), [1C](./roadmap/01-bookings/01c-supplier-confirmation.md), [1D](./roadmap/01-bookings/01d-supplier-request-email.md), [1E](./roadmap/01-bookings/01e-vouchers.md) |
 | 2 — Clients (B2B) | ⬜ | [2A](./roadmap/02-clients/02a-client-crud-basics.md), [2B](./roadmap/02-clients/02b-b2b-client-model.md), [2C](./roadmap/02-clients/02c-client-contacts.md), [2D](./roadmap/02-clients/02d-pricing-tiers.md) |
 | 3 — Payments | ⬜ | [3A](./roadmap/03-payments/03a-client-payments.md), [3B](./roadmap/03-payments/03b-statements-aging.md) |
@@ -53,4 +54,4 @@ Primary gaps (not implemented yet):
 1. Update the relevant doc under `docs/roadmap/` first (scope + acceptance criteria).
 2. When implemented and tested, flip the phase/subphase status to ✅ and note any follow-up gaps.
 
-*Last updated: Dec 2025*
+*Last updated: Jan 2026*

@@ -20,6 +20,8 @@
 
 <div class="content-scroll">
     
+    @await Html.PartialAsync("_HelpCallout", (icon: "💡", text: "Quotes are professional rate sheets you send to clients. Select rate cards, configure pricing, then generate and email a PDF.", dismissKey: "help-quotes"))
+    
     <!-- Shared State: These hidden fields are the source of truth for all components -->
     @{
         var filter = ViewData["FilterModel"] as QuoteFilterDto ?? new QuoteFilterDto();

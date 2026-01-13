@@ -1,16 +1,17 @@
 # Phase 0 — UX Excellence
 
-**Status:** 🟡 Partial
+**Status:** ✅ Complete
 
 ## Goal
 
 Make existing features discoverable and fast to use (especially first-time setup), without adding new domain complexity.
 
-## Codebase Reality (as of Dec 2025)
+## Codebase Reality (as of Jan 2026)
 
 - ✅ Onboarding wizard exists: `src/Modules/Onboarding/*`.
 - ✅ Clients/Inventory/RateCards/Quotes flows exist.
-- 🟡 Some client-side JS still exists where HTMX/server-driven could be used (case-by-case).
+- ✅ Empty states with CTAs across all modules.
+- ✅ Contextual help callouts on key screens.
 
 ## Scope
 
@@ -28,12 +29,17 @@ Make existing features discoverable and fast to use (especially first-time setup
 
 ## Technical Plan (Testable Increments)
 
-### 0.1 Onboarding wizard hardening
+### 0.1 Onboarding wizard hardening ✅
 
 - **UI/UX:** ensure each step can resume, validates required fields, and shows progress.
 - **Controllers:** keep flow server-driven (`SwapController`).
 - **Persistence:** if currently stored in settings/session, confirm behavior across logins.
 - **Acceptance:** user can complete wizard end-to-end and lands in a usable area.
+
+**Completed (Jan 2026):**
+- Progress bar shows checkmarks (✓) for completed steps with visual distinction.
+- Completion screen redesigned with actionable next step cards (Rate Cards, New Quote, Inventory, Settings).
+- Server-driven flow preserved; state persisted in DB via SystemSettings.
 
 ### 0.2 Empty states (module-by-module) ✅
 
@@ -47,10 +53,15 @@ Make existing features discoverable and fast to use (especially first-time setup
 - RateCards: refactored to use `.empty-state` CSS classes, added filter awareness.
 - Clients & Quotes already had proper empty states.
 
-### 0.3 Contextual help
+### 0.3 Contextual help ✅
 
 - **Approach:** server-rendered help blocks/partials.
 - **Acceptance:** help content is not duplicated; prefer linking to docs.
+
+**Completed (Jan 2026):**
+- Created shared `_HelpCallout.cshtml` partial with dismissible support (localStorage-based).
+- Added help callouts to: Quotes, Inventory, RateCards, Bookings, Clients index pages.
+- Uses existing `.info-callout` CSS pattern for consistent styling.
 
 ## Swap.Htmx Notes
 
@@ -59,5 +70,5 @@ Make existing features discoverable and fast to use (especially first-time setup
 
 ## Acceptance Criteria
 
-- First-time user can: onboarding → create supplier/inventory/rate card → create quote.
-- No screen ends in a dead-end state.
+- ✅ First-time user can: onboarding → create supplier/inventory/rate card → create quote.
+- ✅ No screen ends in a dead-end state.

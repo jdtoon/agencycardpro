@@ -11,6 +11,8 @@
         <p class="page-subtitle">Track confirmed work converted from quotes.</p>
     </header>
 
+    @await Html.PartialAsync("_HelpCallout", (icon: "💡", text: "Bookings track confirmed work. Convert quotes to bookings to manage supplier requests, vouchers, and travel dates.", dismissKey: "help-bookings"))
+
     @if (Model.Count == 0)
     {
         <div class="empty-state">

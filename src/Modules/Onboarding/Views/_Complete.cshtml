@@ -1,6 +1,41 @@
-<h3 style="margin: 0 0 0.5rem 0;">Setup complete</h3>
-<p style="margin: 0 0 1rem 0; color: var(--text-muted);">You're ready to start building rate cards and quotes.</p>
+<div class="empty-state" style="background: transparent; border: none;">
+    <div class="empty-state-icon">🎉</div>
+    <h3 class="empty-state-title">Setup complete!</h3>
+    <p class="empty-state-text">
+        You're ready to start building rate cards and quotes. Here are some suggested next steps:
+    </p>
+</div>
 
-<div class="action-bar" style="margin-top: 0;">
-    <a class="btn btn-primary" href="/">Go to Dashboard</a>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1.5rem;">
+    <a href="/RateCard" hx-get="/RateCard" hx-target=".main-content" hx-swap="innerHTML" hx-push-url="true" 
+       class="card" style="padding: 1rem; text-decoration: none; text-align: center; transition: box-shadow 0.2s;">
+        <div style="font-size: 2rem; margin-bottom: 0.5rem;">📋</div>
+        <div style="font-weight: 600; margin-bottom: 0.25rem;">Rate Cards</div>
+        <div style="font-size: 0.875rem; color: var(--text-muted);">Add more rates and seasons</div>
+    </a>
+    
+    <a href="/Quote/Builder" hx-get="/Quote/Builder" hx-target=".main-content" hx-swap="innerHTML" hx-push-url="true"
+       class="card" style="padding: 1rem; text-decoration: none; text-align: center; transition: box-shadow 0.2s;">
+        <div style="font-size: 2rem; margin-bottom: 0.5rem;">📄</div>
+        <div style="font-weight: 600; margin-bottom: 0.25rem;">New Quote</div>
+        <div style="font-size: 0.875rem; color: var(--text-muted);">Create a professional quote</div>
+    </a>
+    
+    <a href="/Inventory" hx-get="/Inventory" hx-target=".main-content" hx-swap="innerHTML" hx-push-url="true"
+       class="card" style="padding: 1rem; text-decoration: none; text-align: center; transition: box-shadow 0.2s;">
+        <div style="font-size: 2rem; margin-bottom: 0.5rem;">🏨</div>
+        <div style="font-weight: 600; margin-bottom: 0.25rem;">Inventory</div>
+        <div style="font-size: 0.875rem; color: var(--text-muted);">Add hotels, excursions, transfers</div>
+    </a>
+    
+    <a href="/Settings" hx-get="/Settings" hx-target=".main-content" hx-swap="innerHTML" hx-push-url="true"
+       class="card" style="padding: 1rem; text-decoration: none; text-align: center; transition: box-shadow 0.2s;">
+        <div style="font-size: 2rem; margin-bottom: 0.5rem;">⚙️</div>
+        <div style="font-weight: 600; margin-bottom: 0.25rem;">Settings</div>
+        <div style="font-size: 0.875rem; color: var(--text-muted);">Configure branding & email</div>
+    </a>
+</div>
+
+<div class="action-bar" style="margin-top: 1.5rem; justify-content: center;">
+    <a class="btn btn-primary" href="/" hx-get="/" hx-target=".main-content" hx-swap="innerHTML" hx-push-url="true">Go to Dashboard</a>
 </div>

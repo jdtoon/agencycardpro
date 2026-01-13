@@ -59,6 +59,9 @@
 </header>
 
 <div class="content-scroll">
+    
+    @await Html.PartialAsync("_HelpCallout", (icon: "💡", text: "Rate cards define your contract pricing with suppliers. Each rate card has seasons and room/service rates. Use templates to quickly set up common season patterns.", dismissKey: "help-ratecards"))
+    
     <!-- Filters -->
     <div class="card" style="margin-bottom: 1.5rem;">
         <div style="padding: 1rem 1.5rem;">

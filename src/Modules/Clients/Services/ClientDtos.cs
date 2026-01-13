@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using AgencyCardPro.Modules.Clients.Entities;
 
 namespace AgencyCardPro.Modules.Clients.Services;
 
@@ -15,6 +16,11 @@ public class ClientListDto
     public string? Country { get; set; }
     public int QuoteCount { get; set; }
     public DateTime CreatedAt { get; set; }
+    
+    // B2B fields (Phase 2B)
+    public ClientType ClientType { get; set; }
+    public ClientStatus Status { get; set; }
+    public int? CreditTermDays { get; set; }
 }
 
 /// <summary>
@@ -46,6 +52,19 @@ public class ClientFormDto
     
     [MaxLength(2000, ErrorMessage = "Notes must be 2000 characters or less")]
     public string? Notes { get; set; }
+    
+    // B2B fields (Phase 2B)
+    public ClientType ClientType { get; set; } = ClientType.Individual;
+    public ClientStatus Status { get; set; } = ClientStatus.Active;
+    
+    [Range(0, 365, ErrorMessage = "Credit term must be between 0 and 365 days")]
+    public int? CreditTermDays { get; set; }
+    
+    [Range(0, double.MaxValue, ErrorMessage = "Credit limit must be positive")]
+    public decimal? CreditLimit { get; set; }
+    
+    [MaxLength(3, ErrorMessage = "Currency code must be 3 characters")]
+    public string? PreferredCurrencyCode { get; set; }
 }
 
 /// <summary>
@@ -63,7 +82,16 @@ public class ClientDetailsDto
     public string? Notes { get; set; }
     public DateTime CreatedAt { get; set; }
     public string? CreatedByName { get; set; }
+    
+    // B2B fields (Phase 2B)
+    public ClientType ClientType { get; set; }
+    public ClientStatus Status { get; set; }
+    public int? CreditTermDays { get; set; }
+    public decimal? CreditLimit { get; set; }
+    public string? PreferredCurrencyCode { get; set; }
+    
     public List<ClientQuoteDto> Quotes { get; set; } = new();
+    public List<ClientContactDto> Contacts { get; set; } = new();
 }
 
 /// <summary>
@@ -116,4 +144,54 @@ public class ClientPaginationDto
     public int TotalCount { get; set; }
     public bool HasPreviousPage => PageIndex > 1;
     public bool HasNextPage => PageIndex < TotalPages;
+}
+
+/// <summary>
+/// DTO for displaying a client contact (Phase 2C).
+/// </summary>
+public class ClientContactDto
+{
+    public int Id { get; set; }
+    public int ClientId { get; set; }
+    public required string Name { get; set; }
+    public string? Title { get; set; }
+    public string? Email { get; set; }
+    public string? Phone { get; set; }
+    public bool IsPrimary { get; set; }
+    public bool ReceivesQuotes { get; set; }
+    public bool ReceivesInvoices { get; set; }
+    public bool ReceivesBookingConfirmations { get; set; }
+    public string? Notes { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
+/// <summary>
+/// DTO for client contact create/edit form (Phase 2C).
+/// </summary>
+public class ClientContactFormDto
+{
+    public int? Id { get; set; }
+    public int ClientId { get; set; }
+    
+    [Required(ErrorMessage = "Contact name is required")]
+    [MaxLength(200, ErrorMessage = "Name must be 200 characters or less")]
+    public string Name { get; set; } = string.Empty;
+    
+    [MaxLength(100, ErrorMessage = "Title must be 100 characters or less")]
+    public string? Title { get; set; }
+    
+    [EmailAddress(ErrorMessage = "Invalid email address")]
+    [MaxLength(256, ErrorMessage = "Email must be 256 characters or less")]
+    public string? Email { get; set; }
+    
+    [MaxLength(50, ErrorMessage = "Phone must be 50 characters or less")]
+    public string? Phone { get; set; }
+    
+    public bool IsPrimary { get; set; }
+    public bool ReceivesQuotes { get; set; } = true;
+    public bool ReceivesInvoices { get; set; } = true;
+    public bool ReceivesBookingConfirmations { get; set; } = true;
+    
+    [MaxLength(1000, ErrorMessage = "Notes must be 1000 characters or less")]
+    public string? Notes { get; set; }
 }

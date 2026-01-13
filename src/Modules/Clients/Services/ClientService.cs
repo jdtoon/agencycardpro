@@ -97,7 +97,10 @@ public class ClientService : IClientService
                 Phone = c.Phone,
                 Country = c.Country,
                 QuoteCount = c.Quotes.Count,
-                CreatedAt = c.CreatedAt
+                CreatedAt = c.CreatedAt,
+                ClientType = c.ClientType,
+                Status = c.Status,
+                CreditTermDays = c.CreditTermDays
             })
             .ToListAsync();
 
@@ -131,6 +134,11 @@ public class ClientService : IClientService
                 Notes = c.Notes,
                 CreatedAt = c.CreatedAt,
                 CreatedByName = c.CreatedBy != null ? c.CreatedBy.FullName : null,
+                ClientType = c.ClientType,
+                Status = c.Status,
+                CreditTermDays = c.CreditTermDays,
+                CreditLimit = c.CreditLimit,
+                PreferredCurrencyCode = c.PreferredCurrencyCode,
                 Quotes = c.Quotes
                     .OrderByDescending(q => q.CreatedAt)
                     .Select(q => new ClientQuoteDto
@@ -141,6 +149,25 @@ public class ClientService : IClientService
                         OutputCurrency = q.OutputCurrency,
                         RateCardCount = q.QuoteRateCards.Count,
                         CreatedAt = q.CreatedAt
+                    })
+                    .ToList(),
+                Contacts = c.Contacts
+                    .OrderByDescending(ct => ct.IsPrimary)
+                    .ThenBy(ct => ct.Name)
+                    .Select(ct => new ClientContactDto
+                    {
+                        Id = ct.Id,
+                        ClientId = ct.ClientId,
+                        Name = ct.Name,
+                        Title = ct.Title,
+                        Email = ct.Email,
+                        Phone = ct.Phone,
+                        IsPrimary = ct.IsPrimary,
+                        ReceivesQuotes = ct.ReceivesQuotes,
+                        ReceivesInvoices = ct.ReceivesInvoices,
+                        ReceivesBookingConfirmations = ct.ReceivesBookingConfirmations,
+                        Notes = ct.Notes,
+                        CreatedAt = ct.CreatedAt
                     })
                     .ToList()
             })
@@ -160,7 +187,12 @@ public class ClientService : IClientService
                 Phone = c.Phone,
                 Address = c.Address,
                 Country = c.Country,
-                Notes = c.Notes
+                Notes = c.Notes,
+                ClientType = c.ClientType,
+                Status = c.Status,
+                CreditTermDays = c.CreditTermDays,
+                CreditLimit = c.CreditLimit,
+                PreferredCurrencyCode = c.PreferredCurrencyCode
             })
             .FirstOrDefaultAsync();
     }
@@ -212,7 +244,12 @@ public class ClientService : IClientService
             Phone = dto.Phone?.Trim(),
             Address = dto.Address?.Trim(),
             Country = dto.Country?.Trim(),
-            Notes = dto.Notes?.Trim()
+            Notes = dto.Notes?.Trim(),
+            ClientType = dto.ClientType,
+            Status = dto.Status,
+            CreditTermDays = dto.CreditTermDays,
+            CreditLimit = dto.CreditLimit,
+            PreferredCurrencyCode = dto.PreferredCurrencyCode?.Trim()
         };
 
         _db.Clients.Add(client);
@@ -232,6 +269,11 @@ public class ClientService : IClientService
         client.Address = dto.Address?.Trim();
         client.Country = dto.Country?.Trim();
         client.Notes = dto.Notes?.Trim();
+        client.ClientType = dto.ClientType;
+        client.Status = dto.Status;
+        client.CreditTermDays = dto.CreditTermDays;
+        client.CreditLimit = dto.CreditLimit;
+        client.PreferredCurrencyCode = dto.PreferredCurrencyCode?.Trim();
 
         await _db.SaveChangesAsync();
         return client;

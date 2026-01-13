@@ -24,5 +24,18 @@ public static class ClientConfiguration
             .WithMany()
             .HasForeignKey(x => x.ModifiedByUserId)
             .OnDelete(DeleteBehavior.SetNull);
+        
+        // ClientContact configuration (Phase 2C)
+        modelBuilder.Entity<ClientContact>()
+            .HasOne(c => c.Client)
+            .WithMany(c => c.Contacts)
+            .HasForeignKey(c => c.ClientId)
+            .OnDelete(DeleteBehavior.Cascade);
+        
+        modelBuilder.Entity<ClientContact>()
+            .HasIndex(c => c.ClientId);
+        
+        modelBuilder.Entity<ClientContact>()
+            .HasIndex(c => c.Email);
     }
 }

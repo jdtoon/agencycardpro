@@ -25,6 +25,7 @@ public class ModuleViewLocationExpander : IViewLocationExpander
         ["Quote"] = new("Quotes"),
         ["RateCard"] = new("RateCards"),
         ["Settings"] = new("Settings"),
+        ["PricingTiers"] = new("Settings"),
         ["Backup"] = new("Settings", "Backup"),  // Sub-folder within Settings
         ["Onboarding"] = new("Onboarding"),
         ["Dashboard"] = new("Dashboard"),

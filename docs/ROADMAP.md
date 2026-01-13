@@ -16,14 +16,15 @@ Implemented modules/features visible in the codebase:
 
 - ✅ Inventory, Rate Cards, Quotes, PDF generation, Email integration
 - ✅ Clients (basic CRUD)
-- ✅ Clients B2B model (company accounts, credit terms, status, contacts data model)
+- ✅ Clients B2B model (company accounts, credit terms, status)
+- ✅ Clients Multiple Contacts (CRUD, primary enforcement, communication preferences)
 - ✅ Onboarding wizard (hardened with progress tracking, completion screen)
 - ✅ Bookings: quote→booking conversion, supplier status workflow, booking request emails, vouchers
 - ✅ UX Excellence: empty states with CTAs, contextual help callouts
 
 Primary gaps (not implemented yet):
 
-- ⬜ B2B client contacts UI (data model complete, controller/views pending)
+- ⬜ Client pricing tiers (Phase 2D)
 - ⬜ Client payment tracking + statements/aging
 - ⬜ Supplier payment tracking (ledger + reconciliation)
 - ⬜ Invoicing
@@ -39,7 +40,7 @@ Primary gaps (not implemented yet):
 |------:|:------:|------|
 | 0 — UX Excellence | ✅ | [roadmap/00-ux-excellence.md](./roadmap/00-ux-excellence.md) |
 | 1 — Bookings (core) | ✅ | [1A](./roadmap/01-bookings/01a-quote-to-booking.md), [1B](./roadmap/01-bookings/01b-booking-ui.md), [1C](./roadmap/01-bookings/01c-supplier-confirmation.md), [1D](./roadmap/01-bookings/01d-supplier-request-email.md), [1E](./roadmap/01-bookings/01e-vouchers.md) |
-| 2 — Clients (B2B) | 🟡 | [2A✅](./roadmap/02-clients/02a-client-crud-basics.md), [2B✅](./roadmap/02-clients/02b-b2b-client-model.md), [2C🟡](./roadmap/02-clients/02c-client-contacts.md), [2D⬜](./roadmap/02-clients/02d-pricing-tiers.md) |
+| 2 — Clients (B2B) | 🟡 | [2A✅](./roadmap/02-clients/02a-client-crud-basics.md), [2B✅](./roadmap/02-clients/02b-b2b-client-model.md), [2C✅](./roadmap/02-clients/02c-client-contacts.md), [2D⬜](./roadmap/02-clients/02d-pricing-tiers.md) |
 | 3 — Payments | ⬜ | [3A](./roadmap/03-payments/03a-client-payments.md), [3B](./roadmap/03-payments/03b-statements-aging.md) |
 | 4 — Groups | ⬜ | [roadmap/04-groups.md](./roadmap/04-groups.md) |
 | 5 — Rooming Lists | ⬜ | [roadmap/05-rooming-lists.md](./roadmap/05-rooming-lists.md) |

@@ -13,6 +13,11 @@ public static partial class ClientEvents
     public const string Client_Deleted = "client.deleted";
     public const string Client_Selected = "client.selected";
     
+    // Contact events (Phase 2C)
+    public const string Contact_Created = "contact.created";
+    public const string Contact_Updated = "contact.updated";
+    public const string Contact_Deleted = "contact.deleted";
+    
     /// <summary>
     /// Client-side event for quick create modal - triggers JS handler in Quote Builder
     /// to auto-select the newly created client. Uses camelCase for JS compatibility.

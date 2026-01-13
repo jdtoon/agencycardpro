@@ -1,0 +1,122 @@
+@using AgencyCardPro.Modules.Clients.Services
+@model List<ClientContactDto>
+
+@{
+    var clientId = (int)ViewData["ClientId"]!;
+}
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Contacts</h5>
+        <button type="button" 
+                class="btn btn-sm btn-primary"
+                hx-get="/clients/@clientId/contacts/add"
+                hx-target="#contact-modal"
+                hx-swap="innerHTML">
+            <i class="bi bi-plus-circle"></i> Add Contact
+        </button>
+    </div>
+    <div class="card-body">
+        @if (Model == null || !Model.Any())
+        {
+            <div class="text-center text-muted py-4">
+                <i class="bi bi-person-plus fs-1 d-block mb-2"></i>
+                <p>No contacts yet. Add the first contact to get started.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Title</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Preferences</th>
+                            <th style="width: 120px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var contact in Model)
+                        {
+                            <tr>
+                                <td>
+                                    @contact.Name
+                                    @if (contact.IsPrimary)
+                                    {
+                                        <span class="badge bg-primary ms-1">Primary</span>
+                                    }
+                                </td>
+                                <td>@(contact.Title ?? "-")</td>
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(contact.Email))
+                                    {
+                                        <a href="mailto:@contact.Email">@contact.Email</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(contact.Phone))
+                                    {
+                                        <a href="tel:@contact.Phone">@contact.Phone</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        @if (contact.ReceivesQuotes)
+                                        {
+                                            <span class="badge bg-info" title="Receives Quotes">Q</span>
+                                        }
+                                        @if (contact.ReceivesInvoices)
+                                        {
+                                            <span class="badge bg-success" title="Receives Invoices">I</span>
+                                        }
+                                        @if (contact.ReceivesBookingConfirmations)
+                                        {
+                                            <span class="badge bg-warning" title="Receives Booking Confirmations">B</span>
+                                        }
+                                        @if (!contact.ReceivesQuotes && !contact.ReceivesInvoices && !contact.ReceivesBookingConfirmations)
+                                        {
+                                            <span class="text-muted">None</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <button type="button"
+                                                class="btn btn-outline-primary"
+                                                hx-get="/clients/contacts/@contact.Id/edit"
+                                                hx-target="#contact-modal"
+                                                hx-swap="innerHTML"
+                                                title="Edit">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <button type="button"
+                                                class="btn btn-outline-danger"
+                                                hx-post="/clients/contacts/@contact.Id/delete"
+                                                hx-confirm="Are you sure you want to delete this contact?"
+                                                title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Modal container for add/edit forms -->
+<div id="contact-modal"></div>

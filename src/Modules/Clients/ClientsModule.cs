@@ -13,6 +13,7 @@ public static class ClientsModule
     public static IServiceCollection AddClientsModule(this IServiceCollection services)
     {
         services.AddScoped<IClientService, ClientService>();
+        services.AddScoped<IClientContactService, ClientContactService>();
         return services;
     }
 }

@@ -12,11 +12,16 @@ namespace AgencyCardPro.Modules.Clients.Controllers;
 public class ClientController : SwapController
 {
     private readonly IClientService _clientService;
+    private readonly IClientContactService _contactService;
     private readonly IPermissionService _permissions;
 
-    public ClientController(IClientService clientService, IPermissionService permissions)
+    public ClientController(
+        IClientService clientService,
+        IClientContactService contactService,
+        IPermissionService permissions)
     {
         _clientService = clientService;
+        _contactService = contactService;
         _permissions = permissions;
     }
 
@@ -312,6 +317,155 @@ public class ClientController : SwapController
                 email = client.Email ?? "",
                 phone = client.Phone ?? ""
             })
+            .Build();
+    }
+
+    // ========== Contact Management (Phase 2C) ==========
+
+    /// <summary>
+    /// Get contacts list partial for a client.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> Contacts(int clientId)
+    {
+        if (!_permissions.CanViewClients())
+        {
+            return SwapResponse()
+                .WithErrorToast("You don't have permission to view client contacts")
+                .Build();
+        }
+
+        var contacts = await _contactService.GetForClientAsync(clientId);
+        ViewData["ClientId"] = clientId;
+        return PartialView(ClientViews.Partials.ClientContacts, contacts);
+    }
+
+    /// <summary>
+    /// Show add contact modal.
+    /// </summary>
+    [HttpGet]
+    public IActionResult AddContact(int clientId)
+    {
+        if (!_permissions.CanManageClients())
+        {
+            return SwapResponse()
+                .WithErrorToast("You don't have permission to add contacts")
+                .Build();
+        }
+
+        var model = new ClientContactFormDto { ClientId = clientId };
+        return PartialView(ClientViews.Partials.ContactModal, model);
+    }
+
+    /// <summary>
+    /// Create a new contact.
+    /// </summary>
+    [HttpPost]
+    public async Task<IActionResult> AddContact([FromForm] ClientContactFormDto dto)
+    {
+        if (!_permissions.CanManageClients())
+        {
+            return SwapResponse()
+                .WithErrorToast("You don't have permission to add contacts")
+                .Build();
+        }
+
+        if (string.IsNullOrWhiteSpace(dto.Name))
+        {
+            return SwapResponse()
+                .WithErrorToast("Contact name is required")
+                .Build();
+        }
+
+        HttpContext.Items["clientId"] = dto.ClientId;
+        await _contactService.CreateAsync(dto);
+
+        return SwapResponse()
+            .WithSuccessToast("Contact added successfully")
+            .WithTrigger(ClientEvents.Contact.Created)
+            .Build();
+    }
+
+    /// <summary>
+    /// Show edit contact modal.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> EditContact(int id)
+    {
+        if (!_permissions.CanManageClients())
+        {
+            return SwapResponse()
+                .WithErrorToast("You don't have permission to edit contacts")
+                .Build();
+        }
+
+        var model = await _contactService.GetFormDataAsync(id);
+        if (model == null)
+        {
+            return SwapResponse()
+                .WithErrorToast("Contact not found")
+                .Build();
+        }
+
+        return PartialView(ClientViews.Partials.ContactModal, model);
+    }
+
+    /// <summary>
+    /// Update an existing contact.
+    /// </summary>
+    [HttpPost]
+    public async Task<IActionResult> EditContact(int id, [FromForm] ClientContactFormDto dto)
+    {
+        if (!_permissions.CanManageClients())
+        {
+            return SwapResponse()
+                .WithErrorToast("You don't have permission to edit contacts")
+                .Build();
+        }
+
+        if (string.IsNullOrWhiteSpace(dto.Name))
+        {
+            return SwapResponse()
+                .WithErrorToast("Contact name is required")
+                .Build();
+        }
+
+        HttpContext.Items["clientId"] = dto.ClientId;
+        await _contactService.UpdateAsync(id, dto);
+
+        return SwapResponse()
+            .WithSuccessToast("Contact updated successfully")
+            .WithTrigger(ClientEvents.Contact.Updated)
+            .Build();
+    }
+
+    /// <summary>
+    /// Delete a contact.
+    /// </summary>
+    [HttpPost]
+    public async Task<IActionResult> DeleteContact(int id)
+    {
+        if (!_permissions.CanManageClients())
+        {
+            return SwapResponse()
+                .WithErrorToast("You don't have permission to delete contacts")
+                .Build();
+        }
+
+        var contact = await _contactService.GetByIdAsync(id);
+        if (contact == null)
+        {
+            return SwapResponse()
+                .WithErrorToast("Contact not found")
+                .Build();
+        }
+
+        HttpContext.Items["clientId"] = contact.ClientId;
+        await _contactService.DeleteAsync(id);
+
+        return SwapResponse()
+            .WithSuccessToast("Contact deleted successfully")
+            .WithTrigger(ClientEvents.Contact.Deleted)
             .Build();
     }
 }

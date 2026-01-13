@@ -40,5 +40,69 @@ public class ClientEventConfig : ISwapEventConfiguration
         // clientCreated event is handled by JavaScript in Quote Builder for auto-selection
         // Register it so the analyzer doesn't warn (no server-side action needed)
         events.When(ClientEvents.ClientCreated);
+        
+        // Contact events (Phase 2C) - refresh contacts list when contacts change
+        events.When(ClientEvents.Contact.Created)
+            .RefreshPartialAsync(ClientElements.ClientContacts, ClientViews.Partials.ClientContacts, async ctx =>
+            {
+                var clientId = GetClientId(ctx);
+                if (clientId == null) return null;
+
+                var service = ctx.RequestServices.GetRequiredService<IClientContactService>();
+                var contacts = await service.GetForClientAsync(clientId.Value);
+                ctx.Items["ClientId"] = clientId.Value;
+                return contacts;
+            });
+        
+        events.When(ClientEvents.Contact.Updated)
+            .RefreshPartialAsync(ClientElements.ClientContacts, ClientViews.Partials.ClientContacts, async ctx =>
+            {
+                var clientId = GetClientId(ctx);
+                if (clientId == null) return null;
+
+                var service = ctx.RequestServices.GetRequiredService<IClientContactService>();
+                var contacts = await service.GetForClientAsync(clientId.Value);
+                ctx.Items["ClientId"] = clientId.Value;
+                return contacts;
+            });
+        
+        events.When(ClientEvents.Contact.Deleted)
+            .RefreshPartialAsync(ClientElements.ClientContacts, ClientViews.Partials.ClientContacts, async ctx =>
+            {
+                var clientId = GetClientId(ctx);
+                if (clientId == null) return null;
+
+                var service = ctx.RequestServices.GetRequiredService<IClientContactService>();
+                var contacts = await service.GetForClientAsync(clientId.Value);
+                ctx.Items["ClientId"] = clientId.Value;
+                return contacts;
+            });
+    }
+    
+    private static int? GetClientId(HttpContext ctx)
+    {
+        if (ctx.Items.TryGetValue("clientId", out var itemId))
+        {
+            if (itemId is int id) return id;
+            if (int.TryParse(itemId?.ToString(), out var parsedId)) return parsedId;
+        }
+
+        if (ctx.Request.HasFormContentType)
+        {
+            var form = ctx.Request.Form;
+            if (form.TryGetValue("clientId", out var formClientId) &&
+                int.TryParse(formClientId.ToString(), out var parsedFormClientId))
+            {
+                return parsedFormClientId;
+            }
+        }
+
+        if (ctx.Request.Query.TryGetValue("clientId", out var queryClientId))
+        {
+            if (int.TryParse(queryClientId.ToString(), out var parsedQueryClientId)) 
+                return parsedQueryClientId;
+        }
+
+        return null;
     }
 }

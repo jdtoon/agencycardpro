@@ -15,6 +15,7 @@ public static class ClientsModule
         services.AddScoped<IClientService, ClientService>();
         services.AddScoped<IClientContactService, ClientContactService>();
         services.AddScoped<IPricingTierService, PricingTierService>();
+        services.AddScoped<IClientStatementService, ClientStatementService>();
         return services;
     }
 }

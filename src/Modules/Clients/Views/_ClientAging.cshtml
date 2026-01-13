@@ -1,0 +1,48 @@
+@model ClientAgingDto
+@using AgencyCardPro.Modules.Clients.Services
+
+@{
+    string Money(decimal amount, string code)
+    {
+        return $"{code} {amount:N2}";
+    }
+}
+
+<div id="client-aging" class="card" style="padding: 1rem; margin-bottom: 1.5rem;">
+    <h3 style="margin: 0 0 1rem 0; font-size: 1.125rem;">Aging Summary</h3>
+    
+    @if (Model.Total == 0)
+    {
+        <div style="color: var(--success); font-weight: 600;">
+            ✅ No outstanding balance
+        </div>
+    }
+    else
+    {
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <div style="background: var(--bg-light); padding: 0.75rem; border-radius: 4px; border-left: 3px solid var(--success);">
+                <div style="font-size: 0.875rem; color: var(--text-muted);">Current (0-30 days)</div>
+                <div style="font-weight: 600; font-size: 1.25rem;">@Money(Model.Current, Model.CurrencyCode)</div>
+            </div>
+            
+            <div style="background: var(--bg-light); padding: 0.75rem; border-radius: 4px; border-left: 3px solid var(--warning);">
+                <div style="font-size: 0.875rem; color: var(--text-muted);">31-60 days</div>
+                <div style="font-weight: 600; font-size: 1.25rem;">@Money(Model.Days31To60, Model.CurrencyCode)</div>
+            </div>
+            
+            <div style="background: var(--bg-light); padding: 0.75rem; border-radius: 4px; border-left: 3px solid var(--danger);">
+                <div style="font-size: 0.875rem; color: var(--text-muted);">61-90 days</div>
+                <div style="font-weight: 600; font-size: 1.25rem;">@Money(Model.Days61To90, Model.CurrencyCode)</div>
+            </div>
+            
+            <div style="background: var(--bg-light); padding: 0.75rem; border-radius: 4px; border-left: 3px solid #8b0000;">
+                <div style="font-size: 0.875rem; color: var(--text-muted);">Over 90 days</div>
+                <div style="font-weight: 600; font-size: 1.25rem; color: #8b0000;">@Money(Model.Over90, Model.CurrencyCode)</div>
+            </div>
+        </div>
+        
+        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 1.125rem;">
+            <strong>Total Outstanding:</strong> <span style="color: var(--danger); font-weight: 600;">@Money(Model.Total, Model.CurrencyCode)</span>
+        </div>
+    }
+</div>

@@ -14,17 +14,20 @@ public class ClientController : SwapController
     private readonly IClientService _clientService;
     private readonly IClientContactService _contactService;
     private readonly IPricingTierService _pricingTierService;
+    private readonly IClientStatementService _statementService;
     private readonly IPermissionService _permissions;
 
     public ClientController(
         IClientService clientService,
         IClientContactService contactService,
         IPricingTierService pricingTierService,
+        IClientStatementService statementService,
         IPermissionService permissions)
     {
         _clientService = clientService;
         _contactService = contactService;
         _pricingTierService = pricingTierService;
+        _statementService = statementService;
         _permissions = permissions;
     }
 
@@ -490,5 +493,69 @@ public class ClientController : SwapController
             .WithSuccessToast("Contact deleted successfully")
             .WithTrigger(ClientEvents.Contact.Deleted)
             .Build();
+    }
+
+    // ===== CLIENT STATEMENT & AGING (Phase 3B) =====
+
+    [HttpGet]
+    public async Task<IActionResult> Account(int id)
+    {
+        if (!_permissions.CanViewClients())
+        {
+            return RedirectToAction("AccessDenied", "Account");
+        }
+
+        var client = await _clientService.GetByIdAsync(id);
+        if (client == null) return NotFound();
+
+        ViewData["ClientId"] = id;
+        return SwapView("Account", client);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Statement(int clientId, DateTime? asOf = null)
+    {
+        var asOfDate = asOf ?? DateTime.Today;
+        var statement = await _statementService.GetStatementAsync(clientId, asOfDate);
+        return PartialView(ClientViews.Partials.ClientStatement, statement);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Aging(int clientId, DateTime? asOf = null)
+    {
+        var asOfDate = asOf ?? DateTime.Today;
+        var aging = await _statementService.GetAgingAsync(clientId, asOfDate);
+        return PartialView(ClientViews.Partials.ClientAging, aging);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> StatementCsv(int clientId, DateTime? asOf = null)
+    {
+        var asOfDate = asOf ?? DateTime.Today;
+        var statement = await _statementService.GetStatementAsync(clientId, asOfDate);
+
+        var csv = new System.Text.StringBuilder();
+        csv.AppendLine($"Client Statement - {statement.ClientName}");
+        csv.AppendLine($"As of {asOfDate:yyyy-MM-dd}");
+        csv.AppendLine();
+        csv.AppendLine("Date,Reference,Description,Debit,Credit,Balance");
+
+        foreach (var row in statement.Rows)
+        {
+            csv.AppendLine($"{row.Date:yyyy-MM-dd},{row.Reference},\"{row.Description}\",{row.Debit:F2},{row.Credit:F2},{row.Balance:F2}");
+        }
+
+        csv.AppendLine();
+        csv.AppendLine("Aging Summary");
+        csv.AppendLine($"Current (0-30 days),{statement.Aging.Current:F2}");
+        csv.AppendLine($"31-60 days,{statement.Aging.Days31To60:F2}");
+        csv.AppendLine($"61-90 days,{statement.Aging.Days61To90:F2}");
+        csv.AppendLine($"Over 90 days,{statement.Aging.Over90:F2}");
+        csv.AppendLine($"Total Outstanding,{statement.Aging.Total:F2}");
+
+        var bytes = System.Text.Encoding.UTF8.GetBytes(csv.ToString());
+        var fileName = $"Statement_{statement.ClientName.Replace(" ", "_")}_{asOfDate:yyyyMMdd}.csv";
+        
+        return File(bytes, "text/csv", fileName);
     }
 }

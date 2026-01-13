@@ -1,0 +1,64 @@
+@model ClientStatementDto
+@using AgencyCardPro.Modules.Clients.Services
+
+@{
+    string Money(decimal amount, string code)
+    {
+        return $"{code} {amount:N2}";
+    }
+}
+
+<div id="client-statement" class="card" style="padding: 1rem;">
+    <h3 style="margin: 0 0 1rem 0; font-size: 1.125rem;">Statement of Account</h3>
+    
+    @if (!Model.Rows.Any())
+    {
+        <div style="color: var(--text-muted); text-align: center; padding: 2rem;">
+            No transactions found for this client.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="data-table" style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Reference</th>
+                        <th>Description</th>
+                        <th class="text-right">Debit</th>
+                        <th class="text-right">Credit</th>
+                        <th class="text-right">Balance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <td>@row.Date.ToString("dd MMM yyyy")</td>
+                            <td>@row.Reference</td>
+                            <td>@row.Description</td>
+                            <td class="text-right" style="font-weight: 600; color: @(row.Debit > 0 ? "var(--danger)" : "var(--text-muted)");">
+                                @(row.Debit > 0 ? Money(row.Debit, Model.CurrencyCode) : "—")
+                            </td>
+                            <td class="text-right" style="font-weight: 600; color: @(row.Credit > 0 ? "var(--success)" : "var(--text-muted)");">
+                                @(row.Credit > 0 ? Money(row.Credit, Model.CurrencyCode) : "—")
+                            </td>
+                            <td class="text-right" style="font-weight: 600;">
+                                @Money(row.Balance, Model.CurrencyCode)
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr style="border-top: 2px solid var(--border); font-weight: 600;">
+                        <td colspan="5" class="text-right">Current Balance:</td>
+                        <td class="text-right" style="font-size: 1.125rem; color: @(Model.Rows.Last().Balance > 0 ? "var(--danger)" : "var(--success)");">
+                            @Money(Model.Rows.Last().Balance, Model.CurrencyCode)
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    }
+</div>

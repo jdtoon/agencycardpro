@@ -64,6 +64,33 @@
         <div>@(booking.Client?.Name ?? $"Client #{booking.ClientId}")</div>
     </div>
 
+    @if (!string.IsNullOrWhiteSpace(booking.ClientReference) || !string.IsNullOrWhiteSpace(booking.SpecialRequests) || !string.IsNullOrWhiteSpace(booking.InternalNotes))
+    {
+        <div class="card" style="padding: 1rem; margin-bottom: 1rem;">
+            @if (!string.IsNullOrWhiteSpace(booking.ClientReference))
+            {
+                <div style="margin-bottom: 0.75rem;">
+                    <div style="font-weight: 600; font-size: 0.875rem; color: var(--text-muted); margin-bottom: 0.25rem;">Client Reference</div>
+                    <div>@booking.ClientReference</div>
+                </div>
+            }
+            @if (!string.IsNullOrWhiteSpace(booking.SpecialRequests))
+            {
+                <div style="margin-bottom: 0.75rem;">
+                    <div style="font-weight: 600; font-size: 0.875rem; color: var(--text-muted); margin-bottom: 0.25rem;">Special Requests</div>
+                    <div style="white-space: pre-wrap;">@booking.SpecialRequests</div>
+                </div>
+            }
+            @if (!string.IsNullOrWhiteSpace(booking.InternalNotes))
+            {
+                <div>
+                    <div style="font-weight: 600; font-size: 0.875rem; color: var(--text-muted); margin-bottom: 0.25rem;">Internal Notes</div>
+                    <div style="white-space: pre-wrap; color: var(--text-muted); font-style: italic;">@booking.InternalNotes</div>
+                </div>
+            }
+        </div>
+    }
+
     <div class="card" style="padding: 1rem; margin-bottom: 1rem;">
         <div style="font-weight: 600; margin-bottom: 0.25rem;">Totals</div>
         <div style="color: var(--text-muted);">

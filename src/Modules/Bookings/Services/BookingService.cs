@@ -542,6 +542,22 @@ public class BookingService : IBookingService
         _db.Bookings.Add(booking);
         await _db.SaveChangesAsync();
 
+        // Create lead guest in rooming list if provided
+        if (!string.IsNullOrWhiteSpace(dto.LeadGuestName))
+        {
+            var guestEntry = new RoomingListEntry
+            {
+                BookingId = booking.Id,
+                SortOrder = 1,
+                FirstName = dto.LeadGuestName.Split(' ').FirstOrDefault() ?? dto.LeadGuestName,
+                LastName = dto.LeadGuestName.Contains(' ') ? string.Join(" ", dto.LeadGuestName.Split(' ').Skip(1)) : "",
+                GuestType = GuestType.Leader,
+                Nationality = dto.LeadGuestNationality
+            };
+            _db.RoomingListEntries.Add(guestEntry);
+            await _db.SaveChangesAsync();
+        }
+
         return BookingConversionResult.Ok(new BookingListItemDto
         {
             Id = booking.Id,
@@ -576,8 +592,6 @@ public class BookingService : IBookingService
         booking.TravelStartDate = dto.TravelStartDate;
         booking.TravelEndDate = dto.TravelEndDate;
         booking.Pax = dto.Pax;
-        booking.LeadGuestName = dto.LeadGuestName;
-        booking.LeadGuestNationality = dto.LeadGuestNationality;
         booking.ClientReference = dto.ClientReference;
         booking.InternalNotes = dto.InternalNotes;
         booking.SpecialRequests = dto.SpecialRequests;

@@ -79,8 +79,6 @@ public class UpdateBookingDto
     public DateOnly? TravelStartDate { get; set; }
     public DateOnly? TravelEndDate { get; set; }
     public int Pax { get; set; }
-    public string? LeadGuestName { get; set; }
-    public string? LeadGuestNationality { get; set; }
     public string? ClientReference { get; set; }
     public string? InternalNotes { get; set; }
     public string? SpecialRequests { get; set; }

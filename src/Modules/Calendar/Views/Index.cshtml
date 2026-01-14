@@ -1,0 +1,71 @@
+@{
+    Layout = "_Layout";
+}
+
+<span data-page-title="Operations Calendar" style="display:none;"></span>
+
+<div class="content-scroll">
+    <div class="page-header">
+        <h1 class="page-title">📅 Operations Calendar</h1>
+    </div>
+
+    <!-- Date Navigation -->
+    <div class="card" style="padding: 1rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; gap: 1rem; align-items: center; justify-content: center;">
+            <button class="btn btn-outline"
+                    hx-get="@Url.Action("Day", "Calendar", new { date = DateTime.Today.AddDays(-1).ToString("yyyy-MM-dd") })"
+                    hx-target="#@CalendarElements.DayContainer"
+                    hx-swap="outerHTML">
+                ← Previous
+            </button>
+            
+            <input type="date" 
+                   id="calendar-date-picker"
+                   class="form-control" 
+                   style="max-width: 200px; text-align: center;"
+                   value="@DateTime.Today.ToString("yyyy-MM-dd")"
+                   hx-get="@Url.Action("Day", "Calendar")"
+                   hx-target="#@CalendarElements.DayContainer"
+                   hx-swap="outerHTML"
+                   hx-trigger="change"
+                   hx-include="this"
+                   name="date">
+            
+            <button class="btn btn-outline"
+                    hx-get="@Url.Action("Day", "Calendar", new { date = DateTime.Today.AddDays(1).ToString("yyyy-MM-dd") })"
+                    hx-target="#@CalendarElements.DayContainer"
+                    hx-swap="outerHTML">
+                Next →
+            </button>
+            
+            <button class="btn btn-primary"
+                    hx-get="@Url.Action("Day", "Calendar", new { date = DateTime.Today.ToString("yyyy-MM-dd") })"
+                    hx-target="#@CalendarElements.DayContainer"
+                    hx-swap="outerHTML">
+                Today
+            </button>
+        </div>
+    </div>
+
+    <!-- Day View -->
+    <div hx-get="@Url.Action("Day", "Calendar")"
+         hx-trigger="load"
+         hx-swap="outerHTML">
+        <div style="padding: 2rem; text-align: center; color: var(--text-muted);">
+            Loading calendar...
+        </div>
+    </div>
+</div>
+
+<script>
+// Update date picker when navigation buttons are clicked
+document.body.addEventListener('htmx:afterSwap', function(e) {
+    if (e.detail.target.id === '@CalendarElements.DayContainer') {
+        const dateAttr = e.detail.target.getAttribute('data-date');
+        if (dateAttr) {
+            const picker = document.getElementById('calendar-date-picker');
+            if (picker) picker.value = dateAttr;
+        }
+    }
+});
+</script>

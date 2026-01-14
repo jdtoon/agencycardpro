@@ -31,6 +31,7 @@ public class ModuleViewLocationExpander : IViewLocationExpander
         ["Dashboard"] = new("Dashboard"),
         ["Booking"] = new("Bookings"),
         ["SupplierPayments"] = new("SupplierPayments"),
+        ["Calendar"] = new("Calendar"),
     };
 
     public void PopulateValues(ViewLocationExpanderContext context)

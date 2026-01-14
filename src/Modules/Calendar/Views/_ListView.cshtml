@@ -1,0 +1,61 @@
+@model OperationsRangeDto
+@using AgencyCardPro.Modules.Calendar.Services
+@using AgencyCardPro.Modules.Calendar.Views
+
+<div id="@CalendarElements.ListContainer">
+    <div class="card" style="padding: 1.5rem;">
+        <h2 class="section-title" style="margin-bottom: 1rem;">
+            @Model.Start.ToString("MMM dd") - @Model.End.ToString("MMM dd, yyyy")
+        </h2>
+
+        @if (!Model.Items.Any())
+        {
+            <div class="empty-state" style="padding: 2rem; text-align: center;">
+                <p style="color: var(--text-muted);">No operations in this date range</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="data-table" style="width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Booking</th>
+                            <th>Service</th>
+                            <th>Client</th>
+                            <th>Supplier</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td style="white-space: nowrap;">
+                                    <strong>@item.ServiceDate.ToString("MMM dd")</strong>
+                                </td>
+                                <td>@item.ServiceType</td>
+                                <td>
+                                    <a href="@Url.Action("Details", "Booking", new { id = item.BookingId })"
+                                       hx-get="@Url.Action("Details", "Booking", new { id = item.BookingId })"
+                                       hx-target=".main-content"
+                                       hx-swap="innerHTML"
+                                       hx-push-url="true"
+                                       style="text-decoration: none; color: var(--primary);">
+                                        @item.BookingRef
+                                    </a>
+                                </td>
+                                <td>@item.ServiceName</td>
+                                <td>@item.ClientName</td>
+                                <td>@(item.SupplierName ?? "—")</td>
+                                <td>@item.SupplierStatus</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

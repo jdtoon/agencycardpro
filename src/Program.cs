@@ -10,6 +10,7 @@ using AgencyCardPro.Modules.Audit;
 using AgencyCardPro.Modules.Email;
 using AgencyCardPro.Modules.Clients;
 using AgencyCardPro.Modules.SupplierPayments;
+using AgencyCardPro.Modules.Calendar;
 using AgencyCardPro.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -48,6 +49,7 @@ builder.Services.AddSettingsModule();
 builder.Services.AddEmailModule(builder.Configuration);
 builder.Services.AddClientsModule();
 builder.Services.AddSupplierPaymentsModule();
+builder.Services.AddCalendarModule();
 
 // =============================================================================
 // MVC & WEB

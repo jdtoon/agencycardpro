@@ -47,6 +47,7 @@
                                     <a href="/Booking/Details?id=@item.BookingId" 
                                        hx-get="/Booking/Details?id=@item.BookingId"
                                        hx-target=".main-content"
+                                       hx-swap="innerHTML"
                                        hx-push-url="true"
                                        style="text-decoration: none; color: var(--primary);">
                                         @item.BookingRef

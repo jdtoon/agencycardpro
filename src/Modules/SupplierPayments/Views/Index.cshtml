@@ -75,6 +75,7 @@
                                        class="btn btn-sm btn-outline"
                                        hx-get="@Url.Action("Supplier", "SupplierPayments", new { id = supplier.SupplierId })"
                                        hx-target=".main-content"
+                                       hx-swap="innerHTML"
                                        hx-push-url="true">
                                         View Details
                                     </a>

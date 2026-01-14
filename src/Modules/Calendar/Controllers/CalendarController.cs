@@ -12,11 +12,16 @@ namespace AgencyCardPro.Modules.Calendar.Controllers;
 public class CalendarController : Controller
 {
     private readonly IOperationsCalendarService _calendarService;
+    private readonly IOperationsCalendarExportService _exportService;
     private readonly AppDbContext _db;
 
-    public CalendarController(IOperationsCalendarService calendarService, AppDbContext db)
+    public CalendarController(
+        IOperationsCalendarService calendarService, 
+        IOperationsCalendarExportService exportService,
+        AppDbContext db)
     {
         _calendarService = calendarService;
+        _exportService = exportService;
         _db = db;
     }
 
@@ -160,4 +165,87 @@ public class CalendarController : Controller
 
         return PartialView("_MonthView", monthData);
     }
+
+    #region Export Actions
+
+    /// <summary>
+    /// Exports a specific day's operations to iCalendar format.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> ExportDay(string? date)
+    {
+        DateOnly targetDate = DateOnly.TryParse(date, out var d) ? d : DateOnly.FromDateTime(DateTime.Today);
+        
+        var icsContent = await _exportService.ExportDayToICalAsync(targetDate);
+        var fileName = $"operations-{targetDate:yyyy-MM-dd}.ics";
+        
+        return File(System.Text.Encoding.UTF8.GetBytes(icsContent), "text/calendar", fileName);
+    }
+
+    /// <summary>
+    /// Exports a week's operations to iCalendar format.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> ExportWeek(string? date)
+    {
+        DateOnly targetDate = DateOnly.TryParse(date, out var d) ? d : DateOnly.FromDateTime(DateTime.Today);
+        
+        // Calculate week range (Sunday to Saturday)
+        var dayOfWeek = (int)targetDate.DayOfWeek;
+        var startOfWeek = targetDate.AddDays(-dayOfWeek);
+        var endOfWeek = startOfWeek.AddDays(6);
+        
+        var icsContent = await _exportService.ExportRangeToICalAsync(startOfWeek, endOfWeek);
+        var fileName = $"operations-week-{startOfWeek:yyyy-MM-dd}.ics";
+        
+        return File(System.Text.Encoding.UTF8.GetBytes(icsContent), "text/calendar", fileName);
+    }
+
+    /// <summary>
+    /// Exports a month's operations to iCalendar format.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> ExportMonth(string? date)
+    {
+        DateOnly targetDate = DateOnly.TryParse(date, out var d) ? d : DateOnly.FromDateTime(DateTime.Today);
+        
+        var year = targetDate.Year;
+        var month = targetDate.Month;
+        var startOfMonth = new DateOnly(year, month, 1);
+        var endOfMonth = startOfMonth.AddMonths(1).AddDays(-1);
+        
+        var icsContent = await _exportService.ExportRangeToICalAsync(startOfMonth, endOfMonth);
+        var fileName = $"operations-{year:0000}-{month:00}.ics";
+        
+        return File(System.Text.Encoding.UTF8.GetBytes(icsContent), "text/calendar", fileName);
+    }
+
+    /// <summary>
+    /// Exports a custom date range to iCalendar format.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> ExportRange(string? start, string? end)
+    {
+        DateOnly startDate = DateOnly.TryParse(start, out var s) ? s : DateOnly.FromDateTime(DateTime.Today);
+        DateOnly endDate = DateOnly.TryParse(end, out var e) ? e : startDate.AddDays(30);
+        
+        var icsContent = await _exportService.ExportRangeToICalAsync(startDate, endDate);
+        var fileName = $"operations-{startDate:yyyy-MM-dd}-to-{endDate:yyyy-MM-dd}.ics";
+        
+        return File(System.Text.Encoding.UTF8.GetBytes(icsContent), "text/calendar", fileName);
+    }
+
+    /// <summary>
+    /// Exports upcoming operations (next 30 days by default) to iCalendar format.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> ExportUpcoming(int days = 30)
+    {
+        var icsContent = await _exportService.ExportUpcomingToICalAsync(days);
+        var fileName = $"operations-upcoming-{days}days.ics";
+        
+        return File(System.Text.Encoding.UTF8.GetBytes(icsContent), "text/calendar", fileName);
+    }
+
+    #endregion
 }

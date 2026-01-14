@@ -8,6 +8,7 @@ public static class CalendarModule
     public static IServiceCollection AddCalendarModule(this IServiceCollection services)
     {
         services.AddScoped<IOperationsCalendarService, OperationsCalendarService>();
+        services.AddScoped<IOperationsCalendarExportService, OperationsCalendarExportService>();
         return services;
     }
 }

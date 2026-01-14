@@ -99,6 +99,14 @@
                        name="date"
                        class="form-input"
                        style="width: auto; font-size: 0.875rem; padding: 0.25rem 0.5rem;">
+
+                <!-- Export Button -->
+                <a href="@Url.Action("ExportWeek", "Calendar", new { date = startOfWeek.ToString("yyyy-MM-dd") })"
+                   class="btn btn-outline btn-sm"
+                   title="Export week to calendar"
+                   style="display: flex; align-items: center; gap: 0.25rem;">
+                    📅 Export
+                </a>
             </div>
             
             <div style="font-weight: 600; color: var(--primary);">

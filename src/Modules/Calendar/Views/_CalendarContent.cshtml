@@ -97,6 +97,14 @@
                        hx-trigger="change"
                        hx-include="this"
                        name="date">
+
+                <!-- Export Button -->
+                <a href="@Url.Action("ExportDay", "Calendar", new { date = currentDate.ToString("yyyy-MM-dd") })"
+                   class="btn btn-outline btn-sm"
+                   title="Export to calendar"
+                   style="display: flex; align-items: center; gap: 0.25rem;">
+                    📅 Export
+                </a>
             </div>
             
             <div style="font-weight: 600; color: var(--primary);">

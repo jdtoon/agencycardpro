@@ -267,6 +267,16 @@ public class QuotePdfViewModel
     public string? Notes { get; set; }
     public DateOnly? ValidUntil { get; set; }
     
+    // Group Handling (Phase 4)
+    public bool IsGroup { get; set; } = false;
+    public int? Adults { get; set; }
+    public int? Children { get; set; }
+    public int? Infants { get; set; }
+    public int? FocPax { get; set; }
+    public string? FocBasis { get; set; }
+    public int TotalPax => (Adults ?? 0) + (Children ?? 0) + (Infants ?? 0);
+    public int PayingPax => Math.Max(0, TotalPax - (FocPax ?? 0));
+    
     // Display Options
     public string TemplateLayout { get; set; } = "grid";
     public bool ShowImages { get; set; } = true;

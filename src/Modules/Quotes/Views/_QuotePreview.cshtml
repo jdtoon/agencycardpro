@@ -65,6 +65,44 @@
                 {
                     <div class="quote-client-phone" style="font-size: 11px; color: #6B7280;">Tel: @Model.ClientPhone</div>
                 }
+                @if (Model.IsGroup && Model.TotalPax > 0)
+                {
+                    <div style="margin-top: 12px; padding: 8px 12px; background: #F3F4F6; border-radius: 6px; border-left: 3px solid @Model.PrimaryColor;">
+                        <div style="font-size: 10px; color: #6B7280; font-weight: 600; margin-bottom: 4px;">GROUP DETAILS</div>
+                        <div style="font-size: 12px; font-weight: 600; color: var(--text);">
+                            👥 Total: @Model.TotalPax pax
+                            @if (Model.Adults > 0)
+                            {
+                                <span style="margin-left: 8px;">(@Model.Adults adults</span>
+                            }
+                            @if (Model.Children > 0)
+                            {
+                                <span>@(Model.Adults > 0 ? ", " : "(")@Model.Children children</span>
+                            }
+                            @if (Model.Infants > 0)
+                            {
+                                <span>@((Model.Adults > 0 || Model.Children > 0) ? ", " : "(")@Model.Infants infants</span>
+                            }
+                            @if (Model.Adults > 0 || Model.Children > 0 || Model.Infants > 0)
+                            {
+                                <span>)</span>
+                            }
+                        </div>
+                        @if (Model.FocPax > 0)
+                        {
+                            <div style="font-size: 11px; color: #059669; margin-top: 4px;">
+                                ✓ FOC: @Model.FocPax pax
+                                @if (!string.IsNullOrEmpty(Model.FocBasis))
+                                {
+                                    <span style="color: #6B7280;">(@Model.FocBasis)</span>
+                                }
+                            </div>
+                            <div style="font-size: 11px; font-weight: 600; color: @Model.PrimaryColor; margin-top: 2px;">
+                                💰 Paying: @Model.PayingPax pax
+                            </div>
+                        }
+                    </div>
+                }
             </div>
         </div>
 

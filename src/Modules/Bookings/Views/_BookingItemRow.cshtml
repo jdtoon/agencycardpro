@@ -109,8 +109,7 @@
                         {
                             <a href="@Url.Action("SupplierReminder", "WhatsApp", new { bookingItemId = Model.Id })"
                                class="btn btn-outline"
-                               hx-get="@Url.Action("SupplierReminder", "WhatsApp", new { bookingItemId = Model.Id })"
-                               hx-swap="none"
+                               target="_blank"
                                title="Send reminder via WhatsApp">
                                 📱 WhatsApp
                             </a>

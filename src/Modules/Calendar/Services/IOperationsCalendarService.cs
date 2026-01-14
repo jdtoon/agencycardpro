@@ -30,5 +30,14 @@ public record OperationItemDto(
     string? SupplierName,
     string SupplierStatus,
     int Pax,
-    string? Description
+    string? Description,
+    string? SupplierReference,
+    string? SupplierNotes,
+    decimal CostPrice,
+    decimal SellingPrice,
+    string CostCurrencyCode,
+    bool VoucherGenerated,
+    bool VoucherSent,
+    string? VoucherNumber,
+    bool PaidToSupplier
 );

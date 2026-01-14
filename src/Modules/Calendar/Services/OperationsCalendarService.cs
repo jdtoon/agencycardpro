@@ -17,7 +17,7 @@ public class OperationsCalendarService : IOperationsCalendarService
     {
         var items = await _db.BookingItems
             .Include(i => i.Booking)
-                .ThenInclude(b => b.Client)
+                .ThenInclude(b => b!.Client)
             .Include(i => i.Supplier)
             .Where(i => 
                 i.ServiceDate.HasValue && (
@@ -30,17 +30,26 @@ public class OperationsCalendarService : IOperationsCalendarService
             .Select(i => new OperationItemDto(
                 i.Id,
                 i.BookingId,
-                i.Booking.BookingRef,
+                i.Booking!.BookingRef,
                 i.ServiceType.ToString(),
                 i.ServiceName,
                 i.ServiceDate!.Value,
                 i.EndDate,
                 i.Nights,
-                i.Booking.Client!.Name,
+                i.Booking!.Client!.Name,
                 i.Supplier != null ? i.Supplier.Name : null,
                 i.SupplierStatus.ToString(),
                 i.Pax,
-                i.Description
+                i.Description,
+                i.SupplierReference,
+                i.SupplierNotes,
+                i.CostPrice,
+                i.SellingPrice,
+                i.CostCurrencyCode,
+                i.VoucherGenerated,
+                i.VoucherSent,
+                i.VoucherNumber,
+                i.PaidToSupplier
             ))
             .ToListAsync();
 
@@ -51,7 +60,7 @@ public class OperationsCalendarService : IOperationsCalendarService
     {
         var items = await _db.BookingItems
             .Include(i => i.Booking)
-                .ThenInclude(b => b.Client)
+                .ThenInclude(b => b!.Client)
             .Include(i => i.Supplier)
             .Where(i => 
                 i.ServiceDate.HasValue && (
@@ -74,7 +83,16 @@ public class OperationsCalendarService : IOperationsCalendarService
                 i.Supplier != null ? i.Supplier.Name : null,
                 i.SupplierStatus.ToString(),
                 i.Pax,
-                i.Description
+                i.Description,
+                i.SupplierReference,
+                i.SupplierNotes,
+                i.CostPrice,
+                i.SellingPrice,
+                i.CostCurrencyCode,
+                i.VoucherGenerated,
+                i.VoucherSent,
+                i.VoucherNumber,
+                i.PaidToSupplier
             ))
             .ToListAsync();
 

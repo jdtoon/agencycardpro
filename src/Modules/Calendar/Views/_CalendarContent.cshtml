@@ -111,11 +111,13 @@
                             <thead>
                                 <tr>
                                     <th>Booking</th>
-                                    <th>Service</th>
+                                    <th>Service Details</th>
                                     <th>Client</th>
                                     <th>Supplier</th>
                                     <th>Pax</th>
+                                    <th>Cost/Price</th>
                                     <th>Status</th>
+                                    <th>Operations</th>
                                     <th style="width: 80px;">Action</th>
                                 </tr>
                             </thead>
@@ -134,40 +136,114 @@
                                             </a>
                                         </td>
                                         <td>
-                                            <strong>@item.ServiceName</strong>
+                                            <div style="font-weight: 600;">@item.ServiceName</div>
                                             @if (item.Nights.HasValue && item.Nights.Value > 0)
                                             {
                                                 <div style="font-size: 0.875rem; color: var(--text-muted);">
-                                                    @item.Nights night@(item.Nights == 1 ? "" : "s")
+                                                    📅 @item.Nights night@(item.Nights == 1 ? "" : "s")
                                                     @if (item.EndDate.HasValue)
                                                     {
-                                                        <span> → @item.EndDate.Value.ToString("MMM dd")</span>
+                                                        <span> (@item.ServiceDate.ToString("MMM dd") - @item.EndDate.Value.ToString("MMM dd"))</span>
                                                     }
                                                 </div>
                                             }
                                             @if (!string.IsNullOrEmpty(item.Description))
                                             {
-                                                <div style="font-size: 0.875rem; color: var(--text-muted);">
-                                                    @item.Description
+                                                <div style="font-size: 0.875rem; color: var(--text-muted); margin-top: 0.25rem;">
+                                                    💬 @item.Description
+                                                </div>
+                                            }
+                                            @if (!string.IsNullOrEmpty(item.SupplierReference))
+                                            {
+                                                <div style="font-size: 0.875rem; color: var(--text-muted); margin-top: 0.25rem;">
+                                                    🔖 Ref: <strong>@item.SupplierReference</strong>
+                                                </div>
+                                            }
+                                            @if (!string.IsNullOrEmpty(item.SupplierNotes))
+                                            {
+                                                <div style="font-size: 0.875rem; color: var(--text-muted); margin-top: 0.25rem;">
+                                                    📝 @item.SupplierNotes
                                                 </div>
                                             }
                                         </td>
-                                        <td>@item.ClientName</td>
+                                        <td>
+                                            <a href="@Url.Action("Details", "Client", new { id = item.BookingId })"
+                                               hx-get="@Url.Action("Details", "Client", new { id = item.BookingId })"
+                                               hx-target=".main-content"
+                                               hx-swap="innerHTML"
+                                               hx-push-url="true"
+                                               style="text-decoration: none; color: var(--primary);">
+                                                @item.ClientName
+                                            </a>
+                                        </td>
                                         <td>
                                             @if (!string.IsNullOrEmpty(item.SupplierName))
                                             {
-                                                <span>@item.SupplierName</span>
+                                                <div style="font-weight: 500;">@item.SupplierName</div>
                                             }
                                             else
                                             {
                                                 <span style="color: var(--text-muted); font-style: italic;">Not assigned</span>
                                             }
                                         </td>
-                                        <td>@item.Pax</td>
                                         <td>
-                                            <span class="badge" style="background-color: @GetStatusColor(item.SupplierStatus); color: white; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem;">
-                                                @item.SupplierStatus
-                                            </span>
+                                            <span style="font-size: 1.125rem; font-weight: 600;">@item.Pax</span>
+                                        </td>
+                                        <td>
+                                            <div style="font-size: 0.875rem;">
+                                                <div style="color: var(--danger); font-weight: 500;">
+                                                    Cost: @item.CostPrice.ToString("N2") @item.CostCurrencyCode
+                                                </div>
+                                                <div style="color: var(--success); font-weight: 500; margin-top: 0.125rem;">
+                                                    Sell: @item.SellingPrice.ToString("N2") @item.CostCurrencyCode
+                                                </div>
+                                                <div style="color: var(--text-muted); margin-top: 0.125rem;">
+                                                    Margin: @((item.SellingPrice - item.CostPrice).ToString("N2"))
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                                                <span class="badge" style="background-color: @GetStatusColor(item.SupplierStatus); color: white; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; text-align: center;">
+                                                    @item.SupplierStatus
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div style="display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.75rem;">
+                                                @if (item.VoucherGenerated)
+                                                {
+                                                    <div style="display: flex; align-items: center; gap: 0.25rem; color: var(--success);">
+                                                        ✅ Voucher
+                                                        @if (!string.IsNullOrEmpty(item.VoucherNumber))
+                                                        {
+                                                            <span style="font-weight: 600;">#@item.VoucherNumber</span>
+                                                        }
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <div style="color: var(--text-muted);">⬜ No voucher</div>
+                                                }
+                                                
+                                                @if (item.VoucherSent)
+                                                {
+                                                    <div style="color: var(--success);">📧 Sent</div>
+                                                }
+                                                else if (item.VoucherGenerated)
+                                                {
+                                                    <div style="color: var(--warning);">📧 Not sent</div>
+                                                }
+                                                
+                                                @if (item.PaidToSupplier)
+                                                {
+                                                    <div style="color: var(--success);">💰 Paid</div>
+                                                }
+                                                else
+                                                {
+                                                    <div style="color: var(--warning);">💰 Unpaid</div>
+                                                }
+                                            </div>
                                         </td>
                                         <td>
                                             <a href="@Url.Action("Details", "Booking", new { id = item.BookingId })"

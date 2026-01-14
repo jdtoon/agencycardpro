@@ -10,11 +10,24 @@ namespace AgencyCardPro.Modules.Bookings.Services;
 
 public interface IBookingService
 {
+    // Booking CRUD
+    Task<BookingConversionResult> CreateBookingAsync(CreateBookingDto dto);
+    Task<BookingConversionResult> UpdateBookingAsync(int id, UpdateBookingDto dto);
+    
+    // Quote conversion (existing)
     Task<BookingConversionResult> ConvertFromQuoteAsync(int quoteId);
     Task<Booking?> GetByIdAsync(int id);
     Task<IReadOnlyList<BookingListItemDto>> GetRecentAsync(int take = 50);
+    
+    // Booking Item CRUD
+    Task<BookingItemActionResult> AddBookingItemAsync(int bookingId, AddBookingItemDto dto);
+    Task<BookingItemActionResult> UpdateBookingItemAsync(int itemId, UpdateBookingItemDto dto);
+    Task<BookingItemActionResult> DeleteBookingItemAsync(int bookingId, int itemId);
+    
+    // Supplier status (existing)
     Task<BookingItemStatusUpdateResult> UpdateItemSupplierStatusAsync(int bookingId, int itemId, SupplierStatus newStatus);
 
+    // Supplier workflow (existing)
     Task<BookingItemActionResult> SendBookingRequestAsync(int bookingId, int itemId, bool isReminder);
     Task<BookingItemActionResult> GenerateVoucherAsync(int bookingId, int itemId);
     Task<BookingItemActionResult> SendVoucherAsync(int bookingId, int itemId);
@@ -495,5 +508,209 @@ public class BookingService : IBookingService
         var parts = bookingRef.Split('-', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (parts.Length >= 3) return parts[^1];
         return null;
+    }
+
+    // ===== BOOKING CRUD =====
+
+    public async Task<BookingConversionResult> CreateBookingAsync(CreateBookingDto dto)
+    {
+        var client = await _db.Clients.FindAsync(dto.ClientId);
+        if (client == null)
+        {
+            return BookingConversionResult.Fail("Client not found");
+        }
+
+        var bookingRef = await _numbering.GenerateNextReferenceAsync();
+
+        var booking = new Booking
+        {
+            BookingRef = bookingRef,
+            ClientId = dto.ClientId,
+            Status = BookingStatus.Provisional,
+            TravelStartDate = dto.TravelStartDate,
+            TravelEndDate = dto.TravelEndDate,
+            Pax = dto.Pax,
+            LeadGuestName = dto.LeadGuestName,
+            LeadGuestNationality = dto.LeadGuestNationality,
+            ClientReference = dto.ClientReference,
+            InternalNotes = dto.InternalNotes,
+            SpecialRequests = dto.SpecialRequests,
+            SellingCurrencyCode = "USD",
+            CostCurrencyCode = "USD"
+        };
+
+        _db.Bookings.Add(booking);
+        await _db.SaveChangesAsync();
+
+        return BookingConversionResult.Ok(new BookingListItemDto
+        {
+            Id = booking.Id,
+            BookingRef = booking.BookingRef,
+            ClientName = client.Name,
+            Status = booking.Status.ToString(),
+            TravelStartDate = booking.TravelStartDate,
+            TravelEndDate = booking.TravelEndDate,
+            CreatedAt = booking.CreatedAt
+        }, false);
+    }
+
+    public async Task<BookingConversionResult> UpdateBookingAsync(int id, UpdateBookingDto dto)
+    {
+        var booking = await _db.Bookings
+            .Include(b => b.Client)
+            .FirstOrDefaultAsync(b => b.Id == id);
+
+        if (booking == null)
+        {
+            return BookingConversionResult.Fail("Booking not found");
+        }
+
+        var client = await _db.Clients.FindAsync(dto.ClientId);
+        if (client == null)
+        {
+            return BookingConversionResult.Fail("Client not found");
+        }
+
+        booking.ClientId = dto.ClientId;
+        booking.Status = dto.Status;
+        booking.TravelStartDate = dto.TravelStartDate;
+        booking.TravelEndDate = dto.TravelEndDate;
+        booking.Pax = dto.Pax;
+        booking.LeadGuestName = dto.LeadGuestName;
+        booking.LeadGuestNationality = dto.LeadGuestNationality;
+        booking.ClientReference = dto.ClientReference;
+        booking.InternalNotes = dto.InternalNotes;
+        booking.SpecialRequests = dto.SpecialRequests;
+        booking.UpdatedAt = DateTime.UtcNow;
+
+        await _db.SaveChangesAsync();
+
+        return BookingConversionResult.Ok(new BookingListItemDto
+        {
+            Id = booking.Id,
+            BookingRef = booking.BookingRef,
+            ClientName = client.Name,
+            Status = booking.Status.ToString(),
+            TravelStartDate = booking.TravelStartDate,
+            TravelEndDate = booking.TravelEndDate,
+            CreatedAt = booking.CreatedAt
+        }, false);
+    }
+
+    // ===== BOOKING ITEM CRUD =====
+
+    public async Task<BookingItemActionResult> AddBookingItemAsync(int bookingId, AddBookingItemDto dto)
+    {
+        var booking = await _db.Bookings
+            .Include(b => b.Items)
+            .FirstOrDefaultAsync(b => b.Id == bookingId);
+
+        if (booking == null)
+        {
+            return BookingItemActionResult.Fail("Booking not found");
+        }
+
+        var item = new BookingItem
+        {
+            BookingId = bookingId,
+            ServiceType = dto.ServiceType,
+            ServiceName = dto.ServiceName,
+            Description = dto.Description,
+            SupplierId = dto.SupplierId,
+            ServiceDate = dto.ServiceDate,
+            EndDate = dto.EndDate,
+            Nights = dto.Nights,
+            CostPrice = dto.CostPrice,
+            SellingPrice = dto.SellingPrice,
+            CostCurrencyCode = booking.CostCurrencyCode,
+            Quantity = dto.Quantity,
+            Pax = dto.Pax,
+            SupplierReference = dto.SupplierReference,
+            SupplierNotes = dto.SupplierNotes
+        };
+
+        _db.BookingItems.Add(item);
+        
+        // Recalculate totals
+        booking.TotalCost = booking.Items.Sum(i => i.CostPrice * i.Quantity) + item.CostPrice * item.Quantity;
+        booking.TotalSelling = booking.Items.Sum(i => i.SellingPrice * i.Quantity) + item.SellingPrice * item.Quantity;
+        booking.TotalProfit = booking.TotalSelling - booking.TotalCost;
+        booking.UpdatedAt = DateTime.UtcNow;
+
+        await _db.SaveChangesAsync();
+
+        return BookingItemActionResult.Ok();
+    }
+
+    public async Task<BookingItemActionResult> UpdateBookingItemAsync(int itemId, UpdateBookingItemDto dto)
+    {
+        var item = await _db.BookingItems
+            .Include(i => i.Booking)
+            .FirstOrDefaultAsync(i => i.Id == itemId);
+
+        if (item == null)
+        {
+            return BookingItemActionResult.Fail("Booking item not found");
+        }
+
+        item.ServiceName = dto.ServiceName;
+        item.Description = dto.Description;
+        item.SupplierId = dto.SupplierId;
+        item.ServiceDate = dto.ServiceDate;
+        item.EndDate = dto.EndDate;
+        item.Nights = dto.Nights;
+        item.CostPrice = dto.CostPrice;
+        item.SellingPrice = dto.SellingPrice;
+        item.Quantity = dto.Quantity;
+        item.Pax = dto.Pax;
+        item.SupplierReference = dto.SupplierReference;
+        item.SupplierNotes = dto.SupplierNotes;
+
+        // Recalculate booking totals
+        if (item.Booking != null)
+        {
+            var booking = await _db.Bookings.Include(b => b.Items).FirstOrDefaultAsync(b => b.Id == item.BookingId);
+            if (booking != null)
+            {
+                booking.TotalCost = booking.Items.Sum(i => i.CostPrice * i.Quantity);
+                booking.TotalSelling = booking.Items.Sum(i => i.SellingPrice * i.Quantity);
+                booking.TotalProfit = booking.TotalSelling - booking.TotalCost;
+                booking.UpdatedAt = DateTime.UtcNow;
+            }
+        }
+
+        await _db.SaveChangesAsync();
+
+        return BookingItemActionResult.Ok();
+    }
+
+    public async Task<BookingItemActionResult> DeleteBookingItemAsync(int bookingId, int itemId)
+    {
+        var booking = await _db.Bookings
+            .Include(b => b.Items)
+            .FirstOrDefaultAsync(b => b.Id == bookingId);
+
+        if (booking == null)
+        {
+            return BookingItemActionResult.Fail("Booking not found");
+        }
+
+        var item = booking.Items.FirstOrDefault(i => i.Id == itemId);
+        if (item == null)
+        {
+            return BookingItemActionResult.Fail("Booking item not found");
+        }
+
+        _db.BookingItems.Remove(item);
+
+        // Recalculate totals
+        booking.TotalCost = booking.Items.Where(i => i.Id != itemId).Sum(i => i.CostPrice * i.Quantity);
+        booking.TotalSelling = booking.Items.Where(i => i.Id != itemId).Sum(i => i.SellingPrice * i.Quantity);
+        booking.TotalProfit = booking.TotalSelling - booking.TotalCost;
+        booking.UpdatedAt = DateTime.UtcNow;
+
+        await _db.SaveChangesAsync();
+
+        return BookingItemActionResult.Ok();
     }
 }

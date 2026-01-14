@@ -1,0 +1,104 @@
+@model Booking
+@using AgencyCardPro.Modules.Bookings.Entities
+@using Microsoft.EntityFrameworkCore
+@inject AgencyCardPro.Data.AppDbContext Db
+
+@{
+    var clients = await Db.Clients.OrderBy(c => c.Name).ToListAsync();
+    var statuses = Enum.GetValues<BookingStatus>();
+}
+
+<div class="modal-overlay" id="edit-booking-modal" style="display: flex;">
+    <div class="modal" style="max-width: 800px; max-height: 90vh; overflow-y: auto;">
+        <div class="modal-header">
+            <h3 class="card-title">Edit Booking</h3>
+            <button class="btn btn-outline" style="border: none;" onclick="document.getElementById('edit-booking-modal').remove()">✕</button>
+        </div>
+        <form hx-post="@Url.Action("Update", "Booking")"
+              hx-vals='{"id": @Model.Id}'
+              hx-target="#edit-booking-modal"
+              hx-swap="outerHTML">
+
+            <div class="modal-body" style="display: grid; gap: 1rem;">
+                <!-- Client -->
+                <div class="form-group">
+                    <label class="form-label">Client *</label>
+                    <select name="ClientId" class="form-control" required>
+                        @foreach (var client in clients)
+                        {
+                            <option value="@client.Id" selected="@(client.Id == Model.ClientId)">@client.Name</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Status -->
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select name="Status" class="form-control" required>
+                        @foreach (var status in statuses)
+                        {
+                            <option value="@((int)status)" selected="@(status == Model.Status)">@status</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Travel Dates -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Travel Start Date</label>
+                        <input type="date" name="TravelStartDate" value="@Model.TravelStartDate?.ToString("yyyy-MM-dd")" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Travel End Date</label>
+                        <input type="date" name="TravelEndDate" value="@Model.TravelEndDate?.ToString("yyyy-MM-dd")" class="form-control">
+                    </div>
+                </div>
+
+                <!-- Pax -->
+                <div class="form-group">
+                    <label class="form-label">Number of Passengers</label>
+                    <input type="number" name="Pax" value="@Model.Pax" min="1" class="form-control" required>
+                </div>
+
+                <!-- Lead Guest -->
+                <div class="form-group">
+                    <label class="form-label">Lead Guest Name</label>
+                    <input type="text" name="LeadGuestName" value="@Model.LeadGuestName" class="form-control">
+                </div>
+
+                <!-- Nationality -->
+                <div class="form-group">
+                    <label class="form-label">Lead Guest Nationality</label>
+                    <input type="text" name="LeadGuestNationality" value="@Model.LeadGuestNationality" class="form-control">
+                </div>
+
+                <!-- Client Reference -->
+                <div class="form-group">
+                    <label class="form-label">Client Reference</label>
+                    <input type="text" name="ClientReference" value="@Model.ClientReference" class="form-control">
+                </div>
+
+                <!-- Internal Notes -->
+                <div class="form-group">
+                    <label class="form-label">Internal Notes</label>
+                    <textarea name="InternalNotes" rows="3" class="form-control">@Model.InternalNotes</textarea>
+                </div>
+
+                <!-- Special Requests -->
+                <div class="form-group">
+                    <label class="form-label">Special Requests</label>
+                    <textarea name="SpecialRequests" rows="3" class="form-control">@Model.SpecialRequests</textarea>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('edit-booking-modal').remove()">
+                    Cancel
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    Update Booking
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

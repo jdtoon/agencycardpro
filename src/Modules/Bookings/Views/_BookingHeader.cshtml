@@ -33,6 +33,12 @@
             </div>
         </div>
         <div style="display: flex; gap: 0.5rem;">
+            <button class="btn btn-outline"
+                    hx-get="@Url.Action("EditModal", "Booking", new { id = booking.Id })"
+                    hx-target="body"
+                    hx-swap="beforeend">
+                ✏️ Edit Booking
+            </button>
             <a href="@Url.Action("Index", "SupplierPayments")" 
                class="btn btn-outline"
                hx-get="@Url.Action("Index", "SupplierPayments")"

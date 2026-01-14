@@ -76,7 +76,26 @@
             <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end;">
                 @if (bookingId > 0)
                 {
-                    if (Model.SupplierStatus == SupplierStatus.NotRequested)
+                    <!-- Edit & Delete buttons -->
+                    <button class="btn btn-outline btn-sm"
+                            hx-get="@Url.Action("EditItemModal", "Booking", new { itemId = Model.Id, bookingId = bookingId })"
+                            hx-target="body"
+                            hx-swap="beforeend">
+                        ✏️ Edit
+                    </button>
+                    <form hx-post="@Url.Action("DeleteItem", "Booking")"
+                          hx-confirm="Are you sure you want to delete this service?"
+                          hx-swap="none"
+                          style="display:inline;">
+                        <input type="hidden" name="itemId" value="@Model.Id" />
+                        <input type="hidden" name="bookingId" value="@bookingId" />
+                        <button type="submit" class="btn btn-outline btn-sm" style="color: var(--danger);">
+                            🗑️ Delete
+                        </button>
+                    </form>
+                    
+                    <!-- Existing supplier workflow buttons -->
+                    @if (Model.SupplierStatus == SupplierStatus.NotRequested)
                     {
                         <form hx-post="@Url.Action("RequestSupplier", "Booking")" hx-swap="none" style="display:inline;">
                             <input type="hidden" name="bookingId" value="@bookingId" />

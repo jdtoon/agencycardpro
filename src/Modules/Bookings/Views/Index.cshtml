@@ -6,9 +6,18 @@
 <span data-page-title="Bookings" style="display:none;"></span>
 
 <div class="content-scroll">
-    <header>
-        <h1 class="page-title">Bookings</h1>
-        <p class="page-subtitle">Track confirmed work converted from quotes.</p>
+    <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <div>
+            <h1 class="page-title">Bookings</h1>
+            <p class="page-subtitle">Track confirmed work converted from quotes.</p>
+        </div>
+        <a hx-get="@Url.Action("Create", "Booking")"
+           hx-target=".main-content"
+           hx-swap="innerHTML"
+           hx-push-url="true"
+           class="btn btn-primary">
+            ➕ Create Booking
+        </a>
     </header>
 
     @await Html.PartialAsync("_HelpCallout", (icon: "💡", text: "Bookings track confirmed work. Convert quotes to bookings to manage supplier requests, vouchers, and travel dates.", dismissKey: "help-bookings"))

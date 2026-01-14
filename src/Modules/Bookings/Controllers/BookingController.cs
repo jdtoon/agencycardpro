@@ -30,6 +30,62 @@ public class BookingController : SwapController
     }
 
     [HttpGet]
+    public async Task<IActionResult> Create()
+    {
+        return SwapView("Create");
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Create([FromForm] CreateBookingDto dto)
+    {
+        if (!ModelState.IsValid)
+        {
+            return SwapResponse().WithErrorToast("Please fill in all required fields").Build();
+        }
+
+        var result = await _bookings.CreateBookingAsync(dto);
+        if (!result.Success || result.Booking == null)
+        {
+            return SwapResponse().WithErrorToast(result.ErrorMessage ?? "Unable to create booking").Build();
+        }
+
+        return SwapResponse()
+            .WithSuccessToast("Booking created")
+            .WithNavigation($"/Booking/Details?id={result.Booking.Id}", target: ".main-content")
+            .Build();
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> EditModal(int id)
+    {
+        var booking = await _bookings.GetByIdAsync(id);
+        if (booking == null) return NotFound();
+
+        return SwapView("_EditBookingModal", booking);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Update([FromForm] int id, [FromForm] UpdateBookingDto dto)
+    {
+        if (!ModelState.IsValid)
+        {
+            return SwapResponse().WithErrorToast("Please fill in all required fields").Build();
+        }
+
+        var result = await _bookings.UpdateBookingAsync(id, dto);
+        if (!result.Success)
+        {
+            return SwapResponse().WithErrorToast(result.ErrorMessage ?? "Unable to update booking").Build();
+        }
+
+        HttpContext.Items["bookingId"] = id;
+        return SwapResponse()
+            .WithSuccessToast("Booking updated")
+            .WithTrigger(BookingEvents.Bookingitem.Status.Changed, new { bookingId = id })
+            .Build();
+    }
+
+    [HttpGet]
     public async Task<IActionResult> Details(int id)
     {
         var booking = await _bookings.GetByIdAsync(id);
@@ -44,6 +100,85 @@ public class BookingController : SwapController
         
         ViewData["Booking"] = booking;
         return SwapView("Details", headerModel);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> AddItemModal(int bookingId)
+    {
+        var booking = await _bookings.GetByIdAsync(bookingId);
+        if (booking == null) return NotFound();
+
+        return SwapView("_AddItemModal", bookingId);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> AddItem([FromForm] int bookingId, [FromForm] AddBookingItemDto dto)
+    {
+        if (!ModelState.IsValid)
+        {
+            return SwapResponse().WithErrorToast("Please fill in all required fields").Build();
+        }
+
+        var result = await _bookings.AddBookingItemAsync(bookingId, dto);
+        if (!result.Success)
+        {
+            return SwapResponse().WithErrorToast(result.ErrorMessage ?? "Unable to add item").Build();
+        }
+
+        HttpContext.Items["bookingId"] = bookingId;
+        return SwapResponse()
+            .WithSuccessToast("Service added")
+            .WithTrigger(BookingEvents.Bookingitem.Status.Changed, new { bookingId })
+            .Build();
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> EditItemModal(int itemId, int bookingId)
+    {
+        var booking = await _bookings.GetByIdAsync(bookingId);
+        if (booking == null) return NotFound();
+
+        var item = booking.Items.FirstOrDefault(i => i.Id == itemId);
+        if (item == null) return NotFound();
+
+        return SwapView("_EditItemModal", item);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> UpdateItem([FromForm] int itemId, [FromForm] int bookingId, [FromForm] UpdateBookingItemDto dto)
+    {
+        if (!ModelState.IsValid)
+        {
+            return SwapResponse().WithErrorToast("Please fill in all required fields").Build();
+        }
+
+        var result = await _bookings.UpdateBookingItemAsync(itemId, dto);
+        if (!result.Success)
+        {
+            return SwapResponse().WithErrorToast(result.ErrorMessage ?? "Unable to update item").Build();
+        }
+
+        HttpContext.Items["bookingId"] = bookingId;
+        return SwapResponse()
+            .WithSuccessToast("Service updated")
+            .WithTrigger(BookingEvents.Bookingitem.Status.Changed, new { bookingId })
+            .Build();
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> DeleteItem([FromForm] int itemId, [FromForm] int bookingId)
+    {
+        var result = await _bookings.DeleteBookingItemAsync(bookingId, itemId);
+        if (!result.Success)
+        {
+            return SwapResponse().WithErrorToast(result.ErrorMessage ?? "Unable to delete item").Build();
+        }
+
+        HttpContext.Items["bookingId"] = bookingId;
+        return SwapResponse()
+            .WithSuccessToast("Service deleted")
+            .WithTrigger(BookingEvents.Bookingitem.Status.Changed, new { bookingId })
+            .Build();
     }
 
     [HttpPost]

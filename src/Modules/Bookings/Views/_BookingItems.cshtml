@@ -13,8 +13,14 @@
      hx-trigger="@BookingEvents.Bookingitem.Status.Changed from:body"
      hx-swap="outerHTML">
     <div class="card" style="padding: 1rem;">
-        <div class="section-header" style="margin-bottom: 0.75rem;">
+        <div class="section-header" style="margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
             <h2 class="section-title">Services</h2>
+            <button class="btn btn-primary btn-sm"
+                    hx-get="@Url.Action("AddItemModal", "Booking", new { bookingId = Model.Id })"
+                    hx-target="body"
+                    hx-swap="beforeend">
+                ➕ Add Service
+            </button>
         </div>
 
         @if (Model.Items.Count == 0)

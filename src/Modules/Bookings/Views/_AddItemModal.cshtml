@@ -1,0 +1,120 @@
+@model int
+@using Microsoft.EntityFrameworkCore
+@inject AgencyCardPro.Data.AppDbContext Db
+
+@{
+    var suppliers = await Db.Suppliers.OrderBy(s => s.Name).ToListAsync();
+    var serviceTypes = new[] { "Hotel", "Transfer", "Activity", "Flight", "Other" };
+}
+
+<div class="modal-overlay" id="add-item-modal" style="display: flex;">
+    <div class="modal" style="max-width: 800px; max-height: 90vh; overflow-y: auto;">
+        <div class="modal-header">
+            <h3 class="card-title">Add Service</h3>
+            <button class="btn btn-outline" style="border: none;" onclick="document.getElementById('add-item-modal').remove()">✕</button>
+        </div>
+        <form hx-post="@Url.Action("AddItem", "Booking")"
+              hx-vals='{"bookingId": @Model}'
+              hx-target="#add-item-modal"
+              hx-swap="outerHTML">
+
+            <div class="modal-body" style="display: grid; gap: 1rem;">
+                <!-- Service Type -->
+                <div class="form-group">
+                    <label class="form-label">Service Type *</label>
+                    <select name="ServiceType" class="form-control" required>
+                        @foreach (var type in serviceTypes)
+                        {
+                            <option value="@type">@type</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Service Name -->
+                <div class="form-group">
+                    <label class="form-label">Service Name *</label>
+                    <input type="text" name="ServiceName" class="form-control" required placeholder="e.g., Hilton Hotel, Airport Transfer">
+                </div>
+
+                <!-- Description -->
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea name="Description" rows="2" class="form-control" placeholder="Additional service details"></textarea>
+                </div>
+
+                <!-- Supplier -->
+                <div class="form-group">
+                    <label class="form-label">Supplier</label>
+                    <select name="SupplierId" class="form-control">
+                        <option value="">Select Supplier (Optional)</option>
+                        @foreach (var supplier in suppliers)
+                        {
+                            <option value="@supplier.Id">@supplier.Name</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Service Dates -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr 100px; gap: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Service Date</label>
+                        <input type="date" name="ServiceDate" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">End Date (Hotels)</label>
+                        <input type="date" name="EndDate" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Nights</label>
+                        <input type="number" name="Nights" min="0" class="form-control" placeholder="0">
+                    </div>
+                </div>
+
+                <!-- Pricing -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Cost Price *</label>
+                        <input type="number" name="CostPrice" step="0.01" min="0" value="0" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Selling Price *</label>
+                        <input type="number" name="SellingPrice" step="0.01" min="0" value="0" class="form-control" required>
+                    </div>
+                </div>
+
+                <!-- Quantity & Pax -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Quantity</label>
+                        <input type="number" name="Quantity" min="1" value="1" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Passengers</label>
+                        <input type="number" name="Pax" min="1" value="1" class="form-control" required>
+                    </div>
+                </div>
+
+                <!-- Supplier Reference -->
+                <div class="form-group">
+                    <label class="form-label">Supplier Reference</label>
+                    <input type="text" name="SupplierReference" class="form-control" placeholder="Confirmation number">
+                </div>
+
+                <!-- Supplier Notes -->
+                <div class="form-group">
+                    <label class="form-label">Supplier Notes</label>
+                    <textarea name="SupplierNotes" rows="2" class="form-control" placeholder="Notes for supplier"></textarea>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('add-item-modal').remove()">
+                    Cancel
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    Add Service
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

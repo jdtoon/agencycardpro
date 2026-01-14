@@ -58,3 +58,63 @@ public class BookingListItemDto
     public DateOnly? TravelEndDate { get; set; }
     public DateTime CreatedAt { get; set; }
 }
+
+public class CreateBookingDto
+{
+    public int ClientId { get; set; }
+    public DateOnly? TravelStartDate { get; set; }
+    public DateOnly? TravelEndDate { get; set; }
+    public int Pax { get; set; } = 1;
+    public string? LeadGuestName { get; set; }
+    public string? LeadGuestNationality { get; set; }
+    public string? ClientReference { get; set; }
+    public string? InternalNotes { get; set; }
+    public string? SpecialRequests { get; set; }
+}
+
+public class UpdateBookingDto
+{
+    public int ClientId { get; set; }
+    public BookingStatus Status { get; set; }
+    public DateOnly? TravelStartDate { get; set; }
+    public DateOnly? TravelEndDate { get; set; }
+    public int Pax { get; set; }
+    public string? LeadGuestName { get; set; }
+    public string? LeadGuestNationality { get; set; }
+    public string? ClientReference { get; set; }
+    public string? InternalNotes { get; set; }
+    public string? SpecialRequests { get; set; }
+}
+
+public class AddBookingItemDto
+{
+    public string ServiceType { get; set; } = "Other";
+    public string ServiceName { get; set; } = "";
+    public string? Description { get; set; }
+    public int? SupplierId { get; set; }
+    public DateOnly? ServiceDate { get; set; }
+    public DateOnly? EndDate { get; set; }
+    public int? Nights { get; set; }
+    public decimal CostPrice { get; set; }
+    public decimal SellingPrice { get; set; }
+    public int Quantity { get; set; } = 1;
+    public int Pax { get; set; } = 1;
+    public string? SupplierReference { get; set; }
+    public string? SupplierNotes { get; set; }
+}
+
+public class UpdateBookingItemDto
+{
+    public string ServiceName { get; set; } = "";
+    public string? Description { get; set; }
+    public int? SupplierId { get; set; }
+    public DateOnly? ServiceDate { get; set; }
+    public DateOnly? EndDate { get; set; }
+    public int? Nights { get; set; }
+    public decimal CostPrice { get; set; }
+    public decimal SellingPrice { get; set; }
+    public int Quantity { get; set; } = 1;
+    public int Pax { get; set; } = 1;
+    public string? SupplierReference { get; set; }
+    public string? SupplierNotes { get; set; }
+}

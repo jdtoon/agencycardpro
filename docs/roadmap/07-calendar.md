@@ -1,6 +1,6 @@
 # Phase 7 — Operations Calendar
 
-**Status:** ⬜ Planned
+**Status:** ✅ Complete
 
 ## Goal / user value
 

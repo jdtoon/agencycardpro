@@ -103,6 +103,13 @@
                class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Client" ? "active" : "")">
                 <span class="nav-icon">👥</span> Clients
             </a>
+            <a hx-get="@Url.Action("Index", "SupplierPayments")" 
+               hx-target=".main-content" 
+               hx-swap="innerHTML"
+               hx-push-url="true"
+               class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "SupplierPayments" ? "active" : "")">
+                <span class="nav-icon">💰</span> Supplier Payments
+            </a>
             <a hx-get="@Url.Action("Index", "Settings")" 
                hx-target=".main-content" 
                hx-swap="innerHTML"

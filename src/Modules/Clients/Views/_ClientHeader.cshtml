@@ -9,11 +9,20 @@
      hx-get="@Url.Action("ClientHeader", "Client", new { clientId })"
      hx-trigger="client.updated from:body"
      hx-swap="outerHTML">
-    <header style="margin-bottom: 1.5rem;">
-        <h1 class="page-title">@Model.Name</h1>
-        <div style="color: var(--text-muted);">
-            Status: <span class="badge badge-@(Model.Status == ClientStatus.Active ? "success" : "secondary")">@Model.Status</span>
-            <span> | Type: @Model.ClientType</span>
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">@Model.Name</h1>
+            <div style="color: var(--text-muted);">
+                Status: <span class="badge badge-@(Model.Status == ClientStatus.Active ? "success" : "secondary")">@Model.Status</span>
+                <span> | Type: @Model.ClientType</span>
+            </div>
         </div>
-    </header>
+        <a href="@Url.Action("Index", "Client")" 
+           class="btn btn-outline"
+           hx-get="@Url.Action("Index", "Client")"
+           hx-target=".main-content"
+           hx-push-url="true">
+            ← Back to Clients
+        </a>
+    </div>
 </div>

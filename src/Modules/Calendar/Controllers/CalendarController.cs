@@ -117,4 +117,47 @@ public class CalendarController : Controller
 
         return PartialView("_ItemQuickViewModal", item);
     }
+
+    [HttpGet]
+    public async Task<IActionResult> Week(string? date)
+    {
+        DateOnly targetDate;
+        if (string.IsNullOrEmpty(date) || !DateOnly.TryParse(date, out targetDate))
+        {
+            targetDate = DateOnly.FromDateTime(DateTime.Today);
+        }
+
+        // Calculate start of week (Sunday)
+        var dayOfWeek = (int)targetDate.DayOfWeek;
+        var startOfWeek = targetDate.AddDays(-dayOfWeek);
+        var endOfWeek = startOfWeek.AddDays(6);
+
+        var weekData = await _calendarService.GetRangeAsync(startOfWeek, endOfWeek);
+
+        return PartialView("_WeekView", weekData);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Month(string? date)
+    {
+        DateOnly targetDate;
+        if (string.IsNullOrEmpty(date) || !DateOnly.TryParse(date, out targetDate))
+        {
+            targetDate = DateOnly.FromDateTime(DateTime.Today);
+        }
+
+        // Calculate start of month (1st day)
+        var startOfMonth = new DateOnly(targetDate.Year, targetDate.Month, 1);
+        
+        // Calculate grid start (may include days from previous month)
+        var dayOfWeek = (int)startOfMonth.DayOfWeek;
+        var gridStart = startOfMonth.AddDays(-dayOfWeek);
+        
+        // Calculate grid end (42 days = 6 weeks to ensure full month coverage)
+        var gridEnd = gridStart.AddDays(41);
+
+        var monthData = await _calendarService.GetRangeAsync(gridStart, gridEnd);
+
+        return PartialView("_MonthView", monthData);
+    }
 }

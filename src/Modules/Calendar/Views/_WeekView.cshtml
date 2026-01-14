@@ -1,0 +1,175 @@
+@model AgencyCardPro.Modules.Calendar.Services.OperationsRangeDto
+@using AgencyCardPro.Modules.Calendar.Services
+@using AgencyCardPro.Modules.Calendar.Views
+@{
+    var startOfWeek = Model.Start;
+    var currentDate = DateOnly.FromDateTime(DateTime.Today);
+    var previousWeek = startOfWeek.AddDays(-7).ToString("yyyy-MM-dd");
+    var nextWeek = startOfWeek.AddDays(7).ToString("yyyy-MM-dd");
+    var todayDate = currentDate.ToString("yyyy-MM-dd");
+    
+    string GetServiceIcon(string serviceType)
+    {
+        return serviceType switch
+        {
+            "Hotel" => "🏨",
+            "Transfer" => "🚐",
+            "Activity" => "⚡",
+            "Flight" => "✈️",
+            "Other" => "📋",
+            _ => "📋"
+        };
+    }
+    
+    string GetServiceColor(string serviceType)
+    {
+        return serviceType switch
+        {
+            "Hotel" => "#3b82f6",      // blue
+            "Transfer" => "#10b981",   // green
+            "Activity" => "#f59e0b",   // orange
+            "Flight" => "#8b5cf6",     // purple
+            "Other" => "#6b7280",      // gray
+            _ => "#6b7280"
+        };
+    }
+    
+    // Group items by date
+    var itemsByDate = Model.Items
+        .GroupBy(i => i.ServiceDate)
+        .ToDictionary(g => g.Key, g => g.ToList());
+}
+
+<div id="@CalendarElements.WeekContainer">
+    <!-- View Navigation Bar -->
+    <div class="card" style="padding: 1rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+            <!-- View Toggle -->
+            <div style="display: flex; gap: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius); padding: 0.25rem; background: var(--surface);">
+                <button class="btn btn-sm"
+                        hx-get="@Url.Action("DayContent", "Calendar", new { date = todayDate })"
+                        hx-target="#calendar-view-container"
+                        hx-swap="innerHTML"
+                        style="border: none; background: transparent; color: var(--text-muted);">
+                    Day
+                </button>
+                <button class="btn btn-sm btn-primary"
+                        style="border: none;">
+                    Week
+                </button>
+                <button class="btn btn-sm"
+                        hx-get="@Url.Action("Month", "Calendar", new { date = todayDate })"
+                        hx-target="#calendar-view-container"
+                        hx-swap="innerHTML"
+                        style="border: none; background: transparent; color: var(--text-muted);">
+                    Month
+                </button>
+            </div>
+
+            <!-- Week Navigation -->
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <button class="btn btn-outline btn-sm"
+                        hx-get="@Url.Action("Week", "Calendar", new { date = previousWeek })"
+                        hx-target="#@CalendarElements.WeekContainer"
+                        hx-swap="outerHTML">
+                    ← Previous
+                </button>
+                
+                <button class="btn btn-outline btn-sm"
+                        hx-get="@Url.Action("Week", "Calendar", new { date = todayDate })"
+                        hx-target="#@CalendarElements.WeekContainer"
+                        hx-swap="outerHTML">
+                    Today
+                </button>
+                
+                <button class="btn btn-outline btn-sm"
+                        hx-get="@Url.Action("Week", "Calendar", new { date = nextWeek })"
+                        hx-target="#@CalendarElements.WeekContainer"
+                        hx-swap="outerHTML">
+                    Next →
+                </button>
+                
+                <input type="date" 
+                       value="@startOfWeek.ToString("yyyy-MM-dd")"
+                       hx-get="@Url.Action("Week", "Calendar")"
+                       hx-target="#@CalendarElements.WeekContainer"
+                       hx-swap="outerHTML"
+                       hx-trigger="change"
+                       hx-include="this"
+                       name="date"
+                       class="form-input"
+                       style="width: auto; font-size: 0.875rem; padding: 0.25rem 0.5rem;">
+            </div>
+            
+            <div style="font-weight: 600; color: var(--primary);">
+                Week of @startOfWeek.ToString("MMMM dd, yyyy")
+            </div>
+        </div>
+    </div>
+
+    <!-- Week Grid -->
+    <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;">
+        @for (int i = 0; i < 7; i++)
+        {
+            var date = startOfWeek.AddDays(i);
+            var isToday = date == currentDate;
+            var dayItems = itemsByDate.ContainsKey(date) ? itemsByDate[date] : new List<OperationItemDto>();
+            
+            <div style="background: var(--background); min-height: 150px; display: flex; flex-direction: column;">
+                <!-- Day Header -->
+                <div style="padding: 0.75rem; border-bottom: 1px solid var(--border); @(isToday ? "background: var(--primary); color: white;" : "background: var(--surface);")">
+                    <div style="font-weight: 600; font-size: 0.875rem;">@date.ToString("ddd")</div>
+                    <div style="font-size: 1.25rem; font-weight: 700;">@date.Day</div>
+                    @if (dayItems.Any())
+                    {
+                        <div style="font-size: 0.75rem; margin-top: 0.25rem; @(isToday ? "opacity: 0.9;" : "color: var(--text-muted);")">
+                            @dayItems.Count operation@(dayItems.Count == 1 ? "" : "s")
+                        </div>
+                    }
+                </div>
+                
+                <!-- Day Items -->
+                <div style="padding: 0.5rem; flex: 1; overflow-y: auto; max-height: 400px;">
+                    @if (dayItems.Any())
+                    {
+                        foreach (var item in dayItems.OrderBy(i => i.ServiceType))
+                        {
+                            <a href="#"
+                               hx-get="@Url.Action("ItemQuickView", "Calendar", new { itemId = item.BookingItemId })"
+                               hx-target="#modal-container"
+                               hx-swap="innerHTML"
+                               onclick="event.preventDefault()"
+                               style="display: block; text-decoration: none; margin-bottom: 0.5rem;">
+                                <div style="padding: 0.5rem; border-radius: var(--radius); border-left: 3px solid @GetServiceColor(item.ServiceType); background: var(--surface); transition: transform 0.2s; cursor: pointer;"
+                                     onmouseover="this.style.transform='translateX(2px)'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.1)'"
+                                     onmouseout="this.style.transform='translateX(0)'; this.style.boxShadow='none'">
+                                    <div style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; font-weight: 600; color: @GetServiceColor(item.ServiceType); margin-bottom: 0.25rem;">
+                                        <span>@GetServiceIcon(item.ServiceType)</span>
+                                        <span>@item.ServiceType</span>
+                                    </div>
+                                    <div style="font-size: 0.875rem; font-weight: 500; color: var(--text); margin-bottom: 0.25rem;">
+                                        @item.ServiceName
+                                    </div>
+                                    <div style="font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.5rem;">
+                                        <span>@item.BookingRef</span>
+                                        @if (item.Nights.HasValue && item.Nights.Value > 0)
+                                        {
+                                            <span>• @item.Nights N</span>
+                                        }
+                                        <span>• 👥 @item.Pax</span>
+                                    </div>
+                                </div>
+                            </a>
+                        }
+                    }
+                    else
+                    {
+                        <div style="padding: 1rem; text-align: center; color: var(--text-muted); font-size: 0.875rem;">
+                            No operations
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>

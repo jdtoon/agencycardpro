@@ -1,0 +1,224 @@
+@model AgencyCardPro.Modules.Calendar.Services.OperationsRangeDto
+@using AgencyCardPro.Modules.Calendar.Services
+@using AgencyCardPro.Modules.Calendar.Views
+@{
+    // Determine actual month being displayed
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    var firstDayInRange = Model.Start;
+    
+    // Find first day that's actually in the target month
+    var targetMonth = Model.Items.Any() 
+        ? Model.Items.First().ServiceDate 
+        : today;
+    
+    // Use the first day of the month from items or today
+    var monthStart = new DateOnly(targetMonth.Year, targetMonth.Month, 1);
+    var monthEnd = monthStart.AddMonths(1).AddDays(-1);
+    
+    var previousMonth = monthStart.AddMonths(-1).ToString("yyyy-MM-dd");
+    var nextMonth = monthStart.AddMonths(1).ToString("yyyy-MM-dd");
+    var todayDate = today.ToString("yyyy-MM-dd");
+    
+    string GetServiceIcon(string serviceType)
+    {
+        return serviceType switch
+        {
+            "Hotel" => "🏨",
+            "Transfer" => "🚐",
+            "Activity" => "⚡",
+            "Flight" => "✈️",
+            "Other" => "📋",
+            _ => "📋"
+        };
+    }
+    
+    string GetServiceColor(string serviceType)
+    {
+        return serviceType switch
+        {
+            "Hotel" => "#3b82f6",
+            "Transfer" => "#10b981",
+            "Activity" => "#f59e0b",
+            "Flight" => "#8b5cf6",
+            "Other" => "#6b7280",
+            _ => "#6b7280"
+        };
+    }
+    
+    // Group items by date
+    var itemsByDate = Model.Items
+        .GroupBy(i => i.ServiceDate)
+        .ToDictionary(g => g.Key, g => g.ToList());
+    
+    // Calculate grid (42 days = 6 weeks)
+    var gridStart = monthStart.AddDays(-(int)monthStart.DayOfWeek);
+    var totalDays = 42;
+}
+
+<div id="@CalendarElements.MonthContainer">
+    <!-- View Navigation Bar -->
+    <div class="card" style="padding: 1rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+            <!-- View Toggle -->
+            <div style="display: flex; gap: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius); padding: 0.25rem; background: var(--surface);">
+                <button class="btn btn-sm"
+                        hx-get="@Url.Action("DayContent", "Calendar", new { date = todayDate })"
+                        hx-target="#calendar-view-container"
+                        hx-swap="innerHTML"
+                        style="border: none; background: transparent; color: var(--text-muted);">
+                    Day
+                </button>
+                <button class="btn btn-sm"
+                        hx-get="@Url.Action("Week", "Calendar", new { date = todayDate })"
+                        hx-target="#calendar-view-container"
+                        hx-swap="innerHTML"
+                        style="border: none; background: transparent; color: var(--text-muted);">
+                    Week
+                </button>
+                <button class="btn btn-sm btn-primary"
+                        style="border: none;">
+                    Month
+                </button>
+            </div>
+
+            <!-- Month Navigation -->
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <button class="btn btn-outline btn-sm"
+                        hx-get="@Url.Action("Month", "Calendar", new { date = previousMonth })"
+                        hx-target="#@CalendarElements.MonthContainer"
+                        hx-swap="outerHTML">
+                    ← Previous
+                </button>
+                
+                <button class="btn btn-outline btn-sm"
+                        hx-get="@Url.Action("Month", "Calendar", new { date = todayDate })"
+                        hx-target="#@CalendarElements.MonthContainer"
+                        hx-swap="outerHTML">
+                    Today
+                </button>
+                
+                <button class="btn btn-outline btn-sm"
+                        hx-get="@Url.Action("Month", "Calendar", new { date = nextMonth })"
+                        hx-target="#@CalendarElements.MonthContainer"
+                        hx-swap="outerHTML">
+                    Next →
+                </button>
+                
+                <input type="month" 
+                       value="@monthStart.ToString("yyyy-MM")"
+                       hx-get="@Url.Action("Month", "Calendar")"
+                       hx-target="#@CalendarElements.MonthContainer"
+                       hx-swap="outerHTML"
+                       hx-trigger="change"
+                       hx-include="this"
+                       name="date"
+                       class="form-input"
+                       style="width: auto; font-size: 0.875rem; padding: 0.25rem 0.5rem;">
+            </div>
+            
+            <div style="font-weight: 600; color: var(--primary); font-size: 1.125rem;">
+                @monthStart.ToString("MMMM yyyy")
+            </div>
+        </div>
+    </div>
+
+    <!-- Month Calendar Grid -->
+    <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;">
+        <!-- Day Headers -->
+        @foreach (var day in new[] { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" })
+        {
+            <div style="background: var(--surface); padding: 0.5rem; text-align: center; font-weight: 600; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">
+                @day
+            </div>
+        }
+        
+        <!-- Calendar Days -->
+        @for (int i = 0; i < totalDays; i++)
+        {
+            var date = gridStart.AddDays(i);
+            var isCurrentMonth = date.Month == monthStart.Month && date.Year == monthStart.Year;
+            var isToday = date == today;
+            var dayItems = itemsByDate.ContainsKey(date) ? itemsByDate[date] : new List<OperationItemDto>();
+            
+            <div style="background: var(--background); min-height: 100px; display: flex; flex-direction: column; @(!isCurrentMonth ? "opacity: 0.5;" : "")">
+                <!-- Day Number -->
+                <div style="padding: 0.5rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); @(isToday ? "background: var(--primary);" : "")">
+                    <a href="#"
+                       hx-get="@Url.Action("DayContent", "Calendar", new { date = date.ToString("yyyy-MM-dd") })"
+                       hx-target="#calendar-view-container"
+                       hx-swap="innerHTML"
+                       onclick="event.preventDefault()"
+                       style="text-decoration: none; font-weight: 600; font-size: 0.875rem; @(isToday ? "color: white;" : "color: var(--text);")">
+                        @date.Day
+                    </a>
+                    @if (dayItems.Any())
+                    {
+                        <span style="background: var(--primary); color: white; border-radius: 10px; padding: 0.125rem 0.5rem; font-size: 0.75rem; font-weight: 600;">
+                            @dayItems.Count
+                        </span>
+                    }
+                </div>
+                
+                <!-- Day Items (compact) -->
+                <div style="padding: 0.25rem; flex: 1; overflow: hidden;">
+                    @if (dayItems.Any())
+                    {
+                        var displayItems = dayItems.Take(3).ToList();
+                        var remainingCount = dayItems.Count - displayItems.Count;
+                        
+                        foreach (var item in displayItems)
+                        {
+                            <a href="#"
+                               hx-get="@Url.Action("ItemQuickView", "Calendar", new { itemId = item.BookingItemId })"
+                               hx-target="#modal-container"
+                               hx-swap="innerHTML"
+                               onclick="event.preventDefault()"
+                               style="display: block; text-decoration: none; margin-bottom: 0.25rem;">
+                                <div style="padding: 0.25rem 0.5rem; border-radius: 4px; border-left: 2px solid @GetServiceColor(item.ServiceType); background: var(--surface); font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: transform 0.2s; cursor: pointer;"
+                                     onmouseover="this.style.transform='scale(1.02)'"
+                                     onmouseout="this.style.transform='scale(1)'">
+                                    <span style="font-weight: 600;">@GetServiceIcon(item.ServiceType)</span>
+                                    <span style="color: var(--text);">@item.ServiceName</span>
+                                </div>
+                            </a>
+                        }
+                        
+                        @if (remainingCount > 0)
+                        {
+                            <div style="padding: 0.25rem 0.5rem; text-align: center; font-size: 0.75rem; color: var(--text-muted); font-weight: 500;">
+                                +@remainingCount more
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        }
+    </div>
+    
+    <!-- Legend -->
+    <div class="card" style="padding: 1rem; margin-top: 1rem;">
+        <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: center; font-size: 0.875rem;">
+            <div style="font-weight: 600; color: var(--text-muted);">Legend:</div>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <div style="width: 12px; height: 12px; background: #3b82f6; border-radius: 2px;"></div>
+                <span>🏨 Hotel</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <div style="width: 12px; height: 12px; background: #10b981; border-radius: 2px;"></div>
+                <span>🚐 Transfer</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <div style="width: 12px; height: 12px; background: #f59e0b; border-radius: 2px;"></div>
+                <span>⚡ Activity</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <div style="width: 12px; height: 12px; background: #8b5cf6; border-radius: 2px;"></div>
+                <span>✈️ Flight</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <div style="width: 12px; height: 12px; background: #6b7280; border-radius: 2px;"></div>
+                <span>📋 Other</span>
+            </div>
+        </div>
+    </div>
+</div>

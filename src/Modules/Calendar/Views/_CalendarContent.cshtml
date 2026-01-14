@@ -38,41 +38,70 @@
 }
 
 <div id="@CalendarElements.DayContainer">
-    <!-- Date Navigation -->
+    <!-- View Navigation Bar -->
     <div class="card" style="padding: 1rem; margin-bottom: 1.5rem;">
-        <div style="display: flex; gap: 1rem; align-items: center; justify-content: center;">
-            <button class="btn btn-outline"
-                    hx-get="@Url.Action("DayContent", "Calendar", new { date = previousDate })"
-                    hx-target="#@CalendarElements.DayContainer"
-                    hx-swap="outerHTML">
-                ← Previous
-            </button>
+        <div style="display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+            <!-- View Toggle -->
+            <div style="display: flex; gap: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius); padding: 0.25rem; background: var(--surface);">
+                <button class="btn btn-sm btn-primary"
+                        style="border: none;">
+                    Day
+                </button>
+                <button class="btn btn-sm"
+                        hx-get="@Url.Action("Week", "Calendar", new { date = todayDate })"
+                        hx-target="#calendar-view-container"
+                        hx-swap="innerHTML"
+                        style="border: none; background: transparent; color: var(--text-muted);">
+                    Week
+                </button>
+                <button class="btn btn-sm"
+                        hx-get="@Url.Action("Month", "Calendar", new { date = todayDate })"
+                        hx-target="#calendar-view-container"
+                        hx-swap="innerHTML"
+                        style="border: none; background: transparent; color: var(--text-muted);">
+                    Month
+                </button>
+            </div>
+
+            <!-- Date Navigation -->
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <button class="btn btn-outline btn-sm"
+                        hx-get="@Url.Action("DayContent", "Calendar", new { date = previousDate })"
+                        hx-target="#@CalendarElements.DayContainer"
+                        hx-swap="outerHTML">
+                    ← Previous
+                </button>
+                
+                <button class="btn btn-outline btn-sm"
+                        hx-get="@Url.Action("DayContent", "Calendar", new { date = todayDate })"
+                        hx-target="#@CalendarElements.DayContainer"
+                        hx-swap="outerHTML">
+                    Today
+                </button>
+                
+                <button class="btn btn-outline btn-sm"
+                        hx-get="@Url.Action("DayContent", "Calendar", new { date = nextDate })"
+                        hx-target="#@CalendarElements.DayContainer"
+                        hx-swap="outerHTML">
+                    Next →
+                </button>
+                
+                <input type="date" 
+                       id="calendar-date-picker"
+                       class="form-input" 
+                       style="width: auto; font-size: 0.875rem; padding: 0.25rem 0.5rem;"
+                       value="@currentDate.ToString("yyyy-MM-dd")"
+                       hx-get="@Url.Action("DayContent", "Calendar")"
+                       hx-target="#@CalendarElements.DayContainer"
+                       hx-swap="outerHTML"
+                       hx-trigger="change"
+                       hx-include="this"
+                       name="date">
+            </div>
             
-            <input type="date" 
-                   id="calendar-date-picker"
-                   class="form-control" 
-                   style="max-width: 200px; text-align: center;"
-                   value="@currentDate.ToString("yyyy-MM-dd")"
-                   hx-get="@Url.Action("DayContent", "Calendar")"
-                   hx-target="#@CalendarElements.DayContainer"
-                   hx-swap="outerHTML"
-                   hx-trigger="change"
-                   hx-include="this"
-                   name="date">
-            
-            <button class="btn btn-outline"
-                    hx-get="@Url.Action("DayContent", "Calendar", new { date = nextDate })"
-                    hx-target="#@CalendarElements.DayContainer"
-                    hx-swap="outerHTML">
-                Next →
-            </button>
-            
-            <button class="btn btn-primary"
-                    hx-get="@Url.Action("DayContent", "Calendar", new { date = todayDate })"
-                    hx-target="#@CalendarElements.DayContainer"
-                    hx-swap="outerHTML">
-                Today
-            </button>
+            <div style="font-weight: 600; color: var(--primary);">
+                @currentDate.ToString("dddd, MMMM dd, yyyy")
+            </div>
         </div>
     </div>
 

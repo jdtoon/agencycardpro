@@ -7,12 +7,14 @@
         <h1 class="page-title">📅 Operations Calendar</h1>
     </div>
 
-    <!-- Calendar Content (navigation + day view) -->
-    <div hx-get="@Url.Action("DayContent", "Calendar")"
-         hx-trigger="load"
-         hx-swap="outerHTML">
-        <div style="padding: 2rem; text-align: center; color: var(--text-muted);">
-            Loading calendar...
+    <!-- Calendar Content Container -->
+    <div id="calendar-view-container">
+        <div hx-get="@Url.Action("Week", "Calendar")"
+             hx-trigger="load"
+             hx-swap="innerHTML">
+            <div style="padding: 2rem; text-align: center; color: var(--text-muted);">
+                Loading calendar...
+            </div>
         </div>
     </div>
 </div>

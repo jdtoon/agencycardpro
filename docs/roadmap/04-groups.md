@@ -1,6 +1,6 @@
 # Phase 4 — Group Handling
 
-**Status:** ⬜ Planned
+**Status:** ✅ Complete (Jan 2026)
 
 ## Goal / user value
 

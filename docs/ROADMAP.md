@@ -30,7 +30,7 @@ Primary gaps (not implemented yet):
 - ⬜ Supplier payment tracking (ledger + reconciliation)
 - ⬜ Invoicing
 - ⬜ Calendar view
-- ⬜ Group handling + rooming lists
+- ⬜ Rooming lists
 - ⬜ WhatsApp integration
 
 ---
@@ -43,7 +43,7 @@ Primary gaps (not implemented yet):
 | 1 — Bookings (core) | ✅ | [1A](./roadmap/01-bookings/01a-quote-to-booking.md), [1B](./roadmap/01-bookings/01b-booking-ui.md), [1C](./roadmap/01-bookings/01c-supplier-confirmation.md), [1D](./roadmap/01-bookings/01d-supplier-request-email.md), [1E](./roadmap/01-bookings/01e-vouchers.md) |
 | 2 — Clients (B2B) | ✅ | [2A✅](./roadmap/02-clients/02a-client-crud-basics.md), [2B✅](./roadmap/02-clients/02b-b2b-client-model.md), [2C✅](./roadmap/02-clients/02c-client-contacts.md), [2D✅](./roadmap/02-clients/02d-pricing-tiers.md) |
 | 3 — Payments | ✅ | [3A✅](./roadmap/03-payments/03a-client-payments.md), [3B✅](./roadmap/03-payments/03b-statements-aging.md) |
-| 4 — Groups | ⬜ | [roadmap/04-groups.md](./roadmap/04-groups.md) |
+| 4 — Groups | ✅ | [roadmap/04-groups.md](./roadmap/04-groups.md) |
 | 5 — Rooming Lists | ⬜ | [roadmap/05-rooming-lists.md](./roadmap/05-rooming-lists.md) |
 | 6 — Supplier Payments | ⬜ | [roadmap/06-supplier-payments.md](./roadmap/06-supplier-payments.md) |
 | 7 — Calendar | ⬜ | [roadmap/07-calendar.md](./roadmap/07-calendar.md) |

@@ -1,0 +1,99 @@
+@model List<AgencyCardPro.Modules.Bookings.Services.SupplierOutstandingDto>
+@{
+    ViewData["Title"] = "Supplier Payments";
+}
+<span data-page-title="Supplier Payments" style="display:none;"></span>
+
+<div class="content-scroll">
+    <div class="page-header">
+        <h1 class="page-title">💰 Supplier Payments</h1>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="card" style="padding: 3rem; text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">📊</div>
+            <h3 style="margin-bottom: 0.5rem;">No supplier payables</h3>
+            <p style="color: var(--text-muted); margin: 0;">
+                Supplier payment tracking will appear here when you have bookings with suppliers.
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="card" style="padding: 0;">
+            <div class="table-responsive">
+                <table class="data-table" style="width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>Supplier</th>
+                            <th class="text-right">Total Owed</th>
+                            <th class="text-right">Total Paid</th>
+                            <th class="text-right">Outstanding</th>
+                            <th class="text-center">Unpaid Items</th>
+                            <th class="text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var supplier in Model)
+                        {
+                            var hasOutstanding = supplier.Outstanding > 0.01m;
+                            <tr style="@(hasOutstanding ? "" : "opacity: 0.6;")">
+                                <td>
+                                    <strong>@supplier.SupplierName</strong>
+                                </td>
+                                <td class="text-right">
+                                    @supplier.CurrencyCode @supplier.TotalOwed.ToString("N2")
+                                </td>
+                                <td class="text-right" style="color: var(--success);">
+                                    @supplier.CurrencyCode @supplier.TotalPaid.ToString("N2")
+                                </td>
+                                <td class="text-right">
+                                    @if (hasOutstanding)
+                                    {
+                                        <strong style="color: var(--danger);">
+                                            @supplier.CurrencyCode @supplier.Outstanding.ToString("N2")
+                                        </strong>
+                                    }
+                                    else
+                                    {
+                                        <span style="color: var(--success);">✓ Paid</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    @if (supplier.UnpaidItemsCount > 0)
+                                    {
+                                        <span class="badge badge-warning">@supplier.UnpaidItemsCount</span>
+                                    }
+                                    else
+                                    {
+                                        <span style="color: var(--text-muted);">-</span>
+                                    }
+                                </td>
+                                <td class="text-right">
+                                    <a href="@Url.Action("Supplier", "SupplierPayments", new { id = supplier.SupplierId })"
+                                       class="btn btn-sm btn-outline"
+                                       hx-get="@Url.Action("Supplier", "SupplierPayments", new { id = supplier.SupplierId })"
+                                       hx-target=".main-content"
+                                       hx-push-url="true">
+                                        View Details
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr style="font-weight: 600; background: var(--bg-light);">
+                            <td>Totals</td>
+                            <td class="text-right">@Model.First().CurrencyCode @Model.Sum(s => s.TotalOwed).ToString("N2")</td>
+                            <td class="text-right" style="color: var(--success);">@Model.First().CurrencyCode @Model.Sum(s => s.TotalPaid).ToString("N2")</td>
+                            <td class="text-right" style="color: var(--danger);">@Model.First().CurrencyCode @Model.Sum(s => s.Outstanding).ToString("N2")</td>
+                            <td class="text-center">@Model.Sum(s => s.UnpaidItemsCount)</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    }
+</div>

@@ -27,7 +27,6 @@ Implemented modules/features visible in the codebase:
 
 Primary gaps (not implemented yet):
 
-- ⬜ Supplier payment tracking (ledger + reconciliation)
 - ⬜ Invoicing
 - ⬜ Calendar view
 - ⬜ WhatsApp integration
@@ -44,7 +43,7 @@ Primary gaps (not implemented yet):
 | 3 — Payments | ✅ | [3A✅](./roadmap/03-payments/03a-client-payments.md), [3B✅](./roadmap/03-payments/03b-statements-aging.md) |
 | 4 — Groups | ✅ | [roadmap/04-groups.md](./roadmap/04-groups.md) |
 | 5 — Rooming Lists | ✅ | [roadmap/05-rooming-lists.md](./roadmap/05-rooming-lists.md) |
-| 6 — Supplier Payments | ⬜ | [roadmap/06-supplier-payments.md](./roadmap/06-supplier-payments.md) |
+| 6 — Supplier Payments | ✅ | [roadmap/06-supplier-payments.md](./roadmap/06-supplier-payments.md) |
 | 7 — Calendar | ⬜ | [roadmap/07-calendar.md](./roadmap/07-calendar.md) |
 | 8 — Invoicing | ⬜ | [roadmap/08-invoicing.md](./roadmap/08-invoicing.md) |
 | 9 — WhatsApp | ⬜ | [roadmap/09-whatsapp.md](./roadmap/09-whatsapp.md) |

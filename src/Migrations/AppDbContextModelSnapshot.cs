@@ -425,6 +425,82 @@ namespace AgencyCardPro.Migrations
                     b.ToTable("RoomingListEntries");
                 });
 
+            modelBuilder.Entity("AgencyCardPro.Modules.Bookings.Entities.SupplierPayment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CreatedById")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CreatedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ModifiedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("PaymentDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Reference")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SupplierId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("SupplierId");
+
+                    b.ToTable("SupplierPayments");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Modules.Bookings.Entities.SupplierPaymentAllocation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("BookingItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SupplierPaymentId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingItemId");
+
+                    b.HasIndex("SupplierPaymentId");
+
+                    b.ToTable("SupplierPaymentAllocations");
+                });
+
             modelBuilder.Entity("AgencyCardPro.Modules.Branding.Entities.AgencySettings", b =>
                 {
                     b.Property<int>("Id")
@@ -2169,6 +2245,42 @@ namespace AgencyCardPro.Migrations
                     b.Navigation("Booking");
                 });
 
+            modelBuilder.Entity("AgencyCardPro.Modules.Bookings.Entities.SupplierPayment", b =>
+                {
+                    b.HasOne("AgencyCardPro.Modules.Auth.Entities.ApplicationUser", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById");
+
+                    b.HasOne("AgencyCardPro.Modules.Settings.Entities.Supplier", "Supplier")
+                        .WithMany()
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("Supplier");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Modules.Bookings.Entities.SupplierPaymentAllocation", b =>
+                {
+                    b.HasOne("AgencyCardPro.Modules.Bookings.Entities.BookingItem", "BookingItem")
+                        .WithMany()
+                        .HasForeignKey("BookingItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AgencyCardPro.Modules.Bookings.Entities.SupplierPayment", "SupplierPayment")
+                        .WithMany("Allocations")
+                        .HasForeignKey("SupplierPaymentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("BookingItem");
+
+                    b.Navigation("SupplierPayment");
+                });
+
             modelBuilder.Entity("AgencyCardPro.Modules.Clients.Entities.Client", b =>
                 {
                     b.HasOne("AgencyCardPro.Modules.Auth.Entities.ApplicationUser", "CreatedBy")
@@ -2462,6 +2574,11 @@ namespace AgencyCardPro.Migrations
                     b.Navigation("Items");
 
                     b.Navigation("RoomingListEntries");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Modules.Bookings.Entities.SupplierPayment", b =>
+                {
+                    b.Navigation("Allocations");
                 });
 
             modelBuilder.Entity("AgencyCardPro.Modules.Clients.Entities.Client", b =>

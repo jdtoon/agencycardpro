@@ -1,0 +1,92 @@
+@model AgencyCardPro.Modules.Bookings.Services.SupplierPayableDetailDto
+
+<div id="supplier-payables"
+     hx-get="@Url.Action("SupplierPayables", "SupplierPayments", new { supplierId = Model.SupplierId })"
+     hx-trigger="supplierpayment.changed from:body"
+     hx-swap="outerHTML">
+    <div class="card" style="padding: 1rem;">
+        <div class="section-header" style="margin-bottom: 0.75rem;">
+            <h2 class="section-title">Booking Items (@Model.Items.Count)</h2>
+            @if (Model.Outstanding > 0.01m)
+            {
+                <button class="btn btn-primary"
+                        hx-get="@Url.Action("RecordPaymentModal", "SupplierPayments", new { supplierId = Model.SupplierId })"
+                        hx-target="#supplier-payment-modal"
+                        hx-swap="innerHTML">
+                    💰 Record Payment
+                </button>
+            }
+        </div>
+
+        @if (!Model.Items.Any())
+        {
+            <div style="padding: 2rem; text-align: center; color: var(--text-muted);">
+                No booking items for this supplier
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="data-table" style="width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>Booking</th>
+                            <th>Service</th>
+                            <th>Date</th>
+                            <th class="text-right">Cost</th>
+                            <th class="text-right">Paid</th>
+                            <th class="text-right">Outstanding</th>
+                            <th class="text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr style="@(item.IsPaid ? "opacity: 0.6;" : "")">
+                                <td>
+                                    <a href="/Booking/Details?id=@item.BookingId" 
+                                       hx-get="/Booking/Details?id=@item.BookingId"
+                                       hx-target=".main-content"
+                                       hx-push-url="true"
+                                       style="text-decoration: none; color: var(--primary);">
+                                        @item.BookingRef
+                                    </a>
+                                </td>
+                                <td>@item.ServiceName</td>
+                                <td>@(item.ServiceDate?.ToString("dd MMM yyyy") ?? "-")</td>
+                                <td class="text-right">
+                                    @item.CurrencyCode @item.CostPrice.ToString("N2")
+                                </td>
+                                <td class="text-right" style="color: var(--success);">
+                                    @item.CurrencyCode @item.AllocatedAmount.ToString("N2")
+                                </td>
+                                <td class="text-right">
+                                    @if (item.Outstanding > 0.01m)
+                                    {
+                                        <strong style="color: var(--danger);">
+                                            @item.CurrencyCode @item.Outstanding.ToString("N2")
+                                        </strong>
+                                    }
+                                    else
+                                    {
+                                        <span style="color: var(--text-muted);">-</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    @if (item.IsPaid)
+                                    {
+                                        <span class="badge badge-success">✓ Paid</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-warning">Outstanding</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,175 @@
+@model AgencyCardPro.Modules.Bookings.Services.SupplierPayableDetailDto
+@{
+    var unpaidItems = Model.Items.Where(i => !i.IsPaid).ToList();
+}
+
+<div class="modal-backdrop">
+    <div class="modal-dialog" style="max-width: 700px;">
+        <div class="modal-header">
+            <h3>💰 Record Payment to @Model.SupplierName</h3>
+            <button class="modal-close" onclick="closeSupplierPaymentModal()">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M15 5L5 15M5 5l10 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            @if (!unpaidItems.Any())
+            {
+                <div style="padding: 2rem; text-align: center;">
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">✓</div>
+                    <p>All items are fully paid</p>
+                </div>
+            }
+            else
+            {
+                <form hx-post="@Url.Action("RecordPayment", "SupplierPayments")"
+                      hx-swap="none"
+                      hx-on::after-request="if(event.detail.successful) closeSupplierPaymentModal()">
+
+                    <input type="hidden" name="SupplierId" value="@Model.SupplierId" />
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Payment Date *</label>
+                            <input class="form-input" 
+                                   type="date" 
+                                   name="PaymentDate" 
+                                   value="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd")"
+                                   required />
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Total Amount (@Model.CurrencyCode) *</label>
+                            <input class="form-input" 
+                                   type="number" 
+                                   id="payment-amount"
+                                   name="Amount" 
+                                   step="0.01"
+                                   min="0.01"
+                                   value="@Model.Outstanding.ToString("F2")"
+                                   required 
+                                   onchange="updateRemainingAmount()" />
+                        </div>
+                    </div>
+
+                    <input type="hidden" name="CurrencyCode" value="@Model.CurrencyCode" />
+
+                    <div class="form-group">
+                        <label class="form-label">Reference / Transaction ID</label>
+                        <input class="form-input" 
+                               type="text" 
+                               name="Reference" 
+                               placeholder="Bank reference or receipt number" />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Notes</label>
+                        <textarea class="form-input" 
+                                  name="Notes" 
+                                  rows="2"
+                                  placeholder="Optional notes"></textarea>
+                    </div>
+
+                    <div style="border-top: 1px solid var(--border); margin: 1rem 0; padding-top: 1rem;">
+                        <h4 style="margin: 0 0 0.75rem 0; font-size: 0.875rem; font-weight: 600; color: var(--text-muted);">
+                            Allocate to Items
+                        </h4>
+
+                        <div style="max-height: 300px; overflow-y: auto; margin-bottom: 0.75rem;">
+                            @for (int i = 0; i < unpaidItems.Count; i++)
+                            {
+                                var item = unpaidItems[i];
+                                <div style="background: var(--bg-light); padding: 0.75rem; border-radius: 4px; margin-bottom: 0.5rem;">
+                                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                                        <div>
+                                            <div style="font-weight: 600; font-size: 0.875rem;">@item.ServiceName</div>
+                                            <div style="font-size: 0.75rem; color: var(--text-muted);">
+                                                @item.BookingRef • @(item.ServiceDate?.ToString("dd MMM") ?? "")
+                                            </div>
+                                        </div>
+                                        <div style="text-align: right;">
+                                            <div style="font-size: 0.875rem; font-weight: 600;">
+                                                @Model.CurrencyCode @item.Outstanding.ToString("N2")
+                                            </div>
+                                            <div style="font-size: 0.75rem; color: var(--text-muted);">outstanding</div>
+                                        </div>
+                                    </div>
+
+                                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                        <input type="hidden" name="Allocations[@i].BookingItemId" value="@item.Id" />
+                                        <label style="flex: 0 0 auto; font-size: 0.875rem;">Allocate:</label>
+                                        <input class="form-input" 
+                                               type="number" 
+                                               name="Allocations[@i].Amount" 
+                                               step="0.01"
+                                               min="0"
+                                               max="@item.Outstanding"
+                                               value="0.00"
+                                               style="flex: 1;"
+                                               onchange="updateRemainingAmount()" />
+                                        <button type="button" 
+                                                class="btn btn-sm btn-outline" 
+                                                onclick="allocateFull(this, @item.Outstanding)"
+                                                style="flex: 0 0 auto;">
+                                            Full
+                                        </button>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <div id="remaining-amount" style="background: var(--bg-warning); padding: 0.75rem; border-radius: 4px; font-size: 0.875rem;">
+                            <strong>Remaining to allocate:</strong> <span id="remaining-value">@Model.Outstanding.ToString("F2")</span> @Model.CurrencyCode
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" onclick="closeSupplierPaymentModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">
+                            Record Payment
+                        </button>
+                    </div>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+function closeSupplierPaymentModal() {
+    document.getElementById('supplier-payment-modal').innerHTML = '';
+}
+
+function allocateFull(btn, amount) {
+    var input = btn.previousElementSibling;
+    input.value = amount.toFixed(2);
+    updateRemainingAmount();
+}
+
+function updateRemainingAmount() {
+    var totalAmount = parseFloat(document.getElementById('payment-amount').value) || 0;
+    var allocatedTotal = 0;
+    
+    document.querySelectorAll('input[name^="Allocations["][name$="].Amount"]').forEach(function(input) {
+        allocatedTotal += parseFloat(input.value) || 0;
+    });
+    
+    var remaining = totalAmount - allocatedTotal;
+    var remainingEl = document.getElementById('remaining-value');
+    remainingEl.textContent = remaining.toFixed(2);
+    
+    var container = document.getElementById('remaining-amount');
+    if (remaining < -0.01) {
+        container.style.background = 'var(--bg-danger)';
+        container.style.color = 'white';
+    } else if (remaining > 0.01) {
+        container.style.background = 'var(--bg-warning)';
+        container.style.color = 'var(--text)';
+    } else {
+        container.style.background = 'var(--bg-success)';
+        container.style.color = 'white';
+    }
+}
+</script>

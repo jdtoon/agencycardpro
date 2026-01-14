@@ -1,6 +1,6 @@
 # Phase 6 — Supplier Payment Tracking
 
-**Status:** ⬜ Planned
+**Status:** ✅ Complete (Jan 2026)
 
 ## Goal / user value
 

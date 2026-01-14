@@ -131,6 +131,22 @@ public class BrandingController : SwapController
             .WithTrigger(BrandingEvents.Agency.Updated)
             .Build();
     }
+
+    [HttpPost]
+    public async Task<IActionResult> SaveInvoiceNumbering(string? invoicePrefix)
+    {
+        var settings = await GetOrCreateSettings();
+        
+        settings.InvoicePrefix = invoicePrefix ?? "INV-";
+        settings.UpdatedAt = DateTime.UtcNow;
+        
+        await _context.SaveChangesAsync();
+        
+        return SwapResponse()
+            .WithSuccessToast("Invoice numbering settings saved")
+            .WithTrigger(BrandingEvents.Agency.Updated)
+            .Build();
+    }
     
     [HttpPost]
     public async Task<IActionResult> SaveRateCardRules(
@@ -188,6 +204,7 @@ public class BrandingController : SwapController
         settings.QuoteNumberFormat = model.QuoteNumberFormat ?? "{PREFIX}-{YEAR}-{SEQ:4}";
         settings.NextQuoteSequence = Math.Max(1, model.NextQuoteSequence);
         settings.QuoteResetSequenceYearly = model.QuoteResetSequenceYearly;
+        settings.InvoicePrefix = model.InvoicePrefix ?? "INV-";
         settings.RateCardActivationMode = model.RateCardActivationMode;
         settings.RateCardRequireValidityDates = model.RateCardRequireValidityDates;
         settings.RateCardOverlapHandling = model.RateCardOverlapHandling;

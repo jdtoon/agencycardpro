@@ -524,6 +524,10 @@ namespace AgencyCardPro.Migrations
                     b.Property<string>("Email")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("InvoicePrefix")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("LogoUrl")
                         .HasColumnType("TEXT");
 
@@ -606,6 +610,7 @@ namespace AgencyCardPro.Migrations
                             AgencyName = "Travel Agency",
                             CreatedAt = new DateTime(2025, 11, 28, 0, 0, 0, 0, DateTimeKind.Utc),
                             DefaultPdfTemplate = "grid",
+                            InvoicePrefix = "INV-",
                             NextQuoteSequence = 1,
                             PdfFontFamily = "default",
                             PdfFooterText = "Terms & Conditions Apply. Rates are subject to availability.",

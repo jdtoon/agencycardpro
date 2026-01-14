@@ -44,6 +44,9 @@ public class AgencySettings
     public int NextQuoteSequence { get; set; } = 1;
     public bool QuoteResetSequenceYearly { get; set; } = true;
     public int? QuoteSequenceLastResetYear { get; set; }
+
+    // Invoice Numbering
+    public string InvoicePrefix { get; set; } = "INV-";
     
     // Timestamps
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

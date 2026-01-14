@@ -16,9 +16,12 @@ public class InvoiceNumberingService : IInvoiceNumberingService
 
     public async Task<string> AllocateNextNumberAsync()
     {
-        // Simple generic implementation: INV-{Year}-{Sequence}
+        var settings = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.FirstOrDefaultAsync(_db.AgencySettings);
+        var customPrefix = settings?.InvoicePrefix ?? "INV-";
+
+        // Simple generic implementation: {customPrefix}{Year}-{Sequence}
         var year = DateTime.UtcNow.Year;
-        var prefix = $"INV-{year}-";
+        var prefix = $"{customPrefix}{year}-";
         
         // Find highest number for this year
         var lastInvoice = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.FirstOrDefaultAsync(

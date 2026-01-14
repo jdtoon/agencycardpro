@@ -282,6 +282,35 @@
             </form>
         </details>
 
+        <!-- Invoice Numbering -->
+        <details class="settings-section" open>
+            <summary class="settings-section-header">
+                <span class="settings-section-icon">🧾</span>
+                <span class="settings-section-title">Invoice Numbering</span>
+            </summary>
+            <form class="settings-section-body" 
+                  hx-post="@Url.Action("SaveInvoiceNumbering", "Branding")"
+                  hx-swap="none">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Invoice Prefix</label>
+                        <input type="text" name="invoicePrefix" class="form-input" 
+                               value="@Model.InvoicePrefix" 
+                               placeholder="INV-" 
+                               maxlength="10" />
+                        <small class="form-hint">Prefix for invoices (e.g., INV-, INV, BILL-)</small>
+                    </div>
+                </div>
+                
+                <div class="settings-section-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <span class="htmx-indicator">Saving...</span>
+                        <span class="btn-text">💾 Save Invoice Settings</span>
+                    </button>
+                </div>
+            </form>
+        </details>
+
         <!-- Rate Card Rules -->
         <details class="settings-section" open>
             <summary class="settings-section-header">

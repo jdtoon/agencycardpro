@@ -11,6 +11,7 @@ using AgencyCardPro.Modules.Audit.Events;
 using AgencyCardPro.Modules.Email.Events;
 using AgencyCardPro.Modules.Clients.Events;
 using AgencyCardPro.Modules.Bookings.Events;
+using AgencyCardPro.Modules.WhatsApp.Events;
 
 namespace AgencyCardPro.Infrastructure;
 
@@ -61,6 +62,7 @@ public static class MvcExtensions
             options.AddConfig<EmailEventConfig>();
             options.AddConfig<ClientEventConfig>();
             options.AddConfig<BookingEventConfig>();
+            options.AddConfig<WhatsAppEventConfig>();
         });
 
         return services;

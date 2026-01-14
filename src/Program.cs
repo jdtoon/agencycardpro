@@ -12,6 +12,7 @@ using AgencyCardPro.Modules.Clients;
 using AgencyCardPro.Modules.SupplierPayments;
 using AgencyCardPro.Modules.Calendar;
 using AgencyCardPro.Modules.Invoicing;
+using AgencyCardPro.Modules.WhatsApp;
 using AgencyCardPro.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -52,6 +53,7 @@ builder.Services.AddClientsModule();
 builder.Services.AddSupplierPaymentsModule();
 builder.Services.AddCalendarModule();
 builder.Services.AddInvoicingModule();
+builder.Services.AddWhatsAppModule(builder.Configuration);
 
 // =============================================================================
 // MVC & WEB

@@ -105,6 +105,16 @@
                     }
                     else if (Model.SupplierStatus == SupplierStatus.Requested || Model.SupplierStatus == SupplierStatus.Waitlisted)
                     {
+                        @if (Model.Supplier != null && !string.IsNullOrEmpty(Model.Supplier.ContactPhone))
+                        {
+                            <a href="@Url.Action("SupplierReminder", "WhatsApp", new { bookingItemId = Model.Id })"
+                               class="btn btn-outline"
+                               hx-get="@Url.Action("SupplierReminder", "WhatsApp", new { bookingItemId = Model.Id })"
+                               hx-swap="none"
+                               title="Send reminder via WhatsApp">
+                                📱 WhatsApp
+                            </a>
+                        }
                         <form hx-post="@Url.Action("ConfirmSupplier", "Booking")" hx-swap="none" style="display:inline;">
                             <input type="hidden" name="bookingId" value="@bookingId" />
                             <input type="hidden" name="itemId" value="@Model.Id" />

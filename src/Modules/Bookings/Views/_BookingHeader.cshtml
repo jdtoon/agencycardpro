@@ -33,6 +33,13 @@
             </div>
         </div>
         <div style="display: flex; gap: 0.5rem;">
+            <a href="@Url.Action("BookingConfirmation", "WhatsApp", new { bookingId = booking.Id })"
+               class="btn btn-outline"
+               hx-get="@Url.Action("BookingConfirmation", "WhatsApp", new { bookingId = booking.Id })"
+               hx-swap="none"
+               title="Send booking confirmation via WhatsApp">
+                📱 WhatsApp Client
+            </a>
             <button class="btn btn-outline"
                     hx-get="@Url.Action("EditModal", "Booking", new { id = booking.Id })"
                     hx-target="body"

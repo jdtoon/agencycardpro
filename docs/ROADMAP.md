@@ -28,7 +28,7 @@ Implemented modules/features visible in the codebase:
 Primary gaps (not implemented yet):
 
 - ✅ Invoicing
-- ⬜ WhatsApp integration
+- ✅ WhatsApp integration
 
 ---
 
@@ -45,7 +45,7 @@ Primary gaps (not implemented yet):
 | 6 — Supplier Payments | ✅ | [roadmap/06-supplier-payments.md](./roadmap/06-supplier-payments.md) |
 | 7 — Calendar | ✅ | [roadmap/07-calendar.md](./roadmap/07-calendar.md) |
 | 8 — Invoicing | ✅ | [roadmap/08-invoicing.md](./roadmap/08-invoicing.md) |
-| 9 — WhatsApp | ⬜ | [roadmap/09-whatsapp.md](./roadmap/09-whatsapp.md) |
+| 9 — WhatsApp | ✅ | [roadmap/09-whatsapp.md](./roadmap/09-whatsapp.md) |
 
 ---
 

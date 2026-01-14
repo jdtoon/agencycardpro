@@ -220,6 +220,13 @@ tbody tr:hover {
     background-color: var(--bg-light);
 }
 
+/* Responsive table wrapper */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+}
+
 .table-actions {
     display: flex;
     gap: 0.25rem;

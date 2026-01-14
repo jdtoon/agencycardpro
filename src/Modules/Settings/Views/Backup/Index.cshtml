@@ -45,7 +45,8 @@ else
             <div class="card-body">
                 @if (Model.MainDatabaseBackups.Any())
                 {
-                    <table class="table table-sm">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
                         <thead>
                             <tr>
                                 <th>Backup</th>
@@ -75,6 +76,7 @@ else
                             }
                         </tbody>
                     </table>
+                    </div>
                     @if (Model.MainDatabaseBackups.Count > 10)
                     {
                         <p class="text-muted">Showing 10 of @Model.MainDatabaseBackups.Count backups</p>
@@ -96,8 +98,9 @@ else
             <div class="card-body">
                 @if (Model.AuditDatabaseBackups.Any())
                 {
-                    <table class="table table-sm">
-                        <thead>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
                             <tr>
                                 <th>Backup</th>
                                 <th style="width: 150px;">Actions</th>
@@ -125,7 +128,8 @@ else
                                 </tr>
                             }
                         </tbody>
-                    </table>
+                        </table>
+                    </div>
                     @if (Model.AuditDatabaseBackups.Count > 10)
                     {
                         <p class="text-muted">Showing 10 of @Model.AuditDatabaseBackups.Count backups</p>
@@ -147,8 +151,9 @@ else
             <div class="card-body">
                 @if (Model.KeysBackups.Any())
                 {
-                    <table class="table table-sm">
-                        <thead>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
                             <tr>
                                 <th>Backup</th>
                                 <th style="width: 150px;">Actions</th>
@@ -176,7 +181,8 @@ else
                                 </tr>
                             }
                         </tbody>
-                    </table>
+                        </table>
+                    </div>
                 }
                 else
                 {
@@ -194,8 +200,9 @@ else
             <div class="card-body">
                 @if (Model.AuditArchives.Any())
                 {
-                    <table class="table table-sm">
-                        <thead>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
                             <tr>
                                 <th>Archive</th>
                                 <th style="width: 80px;">Actions</th>
@@ -217,7 +224,8 @@ else
                                 </tr>
                             }
                         </tbody>
-                    </table>
+                        </table>
+                    </div>
                     @if (Model.AuditArchives.Count > 10)
                     {
                         <p class="text-muted">Showing 10 of @Model.AuditArchives.Count archives</p>

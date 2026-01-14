@@ -1,86 +1,88 @@
 @model IEnumerable<UserListItemDto>
 
-<table class="data-table">
-    <thead>
-        <tr>
-            <th>User</th>
-            <th>Role</th>
-            <th>Status</th>
-            <th>Last Login</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @if (!Model.Any())
-        {
+<div class="table-responsive">
+    <table class="data-table">
+        <thead>
             <tr>
-                <td colspan="5" class="empty-state">No users found</td>
+                <th>User</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Last Login</th>
+                <th>Actions</th>
             </tr>
-        }
-        else
-        {
-            @foreach (var user in Model)
+        </thead>
+        <tbody>
+            @if (!Model.Any())
             {
                 <tr>
-                    <td>
-                        <div class="user-cell">
-                            <div class="user-avatar">@user.FullName[0]</div>
-                            <div class="user-details">
-                                <div class="user-name">@user.FullName</div>
-                                <div class="user-email">@user.Email</div>
-                            </div>
-                        </div>
-                    </td>
-                    <td>
-                        @if (user.IsAdmin)
-                        {
-                            <span class="badge badge-primary">Admin</span>
-                        }
-                        else
-                        {
-                            <span class="badge badge-secondary">User</span>
-                        }
-                    </td>
-                    <td>
-                        @if (user.IsActive)
-                        {
-                            <span class="badge badge-success">Active</span>
-                        }
-                        else
-                        {
-                            <span class="badge badge-danger">Inactive</span>
-                        }
-                    </td>
-                    <td>
-                        @if (user.LastLoginAt.HasValue)
-                        {
-                            <span title="@user.LastLoginAt.Value.ToString("yyyy-MM-dd HH:mm")">
-                                @user.LastLoginAt.Value.ToString("MMM dd, yyyy")
-                            </span>
-                        }
-                        else
-                        {
-                            <span class="text-muted">Never</span>
-                        }
-                    </td>
-                    <td>
-                        <div class="action-buttons">
-                            <button class="btn btn-sm btn-outline"
-                                    hx-get="@Url.Action("EditUser", "Settings", new { id = user.Id })"
-                                    hx-target="#@SettingsElements.ModalContainer"
-                                    hx-swap="innerHTML">
-                                ✏️ Edit
-                            </button>
-                            <button class="btn btn-sm btn-outline"
-                                    hx-get="@Url.Action("ResetUserPassword", "Settings", new { id = user.Id })"
-                                    hx-target="#@SettingsElements.ModalContainer"
-                                    hx-swap="innerHTML">
-                                🔑 Reset Password
-                            </button>
-                        </div>
-                    </td>
+                    <td colspan="5" class="empty-state">No users found</td>
                 </tr>
             }
-        }
-    </tbody>
-</table>
+            else
+            {
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="user-cell">
+                                <div class="user-avatar">@user.FullName[0]</div>
+                                <div class="user-details">
+                                    <div class="user-name">@user.FullName</div>
+                                    <div class="user-email">@user.Email</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            @if (user.IsAdmin)
+                            {
+                                <span class="badge badge-primary">Admin</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-secondary">User</span>
+                            }
+                        </td>
+                        <td>
+                            @if (user.IsActive)
+                            {
+                                <span class="badge badge-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-danger">Inactive</span>
+                            }
+                        </td>
+                        <td>
+                            @if (user.LastLoginAt.HasValue)
+                            {
+                                <span title="@user.LastLoginAt.Value.ToString("yyyy-MM-dd HH:mm")">
+                                    @user.LastLoginAt.Value.ToString("MMM dd, yyyy")
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Never</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-sm btn-outline"
+                                        hx-get="@Url.Action("EditUser", "Settings", new { id = user.Id })"
+                                        hx-target="#@SettingsElements.ModalContainer"
+                                        hx-swap="innerHTML">
+                                    ✏️ Edit
+                                </button>
+                                <button class="btn btn-sm btn-outline"
+                                        hx-get="@Url.Action("ResetUserPassword", "Settings", new { id = user.Id })"
+                                        hx-target="#@SettingsElements.ModalContainer"
+                                        hx-swap="innerHTML">
+                                    🔑 Reset Password
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

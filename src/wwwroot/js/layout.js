@@ -16,12 +16,18 @@ document.body.addEventListener('htmx:afterSettle', function(e) {
 
 // Sidebar toggle - works on all screen sizes
 function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+    
+    if (!sidebar || !overlay) {
+        console.error('Sidebar elements not found');
+        return;
+    }
+    
     const isMobile = window.innerWidth <= 768;
     
     if (isMobile) {
         // Mobile: slide in/out drawer
-        const sidebar = document.getElementById('app-sidebar');
-        const overlay = document.getElementById('sidebar-overlay');
         sidebar.classList.toggle('open');
         overlay.classList.toggle('open');
         document.body.style.overflow = sidebar.classList.contains('open') ? 'hidden' : '';
@@ -32,17 +38,17 @@ function toggleSidebar() {
 }
 
 function closeMobileSidebar() {
-    const sidebar = document.getElementById('app-sidebar');
+    const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('sidebar-overlay');
-    sidebar.classList.remove('open');
-    overlay.classList.remove('open');
+    if (sidebar) sidebar.classList.remove('open');
+    if (overlay) overlay.classList.remove('open');
     document.body.style.overflow = '';
 }
 
 // Reset mobile state on resize to desktop
 window.addEventListener('resize', function() {
     if (window.innerWidth > 768) {
-        const sidebar = document.getElementById('app-sidebar');
+        const sidebar = document.getElementById('sidebar');
         const overlay = document.getElementById('sidebar-overlay');
         if (sidebar) sidebar.classList.remove('open');
         if (overlay) overlay.classList.remove('open');

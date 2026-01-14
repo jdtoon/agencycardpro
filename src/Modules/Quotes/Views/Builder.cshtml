@@ -84,6 +84,12 @@
             <input type="hidden" name="TravelStartDate" value="@Model.TravelStartDate?.ToString("yyyy-MM-dd")" />
             <input type="hidden" name="TravelEndDate" value="@Model.TravelEndDate?.ToString("yyyy-MM-dd")" />
             <input type="hidden" name="ItemOverrides" value="@Model.ItemOverrides" />
+            <input type="hidden" name="IsGroup" value="@Model.IsGroup.ToString().ToLower()" />
+            <input type="hidden" name="Adults" value="@Model.Adults" />
+            <input type="hidden" name="Children" value="@Model.Children" />
+            <input type="hidden" name="Infants" value="@Model.Infants" />
+            <input type="hidden" name="FocPax" value="@Model.FocPax" />
+            <input type="hidden" name="FocBasis" value="@Model.FocBasis" />
 
             <!-- Section: Rate Card Selection -->
             <div class="config-section collapsible">
@@ -360,6 +366,113 @@
                                hx-on:change="document.querySelector('[name=ClientPhone]').value = this.value; htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
                     </div>
                 </div>
+                </div><!-- End config-section-content -->
+            </div>
+
+            <hr class="config-divider" />
+
+            <!-- Section: Group Mode (Phase 4) -->
+            <div class="config-section collapsible collapsed">
+                <h4 class="config-section-title" onclick="toggleSection(this)">
+                    <span class="collapse-icon">▼</span>
+                    👥 Group Mode
+                </h4>
+                <div class="config-section-content">
+                
+                <div class="form-group">
+                    <label class="form-label">Quote Type</label>
+                    <div class="toggle-group">
+                        <label class="toggle-option @(!Model.IsGroup ? "active" : "")">
+                            <input type="radio" 
+                                   name="group-mode-toggle" 
+                                   value="false" 
+                                   @(!Model.IsGroup ? "checked" : "")
+                                   hx-on:change="toggleGroupMode(false)" />
+                            <span>FIT (Individual)</span>
+                        </label>
+                        <label class="toggle-option @(Model.IsGroup ? "active" : "")">
+                            <input type="radio" 
+                                   name="group-mode-toggle" 
+                                   value="true" 
+                                   @(Model.IsGroup ? "checked" : "")
+                                   hx-on:change="toggleGroupMode(true)" />
+                            <span>Group</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div id="group-fields" style="@(Model.IsGroup ? "" : "display: none;")">
+                    <div class="form-row">
+                        <div class="form-group" style="flex: 1;">
+                            <label class="form-label">Adults</label>
+                            <input type="number" 
+                                   id="input-adults" 
+                                   class="form-input" 
+                                   placeholder="0"
+                                   value="@Model.Adults"
+                                   min="0"
+                                   hx-on:change="document.querySelector('[name=Adults]').value = this.value; updateTotalPax(); htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label class="form-label">Children</label>
+                            <input type="number" 
+                                   id="input-children" 
+                                   class="form-input" 
+                                   placeholder="0"
+                                   value="@Model.Children"
+                                   min="0"
+                                   hx-on:change="document.querySelector('[name=Children]').value = this.value; updateTotalPax(); htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label class="form-label">Infants</label>
+                            <input type="number" 
+                                   id="input-infants" 
+                                   class="form-input" 
+                                   placeholder="0"
+                                   value="@Model.Infants"
+                                   min="0"
+                                   hx-on:change="document.querySelector('[name=Infants]').value = this.value; updateTotalPax(); htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
+                            <label class="form-label" style="margin: 0;">Total Pax</label>
+                            <span id="total-pax-display" style="font-weight: 600; color: var(--primary);">@((Model.Adults ?? 0) + (Model.Children ?? 0) + (Model.Infants ?? 0))</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group" style="flex: 1;">
+                            <label class="form-label">FOC Pax <span class="label-hint">(Free of Charge)</span></label>
+                            <input type="number" 
+                                   id="input-foc-pax" 
+                                   class="form-input" 
+                                   placeholder="0"
+                                   value="@Model.FocPax"
+                                   min="0"
+                                   hx-on:change="document.querySelector('[name=FocPax]').value = this.value; updatePayingPax(); htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label class="form-label">FOC Basis <span class="label-hint">(optional)</span></label>
+                            <input type="text" 
+                                   id="input-foc-basis" 
+                                   class="form-input" 
+                                   placeholder="e.g., 1 per 15"
+                                   value="@Model.FocBasis"
+                                   hx-on:change="document.querySelector('[name=FocBasis]').value = this.value; htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged')" />
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <label class="form-label" style="margin: 0;">Paying Pax</label>
+                            <span id="paying-pax-display" style="font-weight: 600; color: var(--success);">@(Math.Max(0, (Model.Adults ?? 0) + (Model.Children ?? 0) + (Model.Infants ?? 0) - (Model.FocPax ?? 0)))</span>
+                        </div>
+                        <small style="color: var(--text-muted);">Totals will be calculated based on paying pax</small>
+                    </div>
+                </div>
+                
                 </div><!-- End config-section-content -->
             </div>
 
@@ -747,6 +860,52 @@ document.body.addEventListener('clientCreated', function(e) {
     closeModal(); // Close the quick create modal
     selectClient(client.id, client.name, client.email, client.phone);
 });
+
+// Group mode functions
+function toggleGroupMode(isGroup) {
+    var groupFields = document.getElementById('group-fields');
+    var isGroupInput = document.querySelector('[name=IsGroup]');
+    
+    if (isGroup) {
+        groupFields.style.display = 'block';
+        if (isGroupInput) isGroupInput.value = 'true';
+    } else {
+        groupFields.style.display = 'none';
+        if (isGroupInput) isGroupInput.value = 'false';
+    }
+    
+    // Update toggle button styling
+    document.querySelectorAll('.toggle-option').forEach(function(opt) {
+        var radio = opt.querySelector('input[type=radio]');
+        if (radio.checked) {
+            opt.classList.add('active');
+        } else {
+            opt.classList.remove('active');
+        }
+    });
+    
+    htmx.trigger('#@QuoteElements.QuotePreview', 'configChanged');
+}
+
+function updateTotalPax() {
+    var adults = parseInt(document.getElementById('input-adults').value) || 0;
+    var children = parseInt(document.getElementById('input-children').value) || 0;
+    var infants = parseInt(document.getElementById('input-infants').value) || 0;
+    var total = adults + children + infants;
+    
+    document.getElementById('total-pax-display').textContent = total;
+    updatePayingPax();
+}
+
+function updatePayingPax() {
+    var adults = parseInt(document.getElementById('input-adults').value) || 0;
+    var children = parseInt(document.getElementById('input-children').value) || 0;
+    var infants = parseInt(document.getElementById('input-infants').value) || 0;
+    var focPax = parseInt(document.getElementById('input-foc-pax').value) || 0;
+    var paying = Math.max(0, adults + children + infants - focPax);
+    
+    document.getElementById('paying-pax-display').textContent = paying;
+}
 </script>
 
 <!-- Modal container for email modal -->

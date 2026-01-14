@@ -55,6 +55,20 @@ public class Quote : IAuditableEntity
     // Per-Item Customization (Sprint 4) - JSON serialized
     public string? ItemOverrides { get; set; }
     
+    // Group Handling (Phase 4)
+    public bool IsGroup { get; set; } = false;
+    public int? Adults { get; set; }
+    public int? Children { get; set; }
+    public int? Infants { get; set; }
+    public int? FocPax { get; set; }
+    public string? FocBasis { get; set; }  // e.g., "1 per 15", "2 per 20"
+    
+    // Helper: Total pax (all types)
+    public int TotalPax => (Adults ?? 0) + (Children ?? 0) + (Infants ?? 0);
+    
+    // Helper: Paying pax (total minus FOC)
+    public int PayingPax => Math.Max(0, TotalPax - (FocPax ?? 0));
+    
     // Metadata
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;

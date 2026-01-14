@@ -89,6 +89,14 @@ public class QuoteConfigDto
     public string? ClientEmail { get; set; }
     public string? ClientPhone { get; set; }
     
+    // Group Handling (Phase 4)
+    public bool IsGroup { get; set; } = false;
+    public int? Adults { get; set; }
+    public int? Children { get; set; }
+    public int? Infants { get; set; }
+    public int? FocPax { get; set; }
+    public string? FocBasis { get; set; }
+    
     // Quote Validity
     public DateOnly? ValidUntil { get; set; }
     

@@ -23,6 +23,14 @@ public class QuoteBuilderState : SwapState
     public string? ClientEmail { get; set; }
     public string? ClientPhone { get; set; }
     
+    // Group Handling (Phase 4)
+    public bool IsGroup { get; set; } = false;
+    public int? Adults { get; set; }
+    public int? Children { get; set; }
+    public int? Infants { get; set; }
+    public int? FocPax { get; set; }
+    public string? FocBasis { get; set; }
+    
     // Quote Validity
     public DateOnly? ValidUntil { get; set; }
     
@@ -78,6 +86,12 @@ public class QuoteBuilderState : SwapState
             ClientName = ClientName,
             ClientEmail = ClientEmail,
             ClientPhone = ClientPhone,
+            IsGroup = IsGroup,
+            Adults = Adults,
+            Children = Children,
+            Infants = Infants,
+            FocPax = FocPax,
+            FocBasis = FocBasis,
             ValidUntil = ValidUntil,
             OutputCurrency = OutputCurrency,
             MarkupPercentage = MarkupPercentage,
@@ -108,6 +122,12 @@ public class QuoteBuilderState : SwapState
             ClientName = config.ClientName,
             ClientEmail = config.ClientEmail,
             ClientPhone = config.ClientPhone,
+            IsGroup = config.IsGroup,
+            Adults = config.Adults,
+            Children = config.Children,
+            Infants = config.Infants,
+            FocPax = config.FocPax,
+            FocBasis = config.FocBasis,
             ValidUntil = config.ValidUntil,
             OutputCurrency = config.OutputCurrency,
             MarkupPercentage = config.MarkupPercentage,

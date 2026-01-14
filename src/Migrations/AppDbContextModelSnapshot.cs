@@ -775,6 +775,12 @@ namespace AgencyCardPro.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("Adults")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("Children")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("ClientEmail")
                         .HasColumnType("TEXT");
 
@@ -800,12 +806,24 @@ namespace AgencyCardPro.Migrations
                     b.Property<bool>("FilterByTravelDates")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("FocBasis")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("FocPax")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("GroupBy")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("Infants")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("InternalNotes")
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsGroup")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("ItemOverrides")
                         .HasColumnType("TEXT");

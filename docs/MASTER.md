@@ -47,8 +47,25 @@ Controllers should not "know all UI targets". Prefer event-driven, distributed u
 
 ## Where To Look Next
 
+- [ROADMAP.md](./ROADMAP.md) — what to build next / planned phases.
 - [PROJECT_STRUCTURE.md](./PROJECT_STRUCTURE.md) — architecture overview of the `src/` app.
 - [swap.htmx.llms.txt](./swap.htmx.llms.txt) — Swap.Htmx "golden path" (controllers, SwapResponse, handlers, SwapState).
+
+## What To Do Next
+
+### If the user says "what should we build next?"
+
+1. Open **[ROADMAP.md](./ROADMAP.md)** (it is an index).
+2. Pick a **single** planned phase document in `docs/roadmap/`.
+3. Read that doc end-to-end and propose the smallest, testable increment.
+
+### If the user says "implement Phase X"
+
+1. Read the phase doc under `docs/roadmap/` for scope + acceptance criteria.
+2. Verify "codebase reality" by searching the repo (don't trust docs blindly).
+3. Implement in the owning module under `src/Modules/<Feature>/`.
+4. Add/extend tests under `tests/` following the existing style.
+5. Update the phase doc + flip status to ✅ when complete.
 
 ## Working Style (When You Modify The App)
 

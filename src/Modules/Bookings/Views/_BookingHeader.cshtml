@@ -32,14 +32,25 @@
             <span> | @booking.Pax pax</span>
             </div>
         </div>
-        <a href="@Url.Action("Index", "Booking")" 
-           class="btn btn-outline"
-           hx-get="@Url.Action("Index", "Booking")"
-           hx-target=".main-content"
-           hx-swap="innerHTML"
-           hx-push-url="true">
-            ← Back to Bookings
-        </a>
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="@Url.Action("Index", "SupplierPayments")" 
+               class="btn btn-outline"
+               hx-get="@Url.Action("Index", "SupplierPayments")"
+               hx-target=".main-content"
+               hx-swap="innerHTML"
+               hx-push-url="true"
+               title="View supplier payments">
+                💰 Supplier Payments
+            </a>
+            <a href="@Url.Action("Index", "Booking")" 
+               class="btn btn-outline"
+               hx-get="@Url.Action("Index", "Booking")"
+               hx-target=".main-content"
+               hx-swap="innerHTML"
+               hx-push-url="true">
+                ← Back to Bookings
+            </a>
+        </div>
     </div>
 
     <div class="card" style="padding: 1rem; margin-bottom: 1rem;">

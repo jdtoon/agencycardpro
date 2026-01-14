@@ -12,6 +12,14 @@
 
     @await Html.PartialAsync(BookingViews.Partials.BookingItems, booking)
 
+    <div hx-get="@Url.Action("RoomingList", "Booking", new { bookingId = booking.Id })"
+         hx-trigger="load"
+         hx-swap="outerHTML">
+        <div style="padding: 2rem; text-align: center; color: var(--text-muted);">
+            Loading rooming list...
+        </div>
+    </div>
+
     <div hx-get="@Url.Action("PaymentsList", "Booking", new { bookingId = booking.Id })"
          hx-trigger="load"
          hx-swap="outerHTML">

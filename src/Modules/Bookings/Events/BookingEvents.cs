@@ -12,4 +12,7 @@ public static partial class BookingEvents
     
     // Payment tracking (Phase 3A)
     public const string Booking_Payment_Changed = "booking.payment.changed";
+    
+    // Rooming list (Phase 5)
+    public const string Booking_Roominglist_Changed = "booking.roominglist.changed";
 }

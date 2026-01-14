@@ -1,6 +1,6 @@
 # Phase 5 — Rooming Lists
 
-**Status:** ⬜ Planned
+**Status:** ✅ Complete (Jan 2026)
 
 ## Goal / user value
 

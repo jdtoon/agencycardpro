@@ -74,6 +74,7 @@ public class Booking : IAuditableEntity
 
     // Navigation
     public List<BookingItem> Items { get; set; } = new();
+    public List<RoomingListEntry> RoomingListEntries { get; set; } = new();
 
     public ApplicationUser? CreatedBy { get; set; }
     public ApplicationUser? ModifiedBy { get; set; }

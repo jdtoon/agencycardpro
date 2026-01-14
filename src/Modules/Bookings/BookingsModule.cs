@@ -14,6 +14,7 @@ public static class BookingsModule
         services.AddScoped<IBookingService, BookingService>();
         services.AddScoped<IBookingVoucherPdfService, BookingVoucherPdfService>();
         services.AddScoped<IBookingPaymentsService, BookingPaymentsService>();
+        services.AddScoped<IRoomingListService, RoomingListService>();
         return services;
     }
 }

@@ -1,0 +1,163 @@
+@model (int BookingId, AgencyCardPro.Modules.Bookings.Entities.RoomingListEntry? Entry)
+@using AgencyCardPro.Modules.Bookings.Entities
+@{
+    var bookingId = Model.BookingId;
+    var entry = Model.Entry;
+    var isEdit = entry != null;
+}
+
+<div class="modal-backdrop">
+    <div class="modal-dialog" style="max-width: 800px;">
+        <div class="modal-header">
+            <h3>@(isEdit ? "✏️ Edit Guest" : "➕ Add Guest")</h3>
+            <button class="modal-close" onclick="closeRoomingListModal()">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M15 5L5 15M5 5l10 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <form hx-post="@(isEdit ? Url.Action("UpdateRoomingListEntry", "Booking") : Url.Action("AddRoomingListEntry", "Booking"))"
+                  hx-swap="none"
+                  hx-on::after-request="if(event.detail.successful) closeRoomingListModal()">
+
+                @if (isEdit)
+                {
+                    <input type="hidden" name="id" value="@entry!.Id" />
+                }
+                else
+                {
+                    <input type="hidden" name="bookingId" value="@bookingId" />
+                }
+
+                <div class="form-row">
+                    <div class="form-group" style="flex: 0 0 100px;">
+                        <label class="form-label">Title</label>
+                        <select class="form-input" name="Title">
+                            <option value="">-</option>
+                            <option value="Mr" selected="@(entry?.Title == "Mr")">Mr</option>
+                            <option value="Mrs" selected="@(entry?.Title == "Mrs")">Mrs</option>
+                            <option value="Ms" selected="@(entry?.Title == "Ms")">Ms</option>
+                            <option value="Miss" selected="@(entry?.Title == "Miss")">Miss</option>
+                            <option value="Dr" selected="@(entry?.Title == "Dr")">Dr</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">First Name *</label>
+                        <input class="form-input" 
+                               type="text" 
+                               name="FirstName" 
+                               value="@(entry?.FirstName ?? "")"
+                               required />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Last Name *</label>
+                        <input class="form-input" 
+                               type="text" 
+                               name="LastName" 
+                               value="@(entry?.LastName ?? "")"
+                               required />
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Guest Type *</label>
+                        <select class="form-input" name="GuestType" required>
+                            <option value="Adult" selected="@(entry?.GuestType == GuestType.Adult)">👤 Adult</option>
+                            <option value="Child" selected="@(entry?.GuestType == GuestType.Child)">👶 Child</option>
+                            <option value="Infant" selected="@(entry?.GuestType == GuestType.Infant)">🍼 Infant</option>
+                            <option value="Leader" selected="@(entry?.GuestType == GuestType.Leader)">⭐ Leader</option>
+                            <option value="FOC" selected="@(entry?.GuestType == GuestType.FOC)">🎁 FOC</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Nationality</label>
+                        <input class="form-input" 
+                               type="text" 
+                               name="Nationality" 
+                               value="@(entry?.Nationality ?? "")"
+                               placeholder="e.g., South African" />
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Passport Number</label>
+                        <input class="form-input" 
+                               type="text" 
+                               name="PassportNumber" 
+                               value="@(entry?.PassportNumber ?? "")"
+                               placeholder="Optional" />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Date of Birth</label>
+                        <input class="form-input" 
+                               type="date" 
+                               name="DateOfBirth" 
+                               value="@(entry?.DateOfBirth?.ToString("yyyy-MM-dd") ?? "")" />
+                    </div>
+                </div>
+
+                <div style="border-top: 1px solid var(--border); margin: 1rem 0; padding-top: 1rem;">
+                    <h4 style="margin: 0 0 0.75rem 0; font-size: 0.875rem; font-weight: 600; color: var(--text-muted);">Room Allocation</h4>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Room Label</label>
+                            <input class="form-input" 
+                                   type="text" 
+                                   name="RoomLabel" 
+                                   value="@(entry?.RoomLabel ?? "")"
+                                   placeholder="e.g., Room 101" />
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Room Type</label>
+                            <input class="form-input" 
+                                   type="text" 
+                                   name="RoomType" 
+                                   value="@(entry?.RoomType ?? "")"
+                                   placeholder="e.g., Twin, Double" />
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Share With</label>
+                        <input class="form-input" 
+                               type="text" 
+                               name="ShareWith" 
+                               value="@(entry?.ShareWith ?? "")"
+                               placeholder="e.g., John Smith" />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Notes</label>
+                    <textarea class="form-input" 
+                              name="Notes" 
+                              rows="3"
+                              placeholder="Dietary requirements, special requests, etc.">@(entry?.Notes ?? "")</textarea>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeRoomingListModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        @(isEdit ? "Update Guest" : "Add Guest")
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function closeRoomingListModal() {
+    document.getElementById('rooming-list-modal').innerHTML = '';
+}
+</script>

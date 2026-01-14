@@ -365,6 +365,66 @@ namespace AgencyCardPro.Migrations
                     b.ToTable("BookingPayments");
                 });
 
+            modelBuilder.Entity("AgencyCardPro.Modules.Bookings.Entities.RoomingListEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("BookingId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("DateOfBirth")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("GuestType")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Nationality")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PassportNumber")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RoomLabel")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RoomType")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ShareWith")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingId");
+
+                    b.ToTable("RoomingListEntries");
+                });
+
             modelBuilder.Entity("AgencyCardPro.Modules.Branding.Entities.AgencySettings", b =>
                 {
                     b.Property<int>("Id")
@@ -2098,6 +2158,17 @@ namespace AgencyCardPro.Migrations
                     b.Navigation("ModifiedBy");
                 });
 
+            modelBuilder.Entity("AgencyCardPro.Modules.Bookings.Entities.RoomingListEntry", b =>
+                {
+                    b.HasOne("AgencyCardPro.Modules.Bookings.Entities.Booking", "Booking")
+                        .WithMany("RoomingListEntries")
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Booking");
+                });
+
             modelBuilder.Entity("AgencyCardPro.Modules.Clients.Entities.Client", b =>
                 {
                     b.HasOne("AgencyCardPro.Modules.Auth.Entities.ApplicationUser", "CreatedBy")
@@ -2389,6 +2460,8 @@ namespace AgencyCardPro.Migrations
             modelBuilder.Entity("AgencyCardPro.Modules.Bookings.Entities.Booking", b =>
                 {
                     b.Navigation("Items");
+
+                    b.Navigation("RoomingListEntries");
                 });
 
             modelBuilder.Entity("AgencyCardPro.Modules.Clients.Entities.Client", b =>

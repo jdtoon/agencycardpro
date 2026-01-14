@@ -1,0 +1,137 @@
+@model List<AgencyCardPro.Modules.Bookings.Entities.RoomingListEntry>
+@using AgencyCardPro.Modules.Bookings.Entities
+@{
+    var bookingId = (int)ViewData["BookingId"]!;
+
+    string GuestTypeDisplay(GuestType type)
+    {
+        return type switch
+        {
+            GuestType.Adult => "Adult",
+            GuestType.Child => "Child",
+            GuestType.Infant => "Infant",
+            GuestType.Leader => "Leader",
+            GuestType.FOC => "FOC",
+            _ => type.ToString()
+        };
+    }
+
+    string GuestTypeIcon(GuestType type)
+    {
+        return type switch
+        {
+            GuestType.Adult => "👤",
+            GuestType.Child => "👶",
+            GuestType.Infant => "🍼",
+            GuestType.Leader => "⭐",
+            GuestType.FOC => "🎁",
+            _ => "👤"
+        };
+    }
+}
+
+<div id="booking-rooming-list"
+     hx-get="@Url.Action("RoomingList", "Booking", new { bookingId })"
+     hx-trigger="booking.roominglist.changed from:body"
+     hx-swap="outerHTML">
+    <div class="card" style="padding: 1rem;">
+        <div class="section-header" style="margin-bottom: 0.75rem;">
+            <h2 class="section-title">Rooming List (@Model.Count)</h2>
+            <div style="display: flex; gap: 0.5rem;">
+                @if (Model.Any())
+                {
+                    <a href="@Url.Action("RoomingListCsv", "Booking", new { bookingId })"
+                       class="btn btn-outline"
+                       download>
+                        📥 Export CSV
+                    </a>
+                }
+                <button class="btn btn-primary"
+                        hx-get="@Url.Action("AddRoomingListEntryModal", "Booking", new { bookingId })"
+                        hx-target="#rooming-list-modal"
+                        hx-swap="innerHTML">
+                    ➕ Add Guest
+                </button>
+            </div>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="empty-state" style="padding: 2rem; text-align: center;">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">🧳</div>
+                <p style="color: var(--text-muted); margin: 0;">No guests added yet</p>
+                <p style="font-size: 0.875rem; color: var(--text-light); margin-top: 0.25rem;">
+                    Add guest details and room allocations for this booking
+                </p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="data-table" style="width: 100%;">
+                    <thead>
+                        <tr>
+                            <th style="width: 40px;">#</th>
+                            <th>Guest Name</th>
+                            <th>Type</th>
+                            <th>Nationality</th>
+                            <th>Passport</th>
+                            <th>DOB</th>
+                            <th>Room</th>
+                            <th>Room Type</th>
+                            <th>Share With</th>
+                            <th>Notes</th>
+                            <th class="text-right" style="width: 100px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < Model.Count; i++)
+                        {
+                            var entry = Model[i];
+                            <tr>
+                                <td>@(i + 1)</td>
+                                <td>
+                                    <strong>@(entry.Title != null ? entry.Title + " " : "")@entry.FirstName @entry.LastName</strong>
+                                </td>
+                                <td>
+                                    <span style="display: inline-flex; align-items: center; gap: 0.25rem;">
+                                        @GuestTypeIcon(entry.GuestType)
+                                        @GuestTypeDisplay(entry.GuestType)
+                                    </span>
+                                </td>
+                                <td>@(entry.Nationality ?? "-")</td>
+                                <td>@(entry.PassportNumber ?? "-")</td>
+                                <td>@(entry.DateOfBirth?.ToString("dd MMM yyyy") ?? "-")</td>
+                                <td>@(entry.RoomLabel ?? "-")</td>
+                                <td>@(entry.RoomType ?? "-")</td>
+                                <td>@(entry.ShareWith ?? "-")</td>
+                                <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="@entry.Notes">
+                                    @(entry.Notes ?? "-")
+                                </td>
+                                <td class="text-right">
+                                    <button class="btn-icon"
+                                            hx-get="@Url.Action("EditRoomingListEntryModal", "Booking", new { id = entry.Id, bookingId })"
+                                            hx-target="#rooming-list-modal"
+                                            hx-swap="innerHTML"
+                                            title="Edit">
+                                        ✏️
+                                    </button>
+                                    <button class="btn-icon"
+                                            hx-post="@Url.Action("DeleteRoomingListEntry", "Booking")"
+                                            hx-vals='{"id": @entry.Id, "bookingId": @bookingId}'
+                                            hx-confirm="Remove this guest from the rooming list?"
+                                            title="Delete">
+                                        🗑️
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Modal container for add/edit forms -->
+<div id="rooming-list-modal"></div>

@@ -13,11 +13,13 @@ public class BookingController : SwapController
 {
     private readonly IBookingService _bookings;
     private readonly IBookingPaymentsService _payments;
+    private readonly IRoomingListService _roomingList;
 
-    public BookingController(IBookingService bookings, IBookingPaymentsService payments)
+    public BookingController(IBookingService bookings, IBookingPaymentsService payments, IRoomingListService roomingList)
     {
         _bookings = bookings;
         _payments = payments;
+        _roomingList = roomingList;
     }
 
     [HttpGet]
@@ -266,5 +268,99 @@ public class BookingController : SwapController
         {
             return SwapResponse().WithErrorToast(ex.Message).Build();
         }
+    }
+
+    // ===== ROOMING LIST =====
+
+    [HttpGet]
+    public async Task<IActionResult> RoomingList(int bookingId)
+    {
+        var entries = await _roomingList.GetEntriesAsync(bookingId);
+        ViewData["BookingId"] = bookingId;
+        return SwapView("_RoomingList", entries);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> AddRoomingListEntry([FromForm] int bookingId, [FromForm] RoomingListEntryDto dto)
+    {
+        try
+        {
+            await _roomingList.AddEntryAsync(bookingId, dto);
+
+            HttpContext.Items["bookingId"] = bookingId;
+            return SwapResponse()
+                .WithSuccessToast("Guest added")
+                .WithTrigger(BookingEvents.Booking.Roominglist.Changed, new { bookingId })
+                .Build();
+        }
+        catch (Exception ex)
+        {
+            return SwapResponse().WithErrorToast(ex.Message).Build();
+        }
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> UpdateRoomingListEntry([FromForm] int id, [FromForm] RoomingListEntryDto dto)
+    {
+        try
+        {
+            var entry = await _roomingList.UpdateEntryAsync(id, dto);
+
+            HttpContext.Items["bookingId"] = entry.BookingId;
+            return SwapResponse()
+                .WithSuccessToast("Guest updated")
+                .WithTrigger(BookingEvents.Booking.Roominglist.Changed, new { bookingId = entry.BookingId })
+                .Build();
+        }
+        catch (Exception ex)
+        {
+            return SwapResponse().WithErrorToast(ex.Message).Build();
+        }
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> DeleteRoomingListEntry([FromForm] int id, [FromForm] int bookingId)
+    {
+        try
+        {
+            await _roomingList.DeleteEntryAsync(id);
+
+            HttpContext.Items["bookingId"] = bookingId;
+            return SwapResponse()
+                .WithSuccessToast("Guest removed")
+                .WithTrigger(BookingEvents.Booking.Roominglist.Changed, new { bookingId })
+                .Build();
+        }
+        catch (Exception ex)
+        {
+            return SwapResponse().WithErrorToast(ex.Message).Build();
+        }
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> RoomingListCsv(int bookingId)
+    {
+        var booking = await _bookings.GetByIdAsync(bookingId);
+        if (booking == null) return NotFound();
+
+        var csv = await _roomingList.ExportCsvAsync(bookingId);
+        var fileName = $"{booking.BookingRef}_RoomingList.csv";
+
+        return File(csv, "text/csv", fileName);
+    }
+
+    [HttpGet]
+    public IActionResult AddRoomingListEntryModal(int bookingId)
+    {
+        return SwapView("_RoomingListEntryModal", (bookingId, (RoomingListEntry?)null));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> EditRoomingListEntryModal(int id, int bookingId)
+    {
+        var entry = await _roomingList.GetEntryAsync(id);
+        if (entry == null) return NotFound();
+
+        return SwapView("_RoomingListEntryModal", (bookingId, entry));
     }
 }

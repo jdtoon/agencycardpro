@@ -30,12 +30,14 @@ All core agency management features are implemented:
 | Phase | Status | Docs |
 |------:|:------:|------|
 | 10 — Reporting | 🔲 Planned | [roadmap/10-reporting.md](./roadmap/10-reporting.md) |
-| 11 — Tax/VAT | 🔲 Planned | [roadmap/11-tax-vat.md](./roadmap/11-tax-vat.md) |
+| 11 — Tax/VAT & Multi-Currency | 🔲 Planned | [roadmap/11-tax-vat.md](./roadmap/11-tax-vat.md) |
 | 12 — Document Attachments | 🔲 Planned | [roadmap/12-documents.md](./roadmap/12-documents.md) |
 | 13 — Notifications | 🔲 Planned | [roadmap/13-notifications.md](./roadmap/13-notifications.md) |
 | 14 — Bulk Operations | 🔲 Planned | [roadmap/14-bulk-operations.md](./roadmap/14-bulk-operations.md) |
 | 15 — Performance | 🔲 Planned | [roadmap/15-performance.md](./roadmap/15-performance.md) |
-| 16 — Test Coverage | 🔲 Planned | [roadmap/16-test-coverage.md](./roadmap/16-test-coverage.md) |
+| 16 — Test Coverage & Validation | 🔲 Planned | [roadmap/16-test-coverage.md](./roadmap/16-test-coverage.md) |
+| 17 — Recurring Templates | 🔲 Planned | [roadmap/17-recurring-templates.md](./roadmap/17-recurring-templates.md) |
+| 18 — UX Polish | 🔲 Planned | [roadmap/18-ux-polish.md](./roadmap/18-ux-polish.md) |
 
 ---
 

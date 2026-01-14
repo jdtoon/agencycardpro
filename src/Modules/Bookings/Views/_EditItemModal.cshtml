@@ -21,19 +21,19 @@
                 <!-- Service Name -->
                 <div class="form-group">
                     <label class="form-label">Service Name *</label>
-                    <input type="text" name="ServiceName" value="@Model.ServiceName" class="form-control" required>
+                    <input type="text" name="ServiceName" value="@Model.ServiceName" class="form-input" required>
                 </div>
 
                 <!-- Description -->
                 <div class="form-group">
                     <label class="form-label">Description</label>
-                    <textarea name="Description" rows="2" class="form-control">@Model.Description</textarea>
+                    <textarea name="Description" rows="2" class="form-input">@Model.Description</textarea>
                 </div>
 
                 <!-- Supplier -->
                 <div class="form-group">
                     <label class="form-label">Supplier</label>
-                    <select name="SupplierId" class="form-control">
+                    <select name="SupplierId" class="form-input">
                         <option value="">Select Supplier (Optional)</option>
                         @foreach (var supplier in suppliers)
                         {
@@ -46,15 +46,15 @@
                 <div style="display: grid; grid-template-columns: 1fr 1fr 100px; gap: 1rem;">
                     <div class="form-group">
                         <label class="form-label">Service Date</label>
-                        <input type="date" name="ServiceDate" value="@Model.ServiceDate?.ToString("yyyy-MM-dd")" class="form-control">
+                        <input type="date" name="ServiceDate" value="@Model.ServiceDate?.ToString("yyyy-MM-dd")" class="form-input">
                     </div>
                     <div class="form-group">
                         <label class="form-label">End Date (Hotels)</label>
-                        <input type="date" name="EndDate" value="@Model.EndDate?.ToString("yyyy-MM-dd")" class="form-control">
+                        <input type="date" name="EndDate" value="@Model.EndDate?.ToString("yyyy-MM-dd")" class="form-input">
                     </div>
                     <div class="form-group">
                         <label class="form-label">Nights</label>
-                        <input type="number" name="Nights" value="@Model.Nights" min="0" class="form-control">
+                        <input type="number" name="Nights" value="@Model.Nights" min="0" class="form-input">
                     </div>
                 </div>
 
@@ -62,11 +62,11 @@
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                     <div class="form-group">
                         <label class="form-label">Cost Price *</label>
-                        <input type="number" name="CostPrice" value="@Model.CostPrice" step="0.01" min="0" class="form-control" required>
+                        <input type="number" name="CostPrice" value="@Model.CostPrice" step="0.01" min="0" class="form-input" required>
                     </div>
                     <div class="form-group">
                         <label class="form-label">Selling Price *</label>
-                        <input type="number" name="SellingPrice" value="@Model.SellingPrice" step="0.01" min="0" class="form-control" required>
+                        <input type="number" name="SellingPrice" value="@Model.SellingPrice" step="0.01" min="0" class="form-input" required>
                     </div>
                 </div>
 
@@ -74,24 +74,24 @@
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                     <div class="form-group">
                         <label class="form-label">Quantity</label>
-                        <input type="number" name="Quantity" value="@Model.Quantity" min="1" class="form-control" required>
+                        <input type="number" name="Quantity" value="@Model.Quantity" min="1" class="form-input" required>
                     </div>
                     <div class="form-group">
                         <label class="form-label">Passengers</label>
-                        <input type="number" name="Pax" value="@Model.Pax" min="1" class="form-control" required>
+                        <input type="number" name="Pax" value="@Model.Pax" min="1" class="form-input" required>
                     </div>
                 </div>
 
                 <!-- Supplier Reference -->
                 <div class="form-group">
                     <label class="form-label">Supplier Reference</label>
-                    <input type="text" name="SupplierReference" value="@Model.SupplierReference" class="form-control">
+                    <input type="text" name="SupplierReference" value="@Model.SupplierReference" class="form-input">
                 </div>
 
                 <!-- Supplier Notes -->
                 <div class="form-group">
                     <label class="form-label">Supplier Notes</label>
-                    <textarea name="SupplierNotes" rows="2" class="form-control">@Model.SupplierNotes</textarea>
+                    <textarea name="SupplierNotes" rows="2" class="form-input">@Model.SupplierNotes</textarea>
                 </div>
             </div>
 

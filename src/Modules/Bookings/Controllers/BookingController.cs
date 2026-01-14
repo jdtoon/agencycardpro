@@ -4,6 +4,7 @@ using AgencyCardPro.Modules.Bookings.Entities;
 using AgencyCardPro.Modules.Bookings.Views;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Swap.Htmx;
 
 namespace AgencyCardPro.Modules.Bookings.Controllers;
@@ -109,6 +110,37 @@ public class BookingController : SwapController
         if (booking == null) return NotFound();
 
         return SwapView("_AddItemModal", bookingId);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> ServiceItemOptions([FromQuery] string serviceType)
+    {
+        var items = new List<AgencyCardPro.Modules.Inventory.Entities.InventoryItem>();
+        
+        // Map service type to inventory type and fetch items
+        if (!string.IsNullOrEmpty(serviceType) && serviceType != "Other")
+        {
+            var db = HttpContext.RequestServices.GetRequiredService<AgencyCardPro.Data.AppDbContext>();
+            
+            var inventoryType = serviceType switch
+            {
+                "Hotel" => AgencyCardPro.Modules.Inventory.Entities.InventoryType.Hotel,
+                "Flight" => AgencyCardPro.Modules.Inventory.Entities.InventoryType.Flight,
+                "Activity" => AgencyCardPro.Modules.Inventory.Entities.InventoryType.Excursion,
+                "Transfer" => AgencyCardPro.Modules.Inventory.Entities.InventoryType.Transfer,
+                _ => (AgencyCardPro.Modules.Inventory.Entities.InventoryType?)null
+            };
+            
+            if (inventoryType.HasValue)
+            {
+                items = await db.InventoryItems
+                    .Where(x => x.Type == inventoryType.Value)
+                    .OrderBy(x => x.Name)
+                    .ToListAsync();
+            }
+        }
+        
+        return PartialView("_ServiceItemOptions", (ServiceType: serviceType, Items: items));
     }
 
     [HttpPost]

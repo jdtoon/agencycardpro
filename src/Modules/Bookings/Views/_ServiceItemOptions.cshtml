@@ -1,0 +1,33 @@
+@model (string ServiceType, List<AgencyCardPro.Modules.Inventory.Entities.InventoryItem> Items)
+@using AgencyCardPro.Modules.Inventory.Entities
+@{
+    var typeLabels = new Dictionary<string, string>
+    {
+        { "Hotel", "🏨 Hotel" },
+        { "Transfer", "🚐 Transfer" },
+        { "Activity", "🎯 Activity" },
+        { "Flight", "✈️ Flight" },
+        { "Other", "📦 Other" }
+    };
+    var label = typeLabels.GetValueOrDefault(Model.ServiceType, Model.ServiceType);
+    var placeholder = Model.ServiceType == "Other" ? "service name" : $"{Model.ServiceType.ToLower()} name";
+}
+
+<!-- Service Name - Dropdown if items exist, text input otherwise -->
+<div class="form-group">
+    <label class="form-label">Service Name *</label>
+    @if (Model.Items != null && Model.Items.Any())
+    {
+        <select name="ServiceName" class="form-input" required id="service-name-select">
+            <option value="">Select @placeholder...</option>
+            @foreach (var item in Model.Items)
+            {
+                <option value="@item.Name">@item.Name</option>
+            }
+        </select>
+    }
+    else
+    {
+        <input type="text" name="ServiceName" class="form-input" required placeholder="Enter @placeholder">
+    }
+</div>

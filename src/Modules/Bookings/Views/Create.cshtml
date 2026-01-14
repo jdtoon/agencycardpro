@@ -22,7 +22,7 @@
                 <!-- Client -->
                 <div class="form-group">
                     <label class="form-label">Client *</label>
-                    <select name="ClientId" class="form-control" required>
+                    <select name="ClientId" class="form-input" required>
                         <option value="">Select Client</option>
                         @foreach (var client in clients)
                         {
@@ -35,48 +35,48 @@
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                     <div class="form-group">
                         <label class="form-label">Travel Start Date</label>
-                        <input type="date" name="TravelStartDate" class="form-control">
+                        <input type="date" name="TravelStartDate" class="form-input">
                     </div>
                     <div class="form-group">
                         <label class="form-label">Travel End Date</label>
-                        <input type="date" name="TravelEndDate" class="form-control">
+                        <input type="date" name="TravelEndDate" class="form-input">
                     </div>
                 </div>
 
                 <!-- Pax -->
                 <div class="form-group">
                     <label class="form-label">Number of Passengers</label>
-                    <input type="number" name="Pax" value="1" min="1" class="form-control" required>
+                    <input type="number" name="Pax" value="1" min="1" class="form-input" required>
                 </div>
 
                 <!-- Lead Guest -->
                 <div class="form-group">
                     <label class="form-label">Lead Guest Name</label>
-                    <input type="text" name="LeadGuestName" class="form-control" placeholder="John Doe">
+                    <input type="text" name="LeadGuestName" class="form-input" placeholder="John Doe">
                 </div>
 
                 <!-- Nationality -->
                 <div class="form-group">
                     <label class="form-label">Lead Guest Nationality</label>
-                    <input type="text" name="LeadGuestNationality" class="form-control" placeholder="USA">
+                    <input type="text" name="LeadGuestNationality" class="form-input" placeholder="USA">
                 </div>
 
                 <!-- Client Reference -->
                 <div class="form-group">
                     <label class="form-label">Client Reference</label>
-                    <input type="text" name="ClientReference" class="form-control" placeholder="Client's internal reference">
+                    <input type="text" name="ClientReference" class="form-input" placeholder="Client's internal reference">
                 </div>
 
                 <!-- Internal Notes -->
                 <div class="form-group">
                     <label class="form-label">Internal Notes</label>
-                    <textarea name="InternalNotes" rows="3" class="form-control" placeholder="Internal notes (not visible to client)"></textarea>
+                    <textarea name="InternalNotes" rows="3" class="form-input" placeholder="Internal notes (not visible to client)"></textarea>
                 </div>
 
                 <!-- Special Requests -->
                 <div class="form-group">
                     <label class="form-label">Special Requests</label>
-                    <textarea name="SpecialRequests" rows="3" class="form-control" placeholder="Diet requirements, accessibility needs, etc."></textarea>
+                    <textarea name="SpecialRequests" rows="3" class="form-input" placeholder="Diet requirements, accessibility needs, etc."></textarea>
                 </div>
             </div>
 

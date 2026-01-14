@@ -22,7 +22,12 @@
                 <!-- Service Type -->
                 <div class="form-group">
                     <label class="form-label">Service Type *</label>
-                    <select name="ServiceType" class="form-control" required>
+                    <select name="ServiceType" class="form-input" required id="add-item-type-select"
+                            hx-get="@Url.Action("ServiceItemOptions", "Booking")"
+                            hx-target="#add-item-service-options"
+                            hx-swap="innerHTML"
+                            hx-trigger="change"
+                            hx-include="this">
                         @foreach (var type in serviceTypes)
                         {
                             <option value="@type">@type</option>
@@ -30,22 +35,24 @@
                     </select>
                 </div>
 
-                <!-- Service Name -->
-                <div class="form-group">
-                    <label class="form-label">Service Name *</label>
-                    <input type="text" name="ServiceName" class="form-control" required placeholder="e.g., Hilton Hotel, Airport Transfer">
+                <!-- Service Name - Dynamic based on type -->             
+                <div id="add-item-service-options">
+                    <div class="form-group">
+                        <label class="form-label">Service Name *</label>
+                        <input type="text" name="ServiceName" class="form-input" required placeholder="e.g., Hilton Hotel, Airport Transfer">
+                    </div>
                 </div>
 
                 <!-- Description -->
                 <div class="form-group">
                     <label class="form-label">Description</label>
-                    <textarea name="Description" rows="2" class="form-control" placeholder="Additional service details"></textarea>
+                    <textarea name="Description" rows="2" class="form-input" placeholder="Additional service details"></textarea>
                 </div>
 
                 <!-- Supplier -->
                 <div class="form-group">
                     <label class="form-label">Supplier</label>
-                    <select name="SupplierId" class="form-control">
+                    <select name="SupplierId" class="form-input">
                         <option value="">Select Supplier (Optional)</option>
                         @foreach (var supplier in suppliers)
                         {
@@ -58,15 +65,15 @@
                 <div style="display: grid; grid-template-columns: 1fr 1fr 100px; gap: 1rem;">
                     <div class="form-group">
                         <label class="form-label">Service Date</label>
-                        <input type="date" name="ServiceDate" class="form-control">
+                        <input type="date" name="ServiceDate" class="form-input">
                     </div>
                     <div class="form-group">
                         <label class="form-label">End Date (Hotels)</label>
-                        <input type="date" name="EndDate" class="form-control">
+                        <input type="date" name="EndDate" class="form-input">
                     </div>
                     <div class="form-group">
                         <label class="form-label">Nights</label>
-                        <input type="number" name="Nights" min="0" class="form-control" placeholder="0">
+                        <input type="number" name="Nights" min="0" class="form-input" placeholder="0">
                     </div>
                 </div>
 
@@ -74,11 +81,11 @@
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                     <div class="form-group">
                         <label class="form-label">Cost Price *</label>
-                        <input type="number" name="CostPrice" step="0.01" min="0" value="0" class="form-control" required>
+                        <input type="number" name="CostPrice" step="0.01" min="0" value="0" class="form-input" required>
                     </div>
                     <div class="form-group">
                         <label class="form-label">Selling Price *</label>
-                        <input type="number" name="SellingPrice" step="0.01" min="0" value="0" class="form-control" required>
+                        <input type="number" name="SellingPrice" step="0.01" min="0" value="0" class="form-input" required>
                     </div>
                 </div>
 
@@ -86,24 +93,24 @@
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                     <div class="form-group">
                         <label class="form-label">Quantity</label>
-                        <input type="number" name="Quantity" min="1" value="1" class="form-control" required>
+                        <input type="number" name="Quantity" min="1" value="1" class="form-input" required>
                     </div>
                     <div class="form-group">
                         <label class="form-label">Passengers</label>
-                        <input type="number" name="Pax" min="1" value="1" class="form-control" required>
+                        <input type="number" name="Pax" min="1" value="1" class="form-input" required>
                     </div>
                 </div>
 
                 <!-- Supplier Reference -->
                 <div class="form-group">
                     <label class="form-label">Supplier Reference</label>
-                    <input type="text" name="SupplierReference" class="form-control" placeholder="Confirmation number">
+                    <input type="text" name="SupplierReference" class="form-input" placeholder="Confirmation number">
                 </div>
 
                 <!-- Supplier Notes -->
                 <div class="form-group">
                     <label class="form-label">Supplier Notes</label>
-                    <textarea name="SupplierNotes" rows="2" class="form-control" placeholder="Notes for supplier"></textarea>
+                    <textarea name="SupplierNotes" rows="2" class="form-input" placeholder="Notes for supplier"></textarea>
                 </div>
             </div>
 

@@ -23,7 +23,7 @@
                 <!-- Client -->
                 <div class="form-group">
                     <label class="form-label">Client *</label>
-                    <select name="ClientId" class="form-control" required>
+                    <select name="ClientId" class="form-input" required>
                         @foreach (var client in clients)
                         {
                             <option value="@client.Id" selected="@(client.Id == Model.ClientId)">@client.Name</option>
@@ -34,7 +34,7 @@
                 <!-- Status -->
                 <div class="form-group">
                     <label class="form-label">Status</label>
-                    <select name="Status" class="form-control" required>
+                    <select name="Status" class="form-input" required>
                         @foreach (var status in statuses)
                         {
                             <option value="@((int)status)" selected="@(status == Model.Status)">@status</option>
@@ -46,36 +46,36 @@
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                     <div class="form-group">
                         <label class="form-label">Travel Start Date</label>
-                        <input type="date" name="TravelStartDate" value="@Model.TravelStartDate?.ToString("yyyy-MM-dd")" class="form-control">
+                        <input type="date" name="TravelStartDate" value="@Model.TravelStartDate?.ToString("yyyy-MM-dd")" class="form-input">
                     </div>
                     <div class="form-group">
                         <label class="form-label">Travel End Date</label>
-                        <input type="date" name="TravelEndDate" value="@Model.TravelEndDate?.ToString("yyyy-MM-dd")" class="form-control">
+                        <input type="date" name="TravelEndDate" value="@Model.TravelEndDate?.ToString("yyyy-MM-dd")" class="form-input">
                     </div>
                 </div>
 
                 <!-- Pax -->
                 <div class="form-group">
                     <label class="form-label">Number of Passengers</label>
-                    <input type="number" name="Pax" value="@Model.Pax" min="1" class="form-control" required>
+                    <input type="number" name="Pax" value="@Model.Pax" min="1" class="form-input" required>
                 </div>
 
                 <!-- Client Reference -->
                 <div class="form-group">
                     <label class="form-label">Client Reference</label>
-                    <input type="text" name="ClientReference" value="@Model.ClientReference" class="form-control">
+                    <input type="text" name="ClientReference" value="@Model.ClientReference" class="form-input">
                 </div>
 
                 <!-- Internal Notes -->
                 <div class="form-group">
                     <label class="form-label">Internal Notes</label>
-                    <textarea name="InternalNotes" rows="3" class="form-control">@Model.InternalNotes</textarea>
+                    <textarea name="InternalNotes" rows="3" class="form-input">@Model.InternalNotes</textarea>
                 </div>
 
                 <!-- Special Requests -->
                 <div class="form-group">
                     <label class="form-label">Special Requests</label>
-                    <textarea name="SpecialRequests" rows="3" class="form-control">@Model.SpecialRequests</textarea>
+                    <textarea name="SpecialRequests" rows="3" class="form-input">@Model.SpecialRequests</textarea>
                 </div>
             </div>
 

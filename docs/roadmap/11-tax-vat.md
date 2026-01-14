@@ -1,12 +1,14 @@
-# Phase 11 — Tax/VAT Support
+# Phase 11 — Tax/VAT & Multi-Currency Support
 
 > **Status:** 🔲 Planned  
 > **Priority:** High  
-> **Modules:** `src/Modules/Quotes/`, `src/Modules/Bookings/`, `src/Modules/Invoicing/`, `src/Modules/Settings/`
+> **Modules:** `src/Modules/Quotes/`, `src/Modules/Bookings/`, `src/Modules/Invoicing/`, `src/Modules/Settings/`, `src/Modules/Payments/`
 
 ## Overview
 
 Add tax/VAT calculation support across quotes, bookings, and invoices. Agencies need to charge VAT to clients and track tax obligations. Support multiple tax rates (standard, reduced, exempt) and per-item tax configuration.
+
+Additionally, add multi-currency support for international bookings where suppliers invoice in foreign currencies (USD, EUR, GBP) but clients pay in local currency (ZAR).
 
 ## Why This Matters
 
@@ -14,6 +16,8 @@ Add tax/VAT calculation support across quotes, bookings, and invoices. Agencies 
 - **International bookings**: Some services are zero-rated for export
 - **Accurate invoicing**: Invoices must show tax breakdown
 - **Reporting**: Need tax totals for VAT returns
+- **Global suppliers**: International hotels/airlines invoice in USD/EUR
+- **Exchange rate tracking**: Record rate at booking vs payment for P&L accuracy
 
 ---
 
@@ -507,4 +511,185 @@ public class TaxCalculationServiceTests
 
 ---
 
-*Phase 11 ensures legal compliance and accurate financial documentation.*
+## 11E — Multi-Currency Support
+
+**Goal:** Support foreign currency pricing for suppliers while billing clients in local currency.
+
+### Data Model
+
+```csharp
+// src/Modules/Settings/Entities/Currency.cs
+public class Currency
+{
+    public int Id { get; set; }
+    public string TenantId { get; set; }
+    
+    public string Code { get; set; }          // "USD", "EUR", "GBP", "ZAR"
+    public string Name { get; set; }          // "US Dollar", "Euro", etc.
+    public string Symbol { get; set; }        // "$", "€", "£", "R"
+    public int DecimalPlaces { get; set; } = 2;
+    public bool IsDefault { get; set; }       // ZAR for SA agencies
+    public bool IsActive { get; set; } = true;
+    
+    public DateTime CreatedAt { get; set; }
+}
+
+// src/Modules/Settings/Entities/ExchangeRate.cs
+public class ExchangeRate
+{
+    public int Id { get; set; }
+    public string TenantId { get; set; }
+    
+    public string FromCurrency { get; set; }  // "USD"
+    public string ToCurrency { get; set; }    // "ZAR"
+    public decimal Rate { get; set; }         // 18.50
+    public DateTime EffectiveDate { get; set; }
+    public string Source { get; set; }        // "Manual", "API"
+    
+    public DateTime CreatedAt { get; set; }
+}
+```
+
+### Booking Item Currency
+
+```csharp
+// Extend BookingItem
+public class BookingItem
+{
+    // ... existing properties
+    
+    // Currency support
+    public string SupplierCurrency { get; set; } = "ZAR";
+    public decimal SupplierAmount { get; set; }        // Amount in supplier currency
+    public decimal ExchangeRate { get; set; } = 1.0m;  // Rate at time of booking
+    public decimal LocalAmount { get; set; }           // Amount in local currency (calculated)
+}
+
+// Extend SupplierPayment
+public class SupplierPayment
+{
+    // ... existing properties
+    
+    public string PaymentCurrency { get; set; } = "ZAR";
+    public decimal PaymentExchangeRate { get; set; } = 1.0m;  // Rate at payment
+    public decimal LocalPaymentAmount { get; set; }            // For reporting
+}
+```
+
+### UI Changes
+
+**Booking Item Form:**
+```html
+<!-- Currency selector for supplier costs -->
+<div class="row">
+    <div class="col-md-4">
+        <label>Supplier Currency</label>
+        <select name="SupplierCurrency" class="form-select">
+            <option value="ZAR" selected>ZAR - South African Rand</option>
+            <option value="USD">USD - US Dollar</option>
+            <option value="EUR">EUR - Euro</option>
+            <option value="GBP">GBP - British Pound</option>
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label>Supplier Amount</label>
+        <input type="number" name="SupplierAmount" step="0.01" />
+    </div>
+    <div class="col-md-4">
+        <label>Exchange Rate</label>
+        <input type="number" name="ExchangeRate" step="0.0001" value="1.0" />
+        <small class="text-muted">ZAR equivalent: <span id="localAmount">R 0.00</span></small>
+    </div>
+</div>
+```
+
+**Settings Currency Management:**
+```
+┌─────────────────────────────────────────────────────────────┐
+│ Settings > Currencies                                        │
+├─────────────────────────────────────────────────────────────┤
+│ Active Currencies                                            │
+│ ┌─────────────────────────────────────────────────────────┐ │
+│ │ Code │ Name              │ Symbol │ Default │ Actions   │ │
+│ ├──────┼───────────────────┼────────┼─────────┼───────────┤ │
+│ │ ZAR  │ South African Rand│ R      │ ✓       │           │ │
+│ │ USD  │ US Dollar         │ $      │         │ Edit │ ✕  │ │
+│ │ EUR  │ Euro              │ €      │         │ Edit │ ✕  │ │
+│ └─────────────────────────────────────────────────────────┘ │
+│                                                              │
+│ Exchange Rates (to ZAR)                                      │
+│ ┌─────────────────────────────────────────────────────────┐ │
+│ │ From │ Rate    │ Effective     │ Source │ Actions       │ │
+│ ├──────┼─────────┼───────────────┼────────┼───────────────┤ │
+│ │ USD  │ 18.5000 │ 14 Jan 2026   │ Manual │ Edit          │ │
+│ │ EUR  │ 20.2500 │ 14 Jan 2026   │ Manual │ Edit          │ │
+│ │ GBP  │ 23.1000 │ 14 Jan 2026   │ Manual │ Edit          │ │
+│ └─────────────────────────────────────────────────────────┘ │
+│                                         [+ Add Rate]        │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Service Layer
+
+```csharp
+// src/Services/CurrencyService.cs
+public interface ICurrencyService
+{
+    Task<List<Currency>> GetActiveCurrenciesAsync();
+    Task<Currency> GetDefaultCurrencyAsync();
+    Task<decimal> GetExchangeRateAsync(string from, string to, DateTime? date = null);
+    Task<decimal> ConvertAsync(decimal amount, string from, string to, DateTime? date = null);
+    Task SetExchangeRateAsync(string from, string to, decimal rate);
+}
+
+public class CurrencyService : ICurrencyService
+{
+    public async Task<decimal> ConvertAsync(decimal amount, string from, string to, DateTime? date = null)
+    {
+        if (from == to) return amount;
+        
+        var rate = await GetExchangeRateAsync(from, to, date);
+        return Math.Round(amount * rate, 2);
+    }
+    
+    public async Task<decimal> GetExchangeRateAsync(string from, string to, DateTime? date = null)
+    {
+        date ??= DateTime.Today;
+        
+        // Get most recent rate on or before the date
+        var rate = await _db.ExchangeRates
+            .Where(r => r.TenantId == _tenant.Id)
+            .Where(r => r.FromCurrency == from && r.ToCurrency == to)
+            .Where(r => r.EffectiveDate <= date)
+            .OrderByDescending(r => r.EffectiveDate)
+            .FirstOrDefaultAsync();
+            
+        return rate?.Rate ?? 1.0m;
+    }
+}
+```
+
+### Reporting Impact
+
+- **Supplier Payment Report**: Show payments in both supplier currency and local equivalent
+- **Profit Margin**: Calculate using local currency amounts
+- **Exchange Gain/Loss**: Compare rate at booking vs payment
+
+### Multi-Currency Files
+
+| Action | File |
+|--------|------|
+| Create | `src/Modules/Settings/Entities/Currency.cs` |
+| Create | `src/Modules/Settings/Entities/ExchangeRate.cs` |
+| Create | `src/Services/CurrencyService.cs` |
+| Create | `src/Services/ICurrencyService.cs` |
+| Create | `src/Modules/Settings/Views/Settings/_Currencies.cshtml` |
+| Modify | `src/Modules/Bookings/Entities/BookingItem.cs` (add currency fields) |
+| Modify | `src/Modules/SupplierPayments/Entities/SupplierPayment.cs` (add currency) |
+| Modify | `src/Modules/Bookings/Views/BookingItem/_Form.cshtml` (currency UI) |
+| Create | `src/Data/Migrations/XXXXXX_AddMultiCurrencySupport.cs` |
+| Create | `tests/CurrencyServiceTests.cs` |
+
+---
+
+*Phase 11 ensures legal compliance, accurate financial documentation, and international booking support.*

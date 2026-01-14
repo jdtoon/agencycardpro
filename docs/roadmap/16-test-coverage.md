@@ -1,12 +1,14 @@
-# Phase 16 — Test Coverage
+# Phase 16 — Test Coverage & Validation
 
 > **Status:** 🔲 Planned  
 > **Priority:** High  
-> **Scope:** `tests/`
+> **Scope:** `tests/`, `src/Services/`, `src/Modules/*/Validators/`
 
 ## Overview
 
 Add comprehensive unit tests for services that currently lack coverage. Focus on critical business logic: financial calculations, status workflows, and data integrity rules.
+
+Additionally, implement FluentValidation for request validation, add integration tests for critical flows, and ensure audit logging covers payment operations.
 
 ## Why This Matters
 
@@ -14,6 +16,8 @@ Add comprehensive unit tests for services that currently lack coverage. Focus on
 - **Documentation**: Tests document expected behavior
 - **Refactoring safety**: Tests enable safe code improvements
 - **Financial accuracy**: Payment and invoice calculations must be correct
+- **Data integrity**: FluentValidation prevents invalid data at the edge
+- **Compliance**: Payment audit trails required for financial accountability
 
 ---
 
@@ -677,4 +681,491 @@ public abstract class TestBase : IDisposable
 
 ---
 
-*Phase 16 ensures critical business logic is verified and protected.*
+## 16H — FluentValidation
+
+**Goal:** Replace manual validation with FluentValidation for consistent, testable request validation.
+
+### Why FluentValidation
+
+- **Separation of concerns**: Validation logic separate from controllers/services
+- **Testable**: Validators are easy to unit test
+- **Consistent errors**: Standard error response format
+- **Reusable rules**: Common rules (email, phone, required) defined once
+
+### Setup
+
+```bash
+dotnet add package FluentValidation.AspNetCore
+```
+
+```csharp
+// Program.cs
+builder.Services.AddFluentValidationAutoValidation();
+builder.Services.AddValidatorsFromAssemblyContaining<Program>();
+```
+
+### Example Validators
+
+```csharp
+// src/Modules/Clients/Validators/CreateClientValidator.cs
+public class CreateClientValidator : AbstractValidator<CreateClientRequest>
+{
+    private readonly AppDbContext _db;
+    
+    public CreateClientValidator(AppDbContext db)
+    {
+        _db = db;
+        
+        RuleFor(x => x.Name)
+            .NotEmpty().WithMessage("Client name is required")
+            .MaximumLength(200).WithMessage("Name cannot exceed 200 characters")
+            .MustAsync(BeUniqueName).WithMessage("A client with this name already exists");
+        
+        RuleFor(x => x.Email)
+            .EmailAddress().When(x => !string.IsNullOrEmpty(x.Email))
+            .WithMessage("Invalid email format");
+        
+        RuleFor(x => x.Phone)
+            .Matches(@"^\+?[\d\s\-()]+$").When(x => !string.IsNullOrEmpty(x.Phone))
+            .WithMessage("Invalid phone number format");
+        
+        RuleFor(x => x.VatNumber)
+            .Matches(@"^\d{10}$").When(x => !string.IsNullOrEmpty(x.VatNumber))
+            .WithMessage("VAT number must be 10 digits");
+    }
+    
+    private async Task<bool> BeUniqueName(string name, CancellationToken ct)
+    {
+        return !await _db.Clients.AnyAsync(c => c.Name == name, ct);
+    }
+}
+
+// src/Modules/Bookings/Validators/CreateBookingItemValidator.cs
+public class CreateBookingItemValidator : AbstractValidator<CreateBookingItemRequest>
+{
+    public CreateBookingItemValidator()
+    {
+        RuleFor(x => x.Description)
+            .NotEmpty().WithMessage("Description is required")
+            .MaximumLength(500);
+        
+        RuleFor(x => x.Quantity)
+            .GreaterThan(0).WithMessage("Quantity must be positive");
+        
+        RuleFor(x => x.UnitCost)
+            .GreaterThanOrEqualTo(0).WithMessage("Cost cannot be negative");
+        
+        RuleFor(x => x.UnitPrice)
+            .GreaterThanOrEqualTo(0).WithMessage("Price cannot be negative");
+        
+        RuleFor(x => x.StartDate)
+            .NotEmpty().WithMessage("Start date is required");
+        
+        RuleFor(x => x.EndDate)
+            .GreaterThanOrEqualTo(x => x.StartDate)
+            .When(x => x.EndDate.HasValue)
+            .WithMessage("End date must be on or after start date");
+    }
+}
+
+// src/Modules/Payments/Validators/RecordPaymentValidator.cs
+public class RecordPaymentValidator : AbstractValidator<RecordPaymentRequest>
+{
+    public RecordPaymentValidator()
+    {
+        RuleFor(x => x.Amount)
+            .GreaterThan(0).WithMessage("Payment amount must be positive");
+        
+        RuleFor(x => x.PaymentDate)
+            .NotEmpty().WithMessage("Payment date is required")
+            .LessThanOrEqualTo(DateTime.Today).WithMessage("Payment date cannot be in the future");
+        
+        RuleFor(x => x.PaymentMethod)
+            .IsInEnum().WithMessage("Invalid payment method");
+        
+        RuleFor(x => x.Reference)
+            .MaximumLength(100).WithMessage("Reference cannot exceed 100 characters");
+    }
+}
+```
+
+### Validator Tests
+
+```csharp
+// tests/Validators/CreateClientValidatorTests.cs
+public class CreateClientValidatorTests
+{
+    private readonly CreateClientValidator _sut;
+    
+    [Fact]
+    public async Task Validate_EmptyName_ReturnsError()
+    {
+        var request = new CreateClientRequest { Name = "" };
+        var result = await _sut.ValidateAsync(request);
+        
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, e => e.PropertyName == "Name");
+    }
+    
+    [Fact]
+    public async Task Validate_InvalidEmail_ReturnsError()
+    {
+        var request = new CreateClientRequest { Name = "Test", Email = "not-an-email" };
+        var result = await _sut.ValidateAsync(request);
+        
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, e => e.PropertyName == "Email");
+    }
+    
+    [Fact]
+    public async Task Validate_ValidRequest_Passes()
+    {
+        var request = new CreateClientRequest 
+        { 
+            Name = "Acme Corp", 
+            Email = "info@acme.com",
+            Phone = "+27 11 123 4567"
+        };
+        var result = await _sut.ValidateAsync(request);
+        
+        Assert.True(result.IsValid);
+    }
+}
+```
+
+---
+
+## 16I — Integration Tests
+
+**Goal:** Add integration tests for critical user flows that span multiple services.
+
+### Test Infrastructure
+
+```csharp
+// tests/Integration/IntegrationTestBase.cs
+public abstract class IntegrationTestBase : IClassFixture<WebApplicationFactory<Program>>
+{
+    protected readonly HttpClient Client;
+    protected readonly AppDbContext Db;
+    
+    protected IntegrationTestBase(WebApplicationFactory<Program> factory)
+    {
+        var scope = factory.Services.CreateScope();
+        Db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        
+        Client = factory.CreateClient();
+        Client.DefaultRequestHeaders.Add("X-Tenant-Id", "test-tenant");
+    }
+    
+    protected async Task<T> PostAsync<T>(string url, object data)
+    {
+        var response = await Client.PostAsJsonAsync(url, data);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<T>();
+    }
+}
+
+// tests/Integration/CustomWebApplicationFactory.cs
+public class CustomWebApplicationFactory : WebApplicationFactory<Program>
+{
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.ConfigureServices(services =>
+        {
+            // Replace SQLite with in-memory for tests
+            var descriptor = services.SingleOrDefault(
+                d => d.ServiceType == typeof(DbContextOptions<AppDbContext>));
+            if (descriptor != null) services.Remove(descriptor);
+            
+            services.AddDbContext<AppDbContext>(options =>
+                options.UseInMemoryDatabase("IntegrationTests"));
+            
+            // Seed test data
+            var sp = services.BuildServiceProvider();
+            using var scope = sp.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            SeedTestData(db);
+        });
+    }
+    
+    private void SeedTestData(AppDbContext db)
+    {
+        db.Tenants.Add(new Tenant { Id = "test-tenant", Name = "Test Agency" });
+        db.Users.Add(new User { Id = "test-user", TenantId = "test-tenant", Email = "test@test.com" });
+        db.SaveChanges();
+    }
+}
+```
+
+### Critical Flow Tests
+
+```csharp
+// tests/Integration/QuoteToBookingFlowTests.cs
+public class QuoteToBookingFlowTests : IntegrationTestBase
+{
+    [Fact]
+    public async Task FullFlow_QuoteToBookingToInvoice_Succeeds()
+    {
+        // 1. Create client
+        var client = await PostAsync<Client>("/api/clients", new { Name = "Test Client" });
+        
+        // 2. Create quote
+        var quote = await PostAsync<Quote>("/api/quotes", new 
+        { 
+            ClientId = client.Id,
+            Items = new[] { new { Description = "Hotel", UnitPrice = 1000m, Quantity = 2 } }
+        });
+        Assert.Equal(QuoteStatus.Draft, quote.Status);
+        
+        // 3. Accept quote
+        await Client.PostAsync($"/api/quotes/{quote.Id}/accept", null);
+        
+        // 4. Convert to booking
+        var booking = await PostAsync<Booking>($"/api/quotes/{quote.Id}/convert", null);
+        Assert.Equal(BookingStatus.Pending, booking.Status);
+        Assert.Equal(2000m, booking.TotalAmount);
+        
+        // 5. Confirm booking
+        await Client.PostAsync($"/api/bookings/{booking.Id}/confirm", null);
+        
+        // 6. Create invoice
+        var invoice = await PostAsync<Invoice>($"/api/bookings/{booking.Id}/invoice", null);
+        Assert.Equal(InvoiceStatus.Draft, invoice.Status);
+        Assert.Equal(2000m, invoice.TotalAmount);
+    }
+}
+
+// tests/Integration/PaymentFlowTests.cs
+public class PaymentFlowTests : IntegrationTestBase
+{
+    [Fact]
+    public async Task RecordPayment_UpdatesBookingBalance()
+    {
+        // Arrange
+        var booking = await CreateTestBooking(totalAmount: 5000m);
+        
+        // Act - Record partial payment
+        await PostAsync<Payment>($"/api/bookings/{booking.Id}/payments", new
+        {
+            Amount = 2000m,
+            PaymentMethod = "EFT",
+            Reference = "REF001"
+        });
+        
+        // Assert
+        var updated = await Client.GetFromJsonAsync<Booking>($"/api/bookings/{booking.Id}");
+        Assert.Equal(2000m, updated.AmountPaid);
+        Assert.Equal(3000m, updated.BalanceDue);
+    }
+    
+    [Fact]
+    public async Task VoidPayment_RestoresBalance()
+    {
+        // Arrange
+        var booking = await CreateTestBooking(totalAmount: 5000m);
+        var payment = await PostAsync<Payment>($"/api/bookings/{booking.Id}/payments", new
+        {
+            Amount = 2000m,
+            PaymentMethod = "EFT"
+        });
+        
+        // Act
+        await Client.PostAsync($"/api/payments/{payment.Id}/void", null);
+        
+        // Assert
+        var updated = await Client.GetFromJsonAsync<Booking>($"/api/bookings/{booking.Id}");
+        Assert.Equal(0m, updated.AmountPaid);
+        Assert.Equal(5000m, updated.BalanceDue);
+    }
+}
+```
+
+---
+
+## 16J — Audit on Payments
+
+**Goal:** Ensure all payment operations are fully audited for financial accountability.
+
+### Current Gap
+
+The existing `IAuditableEntity` tracks CreatedAt/UpdatedAt/CreatedBy/UpdatedBy, but payment-specific actions need explicit audit logging:
+
+- Payment recorded
+- Payment voided (with reason)
+- Payment refunded
+- Payment method changed
+- Allocation changed
+
+### Payment Audit Entity
+
+```csharp
+// src/Modules/Payments/Entities/PaymentAuditLog.cs
+public class PaymentAuditLog
+{
+    public int Id { get; set; }
+    public string TenantId { get; set; }
+    
+    public int PaymentId { get; set; }
+    public Payment Payment { get; set; }
+    
+    public PaymentAuditAction Action { get; set; }
+    public string Details { get; set; }           // JSON with before/after values
+    public string Reason { get; set; }            // Required for void/refund
+    
+    public string UserId { get; set; }
+    public string UserName { get; set; }
+    public string IpAddress { get; set; }
+    
+    public DateTime Timestamp { get; set; }
+}
+
+public enum PaymentAuditAction
+{
+    Created,
+    Updated,
+    Voided,
+    Refunded,
+    AllocationChanged,
+    MethodChanged
+}
+```
+
+### Audit Service
+
+```csharp
+// src/Modules/Payments/Services/PaymentAuditService.cs
+public interface IPaymentAuditService
+{
+    Task LogAsync(int paymentId, PaymentAuditAction action, string details = null, string reason = null);
+    Task<List<PaymentAuditLog>> GetAuditHistoryAsync(int paymentId);
+}
+
+public class PaymentAuditService : IPaymentAuditService
+{
+    private readonly AppDbContext _db;
+    private readonly IHttpContextAccessor _http;
+    private readonly ITenantAccessor _tenant;
+    
+    public async Task LogAsync(int paymentId, PaymentAuditAction action, string details = null, string reason = null)
+    {
+        var user = _http.HttpContext?.User;
+        
+        var log = new PaymentAuditLog
+        {
+            TenantId = _tenant.Id,
+            PaymentId = paymentId,
+            Action = action,
+            Details = details,
+            Reason = reason,
+            UserId = user?.FindFirst(ClaimTypes.NameIdentifier)?.Value,
+            UserName = user?.Identity?.Name,
+            IpAddress = _http.HttpContext?.Connection?.RemoteIpAddress?.ToString(),
+            Timestamp = DateTime.UtcNow
+        };
+        
+        _db.PaymentAuditLogs.Add(log);
+        await _db.SaveChangesAsync();
+    }
+}
+```
+
+### Integration with Payment Service
+
+```csharp
+// In BookingPaymentsService
+public async Task<Payment> RecordPaymentAsync(int bookingId, RecordPaymentRequest request)
+{
+    var payment = new Payment { /* ... */ };
+    _db.Payments.Add(payment);
+    await _db.SaveChangesAsync();
+    
+    // Audit
+    await _auditService.LogAsync(payment.Id, PaymentAuditAction.Created, 
+        JsonSerializer.Serialize(new { request.Amount, request.PaymentMethod, request.Reference }));
+    
+    return payment;
+}
+
+public async Task VoidPaymentAsync(int paymentId, string reason)
+{
+    var payment = await _db.Payments.FindAsync(paymentId);
+    
+    var before = new { payment.Amount, payment.Status };
+    
+    payment.Status = PaymentStatus.Voided;
+    payment.VoidedAt = DateTime.UtcNow;
+    payment.VoidReason = reason;
+    
+    await _db.SaveChangesAsync();
+    
+    // Audit with reason (required)
+    await _auditService.LogAsync(paymentId, PaymentAuditAction.Voided,
+        JsonSerializer.Serialize(new { Before = before, After = new { payment.Status } }),
+        reason);
+}
+```
+
+### Audit History UI
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│ Payment #PAY-2026-0042 - Audit History                      │
+├─────────────────────────────────────────────────────────────┤
+│ ┌─────────────────────────────────────────────────────────┐ │
+│ │ 14 Jan 2026 14:32 │ Created │ John Smith               │ │
+│ │ Amount: R 5,000.00 │ Method: EFT │ Ref: INV-001        │ │
+│ └─────────────────────────────────────────────────────────┘ │
+│ ┌─────────────────────────────────────────────────────────┐ │
+│ │ 14 Jan 2026 15:10 │ Voided │ Jane Doe                  │ │
+│ │ Reason: "Duplicate payment - client paid twice"        │ │
+│ └─────────────────────────────────────────────────────────┘ │
+└─────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Updated Acceptance Criteria
+
+- [ ] InvoiceService: 10+ tests covering CRUD, status, calculations
+- [ ] SupplierPaymentsService: 8+ tests covering allocation, outstanding
+- [ ] ClientStatementService: 8+ tests covering statements, aging
+- [ ] BookingPaymentsService: 10+ tests covering payments, voids, refunds
+- [ ] CalendarService: 5+ tests covering date ranges, filters
+- [ ] DashboardService: 5+ tests covering stats, alerts
+- [ ] All tests pass in CI
+- [ ] No flaky tests (consistent pass/fail)
+- [ ] FluentValidation on all create/update endpoints
+- [ ] Validator tests for critical validators
+- [ ] Integration tests for quote→booking→invoice flow
+- [ ] Integration tests for payment flows
+- [ ] Payment audit logging for all payment operations
+- [ ] Audit history viewable in UI
+
+---
+
+## Files to Create
+
+| File | Purpose |
+|------|---------|
+| `tests/InvoiceServiceTests.cs` | ~12 tests |
+| `tests/SupplierPaymentsServiceTests.cs` | ~8 tests |
+| `tests/ClientStatementServiceTests.cs` | ~8 tests |
+| `tests/BookingPaymentsServiceTests.cs` | ~10 tests |
+| `tests/CalendarServiceTests.cs` | ~6 tests |
+| `tests/DashboardServiceTests.cs` | ~6 tests |
+| `tests/TestBase.cs` | Helper infrastructure |
+| `src/Modules/Clients/Validators/CreateClientValidator.cs` | Client validation |
+| `src/Modules/Bookings/Validators/CreateBookingItemValidator.cs` | Booking item validation |
+| `src/Modules/Payments/Validators/RecordPaymentValidator.cs` | Payment validation |
+| `tests/Validators/CreateClientValidatorTests.cs` | Validator tests |
+| `tests/Integration/IntegrationTestBase.cs` | Integration test base |
+| `tests/Integration/CustomWebApplicationFactory.cs` | Test factory |
+| `tests/Integration/QuoteToBookingFlowTests.cs` | Flow tests |
+| `tests/Integration/PaymentFlowTests.cs` | Payment flow tests |
+| `src/Modules/Payments/Entities/PaymentAuditLog.cs` | Audit entity |
+| `src/Modules/Payments/Services/PaymentAuditService.cs` | Audit service |
+| `src/Data/Migrations/XXXXXX_AddPaymentAuditLog.cs` | Migration |
+
+---
+
+*Phase 16 ensures critical business logic is verified, validated, and auditable.*

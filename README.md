@@ -1,8 +1,8 @@
 # AgencyCardPro
 
-> **Professional rate card management and quote generation for travel agencies.**
+> **Complete agency management: rate cards, quotes, bookings, payments, and invoicing for travel agencies.**
 
-AgencyCardPro replaces complex Excel spreadsheets with a structured system for managing hotel rates, flights, excursions, transfers, and visas. Generate beautiful PDF quotes for clients in seconds.
+AgencyCardPro replaces complex Excel spreadsheets with a complete system for managing hotel rates, flights, excursions, transfers, and visas. From quotes to bookings to payments — everything in one place.
 
 ![ASP.NET Core](https://img.shields.io/badge/ASP.NET%20Core-9.0-purple)
 ![HTMX](https://img.shields.io/badge/HTMX-2.0-blue)
@@ -19,6 +19,7 @@ AgencyCardPro replaces complex Excel spreadsheets with a structured system for m
 - **Room types & categories**: Flexible rate structures per property
 - **Import/Export**: JSON and CSV support for bulk operations
 - **Date shift duplication**: Clone rate cards with shifted season dates
+- **11 pre-built templates**: Quick start with common season patterns
 
 ### Quote Builder
 - **Visual builder**: Drag-and-drop rate card selection
@@ -28,6 +29,55 @@ AgencyCardPro replaces complex Excel spreadsheets with a structured system for m
 - **Travel date filtering**: Only show rates valid for client's travel dates
 - **Per-item customization**: Custom notes and markups per line item
 - **Auto-save drafts**: Never lose your work
+- **Quote versioning**: Track changes, compare versions, restore anytime
+
+### Bookings
+- **Quote-to-booking conversion**: One-click conversion with status tracking
+- **Supplier confirmation workflow**: Request → Confirmed → Voucher flow
+- **Booking request emails**: Send formatted requests to suppliers
+- **Professional vouchers**: Generate branded vouchers for travelers
+- **Booking reference numbers**: Customizable sequential numbering
+
+### B2B Client Management
+- **Company accounts**: Business clients with credit terms and status
+- **Multiple contacts**: Manage multiple contacts per company
+- **Communication preferences**: Track preferred contact methods
+- **Pricing tiers**: Default markup rates per client type (Retail, Trade, VIP)
+- **Client history**: View all quotes, bookings, and payments per client
+
+### Payments & Statements
+- **Payment recording**: Deposits, part payments, balance, refunds
+- **Void tracking**: Handle refunds and cancellations properly
+- **Transaction ledger**: Complete payment history per client
+- **Aging buckets**: 30/60/90 day aging reports
+- **CSV export**: Export statements for accounting
+
+### Groups & Rooming Lists
+- **Group bookings**: Manage multi-traveler bookings
+- **Rooming lists**: Assign travelers to rooms
+- **Rooming list reports**: Generate supplier-ready room assignments
+
+### Supplier Payments
+- **Track payables**: See what you owe each supplier
+- **Payment recording**: Record payments with reference numbers
+- **Outstanding balances**: Quick view of supplier balances
+
+### Calendar
+- **Booking calendar**: Visual calendar of all bookings
+- **Filter by status**: Filter by confirmed, pending, cancelled
+- **Drag to reschedule**: Quick date adjustments
+- **Departure alerts**: Never miss a departure date
+
+### Invoicing
+- **Invoice generation**: Create invoices from bookings
+- **Invoice workflow**: Draft → Sent → Paid status tracking
+- **Automatic numbering**: Customizable prefix with sequential numbers
+- **PDF invoices**: Professional branded invoice documents
+
+### WhatsApp Integration
+- **Send documents**: Quotes, vouchers, confirmations via WhatsApp
+- **Quick chat links**: One-click to open WhatsApp with client
+- **Communication history**: Track WhatsApp interactions
 
 ### Email Integration
 - **Send quotes via email**: PDF automatically attached
@@ -145,12 +195,19 @@ agencycardpro/
 │   ├── Modules/                  # Feature modules
 │   │   ├── Auth/                 # Authentication & users
 │   │   ├── Audit/                # Audit logging
+│   │   ├── Bookings/             # Booking workflow & vouchers
 │   │   ├── Branding/             # Agency branding
+│   │   ├── Calendar/             # Calendar view
+│   │   ├── Clients/              # B2B client management
 │   │   ├── Email/                # Email integration
 │   │   ├── Inventory/            # Hotels, flights, etc.
+│   │   ├── Invoicing/            # Invoice generation
+│   │   ├── Onboarding/           # Setup wizard
 │   │   ├── Quotes/               # Quote builder & PDF
 │   │   ├── RateCards/            # Rate card management
-│   │   └── Settings/             # System settings
+│   │   ├── Settings/             # System settings
+│   │   ├── SupplierPayments/     # Supplier payment tracking
+│   │   └── WhatsApp/             # WhatsApp integration
 │   ├── Data/                     # DbContext & migrations
 │   ├── Services/                 # Shared services
 │   ├── Views/                    # Shared views & layouts
@@ -158,10 +215,8 @@ agencycardpro/
 ├── tests/                        # Unit tests
 ├── docs/                         # Documentation
 │   ├── MASTER.md                 # LLM context
-│   ├── ROADMAP.md                # Feature roadmap
 │   ├── PROJECT_STRUCTURE.md      # Architecture guide
-│   ├── DEPLOYMENT.md             # Deployment runbook (per-client)
-│   └── DISASTER_RECOVERY.md      # Recovery procedures
+│   └── swap.htmx.llms.txt        # Swap.Htmx API reference
 └── docker-compose.yml            # Docker setup
 ```
 
@@ -284,8 +339,6 @@ docker run -d \
 docker-compose up -d
 ```
 
-See [DEPLOYMENT.md](docs/DEPLOYMENT.md) for full deployment guide including Coolify and Cloudflare setup.
-
 ---
 
 ## 📋 API Endpoints
@@ -297,6 +350,8 @@ AgencyCardPro is primarily a server-rendered application, but exposes some usefu
 | `/health` | GET | Health check for monitoring |
 | `/Backup/Health` | GET | Backup status check |
 | `/Quotes/DownloadPdf/{id}` | GET | Download quote PDF |
+| `/Bookings/DownloadVoucher/{id}` | GET | Download booking voucher |
+| `/Invoicing/DownloadPdf/{id}` | GET | Download invoice PDF |
 
 ---
 
@@ -312,11 +367,9 @@ AgencyCardPro is primarily a server-rendered application, but exposes some usefu
 
 ## 📚 Documentation
 
-- [ROADMAP.md](docs/ROADMAP.md) - Feature roadmap and sprint planning
+- [MASTER.md](docs/MASTER.md) - LLM context and project overview
 - [PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md) - Architecture and conventions
-- [DEPLOYMENT.md](docs/DEPLOYMENT.md) - Production deployment guide
-- [DISASTER_RECOVERY.md](docs/DISASTER_RECOVERY.md) - Backup and restore procedures
-- [LAUNCH_PACKET.md](docs/LAUNCH_PACKET.md) - Commercial + ops launch packet
+- [swap.htmx.llms.txt](docs/swap.htmx.llms.txt) - Swap.Htmx API reference
 
 ---
 

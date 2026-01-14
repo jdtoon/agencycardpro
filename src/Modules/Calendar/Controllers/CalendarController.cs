@@ -37,6 +37,20 @@ public class CalendarController : Controller
     }
 
     [HttpGet]
+    public async Task<IActionResult> DayContent(string? date)
+    {
+        DateOnly targetDate;
+        if (string.IsNullOrEmpty(date) || !DateOnly.TryParse(date, out targetDate))
+        {
+            targetDate = DateOnly.FromDateTime(DateTime.Today);
+        }
+        
+        var dayData = await _calendarService.GetDayAsync(targetDate);
+        
+        return this.SwapView(CalendarViews.Partials.CalendarContent, dayData);
+    }
+
+    [HttpGet]
     public async Task<IActionResult> List(string? start, string? end)
     {
         DateOnly startDate;

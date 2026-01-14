@@ -1,0 +1,192 @@
+@model OperationsDayDto
+@using AgencyCardPro.Modules.Calendar.Services
+@using AgencyCardPro.Modules.Calendar.Views
+@{
+    var currentDate = Model.Date;
+    var previousDate = currentDate.AddDays(-1).ToString("yyyy-MM-dd");
+    var nextDate = currentDate.AddDays(1).ToString("yyyy-MM-dd");
+    var todayDate = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd");
+    
+    string GetServiceIcon(string serviceType)
+    {
+        return serviceType switch
+        {
+            "Hotel" => "🏨",
+            "Transfer" => "🚐",
+            "Activity" => "⚡",
+            "Flight" => "✈️",
+            "Other" => "📋",
+            _ => "📋"
+        };
+    }
+    
+    string GetStatusColor(string status)
+    {
+        return status switch
+        {
+            "Confirmed" => "var(--success)",
+            "Pending" => "var(--warning)",
+            "Requested" => "var(--info)",
+            "Cancelled" => "var(--danger)",
+            _ => "var(--text-muted)"
+        };
+    }
+    
+    var groupedByType = Model.Items
+        .GroupBy(i => i.ServiceType)
+        .OrderBy(g => g.Key);
+}
+
+<div id="@CalendarElements.DayContainer">
+    <!-- Date Navigation -->
+    <div class="card" style="padding: 1rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; gap: 1rem; align-items: center; justify-content: center;">
+            <button class="btn btn-outline"
+                    hx-get="@Url.Action("DayContent", "Calendar", new { date = previousDate })"
+                    hx-target="#@CalendarElements.DayContainer"
+                    hx-swap="outerHTML">
+                ← Previous
+            </button>
+            
+            <input type="date" 
+                   id="calendar-date-picker"
+                   class="form-control" 
+                   style="max-width: 200px; text-align: center;"
+                   value="@currentDate.ToString("yyyy-MM-dd")"
+                   hx-get="@Url.Action("DayContent", "Calendar")"
+                   hx-target="#@CalendarElements.DayContainer"
+                   hx-swap="outerHTML"
+                   hx-trigger="change"
+                   hx-include="this"
+                   name="date">
+            
+            <button class="btn btn-outline"
+                    hx-get="@Url.Action("DayContent", "Calendar", new { date = nextDate })"
+                    hx-target="#@CalendarElements.DayContainer"
+                    hx-swap="outerHTML">
+                Next →
+            </button>
+            
+            <button class="btn btn-primary"
+                    hx-get="@Url.Action("DayContent", "Calendar", new { date = todayDate })"
+                    hx-target="#@CalendarElements.DayContainer"
+                    hx-swap="outerHTML">
+                Today
+            </button>
+        </div>
+    </div>
+
+    <!-- Day View -->
+    <div class="card" style="padding: 1.5rem;">
+        <h2 class="section-title" style="margin-bottom: 1rem;">
+            @currentDate.ToString("dddd, MMMM dd, yyyy")
+        </h2>
+
+        @if (!Model.Items.Any())
+        {
+            <div class="empty-state" style="padding: 3rem; text-align: center;">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">📅</div>
+                <p style="font-size: 1.125rem; margin: 0;">No operations scheduled for this day</p>
+                <p style="font-size: 0.875rem; color: var(--text-muted); margin-top: 0.5rem;">
+                    Check-ins, activities, and transfers will appear here
+                </p>
+            </div>
+        }
+        else
+        {
+            <div style="color: var(--text-muted); margin-bottom: 1.5rem;">
+                <strong>@Model.Items.Count</strong> operation@(Model.Items.Count == 1 ? "" : "s") scheduled
+            </div>
+
+            @foreach (var group in groupedByType)
+            {
+                <div style="margin-bottom: 2rem;">
+                    <h3 style="display: flex; align-items: center; gap: 0.5rem; font-size: 1rem; font-weight: 600; color: var(--primary); margin-bottom: 1rem;">
+                        <span>@GetServiceIcon(group.Key)</span>
+                        <span>@group.Key (@group.Count())</span>
+                    </h3>
+
+                    <div class="table-responsive">
+                        <table class="data-table" style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th>Booking</th>
+                                    <th>Service</th>
+                                    <th>Client</th>
+                                    <th>Supplier</th>
+                                    <th>Pax</th>
+                                    <th>Status</th>
+                                    <th style="width: 80px;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in group)
+                                {
+                                    <tr>
+                                        <td>
+                                            <a href="@Url.Action("Details", "Booking", new { id = item.BookingId })"
+                                               hx-get="@Url.Action("Details", "Booking", new { id = item.BookingId })"
+                                               hx-target=".main-content"
+                                               hx-swap="innerHTML"
+                                               hx-push-url="true"
+                                               style="text-decoration: none; color: var(--primary); font-weight: 600;">
+                                                @item.BookingRef
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <strong>@item.ServiceName</strong>
+                                            @if (item.Nights.HasValue && item.Nights.Value > 0)
+                                            {
+                                                <div style="font-size: 0.875rem; color: var(--text-muted);">
+                                                    @item.Nights night@(item.Nights == 1 ? "" : "s")
+                                                    @if (item.EndDate.HasValue)
+                                                    {
+                                                        <span> → @item.EndDate.Value.ToString("MMM dd")</span>
+                                                    }
+                                                </div>
+                                            }
+                                            @if (!string.IsNullOrEmpty(item.Description))
+                                            {
+                                                <div style="font-size: 0.875rem; color: var(--text-muted);">
+                                                    @item.Description
+                                                </div>
+                                            }
+                                        </td>
+                                        <td>@item.ClientName</td>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(item.SupplierName))
+                                            {
+                                                <span>@item.SupplierName</span>
+                                            }
+                                            else
+                                            {
+                                                <span style="color: var(--text-muted); font-style: italic;">Not assigned</span>
+                                            }
+                                        </td>
+                                        <td>@item.Pax</td>
+                                        <td>
+                                            <span class="badge" style="background-color: @GetStatusColor(item.SupplierStatus); color: white; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem;">
+                                                @item.SupplierStatus
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a href="@Url.Action("Details", "Booking", new { id = item.BookingId })"
+                                               hx-get="@Url.Action("Details", "Booking", new { id = item.BookingId })"
+                                               hx-target=".main-content"
+                                               hx-swap="innerHTML"
+                                               hx-push-url="true"
+                                               class="btn btn-sm btn-outline"
+                                               style="font-size: 0.875rem;">
+                                                View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>

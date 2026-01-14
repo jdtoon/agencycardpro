@@ -905,6 +905,94 @@ namespace AgencyCardPro.Migrations
                     b.ToTable("InventoryItems");
                 });
 
+            modelBuilder.Entity("AgencyCardPro.Modules.Invoicing.Entities.Invoice", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("BookingId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("DueDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("InvoiceNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("IssueDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Subtotal")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("TaxAmount")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Total")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingId");
+
+                    b.ToTable("Invoices");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Modules.Invoicing.Entities.InvoiceLine", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("BookingItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("InvoiceId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("LineTotal")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InvoiceId");
+
+                    b.ToTable("InvoiceLines");
+                });
+
             modelBuilder.Entity("AgencyCardPro.Modules.Quotes.Entities.Quote", b =>
                 {
                     b.Property<int>("Id")
@@ -2368,6 +2456,28 @@ namespace AgencyCardPro.Migrations
                     b.Navigation("SupplierEntity");
                 });
 
+            modelBuilder.Entity("AgencyCardPro.Modules.Invoicing.Entities.Invoice", b =>
+                {
+                    b.HasOne("AgencyCardPro.Modules.Bookings.Entities.Booking", "Booking")
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Booking");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Modules.Invoicing.Entities.InvoiceLine", b =>
+                {
+                    b.HasOne("AgencyCardPro.Modules.Invoicing.Entities.Invoice", "Invoice")
+                        .WithMany("Lines")
+                        .HasForeignKey("InvoiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Invoice");
+                });
+
             modelBuilder.Entity("AgencyCardPro.Modules.Quotes.Entities.Quote", b =>
                 {
                     b.HasOne("AgencyCardPro.Modules.Clients.Entities.Client", "Client")
@@ -2596,6 +2706,11 @@ namespace AgencyCardPro.Migrations
             modelBuilder.Entity("AgencyCardPro.Modules.Inventory.Entities.InventoryItem", b =>
                 {
                     b.Navigation("RateCards");
+                });
+
+            modelBuilder.Entity("AgencyCardPro.Modules.Invoicing.Entities.Invoice", b =>
+                {
+                    b.Navigation("Lines");
                 });
 
             modelBuilder.Entity("AgencyCardPro.Modules.Quotes.Entities.Quote", b =>

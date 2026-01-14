@@ -1,6 +1,6 @@
 # Phase 8 — Invoicing & Statements
 
-**Status:** ⬜ Planned
+**Status:** ✅ Complete
 
 ## Goal / user value
 

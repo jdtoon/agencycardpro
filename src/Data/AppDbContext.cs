@@ -70,6 +70,10 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<SupplierPayment> SupplierPayments { get; set; }
     public DbSet<SupplierPaymentAllocation> SupplierPaymentAllocations { get; set; }
 
+    // Invoicing
+    public DbSet<AgencyCardPro.Modules.Invoicing.Entities.Invoice> Invoices { get; set; }
+    public DbSet<AgencyCardPro.Modules.Invoicing.Entities.InvoiceLine> InvoiceLines { get; set; }
+
     // System
     public DbSet<SystemSetting> SystemSettings { get; set; }
 

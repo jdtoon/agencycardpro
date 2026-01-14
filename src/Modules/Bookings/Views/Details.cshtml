@@ -19,6 +19,17 @@
             Loading rooming list...
         </div>
     </div>
+    
+    <!-- Invoices Section (Phase 8) -->
+    <div class="card" style="margin-top: 2rem;">
+        <div hx-get="@Url.Action("ListForBooking", "Invoice", new { bookingId = booking.Id })"
+             hx-trigger="load"
+             hx-swap="outerHTML">
+            <div style="padding: 2rem; text-align: center; color: var(--text-muted);">
+                Loading invoices...
+            </div>
+        </div>
+    </div>
 
     <div hx-get="@Url.Action("PaymentsList", "Booking", new { bookingId = booking.Id })"
          hx-trigger="load"

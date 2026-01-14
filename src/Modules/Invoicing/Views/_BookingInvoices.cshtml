@@ -1,0 +1,71 @@
+@using AgencyCardPro.Modules.Invoicing.Entities
+@model List<Invoice>
+
+<div id="booking-invoices-list">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h3 style="margin: 0;">Invoices</h3>
+        
+        <!-- Create Invoice Action -->
+         <form method="post" 
+              hx-post="@Url.Action("CreateFromBooking", "Invoice", new { bookingId = ViewBag.BookingId })" 
+              hx-target="#booking-invoices-list"
+              hx-swap="outerHTML"
+              style="display: inline;">
+                <!-- Hidden inputs if needed, generic create full invoice for MVP -->
+            <button type="submit" class="btn btn-sm btn-outline">
+                + Create Invoice
+            </button>
+        </form>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state" style="padding: 2rem; text-align: center; background: var(--surface-alt); border-radius: var(--radius);">
+            <p>No invoices generated yet.</p>
+        </div>
+    }
+    else
+    {
+        <table class="table" style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="text-align: left; border-bottom: 1px solid var(--border);">
+                    <th style="padding: 0.5rem;">Number</th>
+                    <th style="padding: 0.5rem;">Date</th>
+                    <th style="padding: 0.5rem;">Status</th>
+                    <th style="padding: 0.5rem; text-align: right;">Total</th>
+                    <th style="padding: 0.5rem; text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var inv in Model)
+                {
+                    <tr style="border-bottom: 1px solid var(--border-light);">
+                        <td style="padding: 0.5rem;">@inv.InvoiceNumber</td>
+                        <td style="padding: 0.5rem;">@inv.IssueDate.ToShortDateString()</td>
+                        <td style="padding: 0.5rem;">
+                            <span class="badge @(inv.Status == InvoiceStatus.Issued ? "badge-success" : "badge-warning")">
+                                @inv.Status
+                            </span>
+                        </td>
+                        <td style="padding: 0.5rem; text-align: right;">@inv.Total.ToString("N2") @inv.CurrencyCode</td>
+                        <td style="padding: 0.5rem; text-align: right; display: flex; gap: 0.5rem; justify-content: flex-end;">
+                            <a href="@Url.Action("Download", "Invoice", new { id = inv.Id })" target="_blank" class="btn btn-xs btn-outline">
+                                📄 PDF
+                            </a>
+                            
+                            @if (inv.Status == InvoiceStatus.Draft)
+                            {
+                                <button hx-post="@Url.Action("Issue", "Invoice", new { id = inv.Id })"
+                                        hx-target="#booking-invoices-list"
+                                        hx-swap="outerHTML"
+                                        class="btn btn-xs btn-primary">
+                                    Issue
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

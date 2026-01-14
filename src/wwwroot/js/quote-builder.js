@@ -68,9 +68,17 @@ function bulkSelectType(type) {
         }
     });
     
+    // If any are unchecked, check all; otherwise uncheck all (toggle behavior)
+    var shouldCheck = anyUnchecked;
+    
     checkboxes.forEach(function(cb) {
-        if (cb.checked !== anyUnchecked) {
-            cb.checked = anyUnchecked;
+        if (cb.checked !== shouldCheck) {
+            cb.checked = shouldCheck;
+            // Manually update the selection state
+            var item = cb.closest('.rate-card-selector-item');
+            if (item) item.classList.toggle('selected', shouldCheck);
+            
+            // Trigger change event to update state
             cb.dispatchEvent(new Event('change', { bubbles: true }));
         }
     });

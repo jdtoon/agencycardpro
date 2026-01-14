@@ -17,33 +17,20 @@ public class InvoiceNumberingService : IInvoiceNumberingService
     public async Task<string> AllocateNextNumberAsync()
     {
         var settings = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.FirstOrDefaultAsync(_db.AgencySettings);
-        var customPrefix = settings?.InvoicePrefix ?? "INV-";
-
-        // Simple generic implementation: {customPrefix}{Year}-{Sequence}
-        var year = DateTime.UtcNow.Year;
-        var prefix = $"{customPrefix}{year}-";
         
-        // Find highest number for this year
-        var lastInvoice = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.FirstOrDefaultAsync(
-            System.Linq.Queryable.OrderByDescending(
-                System.Linq.Queryable.Where(
-                    _db.Invoices, 
-                    i => i.InvoiceNumber.StartsWith(prefix)
-                ), 
-                i => i.InvoiceNumber
-            )
-        );
-
-        int nextSequence = 1;
-        if (lastInvoice != null)
+        // Use domain logic in AgencySettings to generate next number
+        // Check for null settings in case seeding hasn't run (fallback)
+        if (settings == null)
         {
-            var parts = lastInvoice.InvoiceNumber.Split('-');
-            if (parts.Length == 3 && int.TryParse(parts[2], out var currentSeq))
-            {
-                nextSequence = currentSeq + 1;
-            }
+             // Fallback for completely uninitialized system
+             return $"INV-{DateTime.UtcNow.Year}-{DateTime.UtcNow.Ticks % 10000:0000}";
         }
-
-        return $"{prefix}{nextSequence:D4}";
+        
+        var nextNumber = settings.GenerateNextInvoiceReference();
+        
+        // Save the updated sequence back to the database
+        await _db.SaveChangesAsync(); // Saves the AgencySettings update
+        
+        return nextNumber;
     }
 }

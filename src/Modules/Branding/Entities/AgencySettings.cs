@@ -47,6 +47,10 @@ public class AgencySettings
 
     // Invoice Numbering
     public string InvoicePrefix { get; set; } = "INV-";
+    public string InvoiceNumberFormat { get; set; } = "{PREFIX}{YEAR}-{SEQ:4}"; 
+    public int NextInvoiceSequence { get; set; } = 1;
+    public bool InvoiceResetSequenceYearly { get; set; } = true;
+    public int? InvoiceSequenceLastResetYear { get; set; }
     
     // Timestamps
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -108,6 +112,79 @@ public class AgencySettings
         
         var result = QuoteNumberFormat
             .Replace("{PREFIX}", QuotePrefix)
+            .Replace("{YEAR}", currentYear.ToString())
+            .Replace("{MONTH}", now.Month.ToString("D2"));
+        
+        var seqPattern = System.Text.RegularExpressions.Regex.Match(result, @"\{SEQ:(\d+)\}");
+        if (seqPattern.Success)
+        {
+            var padding = int.Parse(seqPattern.Groups[1].Value);
+            result = result.Replace(seqPattern.Value, sequence.ToString($"D{padding}"));
+        }
+        else if (result.Contains("{SEQ}"))
+        {
+            result = result.Replace("{SEQ}", sequence.ToString());
+        }
+        
+        return result;
+    }
+
+    /// <summary>
+    /// Generates the next invoice reference number and increments the sequence.
+    /// Call SaveChanges() after this to persist the new sequence number.
+    /// </summary>
+    public string GenerateNextInvoiceReference()
+    {
+        var now = DateTime.UtcNow;
+        var currentYear = now.Year;
+        
+        // Reset sequence yearly if enabled
+        if (InvoiceResetSequenceYearly && InvoiceSequenceLastResetYear != currentYear)
+        {
+            NextInvoiceSequence = 1;
+            InvoiceSequenceLastResetYear = currentYear;
+        }
+        
+        var sequence = NextInvoiceSequence;
+        NextInvoiceSequence++;
+        
+        // Parse format string and replace tokens
+        var result = InvoiceNumberFormat
+            .Replace("{PREFIX}", InvoicePrefix)
+            .Replace("{YEAR}", currentYear.ToString())
+            .Replace("{MONTH}", now.Month.ToString("D2"));
+        
+        // Handle {SEQ:N} pattern for zero-padded sequence
+        var seqPattern = System.Text.RegularExpressions.Regex.Match(result, @"\{SEQ:(\d+)\}");
+        if (seqPattern.Success)
+        {
+            var padding = int.Parse(seqPattern.Groups[1].Value);
+            result = result.Replace(seqPattern.Value, sequence.ToString($"D{padding}"));
+        }
+        else if (result.Contains("{SEQ}"))
+        {
+            result = result.Replace("{SEQ}", sequence.ToString());
+        }
+        
+        return result;
+    }
+
+    /// <summary>
+    /// Previews what the next invoice reference would look like without incrementing.
+    /// </summary>
+    public string PreviewNextInvoiceReference()
+    {
+        var now = DateTime.UtcNow;
+        var currentYear = now.Year;
+        
+        var sequence = NextInvoiceSequence;
+        if (InvoiceResetSequenceYearly && InvoiceSequenceLastResetYear != currentYear)
+        {
+            sequence = 1;
+        }
+        
+        var result = InvoiceNumberFormat
+            .Replace("{PREFIX}", InvoicePrefix)
             .Replace("{YEAR}", currentYear.ToString())
             .Replace("{MONTH}", now.Month.ToString("D2"));
         

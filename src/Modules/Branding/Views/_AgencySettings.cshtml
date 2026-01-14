@@ -300,6 +300,38 @@
                                maxlength="10" />
                         <small class="form-hint">Prefix for invoices (e.g., INV-, INV, BILL-)</small>
                     </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Next Sequence</label>
+                        <input type="number" name="nextInvoiceSequence" class="form-input" 
+                               value="@Model.NextInvoiceSequence" 
+                               min="1" />
+                        <small class="form-hint">Auto-increments after each invoice</small>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label class="form-label">Number Format</label>
+                    <input type="text" name="invoiceNumberFormat" class="form-input" 
+                           value="@Model.InvoiceNumberFormat" 
+                           placeholder="{PREFIX}{YEAR}-{SEQ:4}" />
+                    <small class="form-hint">
+                        Tokens: <code>{PREFIX}</code> <code>{YEAR}</code> <code>{YEAR2}</code> <code>{MONTH}</code> <code>{SEQ:N}</code>
+                    </small>
+                </div>
+
+                <div class="quote-preview-box" style="margin-top: 1rem;">
+                    <label class="form-label">Preview</label>
+                    <div class="quote-preview-value">
+                        @Model.PreviewNextInvoiceReference()
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label class="checkbox-option checkbox-option-standalone">
+                        <input type="checkbox" name="invoiceResetSequenceYearly" value="true" @(Model.InvoiceResetSequenceYearly ? "checked" : "") />
+                        <span>🔄 Reset sequence to 1 each year</span>
+                    </label>
                 </div>
                 
                 <div class="settings-section-actions">

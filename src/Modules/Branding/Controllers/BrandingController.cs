@@ -133,11 +133,16 @@ public class BrandingController : SwapController
     }
 
     [HttpPost]
-    public async Task<IActionResult> SaveInvoiceNumbering(string? invoicePrefix)
+    public async Task<IActionResult> SaveInvoiceNumbering(
+        string? invoicePrefix, string? invoiceNumberFormat,
+        int nextInvoiceSequence, bool invoiceResetSequenceYearly)
     {
         var settings = await GetOrCreateSettings();
         
         settings.InvoicePrefix = invoicePrefix ?? "INV-";
+        settings.InvoiceNumberFormat = invoiceNumberFormat ?? "{PREFIX}{YEAR}-{SEQ:4}";
+        settings.NextInvoiceSequence = Math.Max(1, nextInvoiceSequence);
+        settings.InvoiceResetSequenceYearly = invoiceResetSequenceYearly;
         settings.UpdatedAt = DateTime.UtcNow;
         
         await _context.SaveChangesAsync();

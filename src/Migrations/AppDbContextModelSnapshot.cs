@@ -524,12 +524,25 @@ namespace AgencyCardPro.Migrations
                     b.Property<string>("Email")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("InvoiceNumberFormat")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("InvoicePrefix")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("InvoiceResetSequenceYearly")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("InvoiceSequenceLastResetYear")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("LogoUrl")
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("NextInvoiceSequence")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int>("NextQuoteSequence")
                         .HasColumnType("INTEGER");
@@ -610,7 +623,10 @@ namespace AgencyCardPro.Migrations
                             AgencyName = "Travel Agency",
                             CreatedAt = new DateTime(2025, 11, 28, 0, 0, 0, 0, DateTimeKind.Utc),
                             DefaultPdfTemplate = "grid",
+                            InvoiceNumberFormat = "{PREFIX}{YEAR}-{SEQ:4}",
                             InvoicePrefix = "INV-",
+                            InvoiceResetSequenceYearly = true,
+                            NextInvoiceSequence = 1,
                             NextQuoteSequence = 1,
                             PdfFontFamily = "default",
                             PdfFooterText = "Terms & Conditions Apply. Rates are subject to availability.",

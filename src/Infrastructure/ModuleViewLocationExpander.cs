@@ -30,6 +30,7 @@ public class ModuleViewLocationExpander : IViewLocationExpander
         ["Onboarding"] = new("Onboarding"),
         ["Dashboard"] = new("Dashboard"),
         ["Booking"] = new("Bookings"),
+        ["Invoice"] = new("Invoicing"),
         ["SupplierPayments"] = new("SupplierPayments"),
         ["Calendar"] = new("Calendar"),
     };

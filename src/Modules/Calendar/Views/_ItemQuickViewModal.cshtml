@@ -1,0 +1,211 @@
+@model AgencyCardPro.Modules.Calendar.Services.OperationItemDto
+@using AgencyCardPro.Modules.Calendar.Services
+
+@{
+    string GetServiceIcon(string serviceType)
+    {
+        return serviceType switch
+        {
+            "Hotel" => "🏨",
+            "Transfer" => "🚐",
+            "Activity" => "⚡",
+            "Flight" => "✈️",
+            "Other" => "📋",
+            _ => "📋"
+        };
+    }
+    
+    string GetStatusColor(string status)
+    {
+        return status switch
+        {
+            "Confirmed" => "var(--success)",
+            "Pending" => "var(--warning)",
+            "Requested" => "var(--info)",
+            "Cancelled" => "var(--danger)",
+            _ => "var(--text-muted)"
+        };
+    }
+}
+
+<div class="modal-backdrop" id="item-quickview-modal" onclick="if(event.target === this) closeModal()">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-header">
+            <h3 class="modal-title">@GetServiceIcon(Model.ServiceType) @Model.ServiceName</h3>
+            <button type="button" class="modal-close" onclick="closeModal()">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+        
+        <div class="modal-body">
+            <!-- Booking Reference -->
+            <div style="margin-bottom: 1.5rem; padding: 1rem; background: var(--surface); border-radius: var(--radius); border-left: 4px solid var(--primary);">
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                    <strong style="font-size: 1.125rem;">📋 @Model.BookingRef</strong>
+                    <span style="padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600; 
+                                 background: @GetStatusColor(Model.SupplierStatus); color: white;">
+                        @Model.SupplierStatus
+                    </span>
+                </div>
+                <a href="@Url.Action("Details", "Booking", new { id = Model.BookingId })"
+                   hx-get="@Url.Action("Details", "Booking", new { id = Model.BookingId })"
+                   hx-target=".main-content"
+                   hx-swap="innerHTML"
+                   hx-push-url="true"
+                   onclick="closeModal()"
+                   class="btn btn-sm btn-outline"
+                   style="margin-top: 0.5rem;">
+                    View Full Booking →
+                </a>
+            </div>
+
+            <!-- Service Details Grid -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+                <!-- Service Type -->
+                <div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Service Type</div>
+                    <div style="font-weight: 500;">@GetServiceIcon(Model.ServiceType) @Model.ServiceType</div>
+                </div>
+
+                <!-- Dates -->
+                <div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Service Date</div>
+                    <div style="font-weight: 500;">
+                        @Model.ServiceDate.ToString("dd MMM yyyy")
+                        @if (Model.EndDate.HasValue)
+                        {
+                            <span> → @Model.EndDate.Value.ToString("dd MMM yyyy")</span>
+                        }
+                    </div>
+                    @if (Model.Nights.HasValue && Model.Nights.Value > 0)
+                    {
+                        <div style="font-size: 0.875rem; color: var(--text-muted);">@Model.Nights night@(Model.Nights == 1 ? "" : "s")</div>
+                    }
+                </div>
+
+                <!-- Pax -->
+                <div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Passengers</div>
+                    <div style="font-weight: 500;">👥 @Model.Pax</div>
+                </div>
+            </div>
+
+            <!-- Client & Supplier -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                <div class="card" style="padding: 1rem;">
+                    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Client</div>
+                    <a href="@Url.Action("Details", "Client", new { id = Model.ClientId })"
+                       hx-get="@Url.Action("Details", "Client", new { id = Model.ClientId })"
+                       hx-target="#modal-container"
+                       hx-swap="innerHTML"
+                       style="text-decoration: none; color: var(--primary); font-weight: 500;">
+                        @Model.ClientName
+                    </a>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.SupplierName))
+                {
+                    <div class="card" style="padding: 1rem;">
+                        <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Supplier</div>
+                        <div style="font-weight: 500;">@Model.SupplierName</div>
+                    </div>
+                }
+            </div>
+
+            <!-- Pricing -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                <div class="card" style="padding: 1rem; background: var(--surface);">
+                    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Cost Price</div>
+                    <div style="font-size: 1.25rem; font-weight: 600;">@Model.CostCurrencyCode @Model.CostPrice.ToString("N2")</div>
+                </div>
+
+                <div class="card" style="padding: 1rem; background: var(--surface);">
+                    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Selling Price</div>
+                    <div style="font-size: 1.25rem; font-weight: 600; color: var(--success);">@Model.CostCurrencyCode @Model.SellingPrice.ToString("N2")</div>
+                </div>
+
+                <div class="card" style="padding: 1rem; background: var(--surface);">
+                    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Margin</div>
+                    <div style="font-size: 1.25rem; font-weight: 600;">@((Model.SellingPrice - Model.CostPrice).ToString("N2"))</div>
+                </div>
+            </div>
+
+            <!-- Description -->
+            @if (!string.IsNullOrEmpty(Model.Description))
+            {
+                <div style="margin-bottom: 1rem;">
+                    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Description</div>
+                    <div style="padding: 0.75rem; background: var(--surface); border-radius: var(--radius);">
+                        @Model.Description
+                    </div>
+                </div>
+            }
+
+            <!-- Supplier Reference & Notes -->
+            @if (!string.IsNullOrEmpty(Model.SupplierReference) || !string.IsNullOrEmpty(Model.SupplierNotes))
+            {
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    @if (!string.IsNullOrEmpty(Model.SupplierReference))
+                    {
+                        <div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Supplier Reference</div>
+                            <div style="padding: 0.75rem; background: var(--surface); border-radius: var(--radius); font-family: monospace;">
+                                @Model.SupplierReference
+                            </div>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.SupplierNotes))
+                    {
+                        <div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Supplier Notes</div>
+                            <div style="padding: 0.75rem; background: var(--surface); border-radius: var(--radius);">
+                                @Model.SupplierNotes
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            <!-- Voucher & Payment Status -->
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                @if (Model.VoucherGenerated)
+                {
+                    <div style="padding: 0.5rem 1rem; background: var(--success); color: white; border-radius: var(--radius); font-size: 0.875rem; font-weight: 500;">
+                        ✓ Voucher Generated
+                    </div>
+                }
+                @if (Model.VoucherSent)
+                {
+                    <div style="padding: 0.5rem 1rem; background: var(--info); color: white; border-radius: var(--radius); font-size: 0.875rem; font-weight: 500;">
+                        📧 Voucher Sent
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(Model.VoucherNumber))
+                {
+                    <div style="padding: 0.5rem 1rem; background: var(--surface); border-radius: var(--radius); font-size: 0.875rem;">
+                        <strong>Voucher #:</strong> @Model.VoucherNumber
+                    </div>
+                }
+                @if (Model.PaidToSupplier)
+                {
+                    <div style="padding: 0.5rem 1rem; background: var(--success); color: white; border-radius: var(--radius); font-size: 0.875rem; font-weight: 500;">
+                        💰 Paid to Supplier
+                    </div>
+                }
+            </div>
+        </div>
+        
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Close</button>
+            <button class="btn btn-primary"
+                    hx-get="@Url.Action("EditItemModal", "Booking", new { itemId = Model.BookingItemId })"
+                    hx-target="body"
+                    hx-swap="beforeend"
+                    onclick="closeModal()">
+                ✏️ Edit Service
+            </button>
+        </div>
+    </div>
+</div>

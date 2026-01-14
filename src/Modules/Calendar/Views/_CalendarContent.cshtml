@@ -136,7 +136,14 @@
                                             </a>
                                         </td>
                                         <td>
-                                            <div style="font-weight: 600;">@item.ServiceName</div>
+                                            <a href="#"
+                                               hx-get="@Url.Action("ItemQuickView", "Calendar", new { itemId = item.BookingItemId })"
+                                               hx-target="#modal-container"
+                                               hx-swap="innerHTML"
+                                               style="text-decoration: none; color: inherit; cursor: pointer; display: block;"
+                                               onclick="event.preventDefault()">
+                                                <div style="font-weight: 600; color: var(--primary);">@GetServiceIcon(item.ServiceType) @item.ServiceName</div>
+                                            </a>
                                             @if (item.Nights.HasValue && item.Nights.Value > 0)
                                             {
                                                 <div style="font-size: 0.875rem; color: var(--text-muted);">
@@ -167,12 +174,11 @@
                                             }
                                         </td>
                                         <td>
-                                            <a href="@Url.Action("Details", "Client", new { id = item.BookingId })"
-                                               hx-get="@Url.Action("Details", "Client", new { id = item.BookingId })"
-                                               hx-target=".main-content"
+                                            <a href="@Url.Action("Details", "Client", new { id = item.ClientId })"
+                                               hx-get="@Url.Action("Details", "Client", new { id = item.ClientId })"
+                                               hx-target="#modal-container"
                                                hx-swap="innerHTML"
-                                               hx-push-url="true"
-                                               style="text-decoration: none; color: var(--primary);">
+                                               style="text-decoration: none; color: var(--primary); cursor: pointer;">
                                                 @item.ClientName
                                             </a>
                                         </td>

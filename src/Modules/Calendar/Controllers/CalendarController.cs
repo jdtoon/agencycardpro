@@ -1,7 +1,9 @@
+using AgencyCardPro.Data;
 using AgencyCardPro.Modules.Calendar.Services;
 using AgencyCardPro.Modules.Calendar.Views;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Swap.Htmx;
 
 namespace AgencyCardPro.Modules.Calendar.Controllers;
@@ -10,10 +12,12 @@ namespace AgencyCardPro.Modules.Calendar.Controllers;
 public class CalendarController : Controller
 {
     private readonly IOperationsCalendarService _calendarService;
+    private readonly AppDbContext _db;
 
-    public CalendarController(IOperationsCalendarService calendarService)
+    public CalendarController(IOperationsCalendarService calendarService, AppDbContext db)
     {
         _calendarService = calendarService;
+        _db = db;
     }
 
     [HttpGet]
@@ -69,5 +73,48 @@ public class CalendarController : Controller
         var rangeData = await _calendarService.GetRangeAsync(startDate, endDate);
         
         return this.SwapView(CalendarViews.Partials.ListView, rangeData);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> ItemQuickView(int itemId)
+    {
+        var item = await _db.BookingItems
+            .Include(i => i.Booking)
+                .ThenInclude(b => b!.Client)
+            .Include(i => i.Supplier)
+            .Where(i => i.Id == itemId)
+            .Select(i => new OperationItemDto(
+                i.Id,
+                i.BookingId,
+                i.Booking!.BookingRef,
+                i.ServiceType.ToString(),
+                i.ServiceName,
+                i.ServiceDate ?? DateOnly.FromDateTime(DateTime.Today),
+                i.EndDate,
+                i.Nights,
+                i.Booking!.Client!.Id,
+                i.Booking!.Client!.Name,
+                i.Supplier != null ? i.Supplier.Name : null,
+                i.SupplierStatus.ToString(),
+                i.Pax,
+                i.Description,
+                i.SupplierReference,
+                i.SupplierNotes,
+                i.CostPrice,
+                i.SellingPrice,
+                i.CostCurrencyCode,
+                i.VoucherGenerated,
+                i.VoucherSent,
+                i.VoucherNumber,
+                i.PaidToSupplier
+            ))
+            .FirstOrDefaultAsync();
+
+        if (item == null)
+        {
+            return NotFound();
+        }
+
+        return PartialView("_ItemQuickViewModal", item);
     }
 }

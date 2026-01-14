@@ -26,6 +26,7 @@ public record OperationItemDto(
     DateOnly ServiceDate,
     DateOnly? EndDate,
     int? Nights,
+    int ClientId,
     string ClientName,
     string? SupplierName,
     string SupplierStatus,

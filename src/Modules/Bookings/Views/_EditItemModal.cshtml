@@ -62,11 +62,11 @@
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                     <div class="form-group">
                         <label class="form-label">Cost Price *</label>
-                        <input type="number" name="CostPrice" value="@Model.CostPrice" step="0.01" min="0" class="form-input" required>
+                        <input type="number" name="CostPrice" value="@Model.CostPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)" step="0.01" min="0" class="form-input" required>
                     </div>
                     <div class="form-group">
                         <label class="form-label">Selling Price *</label>
-                        <input type="number" name="SellingPrice" value="@Model.SellingPrice" step="0.01" min="0" class="form-input" required>
+                        <input type="number" name="SellingPrice" value="@Model.SellingPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)" step="0.01" min="0" class="form-input" required>
                     </div>
                 </div>
 

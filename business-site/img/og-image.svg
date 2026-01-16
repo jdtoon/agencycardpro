@@ -1,0 +1,51 @@
+<svg width="1024" height="512" viewBox="0 0 1024 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background Gradient -->
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ECFDF5;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#ffffff;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#EEF2FF;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#10B981;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#059669;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="1024" height="512" fill="url(#bgGradient)"/>
+  
+  <!-- Decorative Elements -->
+  <circle cx="100" cy="100" r="80" fill="#10B981" opacity="0.05"/>
+  <circle cx="924" cy="412" r="100" fill="#6366F1" opacity="0.05"/>
+  
+  <!-- Logo Icon (Stylized Card with Checkmark) -->
+  <g transform="translate(512, 180)">
+    <!-- Card -->
+    <rect x="-60" y="-40" width="120" height="80" rx="8" fill="url(#logoGradient)" opacity="0.9"/>
+    <rect x="-55" y="-35" width="110" height="8" rx="2" fill="white" opacity="0.3"/>
+    <rect x="-55" y="-20" width="70" height="6" rx="2" fill="white" opacity="0.4"/>
+    
+    <!-- Checkmark Circle -->
+    <circle cx="30" cy="10" r="25" fill="white" opacity="0.95"/>
+    <path d="M 20 10 L 27 17 L 42 2" stroke="#10B981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+  
+  <!-- Main Text -->
+  <text x="512" y="300" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="56" font-weight="800" fill="#064E3B" text-anchor="middle">
+    AgencyCardPro
+  </text>
+  
+  <!-- Tagline -->
+  <text x="512" y="345" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="28" font-weight="500" fill="#6B7280" text-anchor="middle">
+    Stop Wrestling with Rate Card Spreadsheets
+  </text>
+  
+  <!-- Pricing Badge -->
+  <g transform="translate(512, 400)">
+    <rect x="-170" y="-26" width="340" height="52" rx="26" fill="#10B981"/>
+    <text x="0" y="7" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="white" text-anchor="middle">
+      R999/mo • Unlimited Users
+    </text>
+  </g>
+</svg>

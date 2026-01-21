@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bookings & Invoices</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="top-nav">
+    <nav class="nav" aria-label="Guide navigation">
+      <a href="index.html">Home</a>
+      <a href="dashboard-onboarding.html">Dashboard</a>
+      <a href="inventory-ratecards.html">Inventory</a>
+      <a href="quotes.html">Quotes</a>
+      <a href="quote-builder.html">Quote Builder</a>
+      <a href="clients-pricing.html">Clients</a>
+      <a href="supplier-payments.html">Suppliers</a>
+      <a href="messaging.html">Messaging</a>
+      <a href="settings-backups.html">Settings</a>
+    </nav>
+  </div>
+
+  <header class="page">
+    <h1>Bookings & Invoices</h1>
+    <p class="page-sub">Convert approved quotes, manage supplier confirmations, track payments, and issue invoices.</p>
+  </header>
+
+  <main class="page">
+    <div class="card">
+      <h2>Bookings list</h2>
+      <ul class="list">
+        <li><strong>Header:</strong> subtitle “Track confirmed work…” and ➕ Create Booking.</li>
+        <li><strong>Table:</strong> booking reference, client, travel dates, status, View action.</li>
+        <li><strong>Empty state:</strong> points you back to Create Quote if you have none.</li>
+      </ul>
+      <div class="mock" aria-label="Mock screenshot of bookings list">
+        <div class="bar accent" style="height:12px; width:45%;"></div>
+        <div class="grid" style="grid-template-columns: 1fr; gap:10px; margin-top:10px;">
+          <div class="tile"></div>
+          <div class="tile"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Creating a booking</h2>
+      <ol class="steps">
+        <li>From a quote, click <strong>Convert to Booking</strong> (or use Create Booking and select a quote).</li>
+        <li>Review booking header: client, travel dates, status (Pending → Confirmed).</li>
+        <li>Add or edit booking items (hotel/flight/transfer/etc.); totals update live.</li>
+        <li>Send supplier request emails; mark responses as Confirmed/Declined.</li>
+        <li>Generate vouchers for confirmed items; download or send to travelers.</li>
+        <li>Record client payments (deposit, balance); totals and due amounts refresh.</li>
+        <li>Create an invoice (full or partial); download/send the PDF.</li>
+      </ol>
+      <div class="callout">Supplier confirmations and payments trigger partial refreshes so the totals stay accurate while you work.</div>
+    </div>
+
+    <div class="card">
+      <h2>Invoices</h2>
+      <ul class="list">
+        <li><strong>Create:</strong> from the booking page, choose Invoice → New; select items or total.</li>
+        <li><strong>Workflow:</strong> Draft → Sent → Paid; numbering uses your configured prefix.</li>
+        <li><strong>Download:</strong> PDF via the booking’s invoice list or the global invoice download endpoint.</li>
+      </ul>
+      <div class="mock" aria-label="Mock screenshot of invoice panel">
+        <div class="bar accent" style="height:12px; width:50%;"></div>
+        <div class="grid" style="grid-template-columns: repeat(3, 1fr); gap:8px; margin-top:10px;">
+          <div class="tile small"></div><div class="tile small"></div><div class="tile small"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Payments</h2>
+      <ul class="list">
+        <li><strong>Add payment:</strong> choose type (Deposit/Part/Balance/Refund), amount, method, reference.</li>
+        <li><strong>Totals:</strong> Paid, Due, and Refunds update immediately.</li>
+        <li><strong>Statements:</strong> Client history aggregates across bookings.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Support</h2>
+      <p>Email: <a href="mailto:jd@junaidd.com">jd@junaidd.com</a> · WhatsApp (ZA): <a href="https://wa.me/27836616366">083 661 6366</a></p>
+    </div>
+  </main>
+</body>
+</html>

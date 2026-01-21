@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AgencyCardPro User Guide</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="top-nav">
+    <nav class="nav" aria-label="Guide navigation">
+      <a href="dashboard-onboarding.html">Dashboard</a>
+      <a href="inventory-ratecards.html">Inventory & Rate Cards</a>
+      <a href="quotes.html">Quotes</a>
+      <a href="quote-builder.html">Quote Builder</a>
+      <a href="bookings-invoices.html">Bookings & Invoices</a>
+      <a href="clients-pricing.html">Clients</a>
+      <a href="supplier-payments.html">Supplier Payments</a>
+      <a href="messaging.html">Messaging</a>
+      <a href="settings-backups.html">Settings & Backups</a>
+    </nav>
+  </div>
+
+  <header class="page">
+    <div class="badge">External Guide</div>
+    <h1 style="margin: 8px 0 6px 0;">AgencyCardPro — User Guide</h1>
+    <p class="page-sub">Move from first login to quotes, bookings, payments, and invoices using the built-in flows.</p>
+  </header>
+
+  <main class="page">
+    <div class="card">
+      <h2>What this covers</h2>
+      <p>This guide mirrors the live UI: start on the 📊 Dashboard, finish onboarding, load inventory and rate cards, build and send quotes, convert to bookings, collect payments, and issue invoices. Visuals below are representative mock screenshots based on the current layout (emoji sidebar, dark theme, HTMX panels).</p>
+      <div class="mock" aria-label="Mock screenshot of the dashboard layout">
+        <div class="mock-flex">
+          <div class="sidebar">
+            <div class="bar accent" style="height:12px; margin-bottom:12px;"></div>
+            <div class="bar" style="width:90%;"></div>
+            <div class="bar" style="width:80%;"></div>
+            <div class="bar" style="width:85%;"></div>
+            <div class="bar" style="width:75%;"></div>
+            <div class="bar" style="width:70%;"></div>
+          </div>
+          <div class="content" style="flex:1; display:grid; gap:10px;">
+            <div class="bar accent" style="height:14px; width:40%;"></div>
+            <div class="grid" style="grid-template-columns: repeat(3, 1fr); gap:10px;">
+              <div class="tile"></div><div class="tile"></div><div class="tile"></div>
+            </div>
+            <div class="grid" style="grid-template-columns: repeat(2, 1fr); gap:10px;">
+              <div class="tile"></div><div class="tile"></div>
+            </div>
+            <div class="grid" style="grid-template-columns: repeat(3, 1fr); gap:10px;">
+              <div class="tile small"></div><div class="tile small"></div><div class="tile small"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid two">
+      <div class="card">
+        <h3>Recommended flow in 6 moves</h3>
+        <ol class="steps">
+          <li>Finish onboarding to set agency basics, supplier, inventory item, first rate card, and starter quote.</li>
+          <li>Load inventory and rate cards for key products (hotels, flights, excursions, transfers, visas).</li>
+          <li>Use Quotes → Quote Builder to assemble a proposal with currency, markup, and template.</li>
+          <li>Send the quote (email or WhatsApp link) and convert to a booking once approved.</li>
+          <li>Add booking items, track supplier confirmations, create vouchers, record payments, and issue invoices.</li>
+          <li>Maintain clients, pricing tiers, pay suppliers, and keep settings/branding up to date.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>Primary modules</h3>
+        <ul class="list">
+          <li>Dashboard: stats, alerts, activity, quick actions.</li>
+          <li>Inventory & Rate Cards: catalog plus seasonal pricing with templates.</li>
+          <li>Quotes & Quote Builder: live preview, autosave, PDF/email send.</li>
+          <li>Bookings & Invoices: confirm, voucher, pay, and bill.</li>
+          <li>Clients & Pricing: B2B accounts, contacts, markup tiers.</li>
+          <li>Supplier Payments: payables per supplier.</li>
+          <li>Messaging: email and WhatsApp deep links.</li>
+          <li>Settings & Backups: agency, users, master data, branding, R2 backups.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Navigation basics</h2>
+      <p>The sidebar uses emoji-first labels. Keyboard: press <strong>?</strong> to open shortcuts, <strong>G</strong> then <strong>D/R/I/Q/S</strong> to jump to Dashboard/Rate Cards/Inventory/Quotes/Settings. Top-right shows your initials; the door emoji logs you out.</p>
+      <div class="callout">Permissions: Admins see Audit Logs and Backups; Agents see core modules.</div>
+    </div>
+
+    <div class="card">
+      <h2>Support</h2>
+      <p>Email: <a href="mailto:jd@junaidd.com">jd@junaidd.com</a> · WhatsApp (ZA): <a href="https://wa.me/27836616366">083 661 6366</a></p>
+    </div>
+
+    <div class="footer">These pages live only in docs/user-guide and are not linked from the main site.</div>
+  </main>
+</body>
+</html>

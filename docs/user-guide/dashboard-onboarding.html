@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard & Onboarding</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="top-nav">
+    <nav class="nav" aria-label="Guide navigation">
+      <a href="index.html">Home</a>
+      <a href="inventory-ratecards.html">Inventory & Rate Cards</a>
+      <a href="quotes.html">Quotes</a>
+      <a href="quote-builder.html">Quote Builder</a>
+      <a href="bookings-invoices.html">Bookings</a>
+      <a href="clients-pricing.html">Clients</a>
+      <a href="supplier-payments.html">Suppliers</a>
+      <a href="messaging.html">Messaging</a>
+      <a href="settings-backups.html">Settings</a>
+    </nav>
+  </div>
+
+  <header class="page">
+    <h1>Dashboard & Onboarding</h1>
+    <p class="page-sub">Start after login: monitor activity, use quick actions, and resume the onboarding wizard if it is unfinished.</p>
+  </header>
+
+  <main class="page">
+    <div class="card">
+      <h2>Dashboard layout</h2>
+      <ul class="list">
+        <li><strong>Header actions:</strong> 📋 Rate Cards and ➕ New Quote shortcuts.</li>
+        <li><strong>Stats and alerts:</strong> auto-refreshing tiles for totals, alerts, and system health (admin only).</li>
+        <li><strong>Recent items:</strong> latest rate cards and quotes.</li>
+        <li><strong>Activity feed:</strong> stream of recent edits and sends.</li>
+        <li><strong>Client/Email stats:</strong> compact cards for quick trends.</li>
+        <li><strong>Quick Actions:</strong> Rate Cards, New Quote, Clients, Inventory.</li>
+        <li><strong>Top hotels & inventory breakdown:</strong> best performers and mix by category.</li>
+      </ul>
+      <div class="mock" aria-label="Mock screenshot of dashboard panels">
+        <div class="bar accent" style="height:14px; width:50%;"></div>
+        <div class="grid" style="grid-template-columns: repeat(3, 1fr); gap:10px; margin-top:8px;">
+          <div class="tile"></div><div class="tile"></div><div class="tile"></div>
+        </div>
+        <div class="grid" style="grid-template-columns: repeat(2, 1fr); gap:10px; margin-top:10px;">
+          <div class="tile"></div><div class="tile"></div>
+        </div>
+        <div class="grid" style="grid-template-columns: repeat(4, 1fr); gap:8px; margin-top:10px;">
+          <div class="tile small"></div><div class="tile small"></div><div class="tile small"></div><div class="tile small"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Onboarding wizard (5 steps)</h2>
+      <p>If you see “🚀 Finish setup”, click <strong>Resume onboarding</strong>. The wizard walks you through:</p>
+      <ol class="steps">
+        <li><strong>Agency settings:</strong> name, contacts, currency defaults.</li>
+        <li><strong>First supplier:</strong> add a supplier to attach inventory.</li>
+        <li><strong>First inventory item:</strong> create a hotel/flight/etc.</li>
+        <li><strong>First rate card:</strong> pick a template and save pricing.</li>
+        <li><strong>First client & quote:</strong> create a client and land in Quote Builder.</li>
+      </ol>
+      <div class="callout">Progress is saved per step; re-opening jumps you to the next required step.</div>
+      <div class="mock" aria-label="Mock screenshot of onboarding stepper">
+        <div class="bar accent" style="height:12px; width:70%;"></div>
+        <div class="grid" style="grid-template-columns: 1fr 1fr; gap:12px; margin-top:10px;">
+          <div class="tile" style="height:100px;"></div>
+          <div class="tile" style="height:100px;"></div>
+        </div>
+        <div class="bar" style="width:60%; margin-top:12px;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Tips</h2>
+      <ul class="list">
+        <li>Keep the sidebar open; HTMX keeps context while swapping the main panel.</li>
+        <li>Use keyboard shortcut <strong>G</strong> then <strong>D</strong> to jump back here anytime.</li>
+        <li>If you are an admin, glance at System Health for backup/email status.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Support</h2>
+      <p>Email: <a href="mailto:jd@junaidd.com">jd@junaidd.com</a> · WhatsApp (ZA): <a href="https://wa.me/27836616366">083 661 6366</a></p>
+    </div>
+  </main>
+</body>
+</html>

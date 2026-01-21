@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Inventory & Rate Cards</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="top-nav">
+    <nav class="nav" aria-label="Guide navigation">
+      <a href="index.html">Home</a>
+      <a href="dashboard-onboarding.html">Dashboard</a>
+      <a href="quotes.html">Quotes</a>
+      <a href="quote-builder.html">Quote Builder</a>
+      <a href="bookings-invoices.html">Bookings</a>
+      <a href="clients-pricing.html">Clients</a>
+      <a href="supplier-payments.html">Suppliers</a>
+      <a href="messaging.html">Messaging</a>
+      <a href="settings-backups.html">Settings</a>
+    </nav>
+  </div>
+
+  <header class="page">
+    <h1>Inventory & Rate Cards</h1>
+    <p class="page-sub">Add products (hotels, flights, excursions, transfers, visas) and price them with seasonal rate cards. This fuels quotes and bookings.</p>
+  </header>
+
+  <main class="page">
+    <div class="card">
+      <h2>Inventory (catalog)</h2>
+      <ol class="steps">
+        <li>Go to 🏨 Inventory → <strong>Add New</strong>.</li>
+        <li>Pick a type (Hotel, Flight, Excursion, Transfer, Visa).</li>
+        <li>Fill key fields: name, destination, supplier, categories.</li>
+        <li>Save; the item now appears in tabs and search.</li>
+      </ol>
+      <div class="mock" aria-label="Mock screenshot of inventory list">
+        <div class="bar accent" style="height:12px; width:55%;"></div>
+        <div class="bar" style="width:70%; margin-top:8px;"></div>
+        <div class="grid" style="grid-template-columns: repeat(3, 1fr); gap:10px; margin-top:10px;">
+          <div class="tile"></div><div class="tile"></div><div class="tile"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Rate Cards (seasonal pricing)</h2>
+      <ol class="steps">
+        <li>Go to 📅 Rate Cards → <strong>+ New Rate Card</strong>.</li>
+        <li>Select inventory type and item; optionally start from a template.</li>
+        <li>Add seasons (date ranges) and room/seat categories with prices.</li>
+        <li>Set status (Draft/Active) and save.</li>
+      </ol>
+      <ul class="list">
+        <li><strong>Filters:</strong> Type → Item, Status, and search field.</li>
+        <li><strong>Bulk ops:</strong> Import JSON, Export CSV/JSON, Duplicate with date shift.</li>
+        <li><strong>Status changes:</strong> Activate/Archive from the list.</li>
+      </ul>
+      <div class="mock" aria-label="Mock screenshot of rate card list">
+        <div class="bar accent" style="height:12px; width:60%;"></div>
+        <div class="grid" style="grid-template-columns: 1fr 1fr 1fr; gap:10px; margin-top:10px;">
+          <div class="tile"></div><div class="tile"></div><div class="tile"></div>
+        </div>
+        <div class="bar" style="width:50%; margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Why this matters</h2>
+      <p>Quotes pull live, valid rates for the client’s travel dates. Keep rate cards Active and aligned to current seasons; archive old ones to reduce clutter.</p>
+      <div class="callout">Need to move faster? Import CSV/JSON from suppliers, then adjust markups in the Quote Builder.</div>
+    </div>
+
+    <div class="card">
+      <h2>Support</h2>
+      <p>Email: <a href="mailto:jd@junaidd.com">jd@junaidd.com</a> · WhatsApp (ZA): <a href="https://wa.me/27836616366">083 661 6366</a></p>
+    </div>
+  </main>
+</body>
+</html>

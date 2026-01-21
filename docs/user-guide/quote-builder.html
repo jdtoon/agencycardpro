@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quote Builder</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="top-nav">
+    <nav class="nav" aria-label="Guide navigation">
+      <a href="index.html">Home</a>
+      <a href="dashboard-onboarding.html">Dashboard</a>
+      <a href="inventory-ratecards.html">Inventory</a>
+      <a href="quotes.html">Quotes</a>
+      <a href="bookings-invoices.html">Bookings</a>
+      <a href="clients-pricing.html">Clients</a>
+      <a href="supplier-payments.html">Suppliers</a>
+      <a href="messaging.html">Messaging</a>
+      <a href="settings-backups.html">Settings</a>
+    </nav>
+  </div>
+
+  <header class="page">
+    <h1>Quote Builder</h1>
+    <p class="page-sub">Assemble a proposal with live preview, autosave, templates, client selection, and PDF/email delivery.</p>
+  </header>
+
+  <main class="page">
+    <div class="card">
+      <h2>Page layout</h2>
+      <ul class="list">
+        <li><strong>Header:</strong> Back to list, reference badge, autosave indicator, actions: History, Email, Preview PDF, Save Quote.</li>
+        <li><strong>Left panel:</strong> collapsible sections for rate cards, currency/markup, template layout, display options, client, group mode, validity, travel dates, notes.</li>
+        <li><strong>Center:</strong> live PDF-style preview; refreshes on every change.</li>
+        <li><strong>Right:</strong> zoom and fit controls.</li>
+      </ul>
+      <div class="mock" aria-label="Mock screenshot of quote builder layout">
+        <div class="mock-flex">
+          <div class="sidebar">
+            <div class="bar accent" style="width:80%; height:12px;"></div>
+            <div class="bar" style="width:90%;"></div>
+            <div class="bar" style="width:85%;"></div>
+            <div class="bar" style="width:70%;"></div>
+          </div>
+          <div class="content" style="display:grid; gap:10px;">
+            <div class="bar accent" style="height:12px; width:50%;"></div>
+            <div class="tile" style="height:180px;"></div>
+            <div class="grid" style="grid-template-columns: repeat(3, 1fr); gap:8px;">
+              <div class="tile small"></div><div class="tile small"></div><div class="tile small"></div>
+            </div>
+          </div>
+          <div class="sidebar" style="min-width:70px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Recommended steps</h2>
+      <ol class="steps">
+        <li><strong>Select rate cards:</strong> filter by type/destination, pick items; they appear under Selected.</li>
+        <li><strong>Set pricing:</strong> choose output currency, adjust global markup, tweak per-item markups if needed.</li>
+        <li><strong>Choose template:</strong> pick one of 6 PDF layouts; toggle images/meal plans/footer visibility.</li>
+        <li><strong>Add client:</strong> search existing; or quick-create inline (name, email, company).</li>
+        <li><strong>Group mode:</strong> switch to Group, enter pax, free-of-charge, and totals; or stay FIT.</li>
+        <li><strong>Validity & dates:</strong> set quote validity range and travel dates; preview filters to valid rates.</li>
+        <li><strong>Notes:</strong> add PDF-facing notes and internal notes.</li>
+        <li><strong>Preview & send:</strong> click Preview PDF to render; click Email to open send modal; click Save Quote to lock the version.</li>
+      </ol>
+      <div class="callout">Autosave runs every ~60 seconds and on key actions. Use History to view or restore past versions.</div>
+    </div>
+
+    <div class="card">
+      <h2>Sending and exporting</h2>
+      <ul class="list">
+        <li><strong>Email:</strong> Opens a modal with recipients, subject, and message; PDF attached automatically.</li>
+        <li><strong>PDF download:</strong> Use Preview PDF to view and download; also available from the Quotes list.</li>
+        <li><strong>WhatsApp:</strong> After saving, use the Messaging page to generate a deep link with this quote.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Support</h2>
+      <p>Email: <a href="mailto:jd@junaidd.com">jd@junaidd.com</a> · WhatsApp (ZA): <a href="https://wa.me/27836616366">083 661 6366</a></p>
+    </div>
+  </main>
+</body>
+</html>

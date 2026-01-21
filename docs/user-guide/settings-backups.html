@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Settings & Backups</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="top-nav">
+    <nav class="nav" aria-label="Guide navigation">
+      <a href="index.html">Home</a>
+      <a href="dashboard-onboarding.html">Dashboard</a>
+      <a href="inventory-ratecards.html">Inventory</a>
+      <a href="quotes.html">Quotes</a>
+      <a href="quote-builder.html">Quote Builder</a>
+      <a href="bookings-invoices.html">Bookings</a>
+      <a href="clients-pricing.html">Clients</a>
+      <a href="supplier-payments.html">Suppliers</a>
+      <a href="messaging.html">Messaging</a>
+    </nav>
+  </div>
+
+  <header class="page">
+    <h1>Settings & Backups</h1>
+    <p class="page-sub">Configure agency branding, master data, permissions, and handle backups (admin only).</p>
+  </header>
+
+  <main class="page">
+    <div class="card">
+      <h2>Settings tabs</h2>
+      <ul class="list">
+        <li><strong>Agency:</strong> name, contact info, currencies, numbering prefixes.</li>
+        <li><strong>Users:</strong> create/edit users, reset passwords, roles/permissions.</li>
+        <li><strong>Room types & meal plans:</strong> master data feeding rate cards.</li>
+        <li><strong>Currencies & rate categories:</strong> rounding rules, categories for pricing.</li>
+        <li><strong>Countries:</strong> reference data for clients and inventory.</li>
+        <li><strong>Branding:</strong> logo upload, brand colors, PDF footer details (applies via /branding/theme.css).</li>
+        <li><strong>Email:</strong> sender details and SES credentials.</li>
+        <li><strong>Backup links:</strong> quick access to backup/restore (admin).</li>
+      </ul>
+      <div class="mock" aria-label="Mock screenshot of settings tabs">
+        <div class="bar accent" style="height:12px; width:65%;"></div>
+        <div class="bar" style="width:80%; margin-top:8px;"></div>
+        <div class="grid" style="grid-template-columns: repeat(3, 1fr); gap:10px; margin-top:10px;">
+          <div class="tile"></div><div class="tile"></div><div class="tile"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Backups (admin)</h2>
+      <ul class="list">
+        <li><strong>Overview:</strong> Cloudflare R2 integration for main and audit DB backups.</li>
+        <li><strong>Actions:</strong> Trigger backup, download, restore main/audit database, download keys.</li>
+        <li><strong>Health:</strong> Backup health endpoint surfaces on the dashboard for admins.</li>
+      </ul>
+      <div class="mock" aria-label="Mock screenshot of backup admin page">
+        <div class="bar accent" style="height:12px; width:50%;"></div>
+        <div class="grid" style="grid-template-columns: repeat(2, 1fr); gap:10px; margin-top:10px;">
+          <div class="tile"></div><div class="tile"></div>
+        </div>
+        <div class="bar" style="width:60%; margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Branding impact</h2>
+      <p>Updates to logo and colors feed the live theme at <code>/branding/theme.css</code> and propagate to PDFs (quotes, vouchers, invoices). Keep logos high-contrast for the dark UI.</p>
+    </div>
+
+    <div class="card">
+      <h2>Support</h2>
+      <p>Email: <a href="mailto:jd@junaidd.com">jd@junaidd.com</a> · WhatsApp (ZA): <a href="https://wa.me/27836616366">083 661 6366</a></p>
+    </div>
+  </main>
+</body>
+</html>

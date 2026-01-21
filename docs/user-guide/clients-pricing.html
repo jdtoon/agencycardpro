@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Clients & Pricing Tiers</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="top-nav">
+    <nav class="nav" aria-label="Guide navigation">
+      <a href="index.html">Home</a>
+      <a href="dashboard-onboarding.html">Dashboard</a>
+      <a href="inventory-ratecards.html">Inventory</a>
+      <a href="quotes.html">Quotes</a>
+      <a href="quote-builder.html">Quote Builder</a>
+      <a href="bookings-invoices.html">Bookings</a>
+      <a href="supplier-payments.html">Suppliers</a>
+      <a href="messaging.html">Messaging</a>
+      <a href="settings-backups.html">Settings</a>
+    </nav>
+  </div>
+
+  <header class="page">
+    <h1>Clients & Pricing Tiers</h1>
+    <p class="page-sub">Manage B2B accounts, contacts, and default markups that flow into quotes.</p>
+  </header>
+
+  <main class="page">
+    <div class="card">
+      <h2>Clients list</h2>
+      <ul class="list">
+        <li><strong>Header:</strong> 👥 Clients with Add Client button (permission-based).</li>
+        <li><strong>Filters:</strong> search box with clear, country dropdown, paginated list.</li>
+        <li><strong>Row actions:</strong> View details, edit, delete (if allowed).</li>
+      </ul>
+      <div class="mock" aria-label="Mock screenshot of clients list">
+        <div class="bar accent" style="height:12px; width:50%;"></div>
+        <div class="grid" style="grid-template-columns: repeat(2, 1fr); gap:10px; margin-top:10px;">
+          <div class="tile"></div><div class="tile"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Adding a client</h2>
+      <ol class="steps">
+        <li>Click <strong>Add Client</strong>; fill company name, status, tier, credit terms.</li>
+        <li>Add one or more contacts with email/phone and preferences.</li>
+        <li>Save; the client appears in search and quote dropdowns.</li>
+      </ol>
+      <div class="callout">In Quote Builder, you can quick-create a client inline without leaving the page.</div>
+    </div>
+
+    <div class="card">
+      <h2>Pricing tiers</h2>
+      <ul class="list">
+        <li>Default tiers include Retail, Trade, VIP. Each can carry default markup rules.</li>
+        <li>Assign a tier on the client record; it pre-fills markup in Quote Builder.</li>
+        <li>Adjust per-item markup in the quote if needed—tier acts as a starting point.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Support</h2>
+      <p>Email: <a href="mailto:jd@junaidd.com">jd@junaidd.com</a> · WhatsApp (ZA): <a href="https://wa.me/27836616366">083 661 6366</a></p>
+    </div>
+  </main>
+</body>
+</html>

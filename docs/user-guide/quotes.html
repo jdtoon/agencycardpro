@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quotes</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="top-nav">
+    <nav class="nav" aria-label="Guide navigation">
+      <a href="index.html">Home</a>
+      <a href="dashboard-onboarding.html">Dashboard</a>
+      <a href="inventory-ratecards.html">Inventory</a>
+      <a href="quote-builder.html">Quote Builder</a>
+      <a href="bookings-invoices.html">Bookings</a>
+      <a href="clients-pricing.html">Clients</a>
+      <a href="supplier-payments.html">Suppliers</a>
+      <a href="messaging.html">Messaging</a>
+      <a href="settings-backups.html">Settings</a>
+    </nav>
+  </div>
+
+  <header class="page">
+    <h1>Quotes</h1>
+    <p class="page-sub">Manage existing quotes, search, filter by status, and jump into the builder or email flow.</p>
+  </header>
+
+  <main class="page">
+    <div class="card">
+      <h2>Quote list view</h2>
+      <ul class="list">
+        <li><strong>Header:</strong> “Quotes” title with ➕ New Quote button.</li>
+        <li><strong>Filters:</strong> status tabs (Draft, Sent, Accepted, Lost), search box, hidden pagination state.</li>
+        <li><strong>Actions per row:</strong> Open in builder, email, download PDF, delete (if permitted).</li>
+        <li><strong>Empty state:</strong> Prompts you to create your first quote.</li>
+      </ul>
+      <div class="mock" aria-label="Mock screenshot of quotes list">
+        <div class="bar accent" style="height:12px; width:50%;"></div>
+        <div class="bar" style="width:70%; margin-top:8px;"></div>
+        <div class="grid" style="grid-template-columns: repeat(2, 1fr); gap:10px; margin-top:10px;">
+          <div class="tile"></div><div class="tile"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Creating a quote</h2>
+      <ol class="steps">
+        <li>Press <strong>+ New Quote</strong> from the list or use <strong>G</strong> then <strong>Q</strong> and hit <strong>N</strong>.</li>
+        <li>You land in the Quote Builder (see next page) with an empty draft.</li>
+      </ol>
+      <div class="callout">Drafts autosave every ~60 seconds in the builder. No need to save on the list.</div>
+    </div>
+
+    <div class="card">
+      <h2>Support</h2>
+      <p>Email: <a href="mailto:jd@junaidd.com">jd@junaidd.com</a> · WhatsApp (ZA): <a href="https://wa.me/27836616366">083 661 6366</a></p>
+    </div>
+  </main>
+</body>
+</html>

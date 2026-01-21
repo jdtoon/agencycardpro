@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Messaging</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="top-nav">
+    <nav class="nav" aria-label="Guide navigation">
+      <a href="index.html">Home</a>
+      <a href="dashboard-onboarding.html">Dashboard</a>
+      <a href="inventory-ratecards.html">Inventory</a>
+      <a href="quotes.html">Quotes</a>
+      <a href="quote-builder.html">Quote Builder</a>
+      <a href="bookings-invoices.html">Bookings</a>
+      <a href="clients-pricing.html">Clients</a>
+      <a href="supplier-payments.html">Suppliers</a>
+      <a href="settings-backups.html">Settings</a>
+    </nav>
+  </div>
+
+  <header class="page">
+    <h1>Messaging (Email & WhatsApp)</h1>
+    <p class="page-sub">Send quotes, vouchers, confirmations, and reminders via email or WhatsApp deep links.</p>
+  </header>
+
+  <main class="page">
+    <div class="card">
+      <h2>Email</h2>
+      <ul class="list">
+        <li><strong>Send from Quote Builder:</strong> click Email; recipients, subject, and body appear; PDF auto-attaches.</li>
+        <li><strong>Send from bookings:</strong> supplier request/confirmation emails reuse booking context.</li>
+        <li><strong>History/resend:</strong> Email history per quote allows quick resend.</li>
+        <li><strong>Provider:</strong> Amazon SES (configure in appsettings).</li>
+      </ul>
+      <div class="mock" aria-label="Mock screenshot of email modal">
+        <div class="bar accent" style="height:12px; width:60%;"></div>
+        <div class="tile" style="height:100px; margin-top:10px;"></div>
+        <div class="bar" style="width:40%; margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>WhatsApp</h2>
+      <ul class="list">
+        <li><strong>Deep links:</strong> Generate prefilled WhatsApp links for booking confirmations, supplier reminders, and payment reminders.</li>
+        <li><strong>Access:</strong> From bookings or messaging shortcuts; opens WhatsApp with templated text containing booking/quote refs.</li>
+        <li><strong>Use case:</strong> Quick follow-ups without crafting messages from scratch.</li>
+      </ul>
+      <div class="mock" aria-label="Mock screenshot of WhatsApp link generator">
+        <div class="bar accent" style="height:12px; width:50%;"></div>
+        <div class="grid" style="grid-template-columns: 1fr 1fr; gap:10px; margin-top:10px;">
+          <div class="tile"></div><div class="tile"></div>
+        </div>
+        <div class="bar" style="width:60%; margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Support</h2>
+      <p>Email: <a href="mailto:jd@junaidd.com">jd@junaidd.com</a> · WhatsApp (ZA): <a href="https://wa.me/27836616366">083 661 6366</a></p>
+    </div>
+  </main>
+</body>
+</html>

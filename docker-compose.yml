@@ -7,7 +7,7 @@ services:
     restart: unless-stopped
 
     ports:
-      - "5001:8080"
+      - "${APP_PORT:-5001}:8080"
 
     # Health check using the application's health endpoint
     healthcheck:

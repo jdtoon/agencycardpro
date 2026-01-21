@@ -30,6 +30,9 @@ services:
       - ConnectionStrings__AuditConnection=Data Source=/app/data/audit.db
 
       # Feature Flags (enable/disable features per client)
+      
+      # Demo Data Seeding (set to true for testing/demo environments)
+      - SeedDemoData=${SEED_DEMO_DATA:-false}
 
       # Default Admin (created on first run)
       - DefaultAdmin__Email=${ADMIN_EMAIL:-admin@agency.local}

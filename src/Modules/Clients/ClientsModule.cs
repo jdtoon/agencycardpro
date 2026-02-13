@@ -8,6 +8,12 @@ namespace AgencyCardPro.Modules.Clients;
 /// </summary>
 public static class ClientsModule
 {
+    public static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
+        new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Client"] = ("Clients", null)
+        };
+
     public static IReadOnlyList<Type> GetSwapEventConfigurations() =>
         new[] { typeof(ClientEventConfig) };
 

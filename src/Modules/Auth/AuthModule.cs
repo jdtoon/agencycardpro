@@ -12,6 +12,12 @@ namespace AgencyCardPro.Modules.Auth;
 /// </summary>
 public static class AuthModule
 {
+    public static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
+        new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Account"] = ("Auth", null)
+        };
+
     public static IReadOnlyList<Type> GetSwapEventConfigurations() =>
         new[] { typeof(AuthEventConfig) };
 

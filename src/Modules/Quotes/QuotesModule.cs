@@ -10,6 +10,12 @@ namespace AgencyCardPro.Modules.Quotes;
 /// </summary>
 public static class QuotesModule
 {
+    public static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
+        new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Quote"] = ("Quotes", null)
+        };
+
     public static IReadOnlyList<Type> GetSwapEventConfigurations() =>
         new[] { typeof(QuoteEventConfig) };
 

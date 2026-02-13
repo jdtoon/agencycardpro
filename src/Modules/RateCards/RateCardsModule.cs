@@ -9,6 +9,12 @@ namespace AgencyCardPro.Modules.RateCards;
 /// </summary>
 public static class RateCardsModule
 {
+    public static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
+        new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["RateCard"] = ("RateCards", null)
+        };
+
     public static IReadOnlyList<Type> GetSwapEventConfigurations() =>
         new[] { typeof(RateCardEventConfig) };
 

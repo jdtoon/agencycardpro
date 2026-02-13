@@ -9,6 +9,12 @@ namespace AgencyCardPro.Modules.Bookings;
 /// </summary>
 public static class BookingsModule
 {
+    public static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
+        new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Booking"] = ("Bookings", null)
+        };
+
     public static IReadOnlyList<Type> GetSwapEventConfigurations() =>
         new[] { typeof(BookingEventConfig) };
 

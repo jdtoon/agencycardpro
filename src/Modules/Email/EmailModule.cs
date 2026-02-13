@@ -8,6 +8,12 @@ namespace AgencyCardPro.Modules.Email;
 /// </summary>
 public static class EmailModule
 {
+    public static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
+        new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Email"] = ("Email", null)
+        };
+
     public static IReadOnlyList<Type> GetSwapEventConfigurations() =>
         new[] { typeof(EmailEventConfig) };
 

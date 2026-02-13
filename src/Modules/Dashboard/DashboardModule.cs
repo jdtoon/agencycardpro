@@ -7,6 +7,13 @@ namespace AgencyCardPro.Modules.Dashboard;
 /// </summary>
 public static class DashboardModule
 {
+    public static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
+        new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Home"] = ("Dashboard", null),
+            ["Dashboard"] = ("Dashboard", null)
+        };
+
     public static IServiceCollection AddDashboardModule(this IServiceCollection services)
     {
         services.AddScoped<DashboardService>();

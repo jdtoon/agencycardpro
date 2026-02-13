@@ -1,4 +1,19 @@
 using Microsoft.AspNetCore.Mvc.Razor;
+using AgencyCardPro.Modules.Auth;
+using AgencyCardPro.Modules.Audit;
+using AgencyCardPro.Modules.Bookings;
+using AgencyCardPro.Modules.Branding;
+using AgencyCardPro.Modules.Calendar;
+using AgencyCardPro.Modules.Clients;
+using AgencyCardPro.Modules.Dashboard;
+using AgencyCardPro.Modules.Email;
+using AgencyCardPro.Modules.Inventory;
+using AgencyCardPro.Modules.Invoicing;
+using AgencyCardPro.Modules.Onboarding;
+using AgencyCardPro.Modules.Quotes;
+using AgencyCardPro.Modules.RateCards;
+using AgencyCardPro.Modules.Settings;
+using AgencyCardPro.Modules.SupplierPayments;
 
 namespace AgencyCardPro.Infrastructure;
 
@@ -14,27 +29,40 @@ public class ModuleViewLocationExpander : IViewLocationExpander
     /// Key: Controller name (without "Controller" suffix)
     /// Value: Module folder name under /Modules/
     /// </summary>
-    private static readonly Dictionary<string, ModuleViewConfig> ControllerModuleMap = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly Dictionary<string, ModuleViewConfig> ControllerModuleMap = BuildControllerModuleMap();
+
+    private static Dictionary<string, ModuleViewConfig> BuildControllerModuleMap()
     {
-        ["Account"] = new("Auth"),
-        ["Audit"] = new("Audit"),
-        ["Branding"] = new("Branding"),
-        ["Client"] = new("Clients"),
-        ["Email"] = new("Email"),
-        ["Inventory"] = new("Inventory"),
-        ["Quote"] = new("Quotes"),
-        ["RateCard"] = new("RateCards"),
-        ["Settings"] = new("Settings"),
-        ["PricingTiers"] = new("Settings"),
-        ["Backup"] = new("Settings", "Backup"),  // Sub-folder within Settings
-        ["Onboarding"] = new("Onboarding"),
-        ["Home"] = new("Dashboard"),
-        ["Dashboard"] = new("Dashboard"),
-        ["Booking"] = new("Bookings"),
-        ["Invoice"] = new("Invoicing"),
-        ["SupplierPayments"] = new("SupplierPayments"),
-        ["Calendar"] = new("Calendar"),
-    };
+        var map = new Dictionary<string, ModuleViewConfig>(StringComparer.OrdinalIgnoreCase);
+
+        AddMappings(map, AuthModule.GetViewLocationMappings());
+        AddMappings(map, AuditModule.GetViewLocationMappings());
+        AddMappings(map, BrandingModule.GetViewLocationMappings());
+        AddMappings(map, ClientsModule.GetViewLocationMappings());
+        AddMappings(map, EmailModule.GetViewLocationMappings());
+        AddMappings(map, InventoryModule.GetViewLocationMappings());
+        AddMappings(map, QuotesModule.GetViewLocationMappings());
+        AddMappings(map, RateCardsModule.GetViewLocationMappings());
+        AddMappings(map, SettingsModule.GetViewLocationMappings());
+        AddMappings(map, OnboardingModule.GetViewLocationMappings());
+        AddMappings(map, DashboardModule.GetViewLocationMappings());
+        AddMappings(map, BookingsModule.GetViewLocationMappings());
+        AddMappings(map, InvoicingModule.GetViewLocationMappings());
+        AddMappings(map, SupplierPaymentsModule.GetViewLocationMappings());
+        AddMappings(map, CalendarModule.GetViewLocationMappings());
+
+        return map;
+    }
+
+    private static void AddMappings(
+        Dictionary<string, ModuleViewConfig> target,
+        IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> source)
+    {
+        foreach (var (controllerName, mapping) in source)
+        {
+            target[controllerName] = new ModuleViewConfig(mapping.ModuleName, mapping.SubFolder);
+        }
+    }
 
     public void PopulateValues(ViewLocationExpanderContext context)
     {

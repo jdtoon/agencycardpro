@@ -5,6 +5,12 @@ namespace AgencyCardPro.Modules.Invoicing;
 
 public static class InvoicingModule
 {
+    public static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
+        new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Invoice"] = ("Invoicing", null)
+        };
+
     public static IServiceCollection AddInvoicingModule(this IServiceCollection services)
     {
         services.AddScoped<IInvoiceService, InvoiceService>();

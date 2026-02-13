@@ -10,6 +10,12 @@ namespace AgencyCardPro.Modules.Audit;
 /// </summary>
 public static class AuditModule
 {
+    public static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
+        new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Audit"] = ("Audit", null)
+        };
+
     public static IReadOnlyList<Type> GetSwapEventConfigurations() =>
         new[] { typeof(AuditEventConfig) };
 

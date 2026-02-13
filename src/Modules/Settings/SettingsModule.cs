@@ -9,6 +9,14 @@ namespace AgencyCardPro.Modules.Settings;
 /// </summary>
 public static class SettingsModule
 {
+    public static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
+        new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Settings"] = ("Settings", null),
+            ["PricingTiers"] = ("Settings", null),
+            ["Backup"] = ("Settings", "Backup")
+        };
+
     public static IReadOnlyList<Type> GetSwapEventConfigurations() =>
         new[] { typeof(SettingsEventConfig) };
 

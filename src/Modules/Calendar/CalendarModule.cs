@@ -5,6 +5,12 @@ namespace AgencyCardPro.Modules.Calendar;
 
 public static class CalendarModule
 {
+    public static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
+        new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Calendar"] = ("Calendar", null)
+        };
+
     public static IServiceCollection AddCalendarModule(this IServiceCollection services)
     {
         services.AddScoped<IOperationsCalendarService, OperationsCalendarService>();

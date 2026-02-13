@@ -10,6 +10,12 @@ namespace AgencyCardPro.Modules.Branding;
 /// </summary>
 public static class BrandingModule
 {
+    public static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
+        new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Branding"] = ("Branding", null)
+        };
+
     public static IReadOnlyList<Type> GetSwapEventConfigurations() =>
         new[] { typeof(BrandingEventConfig) };
 

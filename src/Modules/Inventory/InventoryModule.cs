@@ -9,6 +9,12 @@ namespace AgencyCardPro.Modules.Inventory;
 /// </summary>
 public static class InventoryModule
 {
+    public static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
+        new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Inventory"] = ("Inventory", null)
+        };
+
     public static IReadOnlyList<Type> GetSwapEventConfigurations() =>
         new[] { typeof(InventoryEventConfig) };
 

@@ -13,6 +13,9 @@ using AgencyCardPro.Modules.SupplierPayments;
 using AgencyCardPro.Modules.Calendar;
 using AgencyCardPro.Modules.Invoicing;
 using AgencyCardPro.Modules.WhatsApp;
+using AgencyCardPro.Modules.Dashboard;
+using AgencyCardPro.Modules.PlatformOps;
+using AgencyCardPro.Modules.Onboarding;
 using AgencyCardPro.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -33,7 +36,7 @@ builder.Services.AddCloudStorageConfig(builder.Configuration, builder.Environmen
 // =============================================================================
 
 // Audit module must be registered BEFORE AppDbContext so interceptor is available
-builder.Services.AddAuditModule(builder.Configuration);
+AuditModule.Manifest.RegisterServices(builder.Services, builder.Configuration, builder.Environment);
 builder.Services.AddDatabaseConfig(builder.Configuration);
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>("database");
 builder.Services.AddCoreServices(builder.Environment);
@@ -42,18 +45,21 @@ builder.Services.AddCoreServices(builder.Environment);
 // DOMAIN MODULES
 // =============================================================================
 
-builder.Services.AddAuthModule(builder.Configuration, builder.Environment);
-builder.Services.AddInventoryModule();
-builder.Services.AddRateCardsModule();
-builder.Services.AddQuotesModule();
-builder.Services.AddBookingsModule();
-builder.Services.AddSettingsModule();
-builder.Services.AddEmailModule(builder.Configuration);
-builder.Services.AddClientsModule();
-builder.Services.AddSupplierPaymentsModule();
-builder.Services.AddCalendarModule();
-builder.Services.AddInvoicingModule();
-builder.Services.AddWhatsAppModule(builder.Configuration);
+AuthModule.Manifest.RegisterServices(builder.Services, builder.Configuration, builder.Environment);
+InventoryModule.Manifest.RegisterServices(builder.Services, builder.Configuration, builder.Environment);
+RateCardsModule.Manifest.RegisterServices(builder.Services, builder.Configuration, builder.Environment);
+QuotesModule.Manifest.RegisterServices(builder.Services, builder.Configuration, builder.Environment);
+BookingsModule.Manifest.RegisterServices(builder.Services, builder.Configuration, builder.Environment);
+SettingsModule.Manifest.RegisterServices(builder.Services, builder.Configuration, builder.Environment);
+EmailModule.Manifest.RegisterServices(builder.Services, builder.Configuration, builder.Environment);
+ClientsModule.Manifest.RegisterServices(builder.Services, builder.Configuration, builder.Environment);
+SupplierPaymentsModule.Manifest.RegisterServices(builder.Services, builder.Configuration, builder.Environment);
+CalendarModule.Manifest.RegisterServices(builder.Services, builder.Configuration, builder.Environment);
+InvoicingModule.Manifest.RegisterServices(builder.Services, builder.Configuration, builder.Environment);
+WhatsAppModule.Manifest.RegisterServices(builder.Services, builder.Configuration, builder.Environment);
+DashboardModule.Manifest.RegisterServices(builder.Services, builder.Configuration, builder.Environment);
+PlatformOpsModule.Manifest.RegisterServices(builder.Services, builder.Configuration, builder.Environment);
+OnboardingModule.Manifest.RegisterServices(builder.Services, builder.Configuration, builder.Environment);
 
 // =============================================================================
 // MVC & WEB

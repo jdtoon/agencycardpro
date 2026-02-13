@@ -1,4 +1,6 @@
+using AgencyCardPro.Modules.Branding.Events;
 using AgencyCardPro.Modules.Branding.Infrastructure;
+using AgencyCardPro.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AgencyCardPro.Modules.Branding;
@@ -9,6 +11,21 @@ namespace AgencyCardPro.Modules.Branding;
 /// </summary>
 public static class BrandingModule
 {
+    public static ModuleManifest Manifest => new(
+        "Branding",
+        (services, _, _) => services.AddBrandingModule(),
+        GetSwapEventConfigurations(),
+        GetViewLocationMappings());
+
+    private static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
+        new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Branding"] = ("Branding", null)
+        };
+
+    private static IReadOnlyList<Type> GetSwapEventConfigurations() =>
+        new[] { typeof(BrandingEventConfig) };
+
     /// <summary>
     /// Registers branding module services with the DI container.
     /// </summary>

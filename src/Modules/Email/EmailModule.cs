@@ -1,4 +1,6 @@
+using AgencyCardPro.Modules.Email.Events;
 using AgencyCardPro.Modules.Email.Services;
+using AgencyCardPro.Infrastructure;
 
 namespace AgencyCardPro.Modules.Email;
 
@@ -7,6 +9,21 @@ namespace AgencyCardPro.Modules.Email;
 /// </summary>
 public static class EmailModule
 {
+    public static ModuleManifest Manifest => new(
+        "Email",
+        (services, configuration, _) => services.AddEmailModule(configuration),
+        GetSwapEventConfigurations(),
+        GetViewLocationMappings());
+
+    private static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
+        new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Email"] = ("Email", null)
+        };
+
+    private static IReadOnlyList<Type> GetSwapEventConfigurations() =>
+        new[] { typeof(EmailEventConfig) };
+
     /// <summary>
     /// Registers email module services with the DI container.
     /// </summary>

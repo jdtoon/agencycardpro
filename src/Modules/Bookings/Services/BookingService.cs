@@ -3,7 +3,7 @@ using AgencyCardPro.Modules.Bookings.Entities;
 using AgencyCardPro.Modules.Email.Services;
 using AgencyCardPro.Modules.Quotes.Entities;
 using AgencyCardPro.Modules.Branding.Entities;
-using AgencyCardPro.Services;
+using AgencyCardPro.Modules.Settings.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace AgencyCardPro.Modules.Bookings.Services;

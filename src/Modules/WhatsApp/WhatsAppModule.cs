@@ -1,4 +1,6 @@
+using AgencyCardPro.Modules.WhatsApp.Events;
 using AgencyCardPro.Modules.WhatsApp.Services;
+using AgencyCardPro.Infrastructure;
 
 namespace AgencyCardPro.Modules.WhatsApp;
 
@@ -7,6 +9,15 @@ namespace AgencyCardPro.Modules.WhatsApp;
 /// </summary>
 public static class WhatsAppModule
 {
+    public static ModuleManifest Manifest => new(
+        "WhatsApp",
+        (services, configuration, _) => services.AddWhatsAppModule(configuration),
+        GetSwapEventConfigurations(),
+        new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase));
+
+    private static IReadOnlyList<Type> GetSwapEventConfigurations() =>
+        new[] { typeof(WhatsAppEventConfig) };
+
     /// <summary>
     /// Registers WhatsApp module services with the DI container.
     /// </summary>

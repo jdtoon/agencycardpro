@@ -1,4 +1,4 @@
-@model AgencyCardPro.Modules.Bookings.Services.SupplierPayableDetailDto
+@model AgencyCardPro.Modules.SupplierPayments.Services.SupplierPayableDetailDto
 @{
     var unpaidItems = Model.Items.Where(i => !i.IsPaid).ToList();
 }

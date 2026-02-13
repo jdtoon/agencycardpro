@@ -1,5 +1,7 @@
 using AgencyCardPro.Modules.Auth.Entities;
+using AgencyCardPro.Modules.Auth.Events;
 using AgencyCardPro.Modules.Auth.Services;
+using AgencyCardPro.Infrastructure;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using System.Security.Claims;
@@ -11,6 +13,21 @@ namespace AgencyCardPro.Modules.Auth;
 /// </summary>
 public static class AuthModule
 {
+    public static ModuleManifest Manifest => new(
+        "Auth",
+        (services, configuration, environment) => services.AddAuthModule(configuration, environment),
+        GetSwapEventConfigurations(),
+        GetViewLocationMappings());
+
+    private static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
+        new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Account"] = ("Auth", null)
+        };
+
+    private static IReadOnlyList<Type> GetSwapEventConfigurations() =>
+        new[] { typeof(AuthEventConfig) };
+
     /// <summary>
     /// Password policy constants for UI display.
     /// </summary>

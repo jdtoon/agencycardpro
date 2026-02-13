@@ -1,5 +1,7 @@
 using AgencyCardPro.Modules.Audit.Data;
+using AgencyCardPro.Modules.Audit.Events;
 using AgencyCardPro.Modules.Audit.Services;
+using AgencyCardPro.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
 namespace AgencyCardPro.Modules.Audit;
@@ -9,6 +11,21 @@ namespace AgencyCardPro.Modules.Audit;
 /// </summary>
 public static class AuditModule
 {
+    public static ModuleManifest Manifest => new(
+        "Audit",
+        (services, configuration, _) => services.AddAuditModule(configuration),
+        GetSwapEventConfigurations(),
+        GetViewLocationMappings());
+
+    private static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
+        new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Audit"] = ("Audit", null)
+        };
+
+    private static IReadOnlyList<Type> GetSwapEventConfigurations() =>
+        new[] { typeof(AuditEventConfig) };
+
     /// <summary>
     /// Registers audit module services with the DI container.
     /// </summary>

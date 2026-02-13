@@ -10,6 +10,7 @@ using AgencyCardPro.Modules.Inventory.Entities;
 using AgencyCardPro.Modules.Quotes.Entities;
 using AgencyCardPro.Modules.RateCards.Entities;
 using AgencyCardPro.Modules.Settings.Entities;
+using AgencyCardPro.Modules.SupplierPayments.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 

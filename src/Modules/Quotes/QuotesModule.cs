@@ -1,5 +1,7 @@
+using AgencyCardPro.Modules.Quotes.Events;
 using AgencyCardPro.Modules.Quotes.Services;
 using AgencyCardPro.Modules.Quotes.Services.PdfTemplates;
+using AgencyCardPro.Infrastructure;
 
 namespace AgencyCardPro.Modules.Quotes;
 
@@ -9,6 +11,21 @@ namespace AgencyCardPro.Modules.Quotes;
 /// </summary>
 public static class QuotesModule
 {
+    public static ModuleManifest Manifest => new(
+        "Quotes",
+        (services, _, _) => services.AddQuotesModule(),
+        GetSwapEventConfigurations(),
+        GetViewLocationMappings());
+
+    private static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
+        new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Quote"] = ("Quotes", null)
+        };
+
+    private static IReadOnlyList<Type> GetSwapEventConfigurations() =>
+        new[] { typeof(QuoteEventConfig) };
+
     /// <summary>
     /// Registers quote module services with the DI container.
     /// </summary>

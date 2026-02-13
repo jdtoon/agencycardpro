@@ -7,7 +7,7 @@ using AgencyCardPro.Modules.Quotes.Entities;
 using AgencyCardPro.Modules.Inventory.Entities;
 using AgencyCardPro.Modules.RateCards.Entities;
 using AgencyCardPro.Modules.Settings.Entities;
-using AgencyCardPro.Services;
+using AgencyCardPro.Modules.Settings.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace AgencyCardPro.Tests;

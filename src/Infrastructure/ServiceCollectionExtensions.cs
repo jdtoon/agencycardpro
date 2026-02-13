@@ -199,16 +199,12 @@ public static class ServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Configures core application services (view rendering, dashboard, pricing, etc.)
+    /// Configures core application services (view rendering, feature flags, sessions, etc.)
     /// </summary>
     public static IServiceCollection AddCoreServices(this IServiceCollection services, IWebHostEnvironment environment)
     {
         services.AddHttpContextAccessor();
         services.AddScoped<ViewRenderService>();
-        services.AddScoped<DashboardService>();
-        services.AddHttpClient<ICurrencyService, CurrencyService>();
-        services.AddHttpClient<ICountryService, CountryService>();
-        services.AddScoped<IPricingService, PricingService>();
         services.AddScoped<IFeatureFlagService, FeatureFlagService>();
         
         // PDF Generation - QuestPDF (efficient, no Chrome dependency)

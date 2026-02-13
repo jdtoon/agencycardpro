@@ -1,4 +1,19 @@
 using Microsoft.AspNetCore.Mvc.Razor;
+using AgencyCardPro.Modules.Auth;
+using AgencyCardPro.Modules.Audit;
+using AgencyCardPro.Modules.Bookings;
+using AgencyCardPro.Modules.Branding;
+using AgencyCardPro.Modules.Calendar;
+using AgencyCardPro.Modules.Clients;
+using AgencyCardPro.Modules.Dashboard;
+using AgencyCardPro.Modules.Email;
+using AgencyCardPro.Modules.Inventory;
+using AgencyCardPro.Modules.Invoicing;
+using AgencyCardPro.Modules.Onboarding;
+using AgencyCardPro.Modules.Quotes;
+using AgencyCardPro.Modules.RateCards;
+using AgencyCardPro.Modules.Settings;
+using AgencyCardPro.Modules.SupplierPayments;
 
 namespace AgencyCardPro.Infrastructure;
 
@@ -14,26 +29,40 @@ public class ModuleViewLocationExpander : IViewLocationExpander
     /// Key: Controller name (without "Controller" suffix)
     /// Value: Module folder name under /Modules/
     /// </summary>
-    private static readonly Dictionary<string, ModuleViewConfig> ControllerModuleMap = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly Dictionary<string, ModuleViewConfig> ControllerModuleMap = BuildControllerModuleMap();
+
+    private static Dictionary<string, ModuleViewConfig> BuildControllerModuleMap()
     {
-        ["Account"] = new("Auth"),
-        ["Audit"] = new("Audit"),
-        ["Branding"] = new("Branding"),
-        ["Client"] = new("Clients"),
-        ["Email"] = new("Email"),
-        ["Inventory"] = new("Inventory"),
-        ["Quote"] = new("Quotes"),
-        ["RateCard"] = new("RateCards"),
-        ["Settings"] = new("Settings"),
-        ["PricingTiers"] = new("Settings"),
-        ["Backup"] = new("Settings", "Backup"),  // Sub-folder within Settings
-        ["Onboarding"] = new("Onboarding"),
-        ["Dashboard"] = new("Dashboard"),
-        ["Booking"] = new("Bookings"),
-        ["Invoice"] = new("Invoicing"),
-        ["SupplierPayments"] = new("SupplierPayments"),
-        ["Calendar"] = new("Calendar"),
-    };
+        var map = new Dictionary<string, ModuleViewConfig>(StringComparer.OrdinalIgnoreCase);
+
+        AddMappings(map, AuthModule.Manifest.ViewLocationMappings);
+        AddMappings(map, AuditModule.Manifest.ViewLocationMappings);
+        AddMappings(map, BrandingModule.Manifest.ViewLocationMappings);
+        AddMappings(map, ClientsModule.Manifest.ViewLocationMappings);
+        AddMappings(map, EmailModule.Manifest.ViewLocationMappings);
+        AddMappings(map, InventoryModule.Manifest.ViewLocationMappings);
+        AddMappings(map, QuotesModule.Manifest.ViewLocationMappings);
+        AddMappings(map, RateCardsModule.Manifest.ViewLocationMappings);
+        AddMappings(map, SettingsModule.Manifest.ViewLocationMappings);
+        AddMappings(map, OnboardingModule.Manifest.ViewLocationMappings);
+        AddMappings(map, DashboardModule.Manifest.ViewLocationMappings);
+        AddMappings(map, BookingsModule.Manifest.ViewLocationMappings);
+        AddMappings(map, InvoicingModule.Manifest.ViewLocationMappings);
+        AddMappings(map, SupplierPaymentsModule.Manifest.ViewLocationMappings);
+        AddMappings(map, CalendarModule.Manifest.ViewLocationMappings);
+
+        return map;
+    }
+
+    private static void AddMappings(
+        Dictionary<string, ModuleViewConfig> target,
+        IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> source)
+    {
+        foreach (var (controllerName, mapping) in source)
+        {
+            target[controllerName] = new ModuleViewConfig(mapping.ModuleName, mapping.SubFolder);
+        }
+    }
 
     public void PopulateValues(ViewLocationExpanderContext context)
     {

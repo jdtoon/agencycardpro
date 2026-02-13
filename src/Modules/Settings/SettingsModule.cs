@@ -1,3 +1,4 @@
+using AgencyCardPro.Modules.Settings.Events;
 using AgencyCardPro.Modules.Settings.Services;
 
 namespace AgencyCardPro.Modules.Settings;
@@ -8,6 +9,9 @@ namespace AgencyCardPro.Modules.Settings;
 /// </summary>
 public static class SettingsModule
 {
+    public static IReadOnlyList<Type> GetSwapEventConfigurations() =>
+        new[] { typeof(SettingsEventConfig) };
+
     /// <summary>
     /// Registers settings module services with the DI container.
     /// </summary>

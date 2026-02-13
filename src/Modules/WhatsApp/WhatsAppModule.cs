@@ -1,3 +1,4 @@
+using AgencyCardPro.Modules.WhatsApp.Events;
 using AgencyCardPro.Modules.WhatsApp.Services;
 
 namespace AgencyCardPro.Modules.WhatsApp;
@@ -7,6 +8,9 @@ namespace AgencyCardPro.Modules.WhatsApp;
 /// </summary>
 public static class WhatsAppModule
 {
+    public static IReadOnlyList<Type> GetSwapEventConfigurations() =>
+        new[] { typeof(WhatsAppEventConfig) };
+
     /// <summary>
     /// Registers WhatsApp module services with the DI container.
     /// </summary>

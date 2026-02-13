@@ -1,3 +1,4 @@
+using AgencyCardPro.Modules.Email.Events;
 using AgencyCardPro.Modules.Email.Services;
 
 namespace AgencyCardPro.Modules.Email;
@@ -7,6 +8,9 @@ namespace AgencyCardPro.Modules.Email;
 /// </summary>
 public static class EmailModule
 {
+    public static IReadOnlyList<Type> GetSwapEventConfigurations() =>
+        new[] { typeof(EmailEventConfig) };
+
     /// <summary>
     /// Registers email module services with the DI container.
     /// </summary>

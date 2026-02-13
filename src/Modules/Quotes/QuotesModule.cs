@@ -1,3 +1,4 @@
+using AgencyCardPro.Modules.Quotes.Events;
 using AgencyCardPro.Modules.Quotes.Services;
 using AgencyCardPro.Modules.Quotes.Services.PdfTemplates;
 
@@ -9,6 +10,9 @@ namespace AgencyCardPro.Modules.Quotes;
 /// </summary>
 public static class QuotesModule
 {
+    public static IReadOnlyList<Type> GetSwapEventConfigurations() =>
+        new[] { typeof(QuoteEventConfig) };
+
     /// <summary>
     /// Registers quote module services with the DI container.
     /// </summary>

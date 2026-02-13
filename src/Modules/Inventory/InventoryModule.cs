@@ -1,3 +1,4 @@
+using AgencyCardPro.Modules.Inventory.Events;
 using AgencyCardPro.Modules.Inventory.Services;
 
 namespace AgencyCardPro.Modules.Inventory;
@@ -8,6 +9,9 @@ namespace AgencyCardPro.Modules.Inventory;
 /// </summary>
 public static class InventoryModule
 {
+    public static IReadOnlyList<Type> GetSwapEventConfigurations() =>
+        new[] { typeof(InventoryEventConfig) };
+
     /// <summary>
     /// Registers inventory module services with the DI container.
     /// </summary>

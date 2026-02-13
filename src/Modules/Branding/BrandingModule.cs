@@ -1,3 +1,4 @@
+using AgencyCardPro.Modules.Branding.Events;
 using AgencyCardPro.Modules.Branding.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,6 +10,9 @@ namespace AgencyCardPro.Modules.Branding;
 /// </summary>
 public static class BrandingModule
 {
+    public static IReadOnlyList<Type> GetSwapEventConfigurations() =>
+        new[] { typeof(BrandingEventConfig) };
+
     /// <summary>
     /// Registers branding module services with the DI container.
     /// </summary>

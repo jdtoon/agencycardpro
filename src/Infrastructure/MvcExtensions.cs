@@ -1,17 +1,17 @@
 using Swap.Htmx;
 using Microsoft.AspNetCore.Mvc;
-using AgencyCardPro.Modules.Auth.Events;
-using AgencyCardPro.Modules.Inventory.Events;
-using AgencyCardPro.Modules.RateCards.Events;
-using AgencyCardPro.Modules.Quotes.Events;
-using AgencyCardPro.Modules.Settings.Events;
+using AgencyCardPro.Modules.Auth;
+using AgencyCardPro.Modules.Inventory;
+using AgencyCardPro.Modules.RateCards;
+using AgencyCardPro.Modules.Quotes;
+using AgencyCardPro.Modules.Settings;
 using AgencyCardPro.Modules.Branding;
-using AgencyCardPro.Modules.Branding.Events;
-using AgencyCardPro.Modules.Audit.Events;
-using AgencyCardPro.Modules.Email.Events;
-using AgencyCardPro.Modules.Clients.Events;
-using AgencyCardPro.Modules.Bookings.Events;
-using AgencyCardPro.Modules.WhatsApp.Events;
+using AgencyCardPro.Modules.Audit;
+using AgencyCardPro.Modules.Email;
+using AgencyCardPro.Modules.Clients;
+using AgencyCardPro.Modules.Bookings;
+using AgencyCardPro.Modules.WhatsApp;
+using System.Reflection;
 
 namespace AgencyCardPro.Infrastructure;
 
@@ -50,21 +50,45 @@ public static class MvcExtensions
     /// </summary>
     public static IServiceCollection AddSwapHtmxConfig(this IServiceCollection services)
     {
-        services.AddSwapHtmx(options =>
+        var eventConfigs = AuthModule.GetSwapEventConfigurations()
+            .Concat(InventoryModule.GetSwapEventConfigurations())
+            .Concat(RateCardsModule.GetSwapEventConfigurations())
+            .Concat(QuotesModule.GetSwapEventConfigurations())
+            .Concat(SettingsModule.GetSwapEventConfigurations())
+            .Concat(BrandingModule.GetSwapEventConfigurations())
+            .Concat(AuditModule.GetSwapEventConfigurations())
+            .Concat(EmailModule.GetSwapEventConfigurations())
+            .Concat(ClientsModule.GetSwapEventConfigurations())
+            .Concat(BookingsModule.GetSwapEventConfigurations())
+            .Concat(WhatsAppModule.GetSwapEventConfigurations())
+            .ToList();
+
+        services.AddSwapHtmx((SwapHtmxOptions options) =>
         {
-            options.AddConfig<AuthEventConfig>();
-            options.AddConfig<InventoryEventConfig>();
-            options.AddConfig<RateCardEventConfig>();
-            options.AddConfig<QuoteEventConfig>();
-            options.AddConfig<SettingsEventConfig>();
-            options.AddConfig<BrandingEventConfig>();
-            options.AddConfig<AuditEventConfig>();
-            options.AddConfig<EmailEventConfig>();
-            options.AddConfig<ClientEventConfig>();
-            options.AddConfig<BookingEventConfig>();
-            options.AddConfig<WhatsAppEventConfig>();
+            foreach (var eventConfig in eventConfigs)
+            {
+                AddSwapEventConfig(options, eventConfig);
+            }
         });
 
         return services;
+    }
+
+    private static void AddSwapEventConfig(object options, Type eventConfigType)
+    {
+        var addConfigMethod = options.GetType()
+            .GetMethods(BindingFlags.Instance | BindingFlags.Public)
+            .FirstOrDefault(m =>
+                m.Name == "AddConfig" &&
+                m.IsGenericMethodDefinition &&
+                m.GetGenericArguments().Length == 1 &&
+                m.GetParameters().Length == 0);
+
+        if (addConfigMethod == null)
+        {
+            throw new InvalidOperationException("Swap.Htmx AddConfig<T>() method not found.");
+        }
+
+        addConfigMethod.MakeGenericMethod(eventConfigType).Invoke(options, null);
     }
 }

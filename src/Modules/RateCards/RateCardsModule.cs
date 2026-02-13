@@ -1,3 +1,4 @@
+using AgencyCardPro.Modules.RateCards.Events;
 using AgencyCardPro.Modules.RateCards.Services;
 
 namespace AgencyCardPro.Modules.RateCards;
@@ -8,6 +9,9 @@ namespace AgencyCardPro.Modules.RateCards;
 /// </summary>
 public static class RateCardsModule
 {
+    public static IReadOnlyList<Type> GetSwapEventConfigurations() =>
+        new[] { typeof(RateCardEventConfig) };
+
     /// <summary>
     /// Registers RateCards module services with the DI container.
     /// </summary>

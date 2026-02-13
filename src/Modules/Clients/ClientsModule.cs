@@ -1,3 +1,4 @@
+using AgencyCardPro.Modules.Clients.Events;
 using AgencyCardPro.Modules.Clients.Services;
 
 namespace AgencyCardPro.Modules.Clients;
@@ -7,6 +8,9 @@ namespace AgencyCardPro.Modules.Clients;
 /// </summary>
 public static class ClientsModule
 {
+    public static IReadOnlyList<Type> GetSwapEventConfigurations() =>
+        new[] { typeof(ClientEventConfig) };
+
     /// <summary>
     /// Registers client module services with the DI container.
     /// </summary>

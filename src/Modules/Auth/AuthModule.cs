@@ -1,4 +1,5 @@
 using AgencyCardPro.Modules.Auth.Entities;
+using AgencyCardPro.Modules.Auth.Events;
 using AgencyCardPro.Modules.Auth.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
@@ -11,6 +12,9 @@ namespace AgencyCardPro.Modules.Auth;
 /// </summary>
 public static class AuthModule
 {
+    public static IReadOnlyList<Type> GetSwapEventConfigurations() =>
+        new[] { typeof(AuthEventConfig) };
+
     /// <summary>
     /// Password policy constants for UI display.
     /// </summary>

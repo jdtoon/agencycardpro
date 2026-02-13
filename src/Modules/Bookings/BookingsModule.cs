@@ -1,3 +1,4 @@
+using AgencyCardPro.Modules.Bookings.Events;
 using AgencyCardPro.Modules.Bookings.Services;
 
 namespace AgencyCardPro.Modules.Bookings;
@@ -8,6 +9,9 @@ namespace AgencyCardPro.Modules.Bookings;
 /// </summary>
 public static class BookingsModule
 {
+    public static IReadOnlyList<Type> GetSwapEventConfigurations() =>
+        new[] { typeof(BookingEventConfig) };
+
     public static IServiceCollection AddBookingsModule(this IServiceCollection services)
     {
         services.AddScoped<IBookingNumberingService, BookingNumberingService>();

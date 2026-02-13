@@ -14,6 +14,9 @@ public static class SettingsModule
     public static IServiceCollection AddSettingsModule(this IServiceCollection services)
     {
         services.AddScoped<ISettingsService, SettingsService>();
+        services.AddHttpClient<ICurrencyService, CurrencyService>();
+        services.AddHttpClient<ICountryService, CountryService>();
+        services.AddScoped<IPricingService, PricingService>();
         return services;
     }
 }

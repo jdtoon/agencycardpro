@@ -13,7 +13,7 @@ public static class OnboardingModule
         Array.Empty<Type>(),
         GetViewLocationMappings());
 
-    public static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
+    private static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
         new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
         {
             ["Onboarding"] = ("Onboarding", null)

@@ -14,7 +14,7 @@ public static class DashboardModule
         Array.Empty<Type>(),
         GetViewLocationMappings());
 
-    public static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
+    private static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
         new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
         {
             ["Home"] = ("Dashboard", null),

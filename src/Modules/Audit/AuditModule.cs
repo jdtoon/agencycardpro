@@ -17,13 +17,13 @@ public static class AuditModule
         GetSwapEventConfigurations(),
         GetViewLocationMappings());
 
-    public static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
+    private static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
         new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
         {
             ["Audit"] = ("Audit", null)
         };
 
-    public static IReadOnlyList<Type> GetSwapEventConfigurations() =>
+    private static IReadOnlyList<Type> GetSwapEventConfigurations() =>
         new[] { typeof(AuditEventConfig) };
 
     /// <summary>

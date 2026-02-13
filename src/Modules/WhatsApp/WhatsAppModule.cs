@@ -15,7 +15,7 @@ public static class WhatsAppModule
         GetSwapEventConfigurations(),
         new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase));
 
-    public static IReadOnlyList<Type> GetSwapEventConfigurations() =>
+    private static IReadOnlyList<Type> GetSwapEventConfigurations() =>
         new[] { typeof(WhatsAppEventConfig) };
 
     /// <summary>

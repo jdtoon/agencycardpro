@@ -16,7 +16,7 @@ public static class SettingsModule
         GetSwapEventConfigurations(),
         GetViewLocationMappings());
 
-    public static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
+    private static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
         new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
         {
             ["Settings"] = ("Settings", null),
@@ -24,7 +24,7 @@ public static class SettingsModule
             ["Backup"] = ("Settings", "Backup")
         };
 
-    public static IReadOnlyList<Type> GetSwapEventConfigurations() =>
+    private static IReadOnlyList<Type> GetSwapEventConfigurations() =>
         new[] { typeof(SettingsEventConfig) };
 
     /// <summary>

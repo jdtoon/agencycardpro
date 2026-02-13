@@ -28,6 +28,7 @@ public class ModuleViewLocationExpander : IViewLocationExpander
         ["PricingTiers"] = new("Settings"),
         ["Backup"] = new("Settings", "Backup"),  // Sub-folder within Settings
         ["Onboarding"] = new("Onboarding"),
+        ["Home"] = new("Dashboard"),
         ["Dashboard"] = new("Dashboard"),
         ["Booking"] = new("Bookings"),
         ["Invoice"] = new("Invoicing"),

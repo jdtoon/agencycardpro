@@ -1,13 +1,13 @@
 using System.Diagnostics;
 using AgencyCardPro.Data;
-using AgencyCardPro.Services;
+using AgencyCardPro.Modules.Dashboard.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Swap.Htmx;
 
-namespace AgencyCardPro.Controllers;
+namespace AgencyCardPro.Modules.Dashboard.Controllers;
 
 [Authorize]
 public class HomeController : Controller

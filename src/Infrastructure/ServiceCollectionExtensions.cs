@@ -205,7 +205,6 @@ public static class ServiceCollectionExtensions
     {
         services.AddHttpContextAccessor();
         services.AddScoped<ViewRenderService>();
-        services.AddScoped<DashboardService>();
         services.AddHttpClient<ICurrencyService, CurrencyService>();
         services.AddHttpClient<ICountryService, CountryService>();
         services.AddScoped<IPricingService, PricingService>();

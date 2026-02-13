@@ -9,7 +9,7 @@ using AgencyCardPro.Services.Storage;
 using AgencyCardPro.Settings;
 using System.Text.RegularExpressions;
 
-namespace AgencyCardPro.Controllers;
+namespace AgencyCardPro.Modules.PlatformOps.Controllers;
 
 /// <summary>
 /// Health check endpoint for monitoring backup status and system health.

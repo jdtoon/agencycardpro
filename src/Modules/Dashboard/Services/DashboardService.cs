@@ -6,7 +6,7 @@ using AgencyCardPro.Modules.Quotes.Entities;
 using AgencyCardPro.Modules.RateCards.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace AgencyCardPro.Services;
+namespace AgencyCardPro.Modules.Dashboard.Services;
 
 public class DashboardService
 {

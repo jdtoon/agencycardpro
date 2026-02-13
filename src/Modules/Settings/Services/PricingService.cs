@@ -2,7 +2,7 @@ using AgencyCardPro.Data;
 using AgencyCardPro.Modules.Settings.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace AgencyCardPro.Services;
+namespace AgencyCardPro.Modules.Settings.Services;
 
 /// <summary>
 /// Unified pricing service for currency conversion, markup, and rounding.

@@ -1,6 +1,6 @@
 using AgencyCardPro.Data;
 using AgencyCardPro.Modules.Settings.Entities;
-using AgencyCardPro.Services;
+using AgencyCardPro.Modules.Settings.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace AgencyCardPro.Tests;

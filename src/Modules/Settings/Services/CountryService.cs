@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace AgencyCardPro.Services;
+namespace AgencyCardPro.Modules.Settings.Services;
 
 public interface ICountryService
 {

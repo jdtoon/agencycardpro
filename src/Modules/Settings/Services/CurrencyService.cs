@@ -2,7 +2,7 @@ using System.Text.Json;
 using AgencyCardPro.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace AgencyCardPro.Services;
+namespace AgencyCardPro.Modules.Settings.Services;
 
 /// <summary>
 /// Service for fetching and updating currency exchange rates from external API.

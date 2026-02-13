@@ -1,10 +1,17 @@
 using AgencyCardPro.Modules.Invoicing.Services;
 using AgencyCardPro.Modules.Invoicing.Services.Pdf;
+using AgencyCardPro.Infrastructure;
 
 namespace AgencyCardPro.Modules.Invoicing;
 
 public static class InvoicingModule
 {
+    public static ModuleManifest Manifest => new(
+        "Invoicing",
+        (services, _, _) => services.AddInvoicingModule(),
+        Array.Empty<Type>(),
+        GetViewLocationMappings());
+
     public static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
         new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
         {

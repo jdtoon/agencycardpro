@@ -1,5 +1,6 @@
 using AgencyCardPro.Modules.Inventory.Events;
 using AgencyCardPro.Modules.Inventory.Services;
+using AgencyCardPro.Infrastructure;
 
 namespace AgencyCardPro.Modules.Inventory;
 
@@ -9,6 +10,12 @@ namespace AgencyCardPro.Modules.Inventory;
 /// </summary>
 public static class InventoryModule
 {
+    public static ModuleManifest Manifest => new(
+        "Inventory",
+        (services, _, _) => services.AddInventoryModule(),
+        GetSwapEventConfigurations(),
+        GetViewLocationMappings());
+
     public static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
         new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
         {

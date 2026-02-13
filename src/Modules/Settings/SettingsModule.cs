@@ -1,5 +1,6 @@
 using AgencyCardPro.Modules.Settings.Events;
 using AgencyCardPro.Modules.Settings.Services;
+using AgencyCardPro.Infrastructure;
 
 namespace AgencyCardPro.Modules.Settings;
 
@@ -9,6 +10,12 @@ namespace AgencyCardPro.Modules.Settings;
 /// </summary>
 public static class SettingsModule
 {
+    public static ModuleManifest Manifest => new(
+        "Settings",
+        (services, _, _) => services.AddSettingsModule(),
+        GetSwapEventConfigurations(),
+        GetViewLocationMappings());
+
     public static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
         new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
         {

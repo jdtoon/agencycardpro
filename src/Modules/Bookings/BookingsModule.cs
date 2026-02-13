@@ -1,5 +1,6 @@
 using AgencyCardPro.Modules.Bookings.Events;
 using AgencyCardPro.Modules.Bookings.Services;
+using AgencyCardPro.Infrastructure;
 
 namespace AgencyCardPro.Modules.Bookings;
 
@@ -9,6 +10,12 @@ namespace AgencyCardPro.Modules.Bookings;
 /// </summary>
 public static class BookingsModule
 {
+    public static ModuleManifest Manifest => new(
+        "Bookings",
+        (services, _, _) => services.AddBookingsModule(),
+        GetSwapEventConfigurations(),
+        GetViewLocationMappings());
+
     public static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
         new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
         {

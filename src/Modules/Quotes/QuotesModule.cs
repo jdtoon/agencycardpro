@@ -1,6 +1,7 @@
 using AgencyCardPro.Modules.Quotes.Events;
 using AgencyCardPro.Modules.Quotes.Services;
 using AgencyCardPro.Modules.Quotes.Services.PdfTemplates;
+using AgencyCardPro.Infrastructure;
 
 namespace AgencyCardPro.Modules.Quotes;
 
@@ -10,6 +11,12 @@ namespace AgencyCardPro.Modules.Quotes;
 /// </summary>
 public static class QuotesModule
 {
+    public static ModuleManifest Manifest => new(
+        "Quotes",
+        (services, _, _) => services.AddQuotesModule(),
+        GetSwapEventConfigurations(),
+        GetViewLocationMappings());
+
     public static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
         new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
         {

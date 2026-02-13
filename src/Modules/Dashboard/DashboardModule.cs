@@ -1,4 +1,5 @@
 using AgencyCardPro.Modules.Dashboard.Services;
+using AgencyCardPro.Infrastructure;
 
 namespace AgencyCardPro.Modules.Dashboard;
 
@@ -7,6 +8,12 @@ namespace AgencyCardPro.Modules.Dashboard;
 /// </summary>
 public static class DashboardModule
 {
+    public static ModuleManifest Manifest => new(
+        "Dashboard",
+        (services, _, _) => services.AddDashboardModule(),
+        Array.Empty<Type>(),
+        GetViewLocationMappings());
+
     public static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
         new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
         {

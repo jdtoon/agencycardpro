@@ -1,10 +1,17 @@
 using AgencyCardPro.Modules.Calendar.Services;
+using AgencyCardPro.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AgencyCardPro.Modules.Calendar;
 
 public static class CalendarModule
 {
+    public static ModuleManifest Manifest => new(
+        "Calendar",
+        (services, _, _) => services.AddCalendarModule(),
+        Array.Empty<Type>(),
+        GetViewLocationMappings());
+
     public static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
         new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
         {

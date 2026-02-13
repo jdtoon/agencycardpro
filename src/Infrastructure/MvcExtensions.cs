@@ -50,17 +50,17 @@ public static class MvcExtensions
     /// </summary>
     public static IServiceCollection AddSwapHtmxConfig(this IServiceCollection services)
     {
-        var eventConfigs = AuthModule.GetSwapEventConfigurations()
-            .Concat(InventoryModule.GetSwapEventConfigurations())
-            .Concat(RateCardsModule.GetSwapEventConfigurations())
-            .Concat(QuotesModule.GetSwapEventConfigurations())
-            .Concat(SettingsModule.GetSwapEventConfigurations())
-            .Concat(BrandingModule.GetSwapEventConfigurations())
-            .Concat(AuditModule.GetSwapEventConfigurations())
-            .Concat(EmailModule.GetSwapEventConfigurations())
-            .Concat(ClientsModule.GetSwapEventConfigurations())
-            .Concat(BookingsModule.GetSwapEventConfigurations())
-            .Concat(WhatsAppModule.GetSwapEventConfigurations())
+        var eventConfigs = AuthModule.Manifest.EventConfigurations
+            .Concat(InventoryModule.Manifest.EventConfigurations)
+            .Concat(RateCardsModule.Manifest.EventConfigurations)
+            .Concat(QuotesModule.Manifest.EventConfigurations)
+            .Concat(SettingsModule.Manifest.EventConfigurations)
+            .Concat(BrandingModule.Manifest.EventConfigurations)
+            .Concat(AuditModule.Manifest.EventConfigurations)
+            .Concat(EmailModule.Manifest.EventConfigurations)
+            .Concat(ClientsModule.Manifest.EventConfigurations)
+            .Concat(BookingsModule.Manifest.EventConfigurations)
+            .Concat(WhatsAppModule.Manifest.EventConfigurations)
             .ToList();
 
         services.AddSwapHtmx((SwapHtmxOptions options) =>

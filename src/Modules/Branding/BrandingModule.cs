@@ -1,5 +1,6 @@
 using AgencyCardPro.Modules.Branding.Events;
 using AgencyCardPro.Modules.Branding.Infrastructure;
+using AgencyCardPro.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AgencyCardPro.Modules.Branding;
@@ -10,6 +11,12 @@ namespace AgencyCardPro.Modules.Branding;
 /// </summary>
 public static class BrandingModule
 {
+    public static ModuleManifest Manifest => new(
+        "Branding",
+        (services, _, _) => services.AddBrandingModule(),
+        GetSwapEventConfigurations(),
+        GetViewLocationMappings());
+
     public static IReadOnlyDictionary<string, (string ModuleName, string? SubFolder)> GetViewLocationMappings() =>
         new Dictionary<string, (string ModuleName, string? SubFolder)>(StringComparer.OrdinalIgnoreCase)
         {

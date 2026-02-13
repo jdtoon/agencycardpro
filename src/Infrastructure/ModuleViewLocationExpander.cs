@@ -35,21 +35,21 @@ public class ModuleViewLocationExpander : IViewLocationExpander
     {
         var map = new Dictionary<string, ModuleViewConfig>(StringComparer.OrdinalIgnoreCase);
 
-        AddMappings(map, AuthModule.GetViewLocationMappings());
-        AddMappings(map, AuditModule.GetViewLocationMappings());
-        AddMappings(map, BrandingModule.GetViewLocationMappings());
-        AddMappings(map, ClientsModule.GetViewLocationMappings());
-        AddMappings(map, EmailModule.GetViewLocationMappings());
-        AddMappings(map, InventoryModule.GetViewLocationMappings());
-        AddMappings(map, QuotesModule.GetViewLocationMappings());
-        AddMappings(map, RateCardsModule.GetViewLocationMappings());
-        AddMappings(map, SettingsModule.GetViewLocationMappings());
-        AddMappings(map, OnboardingModule.GetViewLocationMappings());
-        AddMappings(map, DashboardModule.GetViewLocationMappings());
-        AddMappings(map, BookingsModule.GetViewLocationMappings());
-        AddMappings(map, InvoicingModule.GetViewLocationMappings());
-        AddMappings(map, SupplierPaymentsModule.GetViewLocationMappings());
-        AddMappings(map, CalendarModule.GetViewLocationMappings());
+        AddMappings(map, AuthModule.Manifest.ViewLocationMappings);
+        AddMappings(map, AuditModule.Manifest.ViewLocationMappings);
+        AddMappings(map, BrandingModule.Manifest.ViewLocationMappings);
+        AddMappings(map, ClientsModule.Manifest.ViewLocationMappings);
+        AddMappings(map, EmailModule.Manifest.ViewLocationMappings);
+        AddMappings(map, InventoryModule.Manifest.ViewLocationMappings);
+        AddMappings(map, QuotesModule.Manifest.ViewLocationMappings);
+        AddMappings(map, RateCardsModule.Manifest.ViewLocationMappings);
+        AddMappings(map, SettingsModule.Manifest.ViewLocationMappings);
+        AddMappings(map, OnboardingModule.Manifest.ViewLocationMappings);
+        AddMappings(map, DashboardModule.Manifest.ViewLocationMappings);
+        AddMappings(map, BookingsModule.Manifest.ViewLocationMappings);
+        AddMappings(map, InvoicingModule.Manifest.ViewLocationMappings);
+        AddMappings(map, SupplierPaymentsModule.Manifest.ViewLocationMappings);
+        AddMappings(map, CalendarModule.Manifest.ViewLocationMappings);
 
         return map;
     }

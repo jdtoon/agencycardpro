@@ -1,7 +1,7 @@
 using AgencyCardPro.Modules.Inventory.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace AgencyCardPro.Data.Configurations;
+namespace AgencyCardPro.Modules.Inventory.Data;
 
 /// <summary>
 /// EF Core configuration for Inventory entities.

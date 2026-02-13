@@ -1,7 +1,7 @@
 using AgencyCardPro.Modules.Quotes.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace AgencyCardPro.Data.Configurations;
+namespace AgencyCardPro.Modules.Quotes.Data;
 
 /// <summary>
 /// EF Core configuration for Quote, QuoteLineItem, and QuoteRateCard entities.

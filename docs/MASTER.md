@@ -19,11 +19,13 @@ This is the single "handoff" document to give an LLM global context. It is inten
 | **RateCards** | Seasonal pricing, room types, import/export |
 | **Quotes** | Builder, PDF generation (6 templates), versioning |
 | **Bookings** | Quote-to-booking, supplier workflow, vouchers |
+| **Dashboard** | Main dashboard shell and aggregated widgets |
 | **Clients** | B2B accounts, contacts, pricing tiers |
-| **Payments** | Client payments, statements, aging (30/60/90) |
+| **Payments** | Client payments/statements across Clients + Bookings modules |
 | **SupplierPayments** | Track payables to suppliers |
 | **Invoicing** | Invoice generation with PDF output |
 | **Calendar** | Visual booking calendar |
+| **PlatformOps** | Health and operational endpoints |
 | **WhatsApp** | Send documents via WhatsApp |
 | **Email** | Amazon SES integration |
 | **Branding** | Agency logo and colors |

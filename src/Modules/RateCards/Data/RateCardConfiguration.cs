@@ -1,7 +1,7 @@
 using AgencyCardPro.Modules.RateCards.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace AgencyCardPro.Data.Configurations;
+namespace AgencyCardPro.Modules.RateCards.Data;
 
 /// <summary>
 /// EF Core configuration for RateCard, RateSeason, and RoomRate entities.

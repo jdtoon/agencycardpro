@@ -29,17 +29,17 @@ src/
 ├── Program.cs                 # App startup: DI, middleware, routing
 ├── appsettings*.json          # Environment configs
 │
-├── Controllers/               # Shared controllers (only when not owned by a feature)
 ├── Views/                     # Shared views/layouts
 ├── wwwroot/                   # Static assets (css/js/lib)
 │
 ├── Data/                      # EF Core DbContext, configurations, seeders
-├── Migrations/                # EF Core migrations
+├── Migrations/                # EF Core migrations (single canonical location)
 ├── Infrastructure/            # Cross-cutting helpers/middleware/filters
 ├── Services/                  # Shared services (cross-feature)
 │
 └── Modules/                   # Feature modules (preferred home for product work)
     └── <Feature>/
+        ├── <Feature>Module.cs
         ├── Controllers/
         ├── Views/
         ├── Services/
@@ -56,6 +56,7 @@ Each `src/Modules/<Feature>/` should typically include:
 - `Controllers/` — MVC controllers (inherit `SwapController`)
 - `Views/` — Razor views/partials for the feature
 - `Events/` — Swap.Htmx event keys + handlers/config
+- `<Feature>Module.cs` — DI registration for the module
 
 Goal: adding or changing a feature should usually not require edits across many unrelated folders.
 

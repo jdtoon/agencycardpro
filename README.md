@@ -199,16 +199,19 @@ agencycardpro/
 │   │   ├── Branding/             # Agency branding
 │   │   ├── Calendar/             # Calendar view
 │   │   ├── Clients/              # B2B client management
+│   │   ├── Dashboard/            # Main dashboard
 │   │   ├── Email/                # Email integration
 │   │   ├── Inventory/            # Hotels, flights, etc.
 │   │   ├── Invoicing/            # Invoice generation
 │   │   ├── Onboarding/           # Setup wizard
+│   │   ├── PlatformOps/          # Health and ops endpoints
 │   │   ├── Quotes/               # Quote builder & PDF
 │   │   ├── RateCards/            # Rate card management
 │   │   ├── Settings/             # System settings
 │   │   ├── SupplierPayments/     # Supplier payment tracking
 │   │   └── WhatsApp/             # WhatsApp integration
-│   ├── Data/                     # DbContext & migrations
+│   ├── Data/                     # DbContext, configurations, seeding
+│   ├── Migrations/               # EF Core migrations
 │   ├── Services/                 # Shared services
 │   ├── Views/                    # Shared views & layouts
 │   └── wwwroot/                  # Static assets

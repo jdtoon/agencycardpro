@@ -1,7 +1,7 @@
 using AgencyCardPro.Modules.Email.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace AgencyCardPro.Data.Configurations;
+namespace AgencyCardPro.Modules.Email.Data;
 
 /// <summary>
 /// EF Core configuration for Email-related entities.

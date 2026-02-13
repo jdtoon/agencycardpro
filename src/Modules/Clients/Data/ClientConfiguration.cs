@@ -1,7 +1,7 @@
 using AgencyCardPro.Modules.Clients.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace AgencyCardPro.Data.Configurations;
+namespace AgencyCardPro.Modules.Clients.Data;
 
 /// <summary>
 /// EF Core configuration for Client entity.

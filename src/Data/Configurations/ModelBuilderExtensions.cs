@@ -1,4 +1,9 @@
 using Microsoft.EntityFrameworkCore;
+using AgencyCardPro.Modules.Clients.Data;
+using AgencyCardPro.Modules.Email.Data;
+using AgencyCardPro.Modules.Inventory.Data;
+using AgencyCardPro.Modules.Quotes.Data;
+using AgencyCardPro.Modules.RateCards.Data;
 
 namespace AgencyCardPro.Data.Configurations;
 

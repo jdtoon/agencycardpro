@@ -2,7 +2,7 @@ using AgencyCardPro.Modules.Inventory.Entities;
 using AgencyCardPro.Modules.Settings.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace AgencyCardPro.Data.Configurations;
+namespace AgencyCardPro.Modules.Settings.Data;
 
 /// <summary>
 /// EF Core configuration for master data entities (RoomType, MealPlan, Currency, etc.)

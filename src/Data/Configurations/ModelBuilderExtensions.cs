@@ -4,6 +4,7 @@ using AgencyCardPro.Modules.Email.Data;
 using AgencyCardPro.Modules.Inventory.Data;
 using AgencyCardPro.Modules.Quotes.Data;
 using AgencyCardPro.Modules.RateCards.Data;
+using AgencyCardPro.Modules.Settings.Data;
 
 namespace AgencyCardPro.Data.Configurations;
 

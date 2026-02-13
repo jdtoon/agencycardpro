@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using AgencyCardPro.Modules.SupplierPayments.Services;
 
 namespace AgencyCardPro.Modules.SupplierPayments;
 
@@ -6,8 +7,7 @@ public static class SupplierPaymentsModule
 {
     public static IServiceCollection AddSupplierPaymentsModule(this IServiceCollection services)
     {
-        // No services needed here - services are registered in BookingsModule
-        // This module only contains UI (controllers/views)
+        services.AddScoped<ISupplierPaymentsService, SupplierPaymentsService>();
         return services;
     }
 }

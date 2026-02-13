@@ -1,8 +1,9 @@
 using AgencyCardPro.Data;
 using AgencyCardPro.Modules.Auth.Entities;
+using AgencyCardPro.Modules.Bookings.Entities;
 using AgencyCardPro.Modules.Settings.Entities;
 
-namespace AgencyCardPro.Modules.Bookings.Entities;
+namespace AgencyCardPro.Modules.SupplierPayments.Entities;
 
 public class SupplierPayment : IAuditableEntity
 {

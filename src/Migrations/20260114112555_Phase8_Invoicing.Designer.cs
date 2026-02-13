@@ -8,11 +8,11 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace AgencyCardPro.Data.Migrations
+namespace AgencyCardPro.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260114115335_AddInvoiceNumberingFields")]
-    partial class AddInvoiceNumberingFields
+    [Migration("20260114112555_Phase8_Invoicing")]
+    partial class Phase8_Invoicing
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -527,25 +527,8 @@ namespace AgencyCardPro.Data.Migrations
                     b.Property<string>("Email")
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("InvoiceNumberFormat")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("InvoicePrefix")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<bool>("InvoiceResetSequenceYearly")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int?>("InvoiceSequenceLastResetYear")
-                        .HasColumnType("INTEGER");
-
                     b.Property<string>("LogoUrl")
                         .HasColumnType("TEXT");
-
-                    b.Property<int>("NextInvoiceSequence")
-                        .HasColumnType("INTEGER");
 
                     b.Property<int>("NextQuoteSequence")
                         .HasColumnType("INTEGER");
@@ -626,10 +609,6 @@ namespace AgencyCardPro.Data.Migrations
                             AgencyName = "Travel Agency",
                             CreatedAt = new DateTime(2025, 11, 28, 0, 0, 0, 0, DateTimeKind.Utc),
                             DefaultPdfTemplate = "grid",
-                            InvoiceNumberFormat = "{PREFIX}{YEAR}-{SEQ:4}",
-                            InvoicePrefix = "INV-",
-                            InvoiceResetSequenceYearly = true,
-                            NextInvoiceSequence = 1,
                             NextQuoteSequence = 1,
                             PdfFontFamily = "default",
                             PdfFooterText = "Terms & Conditions Apply. Rates are subject to availability.",

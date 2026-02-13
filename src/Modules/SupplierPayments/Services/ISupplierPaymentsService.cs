@@ -1,6 +1,6 @@
-using AgencyCardPro.Modules.Bookings.Entities;
+using AgencyCardPro.Modules.SupplierPayments.Entities;
 
-namespace AgencyCardPro.Modules.Bookings.Services;
+namespace AgencyCardPro.Modules.SupplierPayments.Services;
 
 public interface ISupplierPaymentsService
 {

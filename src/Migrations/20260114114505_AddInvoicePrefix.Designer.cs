@@ -8,11 +8,11 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace AgencyCardPro.Data.Migrations
+namespace AgencyCardPro.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260114112555_Phase8_Invoicing")]
-    partial class Phase8_Invoicing
+    [Migration("20260114114505_AddInvoicePrefix")]
+    partial class AddInvoicePrefix
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -527,6 +527,10 @@ namespace AgencyCardPro.Data.Migrations
                     b.Property<string>("Email")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("InvoicePrefix")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("LogoUrl")
                         .HasColumnType("TEXT");
 
@@ -609,6 +613,7 @@ namespace AgencyCardPro.Data.Migrations
                             AgencyName = "Travel Agency",
                             CreatedAt = new DateTime(2025, 11, 28, 0, 0, 0, 0, DateTimeKind.Utc),
                             DefaultPdfTemplate = "grid",
+                            InvoicePrefix = "INV-",
                             NextQuoteSequence = 1,
                             PdfFontFamily = "default",
                             PdfFooterText = "Terms & Conditions Apply. Rates are subject to availability.",

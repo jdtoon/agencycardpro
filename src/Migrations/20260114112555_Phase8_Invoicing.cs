@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace AgencyCardPro.Data.Migrations
+namespace AgencyCardPro.Migrations
 {
     /// <inheritdoc />
     public partial class Phase8_Invoicing : Migration

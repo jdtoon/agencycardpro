@@ -1,8 +1,9 @@
 using AgencyCardPro.Data;
 using AgencyCardPro.Modules.Bookings.Entities;
+using AgencyCardPro.Modules.SupplierPayments.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace AgencyCardPro.Modules.Bookings.Services;
+namespace AgencyCardPro.Modules.SupplierPayments.Services;
 
 public class SupplierPaymentsService : ISupplierPaymentsService
 {

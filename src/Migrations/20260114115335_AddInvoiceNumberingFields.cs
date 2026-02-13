@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace AgencyCardPro.Data.Migrations
+namespace AgencyCardPro.Migrations
 {
     /// <inheritdoc />
     public partial class AddInvoiceNumberingFields : Migration
